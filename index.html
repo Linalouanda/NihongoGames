@@ -311,9 +311,19 @@
             </div>
           </div>
 
-          <div class="w-full bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-pink-500/15 border border-amber-500/35 rounded-2xl p-3 text-left mt-1">
-            <div class="text-[10px] font-black uppercase tracking-wider text-amber-300">🐴 Eselsbrücke</div>
-            <p id="lcBridge" class="text-xs sm:text-sm font-bold text-amber-100 mt-0.5 leading-snug"></p>
+          <div class="w-full bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-pink-500/15 border border-amber-500/35 rounded-2xl p-3 text-left mt-1 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-black uppercase tracking-wider text-amber-300">🐴 Eselsbrücke / Notiz</span>
+              <button id="lcEditNoteBtn" type="button" class="px-2 py-0.5 rounded-lg bg-slate-900/70 border border-amber-500/30 text-[10px] font-bold text-amber-200 cursor-pointer">✏️ Bearbeiten</button>
+            </div>
+            <p id="lcBridge" class="text-xs sm:text-sm font-bold text-amber-100 leading-snug"></p>
+            <div id="lcNoteEditor" class="hidden space-y-1.5 pt-1">
+              <textarea id="lcNoteInput" rows="2" placeholder="Eigene Eselsbrücke oder Notiz..." class="w-full bg-slate-950 border border-amber-400/50 rounded-xl p-2 text-xs text-white focus:outline-none"></textarea>
+              <div class="flex justify-end gap-1.5">
+                <button id="lcNoteCancelBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-300 cursor-pointer">Abbrechen</button>
+                <button id="lcNoteSaveBtn" type="button" class="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black cursor-pointer">Speichern</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -435,6 +445,18 @@
             <button type="button" data-diff="easy" class="diff-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🟢 Leicht</button>
             <button type="button" data-diff="medium" class="diff-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🟡 Mittel</button>
             <button type="button" data-diff="hard" class="diff-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🔴 Schwer</button>
+          </div>
+        </div>
+
+        <!-- PRO SPIEL: FEHLER-ERKLÄRUNG AN ODER NUR ROTES FLASH-LICHT -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black uppercase tracking-wider text-slate-400">Bei Fehler (dieses Spiel)</span>
+            <span id="gameErrHintText" class="text-[10px] font-bold text-slate-400">Popup-Erklärung</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-gerr="on" class="gerr-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">📖 Mit Fehler-Erklärung</button>
+            <button type="button" data-gerr="off" class="gerr-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🔴 Nur rotes Licht</button>
           </div>
         </div>
 
@@ -1034,6 +1056,7 @@
       <button id="corrContinueBtn" type="button" class="w-full py-3 rounded-2xl bg-cyan-400 text-slate-950 font-black text-sm cursor-pointer">
         Weiter →
       </button>
+      <div class="text-center text-[10px] text-slate-400 font-semibold">Tippe außerhalb des Fensters zum Schließen</div>
     </div>
   </div>
 
@@ -1271,54 +1294,63 @@
      * ============================================================================
      */
     const DEFAULT_LISTS = [
-      "Begrüßung & Grundlagen",
-      "Alltags-Verben",
+      "Basics & Begrüßung",
+      "Zahlen & Zählwörter",
+      "Zeit & Kalender",
       "Menschen & Familie",
+      "Körper & Gesundheit",
       "Essen & Trinken",
-      "Zeit & Orte",
-      "Adjektive & Dinge"
+      "Unterwegs & Orte",
+      "Farben, Natur & Tiere",
+      "Alltags-Verben",
+      "Adjektive & Alltag"
     ];
 
     const BUILTIN_KANJI = [
-      // 1) Begrüßung & Grundlagen
-      { k: '一', m: 'Eins', en: 'One', r: 'いち / ひと', ex: '一つ (hitotsu)', list: 'Begrüßung & Grundlagen', sim: ['二', '三', '十', '七'] },
-      { k: '二', m: 'Zwei', en: 'Two', r: 'に / ふた', ex: '二月 (nigatsu)', list: 'Begrüßung & Grundlagen', sim: ['一', '三', '土', '上'] },
-      { k: '三', m: 'Drei', en: 'Three', r: 'さん / みっ', ex: '三日 (mikka)', list: 'Begrüßung & Grundlagen', sim: ['二', '五', '川', '一'] },
-      { k: '四', m: 'Vier', en: 'Four', r: 'し / よん', ex: '四時 (yoji)', list: 'Begrüßung & Grundlagen', sim: ['西', '田', '目', '国'] },
-      { k: '五', m: 'Fünf', en: 'Five', r: 'ご / いつ', ex: '五分 (gofun)', list: 'Begrüßung & Grundlagen', sim: ['三', '七', '語', '午'] },
-      { k: '六', m: 'Sechs', en: 'Six', r: 'ろく / むっ', ex: '六百 (roppyaku)', list: 'Begrüßung & Grundlagen', sim: ['八', '大', '立', '穴'] },
-      { k: '七', m: 'Sieben', en: 'Seven', r: 'しち / なな', ex: '七月 (shichigatsu)', list: 'Begrüßung & Grundlagen', sim: ['九', '十', '土', '千'] },
-      { k: '八', m: 'Acht', en: 'Eight', r: 'はち / やっ', ex: '八百 (happyaku)', list: 'Begrüßung & Grundlagen', sim: ['人', '入', '六', '分'] },
-      { k: '九', m: 'Neun', en: 'Neun / Nine', r: 'きゅう / ここの', ex: '九時 (kuji)', list: 'Begrüßung & Grundlagen', sim: ['七', '万', '先', '丸'] },
-      { k: '十', m: 'Zehn', en: 'Ten', r: 'じゅう / とお', ex: '十分 (juppun)', list: 'Begrüßung & Grundlagen', sim: ['七', '千', '土', '午'] },
-      { k: '百', m: 'Hundert', en: 'Hundred', r: 'ひゃく', ex: '三百 (sanbyaku)', list: 'Begrüßung & Grundlagen', sim: ['白', '日', '目', '西'] },
-      { k: '千', m: 'Tausend', en: 'Thousand', r: 'せん', ex: '千円 (sen-en)', list: 'Begrüßung & Grundlagen', sim: ['十', '午', '年', '半'] },
-      { k: '万', m: 'Zehntausend', en: 'Ten thousand', r: 'まん', ex: '一万円 (ichiman-en)', list: 'Begrüßung & Grundlagen', sim: ['百', '円', '九', '千'] },
-      { k: '円', m: 'Yen / Kreis', en: 'Yen / Circle', r: 'えん', ex: '百円 (hyaku-en)', list: 'Begrüßung & Grundlagen', sim: ['四', '国', '万', '月'] },
-      { k: '何', m: 'Was', en: 'What', r: 'なに / なん', ex: '何時 (nanji)', list: 'Begrüßung & Grundlagen', sim: ['休', '会', '行', '人'] },
-      { k: '語', m: 'Sprache / Wort', en: 'Language / Word', r: 'ご / かた(る)', ex: '日本語 (nihongo)', list: 'Begrüßung & Grundlagen', sim: ['話', '読', '言', '五'] },
-      { k: '気', m: 'Geist / Stimmung', en: 'Spirit / Mood', r: 'き / け', ex: '元気 (genki)', list: 'Begrüßung & Grundlagen', sim: ['天', '空', '電', '雨'] },
+      // 1) Basics & Begrüßung
+      { k: '何', m: 'Was', en: 'What', r: 'なに / なん', ex: '何時 (nanji)', list: 'Basics & Begrüßung', sim: ['休', '会', '行', '人'] },
+      { k: '語', m: 'Sprache / Wort', en: 'Language / Word', r: 'ご / かた(る)', ex: '日本語 (nihongo)', list: 'Basics & Begrüßung', sim: ['話', '読', '言', '五'] },
+      { k: '気', m: 'Geist / Stimmung', en: 'Spirit / Mood', r: 'き / け', ex: '元気 (genki)', list: 'Basics & Begrüßung', sim: ['天', '空', '電', '雨'] },
+      { k: '元', m: 'Ursprung / Gesund', en: 'Origin / Healthy', r: 'げん / もと', ex: '元気 (genki)', list: 'Basics & Begrüßung', sim: ['先', '見', '光', '兄'] },
+      { k: '好', m: 'Mögen / Gut', en: 'Like / Fond', r: 'こう / す(き)', ex: '好き (suki)', list: 'Basics & Begrüßung', sim: ['女', '子', '安', '母'] },
+      { k: '知', m: 'Wissen', en: 'Know', r: 'ち / し(る)', ex: '知る (shiru)', list: 'Basics & Begrüßung', sim: ['和', '私', '口', '矢'] },
+      { k: '思', m: 'Denken', en: 'Think', r: 'し / おも(う)', ex: '思う (omou)', list: 'Basics & Begrüßung', sim: ['田', '心', '男', '意'] },
+      { k: '心', m: 'Herz / Gefühl', en: 'Heart / Mind', r: 'しん / こころ', ex: '安心 (anshin)', list: 'Basics & Begrüßung', sim: ['思', '必', '小', '少'] },
 
-      // 2) Alltags-Verben
-      { k: '見', m: 'Sehen', en: 'See', r: 'けん / み(る)', ex: '見る (miru)', list: 'Alltags-Verben', sim: ['目', '買', '先', '月'] },
-      { k: '聞', m: 'Hören / Fragen', en: 'Listen / Ask', r: 'ぶん / き(く)', ex: '新聞 (shinbun)', list: 'Alltags-Verben', sim: ['間', '耳', '言', '時'] },
-      { k: '行', m: 'Gehen', en: 'Go', r: 'こう / い(く)', ex: '銀行 (ginkou)', list: 'Alltags-Verben', sim: ['後', '来', '出', '何'] },
-      { k: '来', m: 'Kommen', en: 'Come', r: 'らい / く(る)', ex: '来年 (rainen)', list: 'Alltags-Verben', sim: ['木', '本', '休', '東'] },
-      { k: '買', m: 'Kaufen', en: 'Buy', r: 'ばい / か(う)', ex: '買い物 (kaimono)', list: 'Alltags-Verben', sim: ['見', '目', '読', '四'] },
-      { k: '読', m: 'Lesen', en: 'Read', r: 'どく / よ(む)', ex: '読書 (dokusho)', list: 'Alltags-Verben', sim: ['語', '話', '書', '言'] },
-      { k: '書', m: 'Schreiben', en: 'Write', r: 'しょ / か(く)', ex: '辞書 (jisho)', list: 'Alltags-Verben', sim: ['読', '言', '日', '車'] },
-      { k: '話', m: 'Sprechen', en: 'Speak', r: 'わ / はな(す)', ex: '電話 (denwa)', list: 'Alltags-Verben', sim: ['語', '言', '読', '店'] },
-      { k: '休', m: 'Ausruhen', en: 'Rest', r: 'きゅう / やす(む)', ex: '休み (yasumi)', list: 'Alltags-Verben', sim: ['木', '本', '来', '体'] },
-      { k: '入', m: 'Hineingehen', en: 'Enter', r: 'にゅう / はい(る)', ex: '入口 (iriguchi)', list: 'Alltags-Verben', sim: ['人', '八', '出', '大'] },
-      { k: '出', m: 'Hinausgehen', en: 'Exit', r: 'しゅつ / で(る)', ex: '出口 (deguchi)', list: 'Alltags-Verben', sim: ['山', '入', '土', '川'] },
-      { k: '学', m: 'Lernen / Studium', en: 'Study', r: 'がく / まな(ぶ)', ex: '学生 (gakusei)', list: 'Alltags-Verben', sim: ['子', '校', '生', '安'] },
-      { k: '生', m: 'Leben / Geburt', en: 'Life / Birth', r: 'せい / い(きる)', ex: '先生 (sensei)', list: 'Alltags-Verben', sim: ['先', '年', '半', '土'] },
-      { k: '会', m: 'Treffen', en: 'Meet', r: 'かい / あ(う)', ex: '会社 (kaisha)', list: 'Alltags-Verben', sim: ['今', '金', '食', '人'] },
-      { k: '立', m: 'Stehen', en: 'Stand', r: 'りつ / た(つ)', ex: '立つ (tatsu)', list: 'Alltags-Verben', sim: ['新', '六', '言', '土'] },
-      { k: '言', m: 'Sagen', en: 'Say', r: 'げん / い(う)', ex: '言葉 (kotoba)', list: 'Alltags-Verben', sim: ['話', '語', '読', '書'] },
-      { k: '分', m: 'Teilen / Minute', en: 'Divide / Minute', r: 'ふん / わ(かる)', ex: '五分 (gofun)', list: 'Alltags-Verben', sim: ['八', '半', '人', '入'] },
+      // 2) Zahlen & Zählwörter
+      { k: '一', m: 'Eins', en: 'One', r: 'いち / ひと', ex: '一つ (hitotsu)', list: 'Zahlen & Zählwörter', sim: ['二', '三', '十', '七'] },
+      { k: '二', m: 'Zwei', en: 'Two', r: 'に / ふた', ex: '二つ (futatsu)', list: 'Zahlen & Zählwörter', sim: ['一', '三', '土', '上'] },
+      { k: '三', m: 'Drei', en: 'Three', r: 'さん / みっ', ex: '三つ (mittsu)', list: 'Zahlen & Zählwörter', sim: ['二', '五', '川', '一'] },
+      { k: '四', m: 'Vier', en: 'Four', r: 'し / よん', ex: '四つ (yottsu)', list: 'Zahlen & Zählwörter', sim: ['西', '田', '目', '国'] },
+      { k: '五', m: 'Fünf', en: 'Five', r: 'ご / いつ', ex: '五つ (itsutsu)', list: 'Zahlen & Zählwörter', sim: ['三', '七', '語', '午'] },
+      { k: '六', m: 'Sechs', en: 'Six', r: 'ろく / むっ', ex: '六つ (muttsu)', list: 'Zahlen & Zählwörter', sim: ['八', '大', '立', '穴'] },
+      { k: '七', m: 'Sieben', en: 'Seven', r: 'しち / なな', ex: '七つ (nanatsu)', list: 'Zahlen & Zählwörter', sim: ['九', '十', '土', '千'] },
+      { k: '八', m: 'Acht', en: 'Eight', r: 'はち / やっ', ex: '八つ (yattsu)', list: 'Zahlen & Zählwörter', sim: ['人', '入', '六', '分'] },
+      { k: '九', m: 'Neun', en: 'Nine', r: 'きゅう / ここの', ex: '九つ (kokonotsu)', list: 'Zahlen & Zählwörter', sim: ['七', '万', '先', '力'] },
+      { k: '十', m: 'Zehn', en: 'Ten', r: 'じゅう / とお', ex: '十 (too)', list: 'Zahlen & Zählwörter', sim: ['七', '千', '土', '午'] },
+      { k: '百', m: 'Hundert', en: 'Hundred', r: 'ひゃく', ex: '三百 (sanbyaku)', list: 'Zahlen & Zählwörter', sim: ['白', '日', '目', '西'] },
+      { k: '千', m: 'Tausend', en: 'Thousand', r: 'せん', ex: '千円 (sen-en)', list: 'Zahlen & Zählwörter', sim: ['十', '午', '年', '半'] },
+      { k: '万', m: 'Zehntausend', en: 'Ten thousand', r: 'まん', ex: '一万円 (ichiman-en)', list: 'Zahlen & Zählwörter', sim: ['百', '円', '九', '千'] },
+      { k: '円', m: 'Yen / Kreis', en: 'Yen / Circle', r: 'えん', ex: '百円 (hyaku-en)', list: 'Zahlen & Zählwörter', sim: ['四', '国', '万', '月'] },
+      { k: '枚', m: 'Zählwort (flach)', en: 'Counter (flat)', r: 'まい', ex: '一枚 (ichimai)', list: 'Zahlen & Zählwörter', sim: ['木', '本', '校', '林'] },
 
-      // 3) Menschen & Familie
+      // 3) Zeit & Kalender
+      { k: '日', m: 'Tag / Sonne', en: 'Day / Sun', r: 'にち / ひ', ex: '毎日 (mainichi)', list: 'Zeit & Kalender', sim: ['目', '白', '百', '月'] },
+      { k: '月', m: 'Monat / Mond', en: 'Month / Moon', r: 'げつ / つき', ex: '月曜日 (getsuyoubi)', list: 'Zeit & Kalender', sim: ['日', '目', '円', '白'] },
+      { k: '年', m: 'Jahr', en: 'Year', r: 'ねん / とし', ex: '今年 (kotoshi)', list: 'Zeit & Kalender', sim: ['午', '千', '半', '生'] },
+      { k: '時', m: 'Zeit / Stunde', en: 'Time / Hour', r: 'じ / とき', ex: '一時 (ichiji)', list: 'Zeit & Kalender', sim: ['日', '間', '前', '聞'] },
+      { k: '分', m: 'Minute / Teilen', en: 'Minute / Divide', r: 'ふん / わ(かる)', ex: '五分 (gofun)', list: 'Zeit & Kalender', sim: ['八', '半', '人', '入'] },
+      { k: '半', m: 'Halb', en: 'Half', r: 'はん', ex: '一時半 (ichijihan)', list: 'Zeit & Kalender', sim: ['年', '午', '分', '千'] },
+      { k: '今', m: 'Jetzt', en: 'Now', r: 'こん / いま', ex: '今日 (kyou)', list: 'Zeit & Kalender', sim: ['金', '会', '食', '人'] },
+      { k: '週', m: 'Woche', en: 'Week', r: 'しゅう', ex: '来週 (raishuu)', list: 'Zeit & Kalender', sim: ['道', '間', '時', '聞'] },
+      { k: '前', m: 'Vor / Vorne', en: 'Before / Front', r: 'ぜん / まえ', ex: '午前 (gozen)', list: 'Zeit & Kalender', sim: ['後', '間', '先', '時'] },
+      { k: '後', m: 'Nach / Hinten', en: 'After / Behind', r: 'ご / うし(ろ)', ex: '午後 (gogo)', list: 'Zeit & Kalender', sim: ['前', '行', '道', '週'] },
+      { k: '午', m: 'Mittag', en: 'Noon', r: 'ご', ex: '午前 (gozen)', list: 'Zeit & Kalender', sim: ['年', '千', '半', '十'] },
+      { k: '間', m: 'Zwischenraum / Zeit', en: 'Interval / Space', r: 'かん / あいだ', ex: '時間 (jikan)', list: 'Zeit & Kalender', sim: ['聞', '時', '週', '日'] },
+      { k: '朝', m: 'Morgen', en: 'Morning', r: 'ちょう / あさ', ex: '朝ご飯 (asagohan)', list: 'Zeit & Kalender', sim: ['月', '日', '明', '昼'] },
+      { k: '春', m: 'Frühling', en: 'Spring', r: 'しゅん / はる', ex: '春休み (haruyasumi)', list: 'Zeit & Kalender', sim: ['夏', '秋', '冬', '日'] },
+
+      // 4) Menschen & Familie
       { k: '人', m: 'Mensch / Person', en: 'Person', r: 'じん / ひと', ex: '日本人 (nihonjin)', list: 'Menschen & Familie', sim: ['入', '八', '大', '天'] },
       { k: '男', m: 'Mann', en: 'Man', r: 'だん / おとこ', ex: '男の子 (otokonoko)', list: 'Menschen & Familie', sim: ['女', '田', '子', '力'] },
       { k: '女', m: 'Frau', en: 'Woman', r: 'じょ / おんな', ex: '女の子 (onnanoko)', list: 'Menschen & Familie', sim: ['男', '母', '安', '子'] },
@@ -1327,98 +1359,280 @@
       { k: '母', m: 'Mutter', en: 'Mother', r: 'ぼ / はは', ex: 'お母さん (okaasan)', list: 'Menschen & Familie', sim: ['父', '女', '田', '目'] },
       { k: '友', m: 'Freund', en: 'Friend', r: 'ゆう / とも', ex: '友達 (tomodachi)', list: 'Menschen & Familie', sim: ['左', '右', '父', '古'] },
       { k: '名', m: 'Name', en: 'Name', r: 'めい / な', ex: '名前 (namae)', list: 'Menschen & Familie', sim: ['外', '多', '口', '右'] },
-      { k: '目', m: 'Auge', en: 'Eye', r: 'もく / め', ex: '目的 (mokuteki)', list: 'Menschen & Familie', sim: ['日', '白', '百', '見'] },
-      { k: '耳', m: 'Ohr', en: 'Ear', r: 'じ / みみ', ex: '耳 (mimi)', list: 'Menschen & Familie', sim: ['目', '聞', '口', '見'] },
-      { k: '口', m: 'Mund / Eingang', en: 'Mouth / Entrance', r: 'こう / くち', ex: '入口 (iriguchi)', list: 'Menschen & Familie', sim: ['日', '中', '目', '四'] },
-      { k: '手', m: 'Hand', en: 'Hand', r: 'しゅ / て', ex: '手紙 (tegami)', list: 'Menschen & Familie', sim: ['足', '右', '左', '千'] },
-      { k: '足', m: 'Fuß / Bein', en: 'Foot / Leg', r: 'そく / あし', ex: '遠足 (ensoku)', list: 'Menschen & Familie', sim: ['手', '口', '出', '立'] },
       { k: '先', m: 'Vorher / Lehrer', en: 'Before / Teacher', r: 'せん / さき', ex: '先生 (sensei)', list: 'Menschen & Familie', sim: ['生', '前', '年', '見'] },
+      { k: '社', m: 'Firma / Schrein', en: 'Company / Shrine', r: 'しゃ / やしろ', ex: '会社 (kaisha)', list: 'Menschen & Familie', sim: ['土', '校', '店', '駅'] },
 
-      // 4) Essen & Trinken
+      // 5) Körper & Gesundheit
+      { k: '目', m: 'Auge', en: 'Eye', r: 'もく / め', ex: '目的 (mokuteki)', list: 'Körper & Gesundheit', sim: ['日', '白', '百', '見'] },
+      { k: '耳', m: 'Ohr', en: 'Ear', r: 'じ / みみ', ex: '耳 (mimi)', list: 'Körper & Gesundheit', sim: ['目', '聞', '口', '見'] },
+      { k: '口', m: 'Mund / Eingang', en: 'Mouth / Entrance', r: 'こう / くち', ex: '入口 (iriguchi)', list: 'Körper & Gesundheit', sim: ['日', '中', '目', '四'] },
+      { k: '手', m: 'Hand', en: 'Hand', r: 'しゅ / て', ex: '手紙 (tegami)', list: 'Körper & Gesundheit', sim: ['足', '右', '左', '千'] },
+      { k: '足', m: 'Fuß / Bein', en: 'Foot / Leg', r: 'そく / あし', ex: '遠足 (ensoku)', list: 'Körper & Gesundheit', sim: ['手', '口', '出', '立'] },
+      { k: '体', m: 'Körper', en: 'Body', r: 'たい / からだ', ex: '体 (karada)', list: 'Körper & Gesundheit', sim: ['休', '本', '木', '何'] },
+      { k: '頭', m: 'Kopf', en: 'Head', r: 'とう / あたま', ex: '頭 (atama)', list: 'Körper & Gesundheit', sim: ['顔', '題', '買', '見'] },
+      { k: '病', m: 'Krankheit', en: 'Illness', r: 'びょう / や(む)', ex: '病院 (byouin)', list: 'Körper & Gesundheit', sim: ['痛', '店', '広', '度'] },
+
+      // 6) Essen & Trinken
       { k: '食', m: 'Essen', en: 'Eat / Food', r: 'しょく / た(べる)', ex: '食べ物 (tabemono)', list: 'Essen & Trinken', sim: ['飲', '会', '金', '今'] },
       { k: '飲', m: 'Trinken', en: 'Drink', r: 'いん / の(む)', ex: '飲み物 (nomimono)', list: 'Essen & Trinken', sim: ['食', '水', '口', '金'] },
       { k: '水', m: 'Wasser / Mittwoch', en: 'Water / Wed', r: 'すい / みず', ex: '水曜日 (suiyoubi)', list: 'Essen & Trinken', sim: ['火', '木', '小', '少'] },
-      { k: '火', m: 'Feuer / Dienstag', en: 'Fire / Tue', r: 'か / ひ', ex: '火曜日 (kayoubi)', list: 'Essen & Trinken', sim: ['水', '大', '人', '天'] },
-      { k: '木', m: 'Baum / Donnerstag', en: 'Tree / Thu', r: 'もく / き', ex: '木曜日 (mokuyoubi)', list: 'Essen & Trinken', sim: ['本', '休', '来', '東'] },
-      { k: '金', m: 'Gold / Geld / Freitag', en: 'Gold / Money', r: 'きん / かね', ex: 'お金 (okane)', list: 'Essen & Trinken', sim: ['今', '会', '食', '全'] },
-      { k: '土', m: 'Erde / Samstag', en: 'Earth / Sat', r: 'ど / つち', ex: '土曜日 (doyoubi)', list: 'Essen & Trinken', sim: ['上', '十', '出', '下'] },
-      { k: '田', m: 'Reisfeld', en: 'Rice field', r: 'でん / た', ex: '山田 (yamada)', list: 'Essen & Trinken', sim: ['四', '男', '日', '目'] },
-      { k: '花', m: 'Blume', en: 'Flower', r: 'か / はな', ex: '花火 (hanabi)', list: 'Essen & Trinken', sim: ['木', '山', '雨', '空'] },
-      { k: '店', m: 'Laden / Geschäft', en: 'Shop / Store', r: 'てん / みせ', ex: '喫茶店 (kissaten)', list: 'Essen & Trinken', sim: ['駅', '社', '校', '高'] },
+      { k: '肉', m: 'Fleisch', en: 'Meat', r: 'にく', ex: '牛肉 (gyuuniku)', list: 'Essen & Trinken', sim: ['内', '円', '人', '月'] },
+      { k: '魚', m: 'Fisch', en: 'Fish', r: 'ぎょ / さかな', ex: '魚 (sakana)', list: 'Essen & Trinken', sim: ['田', '角', '鳥', '黒'] },
+      { k: '茶', m: 'Tee', en: 'Tea', r: 'ちゃ / さ', ex: 'お茶 (ocha)', list: 'Essen & Trinken', sim: ['花', '木', '本', '休'] },
+      { k: '米', m: 'Reis / USA', en: 'Rice', r: 'べい / こめ', ex: 'お米 (okome)', list: 'Essen & Trinken', sim: ['来', '木', '本', '半'] },
+      { k: '店', m: 'Laden / Geschäft', en: 'Shop / Store', r: 'てん / みせ', ex: '喫茶店 (kissaten)', list: 'Essen & Trinken', sim: ['駅', '社', '校', '病'] },
 
-      // 5) Zeit & Orte
-      { k: '日', m: 'Tag / Sonne', en: 'Day / Sun', r: 'にち / ひ', ex: '毎日 (mainichi)', list: 'Zeit & Orte', sim: ['目', '白', '百', '月'] },
-      { k: '月', m: 'Monat / Mond', en: 'Month / Moon', r: 'げつ / つき', ex: '月曜日 (getsuyoubi)', list: 'Zeit & Orte', sim: ['日', '目', '円', '白'] },
-      { k: '年', m: 'Jahr', en: 'Year', r: 'ねん / とし', ex: '今年 (kotoshi)', list: 'Zeit & Orte', sim: ['午', '千', '半', '生'] },
-      { k: '時', m: 'Zeit / Stunde', en: 'Time / Hour', r: 'じ / とき', ex: '一時 (ichiji)', list: 'Zeit & Orte', sim: ['日', '間', '前', '聞'] },
-      { k: '半', m: 'Halb', en: 'Half', r: 'はん', ex: '一時半 (ichijihan)', list: 'Zeit & Orte', sim: ['年', '午', '分', '千'] },
-      { k: '今', m: 'Jetzt', en: 'Now', r: 'こん / いま', ex: '今日 (kyou)', list: 'Zeit & Orte', sim: ['金', '会', '食', '人'] },
-      { k: '週', m: 'Woche', en: 'Week', r: 'しゅう', ex: '来週 (raishuu)', list: 'Zeit & Orte', sim: ['道', '間', '時', '聞'] },
-      { k: '前', m: 'Vor / Vorne', en: 'Before / Front', r: 'ぜん / まえ', ex: '午前 (gozen)', list: 'Zeit & Orte', sim: ['後', '間', '先', '時'] },
-      { k: '後', m: 'Nach / Hinten', en: 'After / Behind', r: 'ご / うし(ろ)', ex: '午後 (gogo)', list: 'Zeit & Orte', sim: ['前', '行', '道', '週'] },
-      { k: '午', m: 'Mittag', en: 'Noon', r: 'ご', ex: '午前 (gozen)', list: 'Zeit & Orte', sim: ['年', '千', '半', '十'] },
-      { k: '間', m: 'Zwischenraum / Zeit', en: 'Interval / Space', r: 'かん / あいだ', ex: '時間 (jikan)', list: 'Zeit & Orte', sim: ['聞', '時', '週', '日'] },
-      { k: '上', m: 'Oben / Hinauf', en: 'Up / Above', r: 'じょう / うえ', ex: '上手 (jouzu)', list: 'Zeit & Orte', sim: ['下', '土', '十', '二'] },
-      { k: '下', m: 'Unten / Hinab', en: 'Down / Below', r: 'か / した', ex: '下手 (heta)', list: 'Zeit & Orte', sim: ['上', '土', '十', '中'] },
-      { k: '中', m: 'Mitte / Innen', en: 'Middle / Inside', r: 'ちゅう / なか', ex: '中国 (chuugoku)', list: 'Zeit & Orte', sim: ['口', '外', '日', '田'] },
-      { k: '外', m: 'Außen', en: 'Outside', r: 'がい / そと', ex: '外国 (gaikoku)', list: 'Zeit & Orte', sim: ['名', '多', '中', '北'] },
-      { k: '右', m: 'Rechts', en: 'Right', r: 'う / みぎ', ex: '右手 (migite)', list: 'Zeit & Orte', sim: ['左', '古', '友', '名'] },
-      { k: '左', m: 'Links', en: 'Left', r: 'さ / ひだり', ex: '左手 (hidarite)', list: 'Zeit & Orte', sim: ['右', '友', '古', '土'] },
-      { k: '東', m: 'Osten', en: 'East', r: 'とう / ひがし', ex: '東京 (toukyou)', list: 'Zeit & Orte', sim: ['車', '西', '木', '来'] },
-      { k: '西', m: 'Westen', en: 'West', r: 'せい / にし', ex: '西口 (nishiguchi)', list: 'Zeit & Orte', sim: ['四', '東', '南', '百'] },
-      { k: '南', m: 'Süden', en: 'South', r: 'なん / みなみ', ex: '南口 (minamiguchi)', list: 'Zeit & Orte', sim: ['北', '西', '東', '高'] },
-      { k: '北', m: 'Norden', en: 'North', r: 'ほく / きた', ex: '北海道 (hokkaidou)', list: 'Zeit & Orte', sim: ['南', '外', '出', '西'] },
-      { k: '駅', m: 'Bahnhof', en: 'Station', r: 'えき', ex: '駅前 (ekimae)', list: 'Zeit & Orte', sim: ['店', '校', '社', '道'] },
-      { k: '国', m: 'Land', en: 'Country', r: 'こく / くに', ex: '外国 (gaikoku)', list: 'Zeit & Orte', sim: ['円', '四', '口', '田'] },
-      { k: '校', m: 'Schule', en: 'School', r: 'こう', ex: '学校 (gakkou)', list: 'Zeit & Orte', sim: ['木', '学', '社', '高'] },
-      { k: '道', m: 'Straße / Weg', en: 'Road / Way', r: 'どう / みち', ex: '北海道 (hokkaidou)', list: 'Zeit & Orte', sim: ['週', '駅', '行', '後'] },
-      { k: '社', m: 'Firma / Schrein', en: 'Company / Shrine', r: 'しゃ / やしろ', ex: '会社 (kaisha)', list: 'Zeit & Orte', sim: ['土', '校', '店', '駅'] },
-      { k: '山', m: 'Berg', en: 'Mountain', r: 'さん / やま', ex: '富士山 (fujisan)', list: 'Zeit & Orte', sim: ['川', '出', '土', '上'] },
-      { k: '川', m: 'Fluss', en: 'River', r: 'せん / かわ', ex: '山川 (yamakawa)', list: 'Zeit & Orte', sim: ['山', '三', '水', '出'] },
-      { k: '天', m: 'Himmel', en: 'Heaven / Sky', r: 'てん / あめ', ex: '天気 (tenki)', list: 'Zeit & Orte', sim: ['大', '空', '雨', '人'] },
-      { k: '雨', m: 'Regen', en: 'Rain', r: 'う / あめ', ex: '大雨 (ooame)', list: 'Zeit & Orte', sim: ['電', '空', '天', '気'] },
-      { k: '空', m: 'Himmel / Leer', en: 'Sky / Empty', r: 'くう / そら', ex: '空港 (kuukou)', list: 'Zeit & Orte', sim: ['天', '雨', '気', '安'] },
+      // 7) Unterwegs & Orte
+      { k: '上', m: 'Oben / Hinauf', en: 'Up / Above', r: 'じょう / うえ', ex: '上手 (jouzu)', list: 'Unterwegs & Orte', sim: ['下', '土', '十', '二'] },
+      { k: '下', m: 'Unten / Hinab', en: 'Down / Below', r: 'か / した', ex: '下手 (heta)', list: 'Unterwegs & Orte', sim: ['上', '土', '十', '中'] },
+      { k: '中', m: 'Mitte / Innen', en: 'Middle / Inside', r: 'ちゅう / なか', ex: '中国 (chuugoku)', list: 'Unterwegs & Orte', sim: ['口', '外', '日', '田'] },
+      { k: '外', m: 'Außen', en: 'Outside', r: 'がい / そと', ex: '外国 (gaikoku)', list: 'Unterwegs & Orte', sim: ['名', '多', '中', '北'] },
+      { k: '右', m: 'Rechts', en: 'Right', r: 'う / みぎ', ex: '右手 (migite)', list: 'Unterwegs & Orte', sim: ['左', '古', '友', '名'] },
+      { k: '左', m: 'Links', en: 'Left', r: 'さ / ひだり', ex: '左手 (hidarite)', list: 'Unterwegs & Orte', sim: ['右', '友', '古', '土'] },
+      { k: '東', m: 'Osten', en: 'East', r: 'とう / ひがし', ex: '東京 (toukyou)', list: 'Unterwegs & Orte', sim: ['車', '西', '木', '来'] },
+      { k: '西', m: 'Westen', en: 'West', r: 'せい / にし', ex: '西口 (nishiguchi)', list: 'Unterwegs & Orte', sim: ['四', '東', '南', '百'] },
+      { k: '南', m: 'Süden', en: 'South', r: 'なん / みなみ', ex: '南口 (minamiguchi)', list: 'Unterwegs & Orte', sim: ['北', '西', '東', '高'] },
+      { k: '北', m: 'Norden', en: 'North', r: 'ほく / きた', ex: '北海道 (hokkaidou)', list: 'Unterwegs & Orte', sim: ['南', '外', '出', '西'] },
+      { k: '駅', m: 'Bahnhof', en: 'Station', r: 'えき', ex: '駅前 (ekimae)', list: 'Unterwegs & Orte', sim: ['店', '校', '社', '道'] },
+      { k: '国', m: 'Land', en: 'Country', r: 'こく / くに', ex: '外国 (gaikoku)', list: 'Unterwegs & Orte', sim: ['円', '四', '口', '田'] },
+      { k: '校', m: 'Schule', en: 'School', r: 'こう', ex: '学校 (gakkou)', list: 'Unterwegs & Orte', sim: ['木', '学', '社', '高'] },
+      { k: '道', m: 'Straße / Weg', en: 'Road / Way', r: 'どう / みち', ex: '北海道 (hokkaidou)', list: 'Unterwegs & Orte', sim: ['週', '駅', '行', '後'] },
+      { k: '電', m: 'Elektrizität', en: 'Electricity', r: 'でん', ex: '電車 (densha)', list: 'Unterwegs & Orte', sim: ['雨', '車', '話', '空'] },
+      { k: '車', m: 'Auto / Fahrzeug', en: 'Car / Vehicle', r: 'しゃ / くるま', ex: '電車 (densha)', list: 'Unterwegs & Orte', sim: ['東', '電', '田', '書'] },
 
-      // 6) Adjektive & Dinge
-      { k: '大', m: 'Groß', en: 'Big', r: 'だい / おお(きい)', ex: '大学 (daigaku)', list: 'Adjektive & Dinge', sim: ['天', '人', '火', '小'] },
-      { k: '小', m: 'Klein', en: 'Small', r: 'しょう / ちい(さい)', ex: '小学校 (shougakkou)', list: 'Adjektive & Dinge', sim: ['少', '水', '大', '子'] },
-      { k: '新', m: 'Neu', en: 'New', r: 'しん / あたら(しい)', ex: '新聞 (shinbun)', list: 'Adjektive & Dinge', sim: ['古', '立', '木', '聞'] },
-      { k: '古', m: 'Alt', en: 'Old', r: 'こ / ふる(い)', ex: '古い (furui)', list: 'Adjektive & Dinge', sim: ['右', '左', '新', '口'] },
-      { k: '高', m: 'Hoch / Teuer', en: 'High / Expensive', r: 'こう / たか(い)', ex: '高校 (koukou)', list: 'Adjektive & Dinge', sim: ['安', '長', '校', '店'] },
-      { k: '安', m: 'Billig / Sicher', en: 'Cheap / Safe', r: 'あん / やす(い)', ex: '安心 (anshin)', list: 'Adjektive & Dinge', sim: ['女', '空', '学', '高'] },
-      { k: '長', m: 'Lang / Chef', en: 'Long / Chief', r: 'ちょう / なが(い)', ex: '社長 (shachou)', list: 'Adjektive & Dinge', sim: ['高', '大', '多', '書'] },
-      { k: '多', m: 'Viel', en: 'Many', r: 'た / おお(い)', ex: '多い (ooi)', list: 'Adjektive & Dinge', sim: ['少', '名', '外', '大'] },
-      { k: '少', m: 'Wenig', en: 'Few / Little', r: 'しょう / すく(ない)', ex: '少し (sukoshi)', list: 'Adjektive & Dinge', sim: ['小', '多', '水', '子'] },
-      { k: '白', m: 'Weiß', en: 'White', r: 'はく / しろ(い)', ex: '白い (shiroi)', list: 'Adjektive & Dinge', sim: ['百', '日', '目', '月'] },
-      { k: '電', m: 'Elektrizität', en: 'Electricity', r: 'でん', ex: '電車 (densha)', list: 'Adjektive & Dinge', sim: ['雨', '車', '話', '空'] },
-      { k: '車', m: 'Auto / Fahrzeug', en: 'Car / Vehicle', r: 'しゃ / くるま', ex: '電車 (densha)', list: 'Adjektive & Dinge', sim: ['東', '電', '田', '書'] },
-      { k: '本', m: 'Buch / Ursprung', en: 'Book / Origin', r: 'ほん / もと', ex: '日本 (nihon)', list: 'Adjektive & Dinge', sim: ['木', '休', '来', '東'] }
+      // 8) Farben, Natur & Tiere
+      { k: '白', m: 'Weiß', en: 'White', r: 'はく / しろ(い)', ex: '白い (shiroi)', list: 'Farben, Natur & Tiere', sim: ['百', '日', '目', '月'] },
+      { k: '黒', m: 'Schwarz', en: 'Black', r: 'こく / くろ(い)', ex: '黒い (kuroi)', list: 'Farben, Natur & Tiere', sim: ['里', '魚', '田', '男'] },
+      { k: '赤', m: 'Rot', en: 'Red', r: 'せき / あか(い)', ex: '赤い (akai)', list: 'Farben, Natur & Tiere', sim: ['青', '土', '走', '未'] },
+      { k: '青', m: 'Blau / Grün', en: 'Blue', r: 'せい / あお(い)', ex: '青い (aoi)', list: 'Farben, Natur & Tiere', sim: ['赤', '月', '春', '晴'] },
+      { k: '山', m: 'Berg', en: 'Mountain', r: 'さん / やま', ex: '富士山 (fujisan)', list: 'Farben, Natur & Tiere', sim: ['川', '出', '土', '上'] },
+      { k: '川', m: 'Fluss', en: 'River', r: 'せん / かわ', ex: '山川 (yamakawa)', list: 'Farben, Natur & Tiere', sim: ['山', '三', '水', '出'] },
+      { k: '天', m: 'Himmel', en: 'Heaven / Sky', r: 'てん / あめ', ex: '天気 (tenki)', list: 'Farben, Natur & Tiere', sim: ['大', '空', '雨', '人'] },
+      { k: '雨', m: 'Regen', en: 'Rain', r: 'う / あめ', ex: '大雨 (ooame)', list: 'Farben, Natur & Tiere', sim: ['電', '空', '天', '気'] },
+      { k: '空', m: 'Himmel / Leer', en: 'Sky / Empty', r: 'くう / そら', ex: '空港 (kuukou)', list: 'Farben, Natur & Tiere', sim: ['天', '雨', '気', '安'] },
+      { k: '木', m: 'Baum / Holz', en: 'Tree / Wood', r: 'もく / き', ex: '木曜日 (mokuyoubi)', list: 'Farben, Natur & Tiere', sim: ['本', '休', '来', '東'] },
+      { k: '火', m: 'Feuer / Dienstag', en: 'Fire / Tue', r: 'か / ひ', ex: '火曜日 (kayoubi)', list: 'Farben, Natur & Tiere', sim: ['水', '大', '人', '天'] },
+      { k: '土', m: 'Erde / Samstag', en: 'Earth / Sat', r: 'ど / つち', ex: '土曜日 (doyoubi)', list: 'Farben, Natur & Tiere', sim: ['上', '十', '出', '下'] },
+      { k: '花', m: 'Blume', en: 'Flower', r: 'か / はな', ex: '花火 (hanabi)', list: 'Farben, Natur & Tiere', sim: ['茶', '木', '山', '雨'] },
+      { k: '田', m: 'Reisfeld', en: 'Rice field', r: 'でん / た', ex: '山田 (yamada)', list: 'Farben, Natur & Tiere', sim: ['四', '男', '日', '目'] },
+      { k: '犬', m: 'Hund', en: 'Dog', r: 'けん / いぬ', ex: '犬 (inu)', list: 'Farben, Natur & Tiere', sim: ['大', '太', '天', '人'] },
+
+      // 9) Alltags-Verben
+      { k: '見', m: 'Sehen', en: 'See', r: 'けん / み(る)', ex: '見る (miru)', list: 'Alltags-Verben', sim: ['目', '買', '先', '月'] },
+      { k: '聞', m: 'Hören / Fragen', en: 'Listen / Ask', r: 'ぶん / き(く)', ex: '新聞 (shinbun)', list: 'Alltags-Verben', sim: ['間', '耳', '言', '時'] },
+      { k: '行', m: 'Gehen', en: 'Go', r: 'こう / い(く)', ex: '銀行 (ginkou)', list: 'Alltags-Verben', sim: ['後', '来', '出', '何'] },
+      { k: '来', m: 'Kommen', en: 'Come', r: 'らい / く(る)', ex: '来年 (rainen)', list: 'Alltags-Verben', sim: ['木', '本', '米', '休'] },
+      { k: '買', m: 'Kaufen', en: 'Buy', r: 'ばい / か(う)', ex: '買い物 (kaimono)', list: 'Alltags-Verben', sim: ['見', '目', '読', '四'] },
+      { k: '読', m: 'Lesen', en: 'Read', r: 'どく / よ(む)', ex: '読書 (dokusho)', list: 'Alltags-Verben', sim: ['語', '話', '書', '言'] },
+      { k: '書', m: 'Schreiben', en: 'Write', r: 'しょ / か(く)', ex: '辞書 (jisho)', list: 'Alltags-Verben', sim: ['読', '言', '日', '車'] },
+      { k: '話', m: 'Sprechen', en: 'Speak', r: 'わ / はな(す)', ex: '電話 (denwa)', list: 'Alltags-Verben', sim: ['語', '言', '読', '店'] },
+      { k: '休', m: 'Ausruhen', en: 'Rest', r: 'きゅう / やす(む)', ex: '休み (yasumi)', list: 'Alltags-Verben', sim: ['体', '木', '本', '来'] },
+      { k: '入', m: 'Hineingehen', en: 'Enter', r: 'にゅう / はい(る)', ex: '入口 (iriguchi)', list: 'Alltags-Verben', sim: ['人', '八', '出', '大'] },
+      { k: '出', m: 'Hinausgehen', en: 'Exit', r: 'しゅつ / で(る)', ex: '出口 (deguchi)', list: 'Alltags-Verben', sim: ['山', '入', '土', '川'] },
+      { k: '学', m: 'Lernen / Studium', en: 'Study', r: 'がく / まな(ぶ)', ex: '学生 (gakusei)', list: 'Alltags-Verben', sim: ['子', '校', '生', '安'] },
+      { k: '生', m: 'Leben / Geburt', en: 'Life / Birth', r: 'せい / い(きる)', ex: '先生 (sensei)', list: 'Alltags-Verben', sim: ['先', '年', '半', '土'] },
+      { k: '会', m: 'Treffen', en: 'Meet', r: 'かい / あ(う)', ex: '会社 (kaisha)', list: 'Alltags-Verben', sim: ['今', '金', '食', '人'] },
+      { k: '立', m: 'Stehen', en: 'Stand', r: 'りつ / た(つ)', ex: '立つ (tatsu)', list: 'Alltags-Verben', sim: ['新', '六', '言', '土'] },
+      { k: '言', m: 'Sagen', en: 'Say', r: 'げん / い(う)', ex: '言葉 (kotoba)', list: 'Alltags-Verben', sim: ['話', '語', '読', '書'] },
+
+      // 10) Adjektive & Alltag
+      { k: '大', m: 'Groß', en: 'Big', r: 'だい / おお(きい)', ex: '大学 (daigaku)', list: 'Adjektive & Alltag', sim: ['天', '犬', '人', '小'] },
+      { k: '小', m: 'Klein', en: 'Small', r: 'しょう / ちい(さい)', ex: '小学校 (shougakkou)', list: 'Adjektive & Alltag', sim: ['少', '水', '大', '子'] },
+      { k: '新', m: 'Neu', en: 'New', r: 'しん / あたら(しい)', ex: '新聞 (shinbun)', list: 'Adjektive & Alltag', sim: ['古', '立', '木', '聞'] },
+      { k: '古', m: 'Alt', en: 'Old', r: 'こ / ふる(い)', ex: '古い (furui)', list: 'Adjektive & Alltag', sim: ['右', '左', '新', '口'] },
+      { k: '高', m: 'Hoch / Teuer', en: 'High / Expensive', r: 'こう / たか(い)', ex: '高校 (koukou)', list: 'Adjektive & Alltag', sim: ['安', '長', '校', '店'] },
+      { k: '安', m: 'Billig / Sicher', en: 'Cheap / Safe', r: 'あん / やす(い)', ex: '安心 (anshin)', list: 'Adjektive & Alltag', sim: ['女', '空', '学', '高'] },
+      { k: '長', m: 'Lang / Chef', en: 'Long / Chief', r: 'ちょう / なが(い)', ex: '社長 (shachou)', list: 'Adjektive & Alltag', sim: ['高', '大', '多', '書'] },
+      { k: '多', m: 'Viel', en: 'Many', r: 'た / おお(い)', ex: '多い (ooi)', list: 'Adjektive & Alltag', sim: ['少', '名', '外', '大'] },
+      { k: '少', m: 'Wenig', en: 'Few / Little', r: 'しょう / すく(ない)', ex: '少し (sukoshi)', list: 'Adjektive & Alltag', sim: ['小', '多', '水', '子'] },
+      { k: '金', m: 'Gold / Geld', en: 'Gold / Money', r: 'きん / かね', ex: 'お金 (okane)', list: 'Adjektive & Alltag', sim: ['今', '会', '食', '全'] },
+      { k: '本', m: 'Buch / Ursprung', en: 'Book / Origin', r: 'ほん / もと', ex: '日本 (nihon)', list: 'Adjektive & Alltag', sim: ['木', '体', '休', '来'] }
     ];
 
     const BUILTIN_WORDS = [
-      // 1) Begrüßung & Grundlagen
-      { kana: "ありがとう", kanji: "有難う", romaji: "arigatou", en: "thank you", de: "danke", bridge: "Ein Alligator (arigatou) bringt dir Blumen – Danke!", scene: "🐊💐", list: "Begrüßung & Grundlagen" },
-      { kana: "おはよう", kanji: "お早う", romaji: "ohayou", en: "good morning", de: "guten Morgen", bridge: "Oh, Hai, jo! (ohayou) – Guten Morgen im Haifischbecken!", scene: "🦈🌅", list: "Begrüßung & Grundlagen" },
-      { kana: "こんにちは", kanji: "今日は", romaji: "konnichiwa", en: "hello", de: "guten Tag", bridge: "Conny, nicht wahr? (konnichiwa) – Guten Tag, Conny!", scene: "🙋‍♀️☀️", list: "Begrüßung & Grundlagen" },
-      { kana: "こんばんは", kanji: "今晩は", romaji: "konbanwa", en: "good evening", de: "guten Abend", bridge: "Conny im Bann des Vollmonds (konbanwa) – Guten Abend!", scene: "🌕🧙‍♀️", list: "Begrüßung & Grundlagen" },
-      { kana: "さようなら", kanji: "左様なら", romaji: "sayounara", en: "goodbye", de: "auf Wiedersehen", bridge: "Sag, jo, Narr! (sayounara) – Auf Wiedersehen, du Narr!", scene: "🃏👋", list: "Begrüßung & Grundlagen" },
-      { kana: "すみません", kanji: "済みません", romaji: "sumimasen", en: "excuse me / sorry", de: "Entschuldigung", bridge: "Sumo-Ringer im Massen-Gedränge (sumimasen) – Entschuldigung!", scene: "🤼💦", list: "Begrüßung & Grundlagen" },
-      { kana: "おやすみ", kanji: "お休み", romaji: "oyasumi", en: "good night", de: "gute Nacht", bridge: "Oh ja, Sumo-Schlaf (oyasumi) – Gute Nacht!", scene: "🛌💤", list: "Begrüßung & Grundlagen" },
-      { kana: "いただきます", kanji: "頂きます", romaji: "itadakimasu", en: "thanks for the meal", de: "guten Appetit", bridge: "Italienische Pasta da – ich mach’s weg (itadakimasu)!", scene: "🍝🙏", list: "Begrüßung & Grundlagen" },
-      { kana: "ごちそうさま", kanji: "ご馳走様", romaji: "gochisousama", en: "thanks after eating", de: "danke fürs Essen", bridge: "Gott, schau so satt bin ich (gochisousama)!", scene: "🫃🍽️", list: "Begrüßung & Grundlagen" },
-      { kana: "はじめまして", kanji: "初めまして", romaji: "hajimemashite", en: "nice to meet you", de: "freut mich", bridge: "Hai-Jimi macht Männchen (hajimemashite) – Freut mich!", scene: "🦈🤝", list: "Begrüßung & Grundlagen" },
-      { kana: "おねがいします", kanji: "お願いします", romaji: "onegaishimasu", en: "please", de: "bitte sehr", bridge: "Oh ne, Geier schmiert sich ein (onegaishimasu) – Bitte!", scene: "🦅🙏", list: "Begrüßung & Grundlagen" },
-      { kana: "だいじょうぶ", kanji: "大丈夫", romaji: "daijoubu", en: "all right / okay", de: "alles okay", bridge: "Dein Job, Bub (daijoubu) – Alles ist okay!", scene: "👷‍♂️👌", list: "Begrüßung & Grundlagen" },
-      { kana: "はい", kanji: "はい", romaji: "hai", en: "yes", de: "ja", bridge: "Ein Hai nickt begeistert – Ja (hai)!", scene: "🦈⭕", list: "Begrüßung & Grundlagen" },
-      { kana: "いいえ", kanji: "いいえ", romaji: "iie", en: "no", de: "nein", bridge: "Iiiih, eh nicht! (iie) – Nein danke!", scene: "🤢❌", list: "Begrüßung & Grundlagen" },
-      { kana: "おめでとう", kanji: "おめでとう", romaji: "omedetou", en: "congratulations", de: "Glückwunsch", bridge: "Oma dreht durch (omedetou) – Herzlichen Glückwunsch!", scene: "👵🎉", list: "Begrüßung & Grundlagen" },
-      { kana: "わかりました", kanji: "分かりました", romaji: "wakarimashita", en: "understood", de: "verstanden", bridge: "Wackel-Riesen-Master (wakarimashita) – Hab’s verstanden!", scene: "🗿💡", list: "Begrüßung & Grundlagen" },
-      { kana: "ちょっと", kanji: "一寸", romaji: "chotto", en: "a little / wait", de: "ein bisschen", bridge: "Schrott-Auto wartet kurz (chotto) – Ein bisschen!", scene: "🚗⏳", list: "Begrüßung & Grundlagen" },
-      { kana: "いっしょに", kanji: "一緒に", romaji: "isshoni", en: "together", de: "zusammen", bridge: "Iss schon nie allein (isshoni) – Immer zusammen!", scene: "👯🍕", list: "Begrüßung & Grundlagen" },
-      { kana: "どうぞ", kanji: "どうぞ", romaji: "douzo", en: "here you go", de: "bitte schön", bridge: "Dose rüberreichen (douzo) – Bitte schön!", scene: "🥫🤲", list: "Begrüßung & Grundlagen" },
-      { kana: "どうも", kanji: "どうも", romaji: "doumo", en: "thanks a lot", de: "vielen Dank", bridge: "Domino-Stein fällt – Vielen Dank (doumo)!", scene: "🁣✨", list: "Begrüßung & Grundlagen" },
+      // 1) Basics & Begrüßung (JapaneseApp: Basics)
+      { kana: "ありがとう", kanji: "有難う", romaji: "arigatou", en: "thank you", de: "danke", bridge: "Ein Alligator (arigatou) bringt dir Blumen – Danke!", scene: "🐊💐", list: "Basics & Begrüßung" },
+      { kana: "おはよう", kanji: "お早う", romaji: "ohayou", en: "good morning", de: "guten Morgen", bridge: "Oh, Hai, jo! (ohayou) – Guten Morgen im Haifischbecken!", scene: "🦈🌅", list: "Basics & Begrüßung" },
+      { kana: "こんにちは", kanji: "今日は", romaji: "konnichiwa", en: "hello", de: "guten Tag", bridge: "Conny, nicht wahr? (konnichiwa) – Guten Tag, Conny!", scene: "🙋‍♀️☀️", list: "Basics & Begrüßung" },
+      { kana: "こんばんは", kanji: "今晩は", romaji: "konbanwa", en: "good evening", de: "guten Abend", bridge: "Conny im Bann des Vollmonds (konbanwa) – Guten Abend!", scene: "🌕🧙‍♀️", list: "Basics & Begrüßung" },
+      { kana: "さようなら", kanji: "左様なら", romaji: "sayounara", en: "goodbye", de: "auf Wiedersehen", bridge: "Sag, jo, Narr! (sayounara) – Auf Wiedersehen, du Narr!", scene: "🃏👋", list: "Basics & Begrüßung" },
+      { kana: "すみません", kanji: "済みません", romaji: "sumimasen", en: "excuse me / sorry", de: "Entschuldigung", bridge: "Sumo-Ringer im Massen-Gedränge (sumimasen) – Entschuldigung!", scene: "🤼💦", list: "Basics & Begrüßung" },
+      { kana: "おやすみ", kanji: "お休み", romaji: "oyasumi", en: "good night", de: "gute Nacht", bridge: "Oh ja, Sumo-Schlaf (oyasumi) – Gute Nacht!", scene: "🛌💤", list: "Basics & Begrüßung" },
+      { kana: "いただきます", kanji: "頂きます", romaji: "itadakimasu", en: "thanks for the meal", de: "guten Appetit", bridge: "Italienische Pasta da – ich mach’s weg (itadakimasu)!", scene: "🍝🙏", list: "Basics & Begrüßung" },
+      { kana: "ごちそうさま", kanji: "ご馳走様", romaji: "gochisousama", en: "thanks after eating", de: "danke fürs Essen", bridge: "Gott, schau so satt bin ich (gochisousama)!", scene: "🫃🍽️", list: "Basics & Begrüßung" },
+      { kana: "はじめまして", kanji: "初めまして", romaji: "hajimemashite", en: "nice to meet you", de: "freut mich", bridge: "Hai-Jimi macht Männchen (hajimemashite) – Freut mich!", scene: "🦈🤝", list: "Basics & Begrüßung" },
+      { kana: "おねがいします", kanji: "お願いします", romaji: "onegaishimasu", en: "please", de: "bitte sehr", bridge: "Oh ne, Geier schmiert sich ein (onegaishimasu) – Bitte!", scene: "🦅🙏", list: "Basics & Begrüßung" },
+      { kana: "だいじょうぶ", kanji: "大丈夫", romaji: "daijoubu", en: "all right / okay", de: "alles okay", bridge: "Dein Job, Bub (daijoubu) – Alles ist okay!", scene: "👷‍♂️👌", list: "Basics & Begrüßung" },
+      { kana: "はい", kanji: "はい", romaji: "hai", en: "yes", de: "ja", bridge: "Ein Hai nickt begeistert – Ja (hai)!", scene: "🦈⭕", list: "Basics & Begrüßung" },
+      { kana: "いいえ", kanji: "いいえ", romaji: "iie", en: "no", de: "nein", bridge: "Iiiih, eh nicht! (iie) – Nein danke!", scene: "🤢❌", list: "Basics & Begrüßung" },
+      { kana: "おめでとう", kanji: "おめでとう", romaji: "omedetou", en: "congratulations", de: "Glückwunsch", bridge: "Oma dreht durch (omedetou) – Herzlichen Glückwunsch!", scene: "👵🎉", list: "Basics & Begrüßung" },
+      { kana: "わかりました", kanji: "分かりました", romaji: "wakarimashita", en: "understood", de: "verstanden", bridge: "Wackel-Riesen-Master (wakarimashita) – Hab’s verstanden!", scene: "🗿💡", list: "Basics & Begrüßung" },
+      { kana: "ちょっと", kanji: "一寸", romaji: "chotto", en: "a little / wait", de: "ein bisschen", bridge: "Schrott-Auto wartet kurz (chotto) – Ein bisschen!", scene: "🚗⏳", list: "Basics & Begrüßung" },
+      { kana: "いっしょに", kanji: "一緒に", romaji: "isshoni", en: "together", de: "zusammen", bridge: "Iss schon nie allein (isshoni) – Immer zusammen!", scene: "👯🍕", list: "Basics & Begrüßung" },
+      { kana: "どうぞ", kanji: "どうぞ", romaji: "douzo", en: "here you go", de: "bitte schön", bridge: "Dose rüberreichen (douzo) – Bitte schön!", scene: "🥫🤲", list: "Basics & Begrüßung" },
+      { kana: "げんき", kanji: "元気", romaji: "genki", en: "healthy / energetic", de: "fit / munter", bridge: "Genialer Energie-Kick – voll genki!", scene: "⚡😄", list: "Basics & Begrüßung" },
 
-      // 2) Alltags-Verben
+      // 2) Zahlen & Zählwörter (JapaneseApp: Numbers & Counters)
+      { kana: "いち", kanji: "一", romaji: "ichi", en: "one", de: "eins", bridge: "Ich bin die Nummer Eins (ichi)!", scene: "1️⃣☝️", list: "Zahlen & Zählwörter" },
+      { kana: "に", kanji: "二", romaji: "ni", en: "two", de: "zwei", bridge: "Zwei Knie (ni) hat jeder Mensch!", scene: "2️⃣🦵", list: "Zahlen & Zählwörter" },
+      { kana: "さん", kanji: "三", romaji: "san", en: "three", de: "drei", bridge: "Drei Sonnen (Sun = san) am Himmel!", scene: "3️⃣☀️", list: "Zahlen & Zählwörter" },
+      { kana: "よん", kanji: "四", romaji: "yon", en: "four", de: "vier", bridge: "Vier Jungs namens Jon (yon)!", scene: "4️⃣🍀", list: "Zahlen & Zählwörter" },
+      { kana: "ご", kanji: "五", romaji: "go", en: "five", de: "fünf", bridge: "High Five und Go! (go)", scene: "5️⃣✋", list: "Zahlen & Zählwörter" },
+      { kana: "ろく", kanji: "六", romaji: "roku", en: "six", de: "sechs", bridge: "Sechs Musiker rocken los (roku)!", scene: "6️⃣🎸", list: "Zahlen & Zählwörter" },
+      { kana: "なな", kanji: "七", romaji: "nana", en: "seven", de: "sieben", bridge: "Nana hat sieben Zwerge (nana)!", scene: "7️⃣🌈", list: "Zahlen & Zählwörter" },
+      { kana: "はち", kanji: "八", romaji: "hachi", en: "eight", de: "acht", bridge: "Achtmal Hatschi! (hachi)", scene: "8️⃣🤧", list: "Zahlen & Zählwörter" },
+      { kana: "きゅう", kanji: "九", romaji: "kyuu", en: "nine", de: "neun", bridge: "Neun Kühe auf der Weide (kyuu)!", scene: "9️⃣🐄", list: "Zahlen & Zählwörter" },
+      { kana: "じゅう", kanji: "十", romaji: "juu", en: "ten", de: "zehn", bridge: "Zehn Gläser Juice trinken (juu)!", scene: "🔟🧃", list: "Zahlen & Zählwörter" },
+      { kana: "ひゃく", kanji: "百", romaji: "hyaku", en: "hundred", de: "hundert", bridge: "Hundert Jacken im Schrank (hyaku)!", scene: "💯🧥", list: "Zahlen & Zählwörter" },
+      { kana: "せん", kanji: "千", romaji: "sen", en: "thousand", de: "tausend", bridge: "Tausend Cent in der Spardose (sen)!", scene: "💴🪙", list: "Zahlen & Zählwörter" },
+      { kana: "まん", kanji: "万", romaji: "man", en: "ten thousand", de: "zehntausend", bridge: "Mann, 10.000 Yen auf einmal (man)!", scene: "💰😲", list: "Zahlen & Zählwörter" },
+      { kana: "ひとつ", kanji: "一つ", romaji: "hitotsu", en: "one thing", de: "ein Stück", bridge: "Hit-O-Tsu: genau ein Hit (hitotsu)!", scene: "📦1️⃣", list: "Zahlen & Zählwörter" },
+      { kana: "ふたつ", kanji: "二つ", romaji: "futatsu", en: "two things", de: "zwei Stück", bridge: "Zwei Futter-Tüten (futatsu)!", scene: "📦2️⃣", list: "Zahlen & Zählwörter" },
+      { kana: "みっつ", kanji: "三つ", romaji: "mittsu", en: "three things", de: "drei Stück", bridge: "Drei Mützen auf dem Kopf (mittsu)!", scene: "🧢3️⃣", list: "Zahlen & Zählwörter" },
+      { kana: "ひとり", kanji: "一人", romaji: "hitori", en: "one person / alone", de: "eine Person / allein", bridge: "Hit-Story ganz allein geschrieben (hitori)!", scene: "🧍1️⃣", list: "Zahlen & Zählwörter" },
+      { kana: "ふたり", kanji: "二人", romaji: "futari", en: "two people", de: "zwei Personen", bridge: "Futter teilen zu zweit (futari)!", scene: "🧑‍🤝‍🧑2️⃣", list: "Zahlen & Zählwörter" },
+      { kana: "いっぽん", kanji: "一本", romaji: "ippon", en: "one long object", de: "ein (langer Gegenstand)", bridge: "Ein Punkt im Judo – Ippon! Für Flaschen & Stifte!", scene: "🍾✏️", list: "Zahlen & Zählwörter" },
+      { kana: "いちまい", kanji: "一枚", romaji: "ichimai", en: "one flat object", de: "ein (flaches Teil)", bridge: "Ein Mai-Blatt Papier – flache Dinge zählt man mit -mai!", scene: "📄👕", list: "Zahlen & Zählwörter" },
+      { kana: "いっぴき", kanji: "一匹", romaji: "ippiki", en: "one small animal", de: "ein (kleines Tier)", bridge: "Ein piksender Igel – kleine Tiere zählt man mit -hiki/-piki!", scene: "🦔🐈", list: "Zahlen & Zählwörter" },
+      { kana: "いくら", kanji: "幾ら", romaji: "ikura", en: "how much", de: "wie viel (kostet)", bridge: "I-Kura: Wie viel kostet der Lachs-Kaviar (ikura)?", scene: "🏷️❓", list: "Zahlen & Zählwörter" },
+
+      // 3) Zeit & Kalender (JapaneseApp: Time & Calendar)
+      { kana: "きょう", kanji: "今日", romaji: "kyou", en: "today", de: "heute", bridge: "K.O. bin ich schon heute (kyou)!", scene: "📅😵", list: "Zeit & Kalender" },
+      { kana: "あした", kanji: "明日", romaji: "ashita", en: "tomorrow", de: "morgen", bridge: "Asche-Tag ist erst morgen (ashita)!", scene: "📅➡️", list: "Zeit & Kalender" },
+      { kana: "きのう", kanji: "昨日", romaji: "kinou", en: "yesterday", de: "gestern", bridge: "Im Kino war ich gestern (kinou)!", scene: "🎬⬅️", list: "Zeit & Kalender" },
+      { kana: "まいにち", kanji: "毎日", romaji: "mainichi", en: "every day", de: "jeden Tag", bridge: "Mai-Nacht und jeden Tag lernen (mainichi)!", scene: "📆🔁", list: "Zeit & Kalender" },
+      { kana: "いま", kanji: "今", romaji: "ima", en: "now", de: "jetzt", bridge: "Immer genau jetzt (ima)!", scene: "⏰⚡", list: "Zeit & Kalender" },
+      { kana: "じかん", kanji: "時間", romaji: "jikan", en: "time / hour", de: "Zeit / Stunde", bridge: "Sie kann sich Zeit lassen (jikan)!", scene: "⏳🕐", list: "Zeit & Kalender" },
+      { kana: "げつようび", kanji: "月曜日", romaji: "getsuyoubi", en: "Monday", de: "Montag", bridge: "Mond (月) = Montag! Get-up-Yogi am Montag (getsuyoubi)!", scene: "🌙📅", list: "Zeit & Kalender" },
+      { kana: "かようび", kanji: "火曜日", romaji: "kayoubi", en: "Tuesday", de: "Dienstag", bridge: "Feuer (火) = Dienstag! Kamin an am Dienstag (kayoubi)!", scene: "🔥📅", list: "Zeit & Kalender" },
+      { kana: "すいようび", kanji: "水曜日", romaji: "suiyoubi", en: "Wednesday", de: "Mittwoch", bridge: "Wasser (水) = Mittwoch! Schwimmen am Mittwoch (suiyoubi)!", scene: "💧📅", list: "Zeit & Kalender" },
+      { kana: "もくようび", kanji: "木曜日", romaji: "mokuyoubi", en: "Thursday", de: "Donnerstag", bridge: "Baum (木) = Donnerstag! Mokka unterm Baum (mokuyoubi)!", scene: "🌳📅", list: "Zeit & Kalender" },
+      { kana: "きんようび", kanji: "金曜日", romaji: "kinyoubi", en: "Friday", de: "Freitag", bridge: "Gold (金) = Freitag! Goldener Feierabend (kinyoubi)!", scene: "🪙📅", list: "Zeit & Kalender" },
+      { kana: "どようび", kanji: "土曜日", romaji: "doyoubi", en: "Saturday", de: "Samstag", bridge: "Erde (土) = Samstag! Do-it-yourself im Garten (doyoubi)!", scene: "🪴📅", list: "Zeit & Kalender" },
+      { kana: "にちようび", kanji: "日曜日", romaji: "nichiyoubi", en: "Sunday", de: "Sonntag", bridge: "Sonne (日) = Sonntag! Nichts tun am Sonntag (nichiyoubi)!", scene: "☀️📅", list: "Zeit & Kalender" },
+      { kana: "あさ", kanji: "朝", romaji: "asa", en: "morning", de: "Morgen / früh", bridge: "Am Morgen weckt dich der Aasgeier (asa)!", scene: "🌅☕", list: "Zeit & Kalender" },
+      { kana: "ひる", kanji: "昼", romaji: "hiru", en: "noon / daytime", de: "Mittag / Tag", bridge: "Hier ruht man am Mittag (hiru)!", scene: "☀️🕛", list: "Zeit & Kalender" },
+      { kana: "よる", kanji: "夜", romaji: "yoru", en: "night / evening", de: "Nacht / Abend", bridge: "Jo, Ruhe bitte in der Nacht (yoru)!", scene: "🌃🌙", list: "Zeit & Kalender" },
+      { kana: "こんしゅう", kanji: "今週", romaji: "konshuu", en: "this week", de: "diese Woche", bridge: "Komm schon – diese Woche packen wir's (konshuu)!", scene: "🗓️👇", list: "Zeit & Kalender" },
+      { kana: "らいしゅう", kanji: "来週", romaji: "raishuu", en: "next week", de: "nächste Woche", bridge: "Reise-Schuh erst nächste Woche anziehen (raishuu)!", scene: "🗓️➡️", list: "Zeit & Kalender" },
+      { kana: "はる", kanji: "春", romaji: "haru", en: "spring", de: "Frühling", bridge: "Haare fliegen im Frühlingswind (haru)!", scene: "🌸🌱", list: "Zeit & Kalender" },
+      { kana: "なつ", kanji: "夏", romaji: "natsu", en: "summer", de: "Sommer", bridge: "Nass geschwitzt im Sommer (natsu)!", scene: "🌻🥵", list: "Zeit & Kalender" },
+      { kana: "あき", kanji: "秋", romaji: "aki", en: "autumn", de: "Herbst", bridge: "Ach, Kiste voller Herbstlaub (aki)!", scene: "🍁🌰", list: "Zeit & Kalender" },
+      { kana: "ふゆ", kanji: "冬", romaji: "fuyu", en: "winter", de: "Winter", bridge: "Pfui, ist das kalt im Winter (fuyu)!", scene: "🧣🥶", list: "Zeit & Kalender" },
+
+      // 4) Menschen & Familie (JapaneseApp: People & Family)
+      { kana: "こども", kanji: "子ども", romaji: "kodomo", en: "child", de: "Kind", bridge: "Ohne Kondome gibt es Kinder (kodomo)!", scene: "👶🍼", list: "Menschen & Familie" },
+      { kana: "おとな", kanji: "大人", romaji: "otona", en: "adult", de: "Erwachsener", bridge: "Otto-Normal-Erwachsener (otona)!", scene: "🧔💼", list: "Menschen & Familie" },
+      { kana: "ともだち", kanji: "友達", romaji: "tomodachi", en: "friend", de: "Freund", bridge: "Tom und Dachi sind beste Freunde (tomodachi)!", scene: "🧑‍🤝‍🧑🍻", list: "Menschen & Familie" },
+      { kana: "せんせい", kanji: "先生", romaji: "sensei", en: "teacher", de: "Lehrer", bridge: "Der Lehrer schwingt die Sense, ey! (sensei)", scene: "👩‍🏫🌾", list: "Menschen & Familie" },
+      { kana: "がくせい", kanji: "学生", romaji: "gakusei", en: "student", de: "Student / Schüler", bridge: "Gackert wie ein Huhn vor der Prüfung (gakusei)!", scene: "🐔🎓", list: "Menschen & Familie" },
+      { kana: "かぞく", kanji: "家族", romaji: "kazoku", en: "family", de: "Familie", bridge: "Katze zockt mit der ganzen Familie (kazoku)!", scene: "🐱👨‍👩‍👧‍👦", list: "Menschen & Familie" },
+      { kana: "おかあさん", kanji: "お母さん", romaji: "okaasan", en: "mother", de: "Mutter", bridge: "Oh, Käsekuchen hat Mama gebacken (okaasan)!", scene: "👩🍰", list: "Menschen & Familie" },
+      { kana: "おとうさん", kanji: "お父さん", romaji: "otousan", en: "father", de: "Vater", bridge: "Otto-San ist der Papa (otousan)!", scene: "👨👔", list: "Menschen & Familie" },
+      { kana: "おにいさん", kanji: "お兄さん", romaji: "oniisan", en: "older brother", de: "älterer Bruder", bridge: "Oh nie sah man einen cooleren großen Bruder (oniisan)!", scene: "👦😎", list: "Menschen & Familie" },
+      { kana: "おねえさん", kanji: "お姉さん", romaji: "oneesan", en: "older sister", de: "ältere Schwester", bridge: "Oh ne, Sandra die große Schwester nervt (oneesan)!", scene: "👧💅", list: "Menschen & Familie" },
+      { kana: "おとうと", kanji: "弟", romaji: "otouto", en: "younger brother", de: "jüngerer Bruder", bridge: "Oh toter Käfer – Geschenk vom kleinen Bruder (otouto)!", scene: "🪲👦", list: "Menschen & Familie" },
+      { kana: "いもうと", kanji: "妹", romaji: "imouto", en: "younger sister", de: "jüngere Schwester", bridge: "Im Auto sitzt die kleine Schwester (imouto)!", scene: "🚗👧", list: "Menschen & Familie" },
+      { kana: "ひと", kanji: "人", romaji: "hito", en: "person", de: "Mensch / Person", bridge: "Hit-Parade für einen Menschen (hito)!", scene: "🧍🎤", list: "Menschen & Familie" },
+      { kana: "おとこ", kanji: "男", romaji: "otoko", en: "man / male", de: "Mann", bridge: "Otto kocht wie ein echter Mann (otoko)!", scene: "🧔🍳", list: "Menschen & Familie" },
+      { kana: "おんな", kanji: "女", romaji: "onna", en: "woman / female", de: "Frau", bridge: "Oh na klar ist sie eine Power-Frau (onna)!", scene: "👩💪", list: "Menschen & Familie" },
+      { kana: "わたし", kanji: "私", romaji: "watashi", en: "I / me", de: "ich", bridge: "Watte-Tasche gehört nur mir – Ich (watashi)!", scene: "☝️👜", list: "Menschen & Familie" },
+      { kana: "あなた", kanji: "貴方", romaji: "anata", en: "you", de: "du / Sie", bridge: "Anna, ta-da, das bist du (anata)!", scene: "👉✨", list: "Menschen & Familie" },
+      { kana: "だれ", kanji: "誰", romaji: "dare", en: "who", de: "wer", bridge: "Da rennt einer – Wer ist das (dare)?", scene: "🕵️❓", list: "Menschen & Familie" },
+      { kana: "なまえ", kanji: "名前", romaji: "namae", en: "name", de: "Name", bridge: "Na, Mai – schöner Name (namae)!", scene: "🪪✍️", list: "Menschen & Familie" },
+      { kana: "かいしゃいん", kanji: "会社員", romaji: "kaishain", en: "office worker", de: "Büroangestellter", bridge: "Kai scheint im Büro festgewachsen (kaishain)!", scene: "🏢👔", list: "Menschen & Familie" },
+
+      // 5) Körper & Gesundheit (JapaneseApp: Body & Health)
+      { kana: "からだ", kanji: "体", romaji: "karada", en: "body", de: "Körper", bridge: "Karate stärkt den ganzen Körper (karada)!", scene: "🧍🥋", list: "Körper & Gesundheit" },
+      { kana: "あたま", kanji: "頭", romaji: "atama", en: "head", de: "Kopf", bridge: "Achtung, da fliegt eine Tomate auf den Kopf (atama)!", scene: "🗣️🍅", list: "Körper & Gesundheit" },
+      { kana: "かお", kanji: "顔", romaji: "kao", en: "face", de: "Gesicht", bridge: "Chaos im Gesicht vor Schreck (kao)!", scene: "😀😮", list: "Körper & Gesundheit" },
+      { kana: "め", kanji: "目", romaji: "me", en: "eye", de: "Auge", bridge: "Mäh! Das Schaf zwinkert mit dem Auge (me)!", scene: "👁️🐑", list: "Körper & Gesundheit" },
+      { kana: "みみ", kanji: "耳", romaji: "mimi", en: "ear", de: "Ohr", bridge: "Mimi hat zwei riesige Micky-Maus-Ohren (mimi)!", scene: "👂🐭", list: "Körper & Gesundheit" },
+      { kana: "はな", kanji: "鼻", romaji: "hana", en: "nose", de: "Nase", bridge: "Hannah riecht an einer Blume mit der Nase (hana)!", scene: "👃🌸", list: "Körper & Gesundheit" },
+      { kana: "くち", kanji: "口", romaji: "kuchi", en: "mouth", de: "Mund", bridge: "Kuchen wandert direkt in den Mund (kuchi)!", scene: "👄🍰", list: "Körper & Gesundheit" },
+      { kana: "は", kanji: "歯", romaji: "ha", en: "tooth", de: "Zahn", bridge: "Ha! Beim Lachen sieht man jeden Zahn (ha)!", scene: "🦷😁", list: "Körper & Gesundheit" },
+      { kana: "て", kanji: "手", romaji: "te", en: "hand", de: "Hand", bridge: "Eine heiße Tasse Tee in der Hand halten (te)!", scene: "✋🍵", list: "Körper & Gesundheit" },
+      { kana: "あし", kanji: "足", romaji: "ashi", en: "foot / leg", de: "Fuß / Bein", bridge: "Asche unterm Fuß – schnell weghüpfen (ashi)!", scene: "🦶🔥", list: "Körper & Gesundheit" },
+      { kana: "おなか", kanji: "お腹", romaji: "onaka", en: "stomach / belly", de: "Bauch", bridge: "Oh, nach dem Essen ist der Bauch kugelrund (onaka)!", scene: "🫃🍕", list: "Körper & Gesundheit" },
+      { kana: "いしゃ", kanji: "医者", romaji: "isha", en: "doctor", de: "Arzt", bridge: "Isch hab Rücken, Herr Doktor (isha)!", scene: "🩺👨‍⚕️", list: "Körper & Gesundheit" },
+      { kana: "びょういん", kanji: "病院", romaji: "byouin", en: "hospital", de: "Krankenhaus", bridge: "Boing! Mit dem Kopf gegen die Wand – ab ins Krankenhaus (byouin)!", scene: "🏥🤕", list: "Körper & Gesundheit" },
+      { kana: "くすり", kanji: "薬", romaji: "kusuri", en: "medicine", de: "Medizin", bridge: "Kuss und Medizin machen alles wieder gut (kusuri)!", scene: "💊🩹", list: "Körper & Gesundheit" },
+      { kana: "いたい", kanji: "痛い", romaji: "itai", en: "painful / hurts", de: "tut weh / schmerzhaft", bridge: "Iiiih, das tut weh – itai!", scene: "🤕💥", list: "Körper & Gesundheit" },
+      { kana: "かぜ", kanji: "風邪", romaji: "kaze", en: "cold (illness)", de: "Erkältung", bridge: "Die Katze niest – sie hat eine Erkältung (kaze)!", scene: "🤧🐱", list: "Körper & Gesundheit" },
+
+      // 6) Essen & Trinken (JapaneseApp: Food & Drink)
+      { kana: "みず", kanji: "水", romaji: "mizu", en: "water", de: "Wasser", bridge: "Mieses Leitungswasser – gib mir frisches Mizu!", scene: "💧🚰", list: "Essen & Trinken" },
+      { kana: "おちゃ", kanji: "お茶", romaji: "ocha", en: "green tea", de: "grüner Tee", bridge: "Oh, tja, erst mal einen grünen Tee schlürfen (ocha)!", scene: "🍵🍃", list: "Essen & Trinken" },
+      { kana: "ごはん", kanji: "ご飯", romaji: "gohan", en: "rice / meal", de: "Reis / Mahlzeit", bridge: "Go, Hans! Iss deinen Reis auf (gohan)!", scene: "🍚🥢", list: "Essen & Trinken" },
+      { kana: "パン", kanji: "パン", romaji: "pan", en: "bread", de: "Brot", bridge: "Brot in der Pfanne (Pan) rösten!", scene: "🍞🍳", list: "Essen & Trinken" },
+      { kana: "たまご", kanji: "卵", romaji: "tamago", en: "egg", de: "Ei", bridge: "Tamagotchi schlüpft aus dem Ei (tamago)!", scene: "🥚🐣", list: "Essen & Trinken" },
+      { kana: "さかな", kanji: "魚", romaji: "sakana", en: "fish", de: "Fisch", bridge: "Sack voller nasser Fische (sakana)!", scene: "🐟💦", list: "Essen & Trinken" },
+      { kana: "にく", kanji: "肉", romaji: "niku", en: "meat", de: "Fleisch", bridge: "Nie Kuh essen? Doch, saftiges Fleisch (niku)!", scene: "🥩🐄", list: "Essen & Trinken" },
+      { kana: "やさい", kanji: "野菜", romaji: "yasai", en: "vegetable", de: "Gemüse", bridge: "Ja, sei gesund und iss Gemüse (yasai)!", scene: "🥦🥕", list: "Essen & Trinken" },
+      { kana: "くだもの", kanji: "果物", romaji: "kudamono", en: "fruit", de: "Obst", bridge: "Kuh da mampft Obst-Monokel (kudamono)!", scene: "🐄🍎", list: "Essen & Trinken" },
+      { kana: "りんご", kanji: "林檎", romaji: "ringo", en: "apple", de: "Apfel", bridge: "Ringo Starr beißt in einen Apfel (ringo)!", scene: "🍎🎸", list: "Essen & Trinken" },
+      { kana: "ぎゅうにゅう", kanji: "牛乳", romaji: "gyuunyuu", en: "milk", de: "Milch", bridge: "Kuh macht Muh-Juhu für frische Milch (gyuunyuu)!", scene: "🥛🐮", list: "Essen & Trinken" },
+      { kana: "おさけ", kanji: "お酒", romaji: "osake", en: "alcohol / sake", de: "Alkohol / Sake", bridge: "Oh, Sake im Sack – Prost (osake)!", scene: "🍶🥴", list: "Essen & Trinken" },
+      { kana: "あさごはん", kanji: "朝ご飯", romaji: "asagohan", en: "breakfast", de: "Frühstück", bridge: "Aasgeier isst Morgens-Reis zum Frühstück (asagohan)!", scene: "🌅🍚", list: "Essen & Trinken" },
+      { kana: "ひるごはん", kanji: "昼ご飯", romaji: "hirugohan", en: "lunch", de: "Mittagessen", bridge: "Hier ruht der Reis zum Mittagessen (hirugohan)!", scene: "☀️🍱", list: "Essen & Trinken" },
+      { kana: "ばんごはん", kanji: "晩ご飯", romaji: "bangohan", en: "dinner", de: "Abendessen", bridge: "Bäm! Abend-Reis zum Dinner (bangohan)!", scene: "🌙🍲", list: "Essen & Trinken" },
+      { kana: "おべんとう", kanji: "お弁当", romaji: "obentou", en: "lunch box", de: "Lunchbox", bridge: "Oben drauf liegt die Bento-Box (obentou)!", scene: "🍱🥢", list: "Essen & Trinken" },
+      { kana: "たべもの", kanji: "食べ物", romaji: "tabemono", en: "food", de: "Essen", bridge: "Tabe-Monster verschlingt alles Essen (tabemono)!", scene: "👾🍔", list: "Essen & Trinken" },
+      { kana: "のみもの", kanji: "飲み物", romaji: "nomimono", en: "drink", de: "Getränk", bridge: "Nom-nom-Monokel für Getränke (nomimono)!", scene: "🧃🧐", list: "Essen & Trinken" },
+      { kana: "しお", kanji: "塩", romaji: "shio", en: "salt", de: "Salz", bridge: "Ski-Opa streut Salz auf die Piste (shio)!", scene: "🧂⛷️", list: "Essen & Trinken" },
+      { kana: "さとう", kanji: "砂糖", romaji: "satou", en: "sugar", de: "Zucker", bridge: "Satt und rund durch zu viel Zucker (satou)!", scene: "🍬🍩", list: "Essen & Trinken" },
+      { kana: "ぎゅうにく", kanji: "牛肉", romaji: "gyuuniku", en: "beef", de: "Rindfleisch", bridge: "Kuh-Muh + Fleisch = Rindfleisch (gyuuniku)!", scene: "🐄🥩", list: "Essen & Trinken" },
+      { kana: "とりにく", kanji: "鶏肉", romaji: "toriniku", en: "chicken", de: "Hähnchenfleisch", bridge: "Tori der Vogel wird zu Hähnchen (toriniku)!", scene: "🐔🍗", list: "Essen & Trinken" },
+      { kana: "コーヒー", kanji: "コーヒー", romaji: "koohii", en: "coffee", de: "Kaffee", bridge: "Koffein-Kick – Koohii!", scene: "☕⚡", list: "Essen & Trinken" },
+      { kana: "ケーキ", kanji: "ケーキ", romaji: "keeki", en: "cake", de: "Kuchen", bridge: "Cake heißt einfach Keeki!", scene: "🍰🎂", list: "Essen & Trinken" },
+
+      // 7) Unterwegs & Orte (JapaneseApp: Getting Around)
+      { kana: "えき", kanji: "駅", romaji: "eki", en: "station", de: "Bahnhof", bridge: "An der Ecke steht der Eck-Kiosk am Bahnhof (eki)!", scene: "🚉🏪", list: "Unterwegs & Orte" },
+      { kana: "でんしゃ", kanji: "電車", romaji: "densha", en: "train", de: "Zug", bridge: "Den Schaf-Zug nicht verpassen (densha)!", scene: "🚃🐑", list: "Unterwegs & Orte" },
+      { kana: "ちかてつ", kanji: "地下鉄", romaji: "chikatetsu", en: "subway", de: "U-Bahn", bridge: "Tschika-Tetsu rattert unter der Erde durch (chikatetsu)!", scene: "🚇⚡", list: "Unterwegs & Orte" },
+      { kana: "ひこうき", kanji: "飛行機", romaji: "hikouki", en: "airplane", de: "Flugzeug", bridge: "Hicks! Im Flugzeug wird mir schlecht (hikouki)!", scene: "✈️🤢", list: "Unterwegs & Orte" },
+      { kana: "じてんしゃ", kanji: "自転車", romaji: "jitensha", en: "bicycle", de: "Fahrrad", bridge: "Zitternd auf dem Fahrrad strampeln (jitensha)!", scene: "🚲😰", list: "Unterwegs & Orte" },
+      { kana: "くるま", kanji: "車", romaji: "kuruma", en: "car", de: "Auto", bridge: "Kurve mit dem Auto schneiden (kuruma)!", scene: "🚗💨", list: "Unterwegs & Orte" },
+      { kana: "くうこう", kanji: "空港", romaji: "kuukou", en: "airport", de: "Flughafen", bridge: "Kuckuck fliegt vom Flughafen los (kuukou)!", scene: "🛫🐦", list: "Unterwegs & Orte" },
+      { kana: "きっぷ", kanji: "切符", romaji: "kippu", en: "ticket", de: "Fahrkarte", bridge: "Kippt das Ticket aus der Tasche (kippu)!", scene: "🎫🚆", list: "Unterwegs & Orte" },
+      { kana: "みち", kanji: "道", romaji: "michi", en: "road / street", de: "Straße / Weg", bridge: "Michi kennt den richtigen Weg (michi)!", scene: "🛣️🚶", list: "Unterwegs & Orte" },
+      { kana: "みぎ", kanji: "右", romaji: "migi", en: "right", de: "rechts", bridge: "Micky biegt nach rechts ab (migi)!", scene: "➡️🐭", list: "Unterwegs & Orte" },
+      { kana: "ひだり", kanji: "左", romaji: "hidari", en: "left", de: "links", bridge: "Hi, da rieselt es links vorbei (hidari)!", scene: "⬅️🧭", list: "Unterwegs & Orte" },
+      { kana: "うえ", kanji: "上", romaji: "ue", en: "up / above", de: "oben", bridge: "Ueh! Schau mal ganz nach oben (ue)!", scene: "⬆️☁️", list: "Unterwegs & Orte" },
+      { kana: "した", kanji: "下", romaji: "shita", en: "down / under", de: "unten", bridge: "Schieb das einfach nach unten (shita)!", scene: "⬇️📦", list: "Unterwegs & Orte" },
+      { kana: "なか", kanji: "中", romaji: "naka", en: "inside", de: "drinnen / Mitte", bridge: "Nackt bleibt man lieber drinnen (naka)!", scene: "📥🏠", list: "Unterwegs & Orte" },
+      { kana: "そと", kanji: "外", romaji: "soto", en: "outside", de: "draußen", bridge: "So toll ist das Wetter draußen (soto)!", scene: "🏞️☀️", list: "Unterwegs & Orte" },
+      { kana: "がっこう", kanji: "学校", romaji: "gakkou", en: "school", de: "Schule", bridge: "Gackernde Kuh in der Schule (gakkou)!", scene: "🏫🐄", list: "Unterwegs & Orte" },
+      { kana: "だいがく", kanji: "大学", romaji: "daigaku", en: "university", de: "Universität", bridge: "Dein Gacker-Studium an der Uni (daigaku)!", scene: "🎓🏛️", list: "Unterwegs & Orte" },
+      { kana: "ぎんこう", kanji: "銀行", romaji: "ginkou", en: "bank", de: "Bank", bridge: "Gin-Korn trinken die Banker nach Feierabend (ginkou)!", scene: "🏦🍸", list: "Unterwegs & Orte" },
+      { kana: "としょかん", kanji: "図書館", romaji: "toshokan", en: "library", de: "Bibliothek", bridge: "Tisch-Orkan in der leisen Bibliothek (toshokan)!", scene: "📚🌪️", list: "Unterwegs & Orte" },
+      { kana: "みせ", kanji: "店", romaji: "mise", en: "shop / store", de: "Laden / Geschäft", bridge: "Miese Preise in diesem Laden (mise)!", scene: "🏪💸", list: "Unterwegs & Orte" },
+      { kana: "いえ", kanji: "家", romaji: "ie", en: "house / home", de: "Haus", bridge: "I-E wie E.T. will nach Hause (ie)!", scene: "🏠👽", list: "Unterwegs & Orte" },
+      { kana: "へや", kanji: "部屋", romaji: "heya", en: "room", de: "Zimmer", bridge: "Hey ja, räum endlich dein Zimmer auf (heya)!", scene: "🛏️🧹", list: "Unterwegs & Orte" },
+
+      // 8) Farben, Natur & Tiere (JapaneseApp: Colors, Nature & Animals)
+      { kana: "しろい", kanji: "白い", romaji: "shiroi", en: "white", de: "weiß", bridge: "Schnee-Sirup ist strahlend weiß (shiroi)!", scene: "⬜❄️", list: "Farben, Natur & Tiere" },
+      { kana: "くろい", kanji: "黒い", romaji: "kuroi", en: "black", de: "schwarz", bridge: "Krähe im Ruß – pechschwarz (kuroi)!", scene: "⬛🐦‍⬛", list: "Farben, Natur & Tiere" },
+      { kana: "あかい", kanji: "赤い", romaji: "akai", en: "red", de: "rot", bridge: "Ach, Kai hat einen knallroten Sonnenbrand (akai)!", scene: "🟥🍅", list: "Farben, Natur & Tiere" },
+      { kana: "あおい", kanji: "青い", romaji: "aoi", en: "blue", de: "blau", bridge: "Ahoi! Auf dem tiefblauen Meer (aoi)!", scene: "🟦🌊", list: "Farben, Natur & Tiere" },
+      { kana: "みどり", kanji: "緑", romaji: "midori", en: "green", de: "grün", bridge: "Mitten im grünen Dschungel – Midori!", scene: "🟩🌿", list: "Farben, Natur & Tiere" },
+      { kana: "きいろい", kanji: "黄色い", romaji: "kiiroi", en: "yellow", de: "gelb", bridge: "Kiwi-Roller in quietschgelb (kiiroi)!", scene: "🟨🍋", list: "Farben, Natur & Tiere" },
+      { kana: "やま", kanji: "山", romaji: "yama", en: "mountain", de: "Berg", bridge: "Ja, Mama, wir klettern auf den Berg (yama)!", scene: "⛰️🗻", list: "Farben, Natur & Tiere" },
+      { kana: "かわ", kanji: "川", romaji: "kawa", en: "river", de: "Fluss", bridge: "Kanu paddelt auf dem Fluss (kawa)!", scene: "🏞️🛶", list: "Farben, Natur & Tiere" },
+      { kana: "うみ", kanji: "海", romaji: "umi", en: "sea / ocean", de: "Meer", bridge: "Umi-Wellen rauschen am Meer (umi)!", scene: "🌊🏖️", list: "Farben, Natur & Tiere" },
+      { kana: "そら", kanji: "空", romaji: "sora", en: "sky", de: "Himmel", bridge: "So rar sind Wolken am blauen Himmel (sora)!", scene: "🌤️☁️", list: "Farben, Natur & Tiere" },
+      { kana: "あめ", kanji: "雨", romaji: "ame", en: "rain", de: "Regen", bridge: "Amen! Es regnet in Strömen (ame)!", scene: "☔🌧️", list: "Farben, Natur & Tiere" },
+      { kana: "ゆき", kanji: "雪", romaji: "yuki", en: "snow", de: "Schnee", bridge: "Juckt dich der kalte Schnee (yuki)?", scene: "❄️⛄", list: "Farben, Natur & Tiere" },
+      { kana: "てんき", kanji: "天気", romaji: "tenki", en: "weather", de: "Wetter", bridge: "Ten-Key-Wetterbericht (tenki)!", scene: "🌤️🌈", list: "Farben, Natur & Tiere" },
+      { kana: "き", kanji: "木", romaji: "ki", en: "tree / wood", de: "Baum", bridge: "Kiefer ist ein großer Baum (ki)!", scene: "🌳🌲", list: "Farben, Natur & Tiere" },
+      { kana: "はな", kanji: "花", romaji: "hana", en: "flower", de: "Blume", bridge: "Hannah pflückt eine bunte Blume (hana)!", scene: "🌸💐", list: "Farben, Natur & Tiere" },
+      { kana: "いぬ", kanji: "犬", romaji: "inu", en: "dog", de: "Hund", bridge: "Im Nu bellt der Hund (inu)!", scene: "🐕🦴", list: "Farben, Natur & Tiere" },
+      { kana: "ねこ", kanji: "猫", romaji: "neko", en: "cat", de: "Katze", bridge: "Die Katze leckt den süßen Nektar (neko)!", scene: "🐈🍯", list: "Farben, Natur & Tiere" },
+      { kana: "とり", kanji: "鳥", romaji: "tori", en: "bird", de: "Vogel", bridge: "Tori fliegt durchs Tor wie ein Vogel (tori)!", scene: "🐦🪶", list: "Farben, Natur & Tiere" },
+      { kana: "うま", kanji: "馬", romaji: "uma", en: "horse", de: "Pferd", bridge: "Oma galoppiert auf dem Pferd (uma)!", scene: "🐴🏇", list: "Farben, Natur & Tiere" },
+      { kana: "うし", kanji: "牛", romaji: "ushi", en: "cow", de: "Kuh", bridge: "Uschi streichelt die liebe Kuh (ushi)!", scene: "🐄🥛", list: "Farben, Natur & Tiere" },
+
+      // 9) Alltags-Verben (JapaneseApp: Essential Verbs)
       { kana: "あびます", kanji: "浴びます", romaji: "abimasu", en: "to take a shower", de: "duschen", bridge: "Unter der Dusche fürs Abi lernen – abimasu!", scene: "🚿📚", list: "Alltags-Verben" },
       { kana: "たべます", kanji: "食べます", romaji: "tabemasu", en: "to eat", de: "essen", bridge: "Ich tapse zum Buffet und tabemasu alles weg!", scene: "🍜🥢", list: "Alltags-Verben" },
       { kana: "のみます", kanji: "飲みます", romaji: "nomimasu", en: "to drink", de: "trinken", bridge: "Nom-nom-nom im Maßkrug (nomimasu) – Trinken!", scene: "🍺🥤", list: "Alltags-Verben" },
@@ -1445,108 +1659,32 @@
       { kana: "いれます", kanji: "入れます", romaji: "iremasu", en: "to put in", de: "hineintun", bridge: "Irre Masse in den Topf füllen (iremasu)!", scene: "📥🍲", list: "Alltags-Verben" },
       { kana: "だします", kanji: "出します", romaji: "dashimasu", en: "to take out", de: "herausholen", bridge: "Das schmierst du raus aus der Tube (dashimasu)!", scene: "📤🧴", list: "Alltags-Verben" },
 
-      // 3) Menschen & Familie
-      { kana: "こども", kanji: "子ども", romaji: "kodomo", en: "child", de: "Kind", bridge: "Ohne Kondome gibt es Kinder (kodomo)!", scene: "👶🍼", list: "Menschen & Familie" },
-      { kana: "おとな", kanji: "大人", romaji: "otona", en: "adult", de: "Erwachsener", bridge: "Otto-Normal-Erwachsener (otona)!", scene: "🧔💼", list: "Menschen & Familie" },
-      { kana: "ともだち", kanji: "友達", romaji: "tomodachi", en: "friend", de: "Freund", bridge: "Tom und Dachi sind beste Freunde (tomodachi)!", scene: "🧑‍🤝‍🧑🍻", list: "Menschen & Familie" },
-      { kana: "せんせい", kanji: "先生", romaji: "sensei", en: "teacher", de: "Lehrer", bridge: "Der Lehrer schwingt die Sense, ey! (sensei)", scene: "👩‍🏫🌾", list: "Menschen & Familie" },
-      { kana: "がくせい", kanji: "学生", romaji: "gakusei", en: "student", de: "Student / Schüler", bridge: "Gackert wie ein Huhn vor der Prüfung (gakusei)!", scene: "🐔🎓", list: "Menschen & Familie" },
-      { kana: "かぞく", kanji: "家族", romaji: "kazoku", en: "family", de: "Familie", bridge: "Katze zockt mit der ganzen Familie (kazoku)!", scene: "🐱👨‍👩‍👧‍👦", list: "Menschen & Familie" },
-      { kana: "おかあさん", kanji: "お母さん", romaji: "okaasan", en: "mother", de: "Mutter", bridge: "Oh, Käsekuchen hat Mama gebacken (okaasan)!", scene: "👩🍰", list: "Menschen & Familie" },
-      { kana: "おとうさん", kanji: "お父さん", romaji: "otousan", en: "father", de: "Vater", bridge: "Otto-San ist der Papa (otousan)!", scene: "👨👔", list: "Menschen & Familie" },
-      { kana: "おにいさん", kanji: "お兄さん", romaji: "oniisan", en: "older brother", de: "älterer Bruder", bridge: "Oh nie sah man einen cooleren großen Bruder (oniisan)!", scene: "👦😎", list: "Menschen & Familie" },
-      { kana: "おねえさん", kanji: "お姉さん", romaji: "oneesan", en: "older sister", de: "ältere Schwester", bridge: "Oh ne, Sandra die große Schwester nervt (oneesan)!", scene: "👧💅", list: "Menschen & Familie" },
-      { kana: "おとうと", kanji: "弟", romaji: "otouto", en: "younger brother", de: "jüngerer Bruder", bridge: "Oh toter Käfer – Geschenk vom kleinen Bruder (otouto)!", scene: "🪲👦", list: "Menschen & Familie" },
-      { kana: "いもうと", kanji: "妹", romaji: "imouto", en: "younger sister", de: "jüngere Schwester", bridge: "Im Auto sitzt die kleine Schwester (imouto)!", scene: "🚗👧", list: "Menschen & Familie" },
-      { kana: "ひと", kanji: "人", romaji: "hito", en: "person", de: "Mensch / Person", bridge: "Hit-Parade für einen Menschen (hito)!", scene: "🧍🎤", list: "Menschen & Familie" },
-      { kana: "おとこ", kanji: "男", romaji: "otoko", en: "man / male", de: "Mann", bridge: "Otto kocht wie ein echter Mann (otoko)!", scene: "🧔🍳", list: "Menschen & Familie" },
-      { kana: "おんな", kanji: "女", romaji: "onna", en: "woman / female", de: "Frau", bridge: "Oh na klar ist sie eine Power-Frau (onna)!", scene: "👩💪", list: "Menschen & Familie" },
-      { kana: "わたし", kanji: "私", romaji: "watashi", en: "I / me", de: "ich", bridge: "Watte-Tasche gehört nur mir – Ich (watashi)!", scene: "☝️👜", list: "Menschen & Familie" },
-      { kana: "あなた", kanji: "貴方", romaji: "anata", en: "you", de: "du / Sie", bridge: "Anna, ta-da, das bist du (anata)!", scene: "👉✨", list: "Menschen & Familie" },
-      { kana: "だれ", kanji: "誰", romaji: "dare", en: "who", de: "wer", bridge: "Da rennt einer – Wer ist das (dare)?", scene: "🕵️❓", list: "Menschen & Familie" },
-      { kana: "いしゃ", kanji: "医者", romaji: "isha", en: "doctor", de: "Arzt", bridge: "Isch hab Rücken, Herr Doktor (isha)!", scene: "🩺👨‍⚕️", list: "Menschen & Familie" },
-      { kana: "かいしゃいん", kanji: "会社員", romaji: "kaishain", en: "office worker", de: "Büroangestellter", bridge: "Kai scheint im Büro festgewachsen (kaishain)!", scene: "🏢👔", list: "Menschen & Familie" },
-      { kana: "いぬ", kanji: "犬", romaji: "inu", en: "dog", de: "Hund", bridge: "Im Nu bellt der Hund (inu)!", scene: "🐕🦴", list: "Menschen & Familie" },
-      { kana: "ねこ", kanji: "猫", romaji: "neko", en: "cat", de: "Katze", bridge: "Die Katze leckt den süßen Nektar (neko)!", scene: "🐈🍯", list: "Menschen & Familie" },
-
-      // 4) Essen & Trinken
-      { kana: "みず", kanji: "水", romaji: "mizu", en: "water", de: "Wasser", bridge: "Mieses Leitungswasser – gib mir frisches Mizu!", scene: "💧🚰", list: "Essen & Trinken" },
-      { kana: "おちゃ", kanji: "お茶", romaji: "ocha", en: "green tea", de: "grüner Tee", bridge: "Oh, tja, erst mal einen grünen Tee schlürfen (ocha)!", scene: "🍵🍃", list: "Essen & Trinken" },
-      { kana: "ごはん", kanji: "ご飯", romaji: "gohan", en: "rice / meal", de: "Reis / Mahlzeit", bridge: "Go, Hans! Iss deinen Reis auf (gohan)!", scene: "🍚🥢", list: "Essen & Trinken" },
-      { kana: "パン", kanji: "パン", romaji: "pan", en: "bread", de: "Brot", bridge: "Brot in der Pfanne (Pan) rösten!", scene: "🍞🍳", list: "Essen & Trinken" },
-      { kana: "たまご", kanji: "卵", romaji: "tamago", en: "egg", de: "Ei", bridge: "Tamagotchi schlüpft aus dem Ei (tamago)!", scene: "🥚🐣", list: "Essen & Trinken" },
-      { kana: "さかな", kanji: "魚", romaji: "sakana", en: "fish", de: "Fisch", bridge: "Sack voller nasser Fische (sakana)!", scene: "🐟💦", list: "Essen & Trinken" },
-      { kana: "にく", kanji: "肉", romaji: "niku", en: "meat", de: "Fleisch", bridge: "Nie Kuh essen? Doch, saftiges Fleisch (niku)!", scene: "🥩🐄", list: "Essen & Trinken" },
-      { kana: "やさい", kanji: "野菜", romaji: "yasai", en: "vegetable", de: "Gemüse", bridge: "Ja, sei gesund und iss Gemüse (yasai)!", scene: "🥦🥕", list: "Essen & Trinken" },
-      { kana: "くだもの", kanji: "果物", romaji: "kudamono", en: "fruit", de: "Obst", bridge: "Kuh da mampft Obst-Monokel (kudamono)!", scene: "🐄🍎", list: "Essen & Trinken" },
-      { kana: "りんご", kanji: "林檎", romaji: "ringo", en: "apple", de: "Apfel", bridge: "Ringo Starr beißt in einen Apfel (ringo)!", scene: "🍎🎸", list: "Essen & Trinken" },
-      { kana: "ぎゅうにゅう", kanji: "牛乳", romaji: "gyuunyuu", en: "milk", de: "Milch", bridge: "Kuh macht Muh-Juhu für frische Milch (gyuunyuu)!", scene: "🥛🐮", list: "Essen & Trinken" },
-      { kana: "おさけ", kanji: "お酒", romaji: "osake", en: "alcohol / sake", de: "Alkohol / Sake", bridge: "Oh, Sake im Sack – Prost (osake)!", scene: "🍶🥴", list: "Essen & Trinken" },
-      { kana: "あさごはん", kanji: "朝ご飯", romaji: "asagohan", en: "breakfast", de: "Frühstück", bridge: "Aasgeier isst Morgens-Reis zum Frühstück (asagohan)!", scene: "🌅🍚", list: "Essen & Trinken" },
-      { kana: "ひるごはん", kanji: "昼ご飯", romaji: "hirugohan", en: "lunch", de: "Mittagessen", bridge: "Hier ruht der Reis zum Mittagessen (hirugohan)!", scene: "☀️🍱", list: "Essen & Trinken" },
-      { kana: "ばんごはん", kanji: "晩ご飯", romaji: "bangohan", en: "dinner", de: "Abendessen", bridge: "Bäm! Abend-Reis zum Dinner (bangohan)!", scene: "🌙🍲", list: "Essen & Trinken" },
-      { kana: "おべんとう", kanji: "お弁当", romaji: "obentou", en: "lunch box", de: "Lunchbox", bridge: "Oben drauf liegt die Bento-Box (obentou)!", scene: "🍱🥢", list: "Essen & Trinken" },
-      { kana: "たべもの", kanji: "食べ物", romaji: "tabemono", en: "food", de: "Essen", bridge: "Tabe-Monster verschlingt alles Essen (tabemono)!", scene: "👾🍔", list: "Essen & Trinken" },
-      { kana: "のみもの", kanji: "飲み物", romaji: "nomimono", en: "drink", de: "Getränk", bridge: "Nom-nom-Monokel für Getränke (nomimono)!", scene: "🧃🧐", list: "Essen & Trinken" },
-      { kana: "しお", kanji: "塩", romaji: "shio", en: "salt", de: "Salz", bridge: "Ski-Opa streut Salz auf die Piste (shio)!", scene: "🧂⛷️", list: "Essen & Trinken" },
-      { kana: "さとう", kanji: "砂糖", romaji: "satou", en: "sugar", de: "Zucker", bridge: "Satt und rund durch zu viel Zucker (satou)!", scene: "🍬🍩", list: "Essen & Trinken" },
-      { kana: "ぎゅうにく", kanji: "牛肉", romaji: "gyuuniku", en: "beef", de: "Rindfleisch", bridge: "Kuh-Muh + Fleisch = Rindfleisch (gyuuniku)!", scene: "🐄🥩", list: "Essen & Trinken" },
-      { kana: "とりにく", kanji: "鶏肉", romaji: "toriniku", en: "chicken", de: "Hähnchenfleisch", bridge: "Tori der Vogel wird zu Hähnchen (toriniku)!", scene: "🐔🍗", list: "Essen & Trinken" },
-      { kana: "ぶたにく", kanji: "豚肉", romaji: "butaniku", en: "pork", de: "Schweinefleisch", bridge: "Brutales Schweinefleisch-Schnitzel (butaniku)!", scene: "🐖🥓", list: "Essen & Trinken" },
-      { kana: "コーヒー", kanji: "コーヒー", romaji: "koohii", en: "coffee", de: "Kaffee", bridge: "Koffein-Kick – Koohii!", scene: "☕⚡", list: "Essen & Trinken" },
-      { kana: "ケーキ", kanji: "ケーキ", romaji: "keeki", en: "cake", de: "Kuchen", bridge: "Cake heißt einfach Keeki!", scene: "🍰🎂", list: "Essen & Trinken" },
-
-      // 5) Zeit & Orte
-      { kana: "えき", kanji: "駅", romaji: "eki", en: "station", de: "Bahnhof", bridge: "An der Ecke steht der Eck-Kiosk am Bahnhof (eki)!", scene: "🚉🏪", list: "Zeit & Orte" },
-      { kana: "がっこう", kanji: "学校", romaji: "gakkou", en: "school", de: "Schule", bridge: "Gackernde Kuh in der Schule (gakkou)!", scene: "🏫🐄", list: "Zeit & Orte" },
-      { kana: "だいがく", kanji: "大学", romaji: "daigaku", en: "university", de: "Universität", bridge: "Dein Gacker-Studium an der Uni (daigaku)!", scene: "🎓🏛️", list: "Zeit & Orte" },
-      { kana: "びょういん", kanji: "病院", romaji: "byouin", en: "hospital", de: "Krankenhaus", bridge: "Boing! Mit dem Kopf gegen die Wand – ab ins Krankenhaus (byouin)!", scene: "🏥🤕", list: "Zeit & Orte" },
-      { kana: "ぎんこう", kanji: "銀行", romaji: "ginkou", en: "bank", de: "Bank", bridge: "Gin-Korn trinken die Banker nach Feierabend (ginkou)!", scene: "🏦🍸", list: "Zeit & Orte" },
-      { kana: "としょかん", kanji: "図書館", romaji: "toshokan", en: "library", de: "Bibliothek", bridge: "Tisch-Orkan in der leisen Bibliothek (toshokan)!", scene: "📚🌪️", list: "Zeit & Orte" },
-      { kana: "くうこう", kanji: "空港", romaji: "kuukou", en: "airport", de: "Flughafen", bridge: "Kuckuck fliegt vom Flughafen los (kuukou)!", scene: "🛫🐦", list: "Zeit & Orte" },
-      { kana: "でんしゃ", kanji: "電車", romaji: "densha", en: "train", de: "Zug", bridge: "Den Schaf-Zug nicht verpassen (densha)!", scene: "🚃🐑", list: "Zeit & Orte" },
-      { kana: "ひこうき", kanji: "飛行機", romaji: "hikouki", en: "airplane", de: "Flugzeug", bridge: "Hicks! Im Flugzeug wird mir schlecht (hikouki)!", scene: "✈️🤢", list: "Zeit & Orte" },
-      { kana: "じてんしゃ", kanji: "自転車", romaji: "jitensha", en: "bicycle", de: "Fahrrad", bridge: "Zitternd auf dem Fahrrad strampeln (jitensha)!", scene: "🚲😰", list: "Zeit & Orte" },
-      { kana: "みせ", kanji: "店", romaji: "mise", en: "shop / store", de: "Laden / Geschäft", bridge: "Miese Preise in diesem Laden (mise)!", scene: "🏪💸", list: "Zeit & Orte" },
-      { kana: "いえ", kanji: "家", romaji: "ie", en: "house / home", de: "Haus", bridge: "I-E wie E.T. will nach Hause (ie)!", scene: "🏠👽", list: "Zeit & Orte" },
-      { kana: "へや", kanji: "部屋", romaji: "heya", en: "room", de: "Zimmer", bridge: "Hey ja, räum endlich dein Zimmer auf (heya)!", scene: "🛏️🧹", list: "Zeit & Orte" },
-      { kana: "きょう", kanji: "今日", romaji: "kyou", en: "today", de: "heute", bridge: "K.O. bin ich schon heute (kyou)!", scene: "📅😵", list: "Zeit & Orte" },
-      { kana: "あした", kanji: "明日", romaji: "ashita", en: "tomorrow", de: "morgen", bridge: "Asche-Tag ist erst morgen (ashita)!", scene: "📅➡️", list: "Zeit & Orte" },
-      { kana: "きのう", kanji: "昨日", romaji: "kinou", en: "yesterday", de: "gestern", bridge: "Im Kino war ich gestern (kinou)!", scene: "🎬⬅️", list: "Zeit & Orte" },
-      { kana: "まいにち", kanji: "毎日", romaji: "mainichi", en: "every day", de: "jeden Tag", bridge: "Mai-Nacht und jeden Tag lernen (mainichi)!", scene: "📆🔁", list: "Zeit & Orte" },
-      { kana: "いま", kanji: "今", romaji: "ima", en: "now", de: "jetzt", bridge: "Immer genau jetzt (ima)!", scene: "⏰⚡", list: "Zeit & Orte" },
-      { kana: "あめ", kanji: "雨", romaji: "ame", en: "rain", de: "Regen", bridge: "Amen! Es regnet in Strömen (ame)!", scene: "☔🌧️", list: "Zeit & Orte" },
-      { kana: "ゆき", kanji: "雪", romaji: "yuki", en: "snow", de: "Schnee", bridge: "Juckt dich der kalte Schnee (yuki)?", scene: "❄️⛄", list: "Zeit & Orte" },
-      { kana: "てんき", kanji: "天気", romaji: "tenki", en: "weather", de: "Wetter", bridge: "Ten-Key-Wetterbericht (tenki)!", scene: "🌤️🌈", list: "Zeit & Orte" },
-      { kana: "はる", kanji: "春", romaji: "haru", en: "spring", de: "Frühling", bridge: "Haare fliegen im Frühlingswind (haru)!", scene: "🌸🌱", list: "Zeit & Orte" },
-      { kana: "なつ", kanji: "夏", romaji: "natsu", en: "summer", de: "Sommer", bridge: "Nass geschwitzt im Sommer (natsu)!", scene: "🌻🥵", list: "Zeit & Orte" },
-      { kana: "ふゆ", kanji: "冬", romaji: "fuyu", en: "winter", de: "Winter", bridge: "Pfui, ist das kalt im Winter (fuyu)!", scene: "🧣🥶", list: "Zeit & Orte" },
-
-      // 6) Adjektive & Dinge
-      { kana: "おおきい", kanji: "大きい", romaji: "ookii", en: "big / large", de: "groß", bridge: "Oh, King Kong ist riesengroß (ookii)!", scene: "🦍🏢", list: "Adjektive & Dinge" },
-      { kana: "ちいさい", kanji: "小さい", romaji: "chiisai", en: "small / little", de: "klein", bridge: "Mini-Cheese-Krümel ist winzig klein (chiisai)!", scene: "🧀🐜", list: "Adjektive & Dinge" },
-      { kana: "あたらしい", kanji: "新しい", romaji: "atarashii", en: "new", de: "neu", bridge: "Atari-Konsole nagelneu ausgepackt (atarashii)!", scene: "🕹️✨", list: "Adjektive & Dinge" },
-      { kana: "ふるい", kanji: "古い", romaji: "furui", en: "old (things)", de: "alt", bridge: "Voll-Ruine ist steinalt (furui)!", scene: "🏛️🕸️", list: "Adjektive & Dinge" },
-      { kana: "たかい", kanji: "高い", romaji: "takai", en: "expensive / high", de: "teuer / hoch", bridge: "Taktlos teuer auf dem hohen Berg (takai)!", scene: "💎🗻", list: "Adjektive & Dinge" },
-      { kana: "やすい", kanji: "安い", romaji: "yasui", en: "cheap", de: "billig", bridge: "Ja, super billig im Ausverkauf (yasui)!", scene: "🏷️🪙", list: "Adjektive & Dinge" },
-      { kana: "おいしい", kanji: "美味しい", romaji: "oishii", en: "delicious", de: "lecker", bridge: "O-i-schii! Schmeckt das lecker (oishii)!", scene: "😋🍰", list: "Adjektive & Dinge" },
-      { kana: "あつい", kanji: "暑い", romaji: "atsui", en: "hot", de: "heiß", bridge: "Hatschi! Mir ist glühend heiß (atsui)!", scene: "🥵🔥", list: "Adjektive & Dinge" },
-      { kana: "さむい", kanji: "寒い", romaji: "samui", en: "cold", de: "kalt", bridge: "Samurai friert im Eisschrank (samui)!", scene: "🥶🧊", list: "Adjektive & Dinge" },
-      { kana: "たのしい", kanji: "楽しい", romaji: "tanoshii", en: "fun", de: "lustig / spaßig", bridge: "Tante Noshii macht immer Spaß (tanoshii)!", scene: "🎢🥳", list: "Adjektive & Dinge" },
-      { kana: "むずかしい", kanji: "難しい", romaji: "muzukashii", en: "difficult", de: "schwierig", bridge: "Muskelkater im Gehirn – voll schwierig (muzukashii)!", scene: "🤯📐", list: "Adjektive & Dinge" },
-      { kana: "やさしい", kanji: "易しい", romaji: "yasashii", en: "easy / kind", de: "einfach / nett", bridge: "Ja, sag ich doch, total einfach (yasashii)!", scene: "😌👌", list: "Adjektive & Dinge" },
-      { kana: "くるま", kanji: "車", romaji: "kuruma", en: "car", de: "Auto", bridge: "Kurve mit dem Auto schneiden (kuruma)!", scene: "🚗💨", list: "Adjektive & Dinge" },
-      { kana: "でんわ", kanji: "電話", romaji: "denwa", en: "telephone", de: "Telefon", bridge: "Den wähl ich jetzt am Telefon an (denwa)!", scene: "☎️📞", list: "Adjektive & Dinge" },
-      { kana: "ほん", kanji: "本", romaji: "hon", en: "book", de: "Buch", bridge: "Honig klebt am Buch (hon)!", scene: "📖🍯", list: "Adjektive & Dinge" },
-      { kana: "じしょ", kanji: "辞書", romaji: "jisho", en: "dictionary", de: "Wörterbuch", bridge: "G-Show im dicken Wörterbuch (jisho)!", scene: "📕🔍", list: "Adjektive & Dinge" },
-      { kana: "とけい", kanji: "時計", romaji: "tokei", en: "clock / watch", de: "Uhr", bridge: "Tick-Tack-Okay sagt die Uhr (tokei)!", scene: "⌚🕰️", list: "Adjektive & Dinge" },
-      { kana: "かさ", kanji: "傘", romaji: "kasa", en: "umbrella", de: "Regenschirm", bridge: "Kasse unter dem Regenschirm verstecken (kasa)!", scene: "☂️💰", list: "Adjektive & Dinge" },
-      { kana: "かばん", kanji: "鞄", romaji: "kaban", en: "bag", de: "Tasche", bridge: "Kabel in die Tasche stopfen (kaban)!", scene: "👜🔌", list: "Adjektive & Dinge" },
-      { kana: "くつ", kanji: "靴", romaji: "kutsu", en: "shoes", de: "Schuhe", bridge: "Kutsche überfährt meine neuen Schuhe (kutsu)!", scene: "👟🐎", list: "Adjektive & Dinge" },
-      { kana: "おかね", kanji: "お金", romaji: "okane", en: "money", de: "Geld", bridge: "Oh, Kanne voller Geld (okane)!", scene: "💴🏺", list: "Adjektive & Dinge" },
-      { kana: "めがね", kanji: "眼鏡", romaji: "megane", en: "glasses", de: "Brille", bridge: "Mega-Nerd braucht eine Brille (megane)!", scene: "👓🤓", list: "Adjektive & Dinge" },
-      { kana: "しゃしん", kanji: "写真", romaji: "shashin", en: "photo", de: "Foto", bridge: "Schaschlik-Foto für Instagram (shashin)!", scene: "📷🍢", list: "Adjektive & Dinge" },
-      { kana: "てがみ", kanji: "手紙", romaji: "tegami", en: "letter", de: "Brief", bridge: "Tee-Gummi klebt auf dem Brief (tegami)!", scene: "✉️🍵", list: "Adjektive & Dinge" }
+      // 10) Adjektive & Alltag (JapaneseApp: Adjectives & Everyday Objects)
+      { kana: "おおきい", kanji: "大きい", romaji: "ookii", en: "big / large", de: "groß", bridge: "Oh, King Kong ist riesengroß (ookii)!", scene: "🦍🏢", list: "Adjektive & Alltag" },
+      { kana: "ちいさい", kanji: "小さい", romaji: "chiisai", en: "small / little", de: "klein", bridge: "Mini-Cheese-Krümel ist winzig klein (chiisai)!", scene: "🧀🐜", list: "Adjektive & Alltag" },
+      { kana: "あたらしい", kanji: "新しい", romaji: "atarashii", en: "new", de: "neu", bridge: "Atari-Konsole nagelneu ausgepackt (atarashii)!", scene: "🕹️✨", list: "Adjektive & Alltag" },
+      { kana: "ふるい", kanji: "古い", romaji: "furui", en: "old (things)", de: "alt", bridge: "Voll-Ruine ist steinalt (furui)!", scene: "🏛️🕸️", list: "Adjektive & Alltag" },
+      { kana: "たかい", kanji: "高い", romaji: "takai", en: "expensive / high", de: "teuer / hoch", bridge: "Taktlos teuer auf dem hohen Berg (takai)!", scene: "💎🗻", list: "Adjektive & Alltag" },
+      { kana: "やすい", kanji: "安い", romaji: "yasui", en: "cheap", de: "billig", bridge: "Ja, super billig im Ausverkauf (yasui)!", scene: "🏷️🪙", list: "Adjektive & Alltag" },
+      { kana: "おいしい", kanji: "美味しい", romaji: "oishii", en: "delicious", de: "lecker", bridge: "O-i-schii! Schmeckt das lecker (oishii)!", scene: "😋🍰", list: "Adjektive & Alltag" },
+      { kana: "あつい", kanji: "暑い", romaji: "atsui", en: "hot", de: "heiß", bridge: "Hatschi! Mir ist glühend heiß (atsui)!", scene: "🥵🔥", list: "Adjektive & Alltag" },
+      { kana: "さむい", kanji: "寒い", romaji: "samui", en: "cold", de: "kalt", bridge: "Samurai friert im Eisschrank (samui)!", scene: "🥶🧊", list: "Adjektive & Alltag" },
+      { kana: "たのしい", kanji: "楽しい", romaji: "tanoshii", en: "fun", de: "lustig / spaßig", bridge: "Tante Noshii macht immer Spaß (tanoshii)!", scene: "🎢🥳", list: "Adjektive & Alltag" },
+      { kana: "むずかしい", kanji: "難しい", romaji: "muzukashii", en: "difficult", de: "schwierig", bridge: "Muskelkater im Gehirn – voll schwierig (muzukashii)!", scene: "🤯📐", list: "Adjektive & Alltag" },
+      { kana: "やさしい", kanji: "易しい", romaji: "yasashii", en: "easy / kind", de: "einfach / nett", bridge: "Ja, sag ich doch, total einfach (yasashii)!", scene: "😌👌", list: "Adjektive & Alltag" },
+      { kana: "はやい", kanji: "早い", romaji: "hayai", en: "early / fast", de: "früh / schnell", bridge: "Hai-Alarm! Schnell weg (hayai)!", scene: "⚡🦈", list: "Adjektive & Alltag" },
+      { kana: "おそい", kanji: "遅い", romaji: "osoi", en: "slow / late", de: "langsam / spät", bridge: "Oh, so langsam wie eine Schnecke (osoi)!", scene: "🐌⌛", list: "Adjektive & Alltag" },
+      { kana: "でんわ", kanji: "電話", romaji: "denwa", en: "telephone", de: "Telefon", bridge: "Den wähl ich jetzt am Telefon an (denwa)!", scene: "☎️📞", list: "Adjektive & Alltag" },
+      { kana: "ほん", kanji: "本", romaji: "hon", en: "book", de: "Buch", bridge: "Honig klebt am Buch (hon)!", scene: "📖🍯", list: "Adjektive & Alltag" },
+      { kana: "じしょ", kanji: "辞書", romaji: "jisho", en: "dictionary", de: "Wörterbuch", bridge: "G-Show im dicken Wörterbuch (jisho)!", scene: "📕🔍", list: "Adjektive & Alltag" },
+      { kana: "とけい", kanji: "時計", romaji: "tokei", en: "clock / watch", de: "Uhr", bridge: "Tick-Tack-Okay sagt die Uhr (tokei)!", scene: "⌚🕰️", list: "Adjektive & Alltag" },
+      { kana: "かさ", kanji: "傘", romaji: "kasa", en: "umbrella", de: "Regenschirm", bridge: "Kasse unter dem Regenschirm verstecken (kasa)!", scene: "☂️💰", list: "Adjektive & Alltag" },
+      { kana: "かばん", kanji: "鞄", romaji: "kaban", en: "bag", de: "Tasche", bridge: "Kabel in die Tasche stopfen (kaban)!", scene: "👜🔌", list: "Adjektive & Alltag" },
+      { kana: "くつ", kanji: "靴", romaji: "kutsu", en: "shoes", de: "Schuhe", bridge: "Kutsche überfährt meine neuen Schuhe (kutsu)!", scene: "👟🐎", list: "Adjektive & Alltag" },
+      { kana: "おかね", kanji: "お金", romaji: "okane", en: "money", de: "Geld", bridge: "Oh, Kanne voller Geld (okane)!", scene: "💴🏺", list: "Adjektive & Alltag" },
+      { kana: "めがね", kanji: "眼鏡", romaji: "megane", en: "glasses", de: "Brille", bridge: "Mega-Nerd braucht eine Brille (megane)!", scene: "👓🤓", list: "Adjektive & Alltag" },
+      { kana: "しゃしん", kanji: "写真", romaji: "shashin", en: "photo", de: "Foto", bridge: "Schaschlik-Foto für Instagram (shashin)!", scene: "📷🍢", list: "Adjektive & Alltag" },
+      { kana: "てがみ", kanji: "手紙", romaji: "tegami", en: "letter", de: "Brief", bridge: "Tee-Gummi klebt auf dem Brief (tegami)!", scene: "✉️🍵", list: "Adjektive & Alltag" }
     ];
 
     /**
@@ -1682,8 +1820,8 @@
      * 5. MASTER-DATENBANK, SETTINGS & MIGRATION
      * ============================================================================
      */
-    const STORE_KEY = 'n5_arcade_tutor_v6';
-    const PREV_KEYS = ['n5_arcade_tutor_v5', 'n5_arcade_tutor_v4'];
+    const STORE_KEY = 'n5_arcade_tutor_v7';
+    const PREV_KEYS = ['n5_arcade_tutor_v6', 'n5_arcade_tutor_v5', 'n5_arcade_tutor_v4'];
 
     const TUTOR_STEPS = [
       { id: 'learn', icon: '💡', label: 'Karten & Eselsbrücken' },
@@ -1705,6 +1843,10 @@
       return BUILTIN_KANJI.map((k, i) => ({ ...k, id: `bk_${i}` }));
     }
 
+    function defaultGameErrorExplain() {
+      return { kanji: true, memory: true, bingo: true, snap: true, meteor: true };
+    }
+
     function defaultSettings() {
       return {
         lang: 'de',
@@ -1713,49 +1855,82 @@
         speechRate: 0.92,
         correctionMode: 'manual',
         correctionSeconds: 4,
-        inputMode: 'jp',        // 'jp' (Japanische Tastatur) | 'romaji'
-        jpDisplay: 'both',      // 'kana' | 'kanji' | 'both'
-        promptDisplay: 'visual_text', // 'de' | 'en' | 'visual' | 'visual_text'
-        difficulty: 'medium'    // 'easy' | 'medium' | 'hard'
+        inputMode: 'jp',
+        jpDisplay: 'both',
+        promptDisplay: 'visual_text',
+        difficulty: 'medium',
+        gameErrorExplain: defaultGameErrorExplain()
       };
     }
 
+    function shouldExplainErrors(game = runtime.activeGame) {
+      const map = store.settings.gameErrorExplain || defaultGameErrorExplain();
+      return map[game] !== false;
+    }
+
     function loadState() {
+      const OLD_DEFAULT_LISTS = new Set([
+        "Begrüßung & Grundlagen", "Alltags-Verben", "Menschen & Familie",
+        "Essen & Trinken", "Zeit & Orte", "Adjektive & Dinge"
+      ]);
       try {
-        const raw = localStorage.getItem(STORE_KEY) || PREV_KEYS.map(k => localStorage.getItem(k)).find(Boolean);
-        if (raw) {
-          const p = JSON.parse(raw);
-          const lists = Array.isArray(p.lists) && p.lists.length > 0
-            ? p.lists
-            : [...DEFAULT_LISTS, ...(Array.isArray(p.customLists) ? p.customLists : [])];
-
-          let words = Array.isArray(p.words) ? p.words : [
-            ...createDefaultMasterWords(),
-            ...(Array.isArray(p.customWords) ? p.customWords.map((w, i) => ({ ...w, id: `cw_${i}` })) : [])
-          ];
-          let kanji = Array.isArray(p.kanji) ? p.kanji : [
-            ...createDefaultMasterKanji(),
-            ...(Array.isArray(p.customKanji) ? p.customKanji.map((k, i) => ({ ...k, id: `ck_${i}` })) : [])
-          ];
-
-          // Enrich existing built-in kanji with updated en/sim fields
-          const builtinByChar = new Map(BUILTIN_KANJI.map(bk => [bk.k, bk]));
-          kanji = kanji.map(item => {
-            const ref = builtinByChar.get(item.k);
-            if (!ref) return item;
-            return { ...item, en: item.en || ref.en, sim: (item.sim && item.sim.length >= 3) ? item.sim : ref.sim };
-          });
-
+        const currentRaw = localStorage.getItem(STORE_KEY);
+        if (currentRaw) {
+          const p = JSON.parse(currentRaw);
+          const lists = Array.isArray(p.lists) && p.lists.length > 0 ? p.lists : [...DEFAULT_LISTS];
+          const settings = {
+            ...defaultSettings(),
+            ...(p.settings || {}),
+            gameErrorExplain: { ...defaultGameErrorExplain(), ...((p.settings && p.settings.gameErrorExplain) || {}) }
+          };
           return {
             lists,
-            words,
-            kanji,
+            words: Array.isArray(p.words) ? p.words : createDefaultMasterWords(),
+            kanji: Array.isArray(p.kanji) ? p.kanji : createDefaultMasterKanji(),
             activeLists: Array.isArray(p.activeLists) ? p.activeLists.filter(l => lists.includes(l)) : [...lists],
             vocabSrs: p.vocabSrs || {},
             kanjiSrs: p.kanjiSrs || {},
             tutorDone: p.tutorDone || {},
             lastTutorList: p.lastTutorList && lists.includes(p.lastTutorList) ? p.lastTutorList : lists[0],
-            settings: { ...defaultSettings(), ...(p.settings || {}) },
+            settings,
+            bestKanji: p.bestKanji || 0,
+            bestMemory: p.bestMemory || 0,
+            bestBingo: p.bestBingo || 0,
+            bestBingoBlitz: p.bestBingoBlitz || 0,
+            bestSnap: p.bestSnap || 0,
+            bestMeteor: p.bestMeteor || 0
+          };
+        }
+
+        // Migration von v6/v5/v4 -> übernimmt eigene Listen/Einträge/SRS/Rekorde und aktualisiert Standard-Listen auf JapaneseApp-Struktur
+        const legacyRaw = PREV_KEYS.map(k => localStorage.getItem(k)).find(Boolean);
+        if (legacyRaw) {
+          const p = JSON.parse(legacyRaw);
+          const prevLists = Array.isArray(p.lists) ? p.lists : (Array.isArray(p.customLists) ? p.customLists : []);
+          const userCustomLists = prevLists.filter(l => !OLD_DEFAULT_LISTS.has(l) && !DEFAULT_LISTS.includes(l));
+          const lists = [...DEFAULT_LISTS, ...userCustomLists];
+
+          const prevWords = Array.isArray(p.words) ? p.words : (Array.isArray(p.customWords) ? p.customWords : []);
+          const customWords = prevWords.filter(w => !String(w.id || '').startsWith('bw_') && (!OLD_DEFAULT_LISTS.has(w.list) || String(w.id || '').startsWith('w_') || String(w.id || '').startsWith('cw_')));
+          const prevKanji = Array.isArray(p.kanji) ? p.kanji : (Array.isArray(p.customKanji) ? p.customKanji : []);
+          const customKanji = prevKanji.filter(k => !String(k.id || '').startsWith('bk_') && (!OLD_DEFAULT_LISTS.has(k.list) || String(k.id || '').startsWith('k_') || String(k.id || '').startsWith('ck_')));
+
+          const settings = {
+            ...defaultSettings(),
+            ...(p.settings || {}),
+            gameErrorExplain: { ...defaultGameErrorExplain(), ...((p.settings && p.settings.gameErrorExplain) || {}) }
+          };
+
+          return {
+            lists,
+            words: [...createDefaultMasterWords(), ...customWords],
+            kanji: [...createDefaultMasterKanji(), ...customKanji],
+            activeLists: [...lists],
+            vocabSrs: p.vocabSrs || {},
+            kanjiSrs: p.kanjiSrs || {},
+            tutorDone: p.tutorDone || {},
+            lastTutorList: lists[0],
+            settings,
             bestKanji: p.bestKanji || 0,
             bestMemory: p.bestMemory || 0,
             bestBingo: p.bestBingo || 0,
@@ -2721,13 +2896,21 @@
       $('setupMeteorExtra').classList.toggle('hidden', gameType !== 'meteor');
       $('setupTypingModeBox').classList.toggle('hidden', !(gameType === 'meteor' || (gameType === 'snap' && runtime.cfg.snapMode !== 'reverse')));
 
-      // Universelle Pills: Schwierigkeit, JP-Display, Prompt-Display, Tastatur
+      // Universelle Pills: Schwierigkeit, Fehler-Erklärung (pro Spiel), JP-Display, Prompt-Display, Tastatur
       const diffHints = { easy: 'Klar verschieden', medium: 'Gemischt', hard: 'Super ähnlich (Verwechslungsgefahr!)' };
       $('difficultyHintText').textContent = diffHints[store.settings.difficulty] || 'Gemischt';
       document.querySelectorAll('.diff-pill').forEach(p => {
         const on = p.dataset.diff === store.settings.difficulty;
         const activeCls = p.dataset.diff === 'hard' ? 'bg-rose-500 text-white' : p.dataset.diff === 'easy' ? 'bg-emerald-400 text-slate-950' : 'bg-amber-400 text-slate-950';
         p.className = `diff-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? activeCls : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+
+      const explainOn = shouldExplainErrors(gameType);
+      $('gameErrHintText').textContent = explainOn ? 'Popup-Erklärung' : 'Nur rotes Flash-Licht';
+      document.querySelectorAll('.gerr-pill').forEach(p => {
+        const on = (p.dataset.gerr === 'on') === explainOn;
+        const activeCls = p.dataset.gerr === 'on' ? 'bg-cyan-500 text-slate-950' : 'bg-rose-500 text-white';
+        p.className = `gerr-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? activeCls : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
       });
 
       document.querySelectorAll('.jpdisp-pill').forEach(p => {
@@ -3046,11 +3229,23 @@
         });
       }
       sfx.miss();
-      triggerFeedback(false, targetItem ? `Gesucht: ${targetItem.k}` : 'Falsch');
+      const explain = shouldExplainErrors('kanji');
+      triggerFeedback(false, explain && targetItem ? `Gesucht: ${targetItem.k}` : '');
       updateHud();
 
       runtime.kcTiles.forEach(t => t.el.remove());
       runtime.kcTiles = [];
+
+      if (!explain) {
+        if (runtime.lives <= 0) {
+          setTimeout(() => endSession(false), 320);
+        } else {
+          runtime.kcLastTs = 0;
+          pickNextKanjiTarget();
+          spawnKanjiWave();
+        }
+        return;
+      }
 
       showCorrectionModal({
         title: wrongTappedItem ? '❌ Falsches Kanji getippt' : '⏱️ Kanji verpasst',
@@ -3222,9 +3417,10 @@
           renderMemoryGrid();
 
           const mainWord = a.type === 'jp' ? a.word : b.word;
-          handleVocabFailure(mainWord, null, 'Kein Paar');
+          const explain = shouldExplainErrors('memory');
+          handleVocabFailure(mainWord, null, explain ? 'Kein Paar' : '');
 
-          showMemoryCorrection(a, b, () => {
+          const resetPair = () => {
             a.flipped = false;
             b.flipped = false;
             a.wrong = false;
@@ -3232,7 +3428,14 @@
             runtime.memFlipped = [];
             runtime.memLock = false;
             renderMemoryGrid();
-          });
+          };
+
+          if (!explain) {
+            setTimeout(resetPair, 850);
+            return;
+          }
+
+          showMemoryCorrection(a, b, resetPair);
         }
       }
     }
@@ -3401,6 +3604,7 @@
         const correctSub = `${t.de} • ${t.en} • ${t.romaji || kanaToApproxRomaji(t.kana)}`;
         const reason = `Du hast „${picked.kana}“ (${picked.de}) gewählt. Gesucht war „${t.de}“ = ${t.kana}. ${t.bridge ? 'Eselsbrücke: ' + t.bridge : ''}`;
 
+        const explain = shouldExplainErrors('bingo');
         handleVocabFailure(t, {
           icon: t.scene || '🎰',
           userChoice,
@@ -3408,7 +3612,12 @@
           correctSub,
           reason,
           speak: t.kana
-        }, 'Falsches Feld!');
+        }, explain ? 'Falsches Feld!' : '');
+
+        if (!explain) {
+          if (!isBlitz && runtime.lives <= 0) setTimeout(() => endSession(false), 320);
+          return;
+        }
 
         showCorrectionModal({
           title: '❌ Falsches Bingo-Feld',
@@ -3601,6 +3810,7 @@
       const correctSub = `${t.de} • ${t.en} • ${romaji}`;
       const reason = t.bridge || `${t.kana} (${romaji}) bedeutet „${t.de}“.`;
 
+      const explain = shouldExplainErrors('snap');
       handleVocabFailure(t, {
         icon: t.scene || '🖼️',
         userChoice: userChoiceLabel,
@@ -3608,9 +3818,17 @@
         correctSub,
         reason,
         speak: t.kana
-      });
+      }, explain ? `${t.de} = ${t.kana}` : '');
 
       $('snapCard').classList.add('anim-shake');
+
+      if (!explain) {
+        setTimeout(() => {
+          if (runtime.lives <= 0) endSession(false);
+          else if (runtime.activeGame === 'snap') nextSnapRound();
+        }, 420);
+        return;
+      }
 
       showCorrectionModal({
         title: '❌ Lösung ansehen',
@@ -3821,6 +4039,7 @@
           const correctSub = `${m.word.de} • ${m.word.en} • ${romaji}`;
           const reason = m.word.bridge || `${m.word.kana} (${romaji}) bedeutet „${m.word.de}“.`;
 
+          const explain = shouldExplainErrors('meteor');
           handleVocabFailure(m.word, {
             icon: m.word.scene || '☄️',
             userChoice,
@@ -3828,8 +4047,14 @@
             correctSub,
             reason,
             speak: m.word.kana
-          });
+          }, explain ? `${m.word.de} = ${m.word.kana}` : '');
           $('meteorStatusLabel').textContent = `${m.word.de} = ${m.word.kana}`;
+
+          if (!explain) {
+            if (runtime.lives <= 0) { endSession(false); return; }
+            if (runtime.meteors.length === 0) spawnMeteorEntity();
+            break;
+          }
 
           showCorrectionModal({
             title: '💥 Meteor eingeschlagen',
@@ -3906,6 +4131,8 @@
       $('lcDe').textContent = w.de;
       $('lcEn').textContent = w.en;
       $('lcBridge').textContent = w.bridge || `${w.kana} = ${w.de}`;
+      $('lcNoteEditor').classList.add('hidden');
+      $('lcBridge').classList.remove('hidden');
 
       if (!rec) { $('lcSrsBadge').textContent = 'Neu'; $('lcSrsBadge').className = 'px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold'; }
       else if (isItemDue(rec)) { $('lcSrsBadge').textContent = 'Fällig'; $('lcSrsBadge').className = 'px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold'; }
@@ -4259,13 +4486,26 @@
       );
     });
 
-    // Korrektur & Modals
+    // Korrektur & Modals (Klick außerhalb schließt Popup!)
     $('corrContinueBtn').addEventListener('click', () => closeCorrection(false));
+    $('correctionOverlay').addEventListener('click', e => {
+      if (e.target === $('correctionOverlay')) closeCorrection(false);
+    });
     $('memCorrContinueBtn').addEventListener('click', () => closeCorrection(false));
+    $('memoryGrid').addEventListener('click', e => {
+      if (runtime.activeGame === 'memory' && runtime.correctionOpen) {
+        e.stopPropagation();
+        e.preventDefault();
+        closeCorrection(false);
+      }
+    }, true);
     $('dupReplaceBtn').addEventListener('click', () => resolveCurrentDuplicate('replace'));
     $('dupAddNewBtn').addEventListener('click', () => resolveCurrentDuplicate('add_new'));
     $('dupSkipBtn').addEventListener('click', () => resolveCurrentDuplicate('skip'));
     $('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+    $('confirmModal').addEventListener('click', e => {
+      if (e.target === $('confirmModal')) closeConfirmModal();
+    });
     $('confirmOkBtn').addEventListener('click', () => {
       const cb = runtime.confirmCallback;
       closeConfirmModal();
@@ -4292,6 +4532,12 @@
     $('launchConfiguredGameBtn').addEventListener('click', launchConfiguredGame);
 
     document.querySelectorAll('.diff-pill').forEach(p => p.addEventListener('click', () => { store.settings.difficulty = p.dataset.diff; persist(); openGameSetup(runtime.setupGame); }));
+    document.querySelectorAll('.gerr-pill').forEach(p => p.addEventListener('click', () => {
+      if (!store.settings.gameErrorExplain) store.settings.gameErrorExplain = defaultGameErrorExplain();
+      store.settings.gameErrorExplain[runtime.setupGame] = (p.dataset.gerr === 'on');
+      persist();
+      openGameSetup(runtime.setupGame);
+    }));
     document.querySelectorAll('.jpdisp-pill').forEach(p => p.addEventListener('click', () => { store.settings.jpDisplay = p.dataset.jpdisp; persist(); openGameSetup(runtime.setupGame); }));
     document.querySelectorAll('.pdisp-pill').forEach(p => p.addEventListener('click', () => { store.settings.promptDisplay = p.dataset.pdisp; persist(); openGameSetup(runtime.setupGame); }));
     document.querySelectorAll('.inpmode-pill').forEach(p => p.addEventListener('click', () => { store.settings.inputMode = p.dataset.inpmode; persist(); syncInputModeUi(); openGameSetup(runtime.setupGame); }));
@@ -4353,6 +4599,26 @@
     $('lcNextBtn').addEventListener('click', () => { runtime.learnIndex++; renderLearnTab(); });
     $('lcAudioBtn').addEventListener('click', () => { const w = getLearnFilteredWords()[runtime.learnIndex]; if (w) sfx.speak(w.kana); });
     $('lcDueNowBtn').addEventListener('click', () => { const w = getLearnFilteredWords()[runtime.learnIndex]; if (w) { recordSrsReview('vocab', wordKey(w), false, 8000); renderLearnTab(); } });
+    $('lcEditNoteBtn').addEventListener('click', () => {
+      const w = getLearnFilteredWords()[runtime.learnIndex];
+      if (!w) return;
+      $('lcNoteInput').value = w.bridge || '';
+      $('lcBridge').classList.add('hidden');
+      $('lcNoteEditor').classList.remove('hidden');
+      $('lcNoteInput').focus();
+    });
+    $('lcNoteCancelBtn').addEventListener('click', () => {
+      $('lcNoteEditor').classList.add('hidden');
+      $('lcBridge').classList.remove('hidden');
+    });
+    $('lcNoteSaveBtn').addEventListener('click', () => {
+      const w = getLearnFilteredWords()[runtime.learnIndex];
+      if (!w) return;
+      w.bridge = $('lcNoteInput').value.trim() || `${w.kana} = ${w.de}`;
+      persist();
+      renderLearnTab();
+      triggerFeedback(true, 'Notiz gespeichert');
+    });
 
     // Einheitliche Listen & Hinzufügen
     $('selectAllListsBtn').addEventListener('click', () => { store.activeLists = [...getAllListNames()]; persist(); renderDecksTab(); });
