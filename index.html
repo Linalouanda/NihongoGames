@@ -301,9 +301,9 @@
 
       <!-- Rechts genau 3 kleine Icons: Listen, Ton, Settings -->
       <div class="flex items-center gap-1 shrink-0">
-        <button id="decksIconBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm flex items-center justify-center cursor-pointer transition" title="Listen">📚</button>
-        <button id="muteToggleBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm flex items-center justify-center cursor-pointer transition" title="Ton">🔊</button>
-        <button id="settingsBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm flex items-center justify-center cursor-pointer transition" title="Einstellungen">⚙️</button>
+        <button id="decksIconBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm flex items-center justify-center cursor-pointer transition" data-i18n-title="navLists" title="Listen">📚</button>
+        <button id="muteToggleBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm flex items-center justify-center cursor-pointer transition" data-i18n-title="navSound" title="Ton">🔊</button>
+        <button id="settingsBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm flex items-center justify-center cursor-pointer transition" data-i18n-title="navSettings" title="Einstellungen">⚙️</button>
       </div>
     </header>
 
@@ -330,14 +330,14 @@
           </div>
           <div class="flex items-center justify-between gap-2">
             <p id="tutorHeroSub" class="text-[11px] text-slate-300 font-semibold truncate">0 Einträge</p>
-            <button id="tutorJumpListsBtn" type="button" class="text-[11px] font-bold text-cyan-300 hover:text-white shrink-0 cursor-pointer">📚 Listen</button>
+            <button id="tutorJumpListsBtn" type="button" class="text-[11px] font-bold text-cyan-300 hover:text-white shrink-0 cursor-pointer" data-i18n="btnListsIcon">📚 Listen</button>
           </div>
         </div>
 
         <!-- Kompakte Listen-Auswahl (nur sichtbar, wenn 2+ Listen aktiv sind) -->
         <div id="tutorMultiListRow" class="hidden flex flex-wrap items-center gap-1.5 pt-0.5">
           <div id="tutorLessonsList" class="flex flex-wrap gap-1.5"></div>
-          <button id="tutorSelectAllActiveBtn" type="button" class="hidden px-2 py-1 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-bold text-cyan-300 cursor-pointer">Alle</button>
+          <button id="tutorSelectAllActiveBtn" type="button" class="hidden px-2 py-1 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-bold text-cyan-300 cursor-pointer" data-i18n="btnAll">Alle</button>
         </div>
 
         <button id="tutorHeroActionBtn" type="button" class="w-full py-3 px-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-base shadow-md cursor-pointer">▶ Spielen</button>
@@ -349,20 +349,20 @@
           <span class="text-xl shrink-0">🔁</span>
           <div class="text-left min-w-0">
             <div class="flex items-center gap-1.5">
-              <span class="text-sm font-black text-amber-200">Repeat-Stapel</span>
+              <span class="text-sm font-black text-amber-200" data-i18n="repeatStackTitle">Repeat-Stapel</span>
               <span class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">⚡ 2× XP</span>
             </div>
-            <div class="text-[11px] text-slate-400 font-semibold"><span id="tutorDueCount">0</span> fällig • Extra-Punkte sammeln</div>
+            <div class="text-[11px] text-slate-400 font-semibold"><span id="tutorDueCount">0</span> <span data-i18n="repeatDueBonus">fällig • Extra-Punkte sammeln</span></div>
           </div>
         </div>
-        <span class="text-xs font-black text-amber-300 shrink-0">Los →</span>
+        <span class="text-xs font-black text-amber-300 shrink-0" data-i18n="btnGoArrow">Los →</span>
       </button>
 
       <!-- 3) Kompakte aufklappbare Rangliste & Rekorde -->
       <details id="tutorRankingCard" class="bg-slate-900/85 border border-slate-800 rounded-2xl p-3.5 group">
         <summary class="flex items-center justify-between gap-2 cursor-pointer">
-          <span class="text-xs font-black text-amber-300">🏆 Rekorde & Rangliste</span>
-          <span id="tutorRankSummaryTag" class="text-[11px] font-bold text-slate-400">Aufklappen ▾</span>
+          <span class="text-xs font-black text-amber-300" data-i18n="recordsTitle">🏆 Rekorde & Rangliste</span>
+          <span id="tutorRankSummaryTag" class="text-[11px] font-bold text-slate-400" data-i18n="btnExpand">Aufklappen ▾</span>
         </summary>
         <div id="tutorRankingList" class="space-y-1.5 pt-3"></div>
       </details>
@@ -378,7 +378,7 @@
         </div>
         <div class="flex gap-2 pt-2">
           <button id="tBriefCancelBtn" type="button" class="px-4 py-3 rounded-2xl bg-slate-800 text-slate-300 font-bold text-sm cursor-pointer">←</button>
-          <button id="tBriefStartBtn" type="button" class="flex-1 py-3 px-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-base cursor-pointer">Los! ▶</button>
+          <button id="tBriefStartBtn" type="button" class="flex-1 py-3 px-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-base cursor-pointer" data-i18n="btnGoPlay">Los! ▶</button>
         </div>
       </div>
     </section>
@@ -404,45 +404,45 @@
 
           <div class="flex items-center justify-center gap-2 pt-1">
             <button id="tIntroPlayBtn" type="button" class="px-4 py-2 rounded-2xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-black text-xs flex items-center gap-1.5 cursor-pointer">
-              <span>🔊</span><span>Anhören</span>
+              <span>🔊</span><span data-i18n="btnListen">Anhören</span>
             </button>
             <button id="tIntroSlowBtn" type="button" class="px-3 py-2 rounded-2xl bg-slate-800 border border-slate-700 text-slate-200 font-extrabold text-xs flex items-center gap-1 cursor-pointer">
-              <span>🐢</span><span>Langsam</span>
+              <span>🐢</span><span data-i18n="btnSlow">Langsam</span>
             </button>
           </div>
         </div>
 
         <div class="w-full grid grid-cols-2 gap-2">
           <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-2.5">
-            <div class="text-[10px] font-black uppercase text-amber-400">🇩🇪 Deutsch</div>
+            <div class="text-[10px] font-black uppercase text-amber-400" data-i18n="lblGermanFlag">🇩🇪 Deutsch</div>
             <div id="tIntroDe" class="text-sm font-extrabold text-white mt-0.5">Botschaft</div>
           </div>
           <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-2.5">
-            <div class="text-[10px] font-black uppercase text-sky-400">🇬🇧 English</div>
+            <div class="text-[10px] font-black uppercase text-sky-400" data-i18n="lblEnglishFlag">🇬🇧 English</div>
             <div id="tIntroEn" class="text-sm font-extrabold text-white mt-0.5">embassy</div>
           </div>
         </div>
 
         <div id="tIntroKanjiBox" class="hidden w-full space-y-2 text-left">
           <div class="bg-indigo-500/10 border border-indigo-400/35 rounded-2xl p-2.5 space-y-1.5">
-            <div class="text-[10px] font-black uppercase tracking-wider text-indigo-300">🧩 Bausteine</div>
+            <div class="text-[10px] font-black uppercase tracking-wider text-indigo-300" data-i18n="lblComponents">🧩 Bausteine</div>
             <div id="tIntroComponentsList" class="space-y-1 text-xs"></div>
           </div>
           <div id="tIntroRelatedWrap" class="hidden bg-emerald-500/10 border border-emerald-400/30 rounded-2xl p-2.5 space-y-1">
-            <div class="text-[10px] font-black uppercase tracking-wider text-emerald-300">🔗 Kennst du aus</div>
+            <div class="text-[10px] font-black uppercase tracking-wider text-emerald-300" data-i18n="lblKnownFrom">🔗 Kennst du aus</div>
             <div id="tIntroRelatedList" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
 
         <div class="w-full bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-pink-500/15 border border-amber-500/35 rounded-2xl p-3 text-left">
-          <div class="text-[10px] font-black uppercase tracking-wider text-amber-300">🐴 Eselsbrücke</div>
+          <div class="text-[10px] font-black uppercase tracking-wider text-amber-300" data-i18n="lblMnemonic">🐴 Eselsbrücke</div>
           <p id="tIntroBridge" class="text-xs font-bold text-amber-100 mt-0.5 leading-snug"></p>
         </div>
       </div>
 
       <div class="shrink-0 flex items-center gap-2">
         <button id="tIntroPrevBtn" type="button" class="px-4 py-3 rounded-2xl bg-slate-900 border border-slate-800 text-sm font-black text-slate-200 cursor-pointer">←</button>
-        <button id="tIntroNextBtn" type="button" class="flex-1 py-3 px-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-sm cursor-pointer">Weiter →</button>
+        <button id="tIntroNextBtn" type="button" class="flex-1 py-3 px-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-sm cursor-pointer" data-i18n="btnNextArrow">Weiter →</button>
       </div>
     </section>
 
@@ -450,14 +450,14 @@
     <section id="tabLearn" class="hidden flex-1 flex flex-col overflow-hidden max-w-2xl w-full mx-auto p-3 sm:p-4 gap-2.5">
       <div id="learnTutorBanner" class="hidden shrink-0 bg-cyan-500/15 border border-cyan-400/40 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
         <span id="learnTutorLabel" class="text-xs font-black text-cyan-200 truncate">Tutor-Set</span>
-        <button id="learnCompleteTutorStepBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black shrink-0 cursor-pointer">Weiter im Tutor →</button>
+        <button id="learnCompleteTutorStepBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black shrink-0 cursor-pointer" data-i18n="btnContinueTutor">Weiter im Tutor →</button>
       </div>
 
       <div class="shrink-0 flex items-center justify-between gap-2">
         <select id="learnListFilter" class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-slate-200 focus:outline-none"></select>
         <div class="flex bg-slate-900 border border-slate-800 rounded-xl p-0.5">
-          <button id="learnCardViewBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-cyan-500 text-slate-950 cursor-pointer">Karte</button>
-          <button id="learnGridViewBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 cursor-pointer">Liste</button>
+          <button id="learnCardViewBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-cyan-500 text-slate-950 cursor-pointer" data-i18n="btnCardView">Karte</button>
+          <button id="learnGridViewBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 cursor-pointer" data-i18n="btnListView">Liste</button>
         </div>
       </div>
 
@@ -482,26 +482,26 @@
 
           <div class="w-full grid grid-cols-2 gap-2 my-1">
             <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-2.5">
-              <div class="text-[10px] font-black uppercase text-amber-400">🇩🇪 Deutsch</div>
+              <div class="text-[10px] font-black uppercase text-amber-400" data-i18n="lblGermanFlag">🇩🇪 Deutsch</div>
               <div id="lcDe" class="text-xs sm:text-sm font-extrabold text-white mt-0.5">sagen</div>
             </div>
             <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-2.5">
-              <div class="text-[10px] font-black uppercase text-sky-400">🇬🇧 Englisch</div>
+              <div class="text-[10px] font-black uppercase text-sky-400" data-i18n="lblEnglishFlag">🇬🇧 Englisch</div>
               <div id="lcEn" class="text-xs sm:text-sm font-extrabold text-white mt-0.5">to say</div>
             </div>
           </div>
 
           <div class="w-full bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-pink-500/15 border border-amber-500/35 rounded-2xl p-3 text-left mt-1 space-y-1.5">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-black uppercase tracking-wider text-amber-300">🐴 Eselsbrücke / Notiz</span>
-              <button id="lcEditNoteBtn" type="button" class="px-2 py-0.5 rounded-lg bg-slate-900/70 border border-amber-500/30 text-[10px] font-bold text-amber-200 cursor-pointer">✏️ Bearbeiten</button>
+              <span class="text-[10px] font-black uppercase tracking-wider text-amber-300" data-i18n="lblMnemonicNote">🐴 Eselsbrücke / Notiz</span>
+              <button id="lcEditNoteBtn" type="button" class="px-2 py-0.5 rounded-lg bg-slate-900/70 border border-amber-500/30 text-[10px] font-bold text-amber-200 cursor-pointer" data-i18n="btnEdit">✏️ Bearbeiten</button>
             </div>
             <p id="lcBridge" class="text-xs sm:text-sm font-bold text-amber-100 leading-snug"></p>
             <div id="lcNoteEditor" class="hidden space-y-1.5 pt-1">
-              <textarea id="lcNoteInput" rows="2" placeholder="Eigene Eselsbrücke oder Notiz..." class="w-full bg-slate-950 border border-amber-400/50 rounded-xl p-2 text-xs text-white focus:outline-none"></textarea>
+              <textarea id="lcNoteInput" rows="2" data-i18n-ph="phCustomNote" placeholder="Eigene Eselsbrücke oder Notiz..." class="w-full bg-slate-950 border border-amber-400/50 rounded-xl p-2 text-xs text-white focus:outline-none"></textarea>
               <div class="flex justify-end gap-1.5">
-                <button id="lcNoteCancelBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-300 cursor-pointer">Abbrechen</button>
-                <button id="lcNoteSaveBtn" type="button" class="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black cursor-pointer">Speichern</button>
+                <button id="lcNoteCancelBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-300 cursor-pointer" data-i18n="btnCancel">Abbrechen</button>
+                <button id="lcNoteSaveBtn" type="button" class="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black cursor-pointer" data-i18n="btnSave">Speichern</button>
               </div>
             </div>
           </div>
@@ -510,9 +510,9 @@
         <div class="shrink-0 flex items-center gap-2">
           <button id="lcPrevBtn" type="button" class="px-4 py-3 rounded-2xl bg-slate-900 border border-slate-800 text-sm font-black text-slate-200 cursor-pointer">←</button>
           <button id="lcDueNowBtn" type="button" class="flex-1 py-3 px-3 rounded-2xl bg-slate-900 border border-slate-700 text-xs font-extrabold text-amber-300 flex items-center justify-center gap-1.5 cursor-pointer">
-            <span>🔁</span><span id="lcDueLabel">Sofort in Repeat</span>
+            <span>🔁</span><span id="lcDueLabel" data-i18n="btnDueNow">Sofort in Repeat</span>
           </button>
-          <button id="lcNextBtn" type="button" class="px-5 py-3 rounded-2xl bg-cyan-500 text-slate-950 text-sm font-black cursor-pointer">Weiter →</button>
+          <button id="lcNextBtn" type="button" class="px-5 py-3 rounded-2xl bg-cyan-500 text-slate-950 text-sm font-black cursor-pointer" data-i18n="btnNextArrow">Weiter →</button>
         </div>
       </div>
 
@@ -530,7 +530,7 @@
             </div>
             <div>
               <div class="font-black text-sm text-white">Kanji Catch</div>
-              <div class="text-[10px] text-slate-400">Reflex • Aus aktiven Listen</div>
+              <div class="text-[10px] text-slate-400" data-i18n="hubKanjiSub">Reflex • Aus aktiven Listen</div>
             </div>
           </button>
 
@@ -541,7 +541,7 @@
             </div>
             <div>
               <div class="font-black text-sm text-white">Memory</div>
-              <div class="text-[10px] text-slate-400">Bis 6×6 • Ohne Bericht</div>
+              <div class="text-[10px] text-slate-400" data-i18n="hubMemorySub">Bis 6×6 • Ohne Bericht</div>
             </div>
           </button>
 
@@ -551,8 +551,8 @@
               <span id="bestBingoTag" class="text-[10px] font-bold text-slate-400">0</span>
             </div>
             <div>
-              <div class="font-black text-sm text-white">Wort-Bingo</div>
-              <div class="text-[10px] text-slate-400">Klassisch & 1-Min-Blitz</div>
+              <div class="font-black text-sm text-white" data-i18n="hubBingoTitle">Wort-Bingo</div>
+              <div class="text-[10px] text-slate-400" data-i18n="hubBingoSub">Klassisch & 1-Min-Blitz</div>
             </div>
           </button>
 
@@ -563,7 +563,7 @@
             </div>
             <div>
               <div class="font-black text-sm text-white">Visual Snap</div>
-              <div class="text-[10px] text-slate-400">JP-Tastatur & Romaji</div>
+              <div class="text-[10px] text-slate-400" data-i18n="hubSnapSub">App-Tastatur • +1 Kana Hilfe</div>
             </div>
           </button>
 
@@ -572,7 +572,7 @@
               <span class="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-400/30 flex items-center justify-center text-xl">☄️</span>
               <div>
                 <div class="font-black text-sm text-white">Meteor Defense</div>
-                <div class="text-[11px] text-slate-400">Kana & Kanji tippen • Tastatur direkt offen</div>
+                <div class="text-[11px] text-slate-400" data-i18n="hubMeteorSub">Eingebaute Romaji-Tastatur • Wellen abwehren</div>
               </div>
             </div>
             <span id="bestMeteorTag" class="text-xs font-bold text-rose-300">Rekord 0</span>
@@ -583,7 +583,7 @@
       <div class="space-y-2">
         <button id="hubRepeatBtn" type="button" class="w-full bg-slate-900/95 border border-amber-400/40 hover:border-amber-300 rounded-2xl px-4 py-3 flex items-center justify-between transition cursor-pointer">
           <span class="flex items-center gap-2 text-sm font-black text-amber-300">
-            <span>🔁</span><span>Repeat-Stapel</span><span class="px-1.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-[10px] font-black text-amber-200">⚡ 2× XP</span>
+            <span>🔁</span><span data-i18n="repeatStackTitle">Repeat-Stapel</span><span class="px-1.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-[10px] font-black text-amber-200">⚡ 2× XP</span>
           </span>
           <span class="flex items-center gap-2">
             <span id="navRepeatBadge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-400 text-slate-950">0</span>
@@ -592,7 +592,7 @@
         </button>
 
         <div class="bg-slate-900/85 border border-slate-800 rounded-2xl px-4 py-2.5 flex items-center justify-between text-xs">
-          <span class="text-slate-400 font-bold">Langzeit-Gemeistert</span>
+          <span class="text-slate-400 font-bold" data-i18n="hubMasteredLabel">Langzeit-Gemeistert</span>
           <span class="text-emerald-400 font-black tabular-nums" id="hubMasteredCount">0 / 695</span>
         </div>
       </div>
@@ -609,47 +609,47 @@
               <p id="setupGameSub" class="text-xs text-slate-400">Optionen wählen</p>
             </div>
           </div>
-          <button id="setupBackBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 cursor-pointer">← Zurück</button>
+          <button id="setupBackBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 cursor-pointer" data-i18n="btnBack">← Zurück</button>
         </div>
 
         <!-- Schwierigkeit -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-black uppercase tracking-wider text-slate-400">Schwierigkeit (Ähnlichkeit)</span>
+            <span class="text-xs font-black uppercase tracking-wider text-slate-400" data-i18n="setupDiffTitle">Schwierigkeit (Ähnlichkeit)</span>
             <span id="difficultyHintText" class="text-[10px] font-bold text-slate-400">Gemischt</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5">
-            <button type="button" data-diff="easy" class="diff-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🟢 Leicht</button>
-            <button type="button" data-diff="medium" class="diff-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🟡 Mittel</button>
-            <button type="button" data-diff="hard" class="diff-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🔴 Schwer</button>
+            <button type="button" data-diff="easy" class="diff-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="diffEasy">🟢 Leicht</button>
+            <button type="button" data-diff="medium" class="diff-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="diffMedium">🟡 Mittel</button>
+            <button type="button" data-diff="hard" class="diff-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="diffHard">🔴 Schwer</button>
           </div>
         </div>
 
         <!-- Pro Spiel: Fehler-Erklärung vs. Nur rotes Licht -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-black uppercase tracking-wider text-slate-400">Bei Fehler (dieses Spiel)</span>
+            <span class="text-xs font-black uppercase tracking-wider text-slate-400" data-i18n="setupErrTitle">Bei Fehler (dieses Spiel)</span>
             <span id="gameErrHintText" class="text-[10px] font-bold text-slate-400">Popup-Erklärung</span>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-gerr="on" class="gerr-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">📖 Mit Fehler-Erklärung</button>
-            <button type="button" data-gerr="off" class="gerr-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🔴 Nur rotes Licht</button>
+            <button type="button" data-gerr="on" class="gerr-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="errExplainOn">📖 Mit Fehler-Erklärung</button>
+            <button type="button" data-gerr="off" class="gerr-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="errExplainOff">🔴 Nur rotes Licht</button>
           </div>
         </div>
 
         <!-- Japanisch-Darstellung & Bedeutung/Visual -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
           <div class="space-y-1.5">
-            <div class="text-xs font-black uppercase tracking-wider text-slate-400">Japanisch-Darstellung</div>
+            <div class="text-xs font-black uppercase tracking-wider text-slate-400" data-i18n="setupJpDispTitle">Japanisch-Darstellung</div>
             <div class="grid grid-cols-3 gap-1.5">
               <button type="button" data-jpdisp="kana" class="jpdisp-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">あ Kana</button>
               <button type="button" data-jpdisp="kanji" class="jpdisp-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">漢 Kanji</button>
-              <button type="button" data-jpdisp="both" class="jpdisp-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">漢+あ Beides</button>
+              <button type="button" data-jpdisp="both" class="jpdisp-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="jpDispBoth">漢+あ Beides</button>
             </div>
           </div>
 
           <div class="space-y-1.5">
-            <div class="text-xs font-black uppercase tracking-wider text-slate-400">Bedeutung / Hinweis</div>
+            <div class="text-xs font-black uppercase tracking-wider text-slate-400" data-i18n="setupPromptDispTitle">Bedeutung / Hinweis</div>
             <div class="grid grid-cols-4 gap-1.5">
               <button type="button" data-pdisp="de" class="pdisp-pill py-2 rounded-xl text-[11px] font-extrabold cursor-pointer">🇩🇪 DE</button>
               <button type="button" data-pdisp="en" class="pdisp-pill py-2 rounded-xl text-[11px] font-extrabold cursor-pointer">🇬🇧 EN</button>
@@ -661,37 +661,37 @@
 
         <!-- Tastatur-Modus (Snap & Meteor) -->
         <div id="setupTypingModeBox" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-          <div class="text-xs font-black uppercase tracking-wider text-slate-400">Tastatur-Eingabe</div>
+          <div class="text-xs font-black uppercase tracking-wider text-slate-400" data-i18n="setupKeyboardTitle">Tastatur-Eingabe</div>
           <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-inpmode="romaji" class="inpmode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">⌨️ App-Tastatur</button>
-            <button type="button" data-inpmode="jp" class="inpmode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">📱 Handy-Tastatur</button>
+            <button type="button" data-inpmode="romaji" class="inpmode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="inpAppShort">⌨️ App-Tastatur</button>
+            <button type="button" data-inpmode="jp" class="inpmode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="inpPhoneShort">📱 Handy-Tastatur</button>
           </div>
         </div>
 
         <!-- Einheitliche Stapel-Quelle für ALLE 5 Spiele -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-          <div class="text-xs font-black uppercase tracking-wider text-slate-400">Stapel-Quelle</div>
+          <div class="text-xs font-black uppercase tracking-wider text-slate-400" data-i18n="setupSourceTitle">Stapel-Quelle</div>
           <div class="grid grid-cols-3 gap-1.5">
             <button type="button" data-source="srs_mix" class="source-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">⚡ SRS-Mix</button>
-            <button type="button" data-source="due_only" class="source-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🔁 Fällige</button>
-            <button type="button" data-source="all" class="source-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">Alle</button>
+            <button type="button" data-source="due_only" class="source-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="srcDue">🔁 Fällige</button>
+            <button type="button" data-source="all" class="source-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="btnAll">Alle</button>
           </div>
         </div>
 
         <!-- Kanji Catch Tempo -->
         <div id="setupKanjiExtra" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-          <div class="text-xs font-black uppercase tracking-wider text-slate-400">Fall-Tempo</div>
+          <div class="text-xs font-black uppercase tracking-wider text-slate-400" data-i18n="setupFallSpeed">Fall-Tempo</div>
           <div class="grid grid-cols-4 gap-1.5">
-            <button type="button" data-kspeed="0" class="kspeed-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">Ruhig</button>
-            <button type="button" data-kspeed="1" class="kspeed-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">Normal</button>
-            <button type="button" data-kspeed="2" class="kspeed-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">Schnell</button>
+            <button type="button" data-kspeed="0" class="kspeed-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="speedCalm">Ruhig</button>
+            <button type="button" data-kspeed="1" class="kspeed-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="speedNormal">Normal</button>
+            <button type="button" data-kspeed="2" class="kspeed-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="speedFast">Schnell</button>
             <button type="button" data-kspeed="3" class="kspeed-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">Turbo</button>
           </div>
         </div>
 
         <!-- Memory Paare -->
         <div id="setupMemoryExtra" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-          <div class="text-xs font-black uppercase tracking-wider text-slate-400">Spielfeldgröße (Paare)</div>
+          <div class="text-xs font-black uppercase tracking-wider text-slate-400" data-i18n="setupMemoryPairs">Spielfeldgröße (Paare)</div>
           <div class="grid grid-cols-3 gap-1.5">
             <button type="button" data-mpairs="6" class="mpairs-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">6 (3×4)</button>
             <button type="button" data-mpairs="8" class="mpairs-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">8 (4×4)</button>
@@ -705,22 +705,22 @@
         <!-- Wort-Bingo -->
         <div id="setupBingoExtra" class="hidden space-y-3">
           <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-            <div class="text-xs font-black uppercase tracking-wider text-slate-400">Bingo-Modus</div>
+            <div class="text-xs font-black uppercase tracking-wider text-slate-400" data-i18n="setupBingoMode">Bingo-Modus</div>
             <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" data-brule="classic" class="brule-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🎯 Klassisch</button>
-              <button type="button" data-brule="timed60" class="brule-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">⏱️ 1-Min-Blitz</button>
+              <button type="button" data-brule="classic" class="brule-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="bingoClassic">🎯 Klassisch</button>
+              <button type="button" data-brule="timed60" class="brule-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="bingoBlitz">⏱️ 1-Min-Blitz</button>
             </div>
           </div>
           <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-            <div class="text-xs font-black uppercase tracking-wider text-slate-400">Ansage</div>
+            <div class="text-xs font-black uppercase tracking-wider text-slate-400" data-i18n="setupBingoCall">Ansage</div>
             <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" data-bmode="both" class="bmode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">Hinweis + 🔊</button>
-              <button type="button" data-bmode="text" class="bmode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">Ohne 🔊</button>
-              <button type="button" data-bmode="audio" class="bmode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">Nur 🔊</button>
+              <button type="button" data-bmode="both" class="bmode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="bingoHintAudio">Hinweis + 🔊</button>
+              <button type="button" data-bmode="text" class="bmode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="bingoNoAudio">Ohne 🔊</button>
+              <button type="button" data-bmode="audio" class="bmode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="bingoAudioOnly">Nur 🔊</button>
             </div>
           </div>
           <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-            <div class="text-xs font-black uppercase tracking-wider text-slate-400">Spielfeld</div>
+            <div class="text-xs font-black uppercase tracking-wider text-slate-400" data-i18n="setupBoard">Spielfeld</div>
             <div class="grid grid-cols-2 gap-1.5">
               <button type="button" data-bsize="3" class="bsize-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">3 × 3</button>
               <button type="button" data-bsize="4" class="bsize-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">4 × 4</button>
@@ -731,17 +731,17 @@
         <!-- Visual Snap -->
         <div id="setupSnapExtra" class="hidden space-y-3">
           <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-            <div class="text-xs font-black uppercase tracking-wider text-slate-400">Snap Modus</div>
+            <div class="text-xs font-black uppercase tracking-wider text-slate-400" data-i18n="setupSnapMode">Snap Modus</div>
             <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" data-smode="visual" class="smode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">⌨️ Aktiv tippen</button>
-              <button type="button" data-smode="reverse" class="smode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🔄 Reverse (Auswahl)</button>
+              <button type="button" data-smode="visual" class="smode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="snapActiveType">⌨️ Aktiv tippen</button>
+              <button type="button" data-smode="reverse" class="smode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="snapReverseChoice">🔄 Reverse (Auswahl)</button>
             </div>
           </div>
           <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-            <div class="text-xs font-black uppercase tracking-wider text-slate-400">Zeitdruck</div>
+            <div class="text-xs font-black uppercase tracking-wider text-slate-400" data-i18n="setupTimerTitle">Zeitdruck</div>
             <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" data-stimer="off" class="stimer-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🕊️ Ohne Zeitdruck</button>
-              <button type="button" data-stimer="on" class="stimer-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">⏱️ Mit Timer</button>
+              <button type="button" data-stimer="off" class="stimer-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="snapNoTimer">🕊️ Ohne Zeitdruck</button>
+              <button type="button" data-stimer="on" class="stimer-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="snapWithTimer">⏱️ Mit Timer</button>
             </div>
           </div>
         </div>
@@ -749,18 +749,18 @@
         <!-- Meteor Defense -->
         <div id="setupMeteorExtra" class="hidden space-y-3">
           <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-            <div class="text-xs font-black uppercase tracking-wider text-slate-400">Start-Tempo</div>
+            <div class="text-xs font-black uppercase tracking-wider text-slate-400" data-i18n="setupStartSpeed">Start-Tempo</div>
             <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" data-mspeed="0.8" class="mspeed-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">Ruhig</button>
-              <button type="button" data-mspeed="1.0" class="mspeed-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">Normal</button>
-              <button type="button" data-mspeed="1.35" class="mspeed-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">Schnell</button>
+              <button type="button" data-mspeed="0.8" class="mspeed-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="speedCalm">Ruhig</button>
+              <button type="button" data-mspeed="1.0" class="mspeed-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="speedNormal">Normal</button>
+              <button type="button" data-mspeed="1.35" class="mspeed-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="speedFast">Schnell</button>
             </div>
           </div>
           <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-            <div class="text-xs font-black uppercase tracking-wider text-slate-400">Tempo-Verlauf</div>
+            <div class="text-xs font-black uppercase tracking-wider text-slate-400" data-i18n="setupSpeedCurve">Tempo-Verlauf</div>
             <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" data-mprogression="constant" class="mprog-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">📏 Gleichbleibend</button>
-              <button type="button" data-mprogression="accelerating" class="mprog-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🚀 Schneller werdend</button>
+              <button type="button" data-mprogression="constant" class="mprog-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="speedConstant">📏 Gleichbleibend</button>
+              <button type="button" data-mprogression="accelerating" class="mprog-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="speedAccel">🚀 Schneller werdend</button>
             </div>
           </div>
         </div>
@@ -768,17 +768,17 @@
         <!-- Aktive Listen auswählen (einzeln, mehrere oder alle!) -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-black uppercase tracking-wider text-slate-400">Listen wählen (<span id="setupActiveCount">0</span> Einträge)</span>
+            <span class="text-xs font-black uppercase tracking-wider text-slate-400"><span data-i18n="setupPickLists">Listen wählen</span> (<span id="setupActiveCount">0</span> <span data-i18n="lblEntriesWord">Einträge</span>)</span>
             <div class="flex items-center gap-1.5">
-              <button id="setupSelectAllActiveBtn" type="button" class="text-[11px] font-bold text-emerald-300 cursor-pointer">Alle</button>
-              <button id="setupJumpListsBtn" type="button" class="text-[11px] font-bold text-cyan-400 cursor-pointer">📚 Listen →</button>
+              <button id="setupSelectAllActiveBtn" type="button" class="text-[11px] font-bold text-emerald-300 cursor-pointer" data-i18n="btnAll">Alle</button>
+              <button id="setupJumpListsBtn" type="button" class="text-[11px] font-bold text-cyan-400 cursor-pointer" data-i18n="btnListsArrow">📚 Listen →</button>
             </div>
           </div>
           <div id="setupActiveListsChips" class="flex flex-wrap gap-1.5"></div>
         </div>
       </div>
 
-      <button id="launchConfiguredGameBtn" type="button" class="shrink-0 w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 font-black text-base shadow-lg cursor-pointer">
+      <button id="launchConfiguredGameBtn" type="button" class="shrink-0 w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 font-black text-base shadow-lg cursor-pointer" data-i18n="btnStartGame">
         Spiel starten ▶
       </button>
     </section>
@@ -789,12 +789,12 @@
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <h2 class="text-sm font-black text-amber-300">🔁 Repeat-Stapel (<span id="repeatDueTotal">0</span>)</h2>
+              <h2 class="text-sm font-black text-amber-300">🔁 <span data-i18n="repeatStackTitle">Repeat-Stapel</span> (<span id="repeatDueTotal">0</span>)</h2>
               <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">⚡ 2× XP</span>
             </div>
             <p id="repeatStatsSub" class="text-[11px] text-slate-300 mt-0.5">Rekord: — • Stapel auf 0 = +100 Bonus-XP</p>
           </div>
-          <button id="repeatBackBtn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 shrink-0 whitespace-nowrap cursor-pointer">← Zurück</button>
+          <button id="repeatBackBtn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 shrink-0 whitespace-nowrap cursor-pointer" data-i18n="btnBack">← Zurück</button>
         </div>
 
         <div class="grid grid-cols-5 gap-1.5">
@@ -815,71 +815,72 @@
       <div id="decksOverviewWrap" class="space-y-4">
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <h2 class="text-lg font-black text-white">📚 Listen & Datenbank</h2>
-            <p class="text-xs text-slate-400">Liste antippen zum Bearbeiten • ☑ zum Aktivieren</p>
+            <h2 class="text-lg font-black text-white" data-i18n="decksHeaderTitle">📚 Listen & Datenbank</h2>
+            <p class="text-xs text-slate-400" data-i18n="decksHeaderSub">Liste antippen zum Bearbeiten • ☑ zum Aktivieren</p>
           </div>
-          <button id="decksCloseBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 shrink-0 whitespace-nowrap cursor-pointer">← Zurück</button>
+          <button id="decksCloseBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 shrink-0 whitespace-nowrap cursor-pointer" data-i18n="btnBack">← Zurück</button>
         </div>
 
         <!-- Aktive Listen -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-xs font-black uppercase tracking-wider text-slate-200">Aktive Listen (<span id="decksActiveSummary">0</span>)</h3>
-              <p class="text-[11px] text-slate-400">☑ Aktivieren • Name tippen zum Öffnen • 🗑️ Löschen</p>
+              <h3 class="text-xs font-black uppercase tracking-wider text-slate-200"><span data-i18n="decksActiveLabel">Aktive Listen</span> (<span id="decksActiveSummary">0</span>)</h3>
+              <p class="text-[11px] text-slate-400" data-i18n="decksRowHint">☑ Aktivieren • Name tippen zum Öffnen • 🗑️ Löschen</p>
             </div>
             <div class="flex gap-1.5">
               <button id="selectFirst3ListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-amber-300 cursor-pointer">Top 3</button>
-              <button id="selectAllListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-cyan-300 cursor-pointer">Alle</button>
-              <button id="clearAllListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-400 cursor-pointer">Keine</button>
+              <button id="selectAllListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-cyan-300 cursor-pointer" data-i18n="btnAll">Alle</button>
+              <button id="clearAllListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-400 cursor-pointer" data-i18n="btnNone">Keine</button>
             </div>
           </div>
-          <input id="decksSearchInput" type="text" placeholder="Listen durchsuchen..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" />
+          <input id="decksSearchInput" type="text" data-i18n-ph="phSearchLists" placeholder="Listen durchsuchen..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" />
           <div id="decksChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-0.5"></div>
         </div>
 
         <!-- Einheitliches Anlegen -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div>
-            <h3 class="text-xs font-black uppercase tracking-wider text-slate-200">Liste & Eintrag hinzufügen</h3>
-            <p class="text-[11px] text-slate-400">Keine Trennung mehr – jeder Eintrag funktioniert in allen Spielen (auch Kanji Catch)</p>
+            <h3 class="text-xs font-black uppercase tracking-wider text-slate-200" data-i18n="decksAddTitle">Liste & Eintrag hinzufügen</h3>
+            <p class="text-[11px] text-slate-400" data-i18n="decksAddSub">Jeder Eintrag funktioniert in allen Spielen • bei Kanji ist die Lesung Pflicht</p>
           </div>
 
           <div class="flex gap-2">
-            <input id="newListNameInput" type="text" placeholder="Neuer Listenname..." class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" />
-            <button id="createListBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold text-cyan-300 shrink-0 whitespace-nowrap cursor-pointer">+ Liste</button>
+            <input id="newListNameInput" type="text" data-i18n-ph="phNewListName" placeholder="Neuer Listenname..." class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" />
+            <button id="createListBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold text-cyan-300 shrink-0 whitespace-nowrap cursor-pointer" data-i18n="btnAddList">+ Liste</button>
           </div>
 
           <form id="unifiedAddForm" class="grid grid-cols-2 gap-2 pt-1 min-w-0">
             <select id="addTargetListSelect" class="col-span-2 w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-slate-200"></select>
-            <input id="uniKana" type="text" required placeholder="Kana (たべる)" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white placeholder:text-slate-500" />
-            <input id="uniKanji" type="text" placeholder="Kanji (食べる)" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white placeholder:text-slate-500" />
-            <input id="uniDe" type="text" required placeholder="Deutsch" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
-            <input id="uniEn" type="text" placeholder="Englisch" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
-            <input id="uniBridge" type="text" placeholder="Eselsbrücke / Notiz..." class="col-span-2 w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
-            <input id="uniEmoji" type="text" placeholder="Emoji (🍜)" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
-            <button type="submit" class="w-full min-w-0 py-2 px-2.5 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs cursor-pointer">Speichern</button>
+            <input id="uniKana" type="text" required data-i18n-ph="phKana" placeholder="Kana * (たべる)" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white placeholder:text-slate-500" />
+            <input id="uniKanji" type="text" data-i18n-ph="phKanji" placeholder="Kanji (食べる)" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white placeholder:text-slate-500" />
+            <input id="uniReadings" type="text" data-i18n-ph="phKanjiReadingReq" placeholder="Kanji-Lesung (Pflicht bei Kanji, z.B. たべる / ショク)" class="col-span-2 w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400" />
+            <input id="uniDe" type="text" required data-i18n-ph="phGerman" placeholder="Deutsch *" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
+            <input id="uniEn" type="text" data-i18n-ph="phEnglish" placeholder="Englisch" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
+            <input id="uniBridge" type="text" data-i18n-ph="phMnemonic" placeholder="Eselsbrücke / Notiz..." class="col-span-2 w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
+            <input id="uniEmoji" type="text" data-i18n-ph="phEmoji" placeholder="Emoji (🍜)" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
+            <button type="submit" class="w-full min-w-0 py-2 px-2.5 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs cursor-pointer" data-i18n="btnSave">Speichern</button>
           </form>
         </div>
 
         <!-- Einheitlicher Massen-Import / Export -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5 overflow-hidden">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="text-xs font-black uppercase tracking-wider text-slate-200 min-w-0 truncate">Massen-Import / Export</h3>
+            <h3 class="text-xs font-black uppercase tracking-wider text-slate-200 min-w-0 truncate" data-i18n="bulkTitle">Massen-Import / Export</h3>
             <div class="flex gap-1.5 shrink-0">
-              <button id="loadSampleCsvBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-amber-300 cursor-pointer">Beispiel</button>
+              <button id="loadSampleCsvBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-amber-300 cursor-pointer" data-i18n="btnSample">Beispiel</button>
               <button id="exportJsonBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-emerald-300 cursor-pointer">Export</button>
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <span class="text-[11px] font-bold text-slate-400 shrink-0">Ziel-Liste:</span>
+            <span class="text-[11px] font-bold text-slate-400 shrink-0" data-i18n="bulkTargetLabel">Ziel-Liste:</span>
             <select id="bulkTargetListSelect" class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs font-bold text-cyan-300"></select>
           </div>
-          <p class="text-[11px] text-slate-400 break-words">Format: <code class="text-cyan-300 break-all">kana;kanji;deutsch;englisch;eselsbrücke;emoji</code> (oder JSON)</p>
-          <textarea id="bulkImportArea" rows="4" placeholder="kana;kanji;deutsch;englisch;eselsbrücke;emoji" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs font-mono text-slate-200 placeholder:text-slate-600 focus:outline-none"></textarea>
+          <p class="text-[11px] text-slate-400 break-words"><span data-i18n="bulkFormatPrefix">Format:</span> <code class="text-cyan-300 break-all">kana;kanji;deutsch;englisch;eselsbrücke;emoji;lesung</code> <span data-i18n="bulkFormatSuffix">(oder JSON)</span></p>
+          <textarea id="bulkImportArea" rows="4" placeholder="kana;kanji;deutsch;englisch;eselsbrücke;emoji;lesung" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs font-mono text-slate-200 placeholder:text-slate-600 focus:outline-none"></textarea>
           <div class="flex items-center justify-between gap-2">
             <span id="importFeedback" class="text-[11px] text-emerald-400 font-bold min-w-0 truncate"></span>
-            <button id="runBulkImportBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs shrink-0 cursor-pointer">Importieren</button>
+            <button id="runBulkImportBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs shrink-0 cursor-pointer" data-i18n="btnImport">Importieren</button>
           </div>
         </div>
       </div>
@@ -887,8 +888,8 @@
       <!-- Listen-Detailansicht (Einträge durchsuchen & manuell bearbeiten) -->
       <div id="deckDetailView" class="hidden space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <button id="deckDetailBackBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 shrink-0 cursor-pointer">← Alle Listen</button>
-          <button id="deckDetailAddWordBtn" type="button" class="px-3 py-1.5 rounded-xl bg-cyan-400 text-slate-950 text-xs font-black shrink-0 cursor-pointer">+ Wort</button>
+          <button id="deckDetailBackBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 shrink-0 cursor-pointer" data-i18n="btnAllLists">← Alle Listen</button>
+          <button id="deckDetailAddWordBtn" type="button" class="px-3 py-1.5 rounded-xl bg-cyan-400 text-slate-950 text-xs font-black shrink-0 cursor-pointer" data-i18n="btnAddWord">+ Wort</button>
         </div>
 
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
@@ -899,7 +900,7 @@
             </div>
             <button id="deckDetailToggleActiveBtn" type="button" class="px-2.5 py-1 rounded-xl border text-[11px] font-black shrink-0 cursor-pointer">☑ Aktiv</button>
           </div>
-          <input id="deckDetailSearchInput" type="text" placeholder="Wörter in dieser Liste suchen..." class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" />
+          <input id="deckDetailSearchInput" type="text" data-i18n-ph="phSearchWords" placeholder="Wörter in dieser Liste suchen..." class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" />
         </div>
 
         <div id="deckDetailEntries" class="space-y-2 pb-4"></div>
@@ -910,36 +911,36 @@
     <section id="tabSettings" class="hidden flex-1 scroll-area p-3 sm:p-5 max-w-2xl w-full mx-auto space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <h2 class="text-lg font-black text-white">⚙️ Einstellungen & Anleitung</h2>
-          <p class="text-xs text-slate-400">Tastatur, Korrekturen, Sprache, Audio & Kana-Hilfe</p>
+          <h2 class="text-lg font-black text-white" data-i18n="settingsTitle">⚙️ Einstellungen & Anleitung</h2>
+          <p class="text-xs text-slate-400" data-i18n="settingsSub">Tastatur, Korrekturen, Sprache, Audio & Import-Prompt</p>
         </div>
-        <button id="settingsCloseBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 shrink-0 whitespace-nowrap cursor-pointer">← Zurück</button>
+        <button id="settingsCloseBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 shrink-0 whitespace-nowrap cursor-pointer" data-i18n="btnBack">← Zurück</button>
       </div>
 
       <!-- Tastatur & Kana-Tabelle -->
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
         <div class="flex items-center justify-between">
-          <h3 class="text-xs font-black uppercase tracking-wider text-indigo-300">⌨️ Japanische Tastatur & Kana</h3>
-          <button id="settingsOpenKanaBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-black jp text-cyan-300 cursor-pointer">あ Kana-Tabelle</button>
+          <h3 class="text-xs font-black uppercase tracking-wider text-indigo-300" data-i18n="settingsKbdTitle">⌨️ Tastatur & Kana</h3>
+          <button id="settingsOpenKanaBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-black jp text-cyan-300 cursor-pointer" data-i18n="btnKanaChart">あ Kana-Tabelle</button>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" data-sinpmode="romaji" class="sinpmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer">⌨️ App-Tastatur (Romaji)</button>
-          <button type="button" data-sinpmode="jp" class="sinpmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer">📱 Handy-Tastatur (JP)</button>
+          <button type="button" data-sinpmode="romaji" class="sinpmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="inpAppLong">⌨️ App-Tastatur (Romaji)</button>
+          <button type="button" data-sinpmode="jp" class="sinpmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="inpPhoneLong">📱 Handy-Tastatur (JP)</button>
         </div>
       </div>
 
       <!-- Korrektur-Anzeige -->
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
         <div>
-          <h3 class="text-xs font-black uppercase tracking-wider text-cyan-300">🔍 Fehler-Erklärungen</h3>
-          <p class="text-[11px] text-slate-400 mt-0.5">Ob Erklärungen erscheinen, wählst du pro Spiel im Setup. Hier stellst du Schließmodus & Dauer ein.</p>
+          <h3 class="text-xs font-black uppercase tracking-wider text-cyan-300" data-i18n="settingsCorrTitle">🔍 Fehler-Erklärungen</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="settingsCorrSub">Ob Erklärungen erscheinen, wählst du pro Spiel im Setup. Hier stellst du Schließmodus & Dauer ein.</p>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" data-cmode="manual" class="cmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer">👆 Manuell / Klick außen</button>
-          <button type="button" data-cmode="timed" class="cmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer">⏱️ Sekunden-Pause</button>
+          <button type="button" data-cmode="manual" class="cmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="corrManual">👆 Manuell / Klick außen</button>
+          <button type="button" data-cmode="timed" class="cmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="corrTimed">⏱️ Sekunden-Pause</button>
         </div>
         <div id="correctionSecondsWrap" class="space-y-1.5">
-          <div class="text-[11px] font-bold text-slate-300">Anzeigedauer bei Timer:</div>
+          <div class="text-[11px] font-bold text-slate-300" data-i18n="corrTimerDuration">Anzeigedauer bei Timer:</div>
           <div class="grid grid-cols-6 gap-1.5">
             <button type="button" data-csec="2" class="csec-pill py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">2s</button>
             <button type="button" data-csec="3" class="csec-pill py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">3s</button>
@@ -954,7 +955,7 @@
       <!-- Sprache & Audio -->
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-xs font-black uppercase tracking-wider text-amber-300">🌍 Sprache & 🔊 Audio</h3>
+          <h3 class="text-xs font-black uppercase tracking-wider text-amber-300" data-i18n="settingsLangAudio">🌍 Sprache & 🔊 Audio</h3>
           <span id="audioVoiceStatus" class="text-[10px] font-bold text-slate-400">Stimme prüfen…</span>
         </div>
 
@@ -965,63 +966,65 @@
 
         <div class="grid grid-cols-2 gap-2 pt-1">
           <button id="toggleSfxBtn" type="button" class="py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-between cursor-pointer">
-            <span>🔔 Soundeffekte</span><span id="sfxStateLabel">An</span>
+            <span data-i18n="lblSfx">🔔 Soundeffekte</span><span id="sfxStateLabel">An</span>
           </button>
           <button id="toggleTtsBtn" type="button" class="py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-between cursor-pointer">
-            <span>🗣️ Sprachausgabe</span><span id="ttsStateLabel">An</span>
+            <span data-i18n="lblTts">🗣️ Sprachausgabe</span><span id="ttsStateLabel">An</span>
           </button>
         </div>
 
         <div class="space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold text-slate-300">Sprechtempo:</span>
+            <span class="text-[11px] font-bold text-slate-300" data-i18n="lblSpeechSpeed">Sprechtempo:</span>
             <div class="flex gap-1.5">
-              <button id="testSfxBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-emerald-300 cursor-pointer">🔔 Ton</button>
-              <button id="testTtsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-cyan-300 cursor-pointer">🗣️ Stimme</button>
+              <button id="testSfxBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-emerald-300 cursor-pointer" data-i18n="btnTestTone">🔔 Ton</button>
+              <button id="testTtsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-cyan-300 cursor-pointer" data-i18n="btnTestVoice">🗣️ Stimme</button>
             </div>
           </div>
           <div class="grid grid-cols-3 gap-1.5">
-            <button type="button" data-ttsrate="0.72" class="ttsrate-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">Langsam</button>
-            <button type="button" data-ttsrate="0.92" class="ttsrate-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">Normal</button>
-            <button type="button" data-ttsrate="1.12" class="ttsrate-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">Schnell</button>
+            <button type="button" data-ttsrate="0.72" class="ttsrate-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="speedSlow">Langsam</button>
+            <button type="button" data-ttsrate="0.92" class="ttsrate-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="speedNormal">Normal</button>
+            <button type="button" data-ttsrate="1.12" class="ttsrate-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="speedFast">Schnell</button>
           </div>
         </div>
       </div>
 
-      <!-- Anleitung -->
+      <!-- Aktualisierte Anleitung + Kopierbarer Import-Prompt -->
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-        <h3 class="text-xs font-black uppercase tracking-wider text-emerald-300">📖 Anleitung</h3>
+        <h3 class="text-xs font-black uppercase tracking-wider text-emerald-300" data-i18n="guideTitle">📖 Anleitung</h3>
+
         <details class="bg-slate-950/90 border border-slate-800 rounded-xl p-3" open>
           <summary class="text-xs font-black text-white cursor-pointer flex items-center justify-between">
-            <span>🧭 Einheitliches System & JLPT-N5-Häppchen</span><span class="text-slate-400">▾</span>
+            <span data-i18n="guideSysTitle">🧭 Tutor, Listen & Wort-Editor</span><span class="text-slate-400">▾</span>
           </summary>
-          <div class="text-xs text-slate-300 mt-2 space-y-1.5 leading-relaxed">
-            <p><b>JLPT N5 in 15er-Häppchen:</b> Alle 695 Einträge aus <i>Japanese.app</i> sind nach Häufigkeit sortiert und in 47 übersichtliche Sets à 15 Einträge geteilt – alle mit deutscher Übersetzung, Visual und editierbarer Eselsbrücke/Notiz.</p>
-            <p><b>Exakt dieselben Einträge im Tutor:</b> Wenn du im Tutor ein Set wählst, trainieren alle Spiele – auch <i>Kanji Catch</i> – ausschließlich genau diese 15 Einträge. Es tauchen nie fremde Vokabeln oder Kanji auf.</p>
-            <p><b>Fehler-Erklärung pro Spiel:</b> Du entscheidest in jedem Spiel-Setup separat zwischen <i>Mit Fehler-Erklärung</i> (schließbar per Klick außerhalb des Popups) und <i>Nur rotes Licht</i>.</p>
-          </div>
+          <div id="guideSysBody" class="text-xs text-slate-300 mt-2 space-y-1.5 leading-relaxed"></div>
         </details>
 
         <details class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
           <summary class="text-xs font-black text-white cursor-pointer flex items-center justify-between">
-            <span>🎮 Alle 5 Spiele</span><span class="text-slate-400">▾</span>
+            <span data-i18n="guideGamesTitle">🎮 Alle 5 Spiele, Tastatur & Hilfen</span><span class="text-slate-400">▾</span>
           </summary>
-          <div class="text-xs text-slate-300 mt-2 space-y-1.5 leading-relaxed">
-            <p><b>漢 Kanji Catch:</b> Fange das gesuchte Wort/Kanji (oder Kana) aus deiner Liste vor der Fang-Linie.</p>
-            <p><b>🃏 Memory:</b> Bis zu 18 Paare (6×6), direkt spielbar ohne Bericht am Ende.</p>
-            <p><b>🎰 Wort-Bingo:</b> Klassisch auf 1 Reihe oder als <b>⏱️ 1-Min-Blitz</b> mit sofortigem neuen Brett nach jedem Bingo.</p>
-            <p><b>🖼️ Visual & Reverse Snap:</b> Mit JP-Tastatur (Kana & Kanji) oder Romaji→Kana tippen, oder als Reverse-Auswahl.</p>
-            <p><b>☄️ Meteor Defense:</b> Tastatur direkt offen, Tempo wahlweise gleichbleibend oder schneller werdend.</p>
+          <div id="guideGamesBody" class="text-xs text-slate-300 mt-2 space-y-1.5 leading-relaxed"></div>
+        </details>
+
+        <details class="bg-slate-950/90 border border-amber-500/35 rounded-xl p-3" open>
+          <summary class="text-xs font-black text-amber-300 cursor-pointer flex items-center justify-between">
+            <span data-i18n="guidePromptTitle">📋 Import-Prompt für Lektionsnotizen</span><span class="text-slate-400">▾</span>
+          </summary>
+          <div class="mt-2.5 space-y-2">
+            <p class="text-[11px] text-slate-300 leading-relaxed" data-i18n="guidePromptIntro">Kopiere diesen Prompt für deine KI, füge deine Unterrichtsnotizen unten ein und importiere das Ergebnis unter 📚 Listen → Massen-Import.</p>
+            <textarea id="settingsImportPromptText" rows="7" readonly class="w-full min-w-0 bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-[11px] font-mono text-slate-200 focus:outline-none leading-relaxed"></textarea>
+            <button id="copyImportPromptBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-amber-400 text-slate-950 font-black text-xs cursor-pointer" data-i18n="btnCopyPrompt">📋 Prompt kopieren</button>
           </div>
         </details>
       </div>
 
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between gap-3">
         <div>
-          <div class="text-xs font-black text-slate-200">JLPT-N5-Standardsets wiederherstellen</div>
-          <div class="text-[11px] text-slate-400">Stellt gelöschte Standard-Sets wieder her (eigene Listen bleiben erhalten).</div>
+          <div class="text-xs font-black text-slate-200" data-i18n="restoreTitle">JLPT-N5-Standardsets wiederherstellen</div>
+          <div class="text-[11px] text-slate-400" data-i18n="restoreSub">Stellt gelöschte Standard-Sets wieder her (eigene Listen bleiben erhalten).</div>
         </div>
-        <button id="restoreDefaultsBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-black text-cyan-300 shrink-0 cursor-pointer">Wiederherstellen</button>
+        <button id="restoreDefaultsBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-black text-cyan-300 shrink-0 cursor-pointer" data-i18n="btnRestore">Wiederherstellen</button>
       </div>
     </section>
 
@@ -1038,41 +1041,41 @@
 
       <div id="kanjiArena" class="space-arena flex-1 min-h-0 relative w-full rounded-2xl border border-slate-800 overflow-hidden">
         <div class="absolute bottom-6 inset-x-0 border-t-2 border-dashed border-rose-500/50 pointer-events-none z-10"></div>
-        <div class="absolute bottom-1 right-2.5 text-[10px] font-bold text-rose-400/70 pointer-events-none z-10">Fang-Linie</div>
+        <div class="absolute bottom-1 right-2.5 text-[10px] font-bold text-rose-400/70 pointer-events-none z-10" data-i18n="kanjiCatchLine">Fang-Linie</div>
       </div>
     </section>
 
     <!-- ==================== SPIEL 2: MEMORY ==================== -->
     <section id="gameMemory" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-2xl w-full mx-auto p-2.5 sm:p-3 gap-2">
       <div class="shrink-0 bg-slate-900/95 border border-slate-800 rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 text-xs font-black">
-        <span class="text-emerald-300">🃏 Paare: <span id="memPairsLabel">0 / 6</span></span>
+        <span class="text-emerald-300">🃏 <span data-i18n="memPairsLbl">Paare</span>: <span id="memPairsLabel">0 / 6</span></span>
         <span id="memModeBadge" class="hidden px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-black truncate"></span>
-        <span class="text-slate-400 shrink-0">Züge: <span id="memMovesLabel" class="text-white">0</span></span>
+        <span class="text-slate-400 shrink-0"><span data-i18n="memMovesLbl">Züge</span>: <span id="memMovesLabel" class="text-white">0</span></span>
       </div>
 
       <div id="memoryGrid" class="flex-1 min-h-0 scroll-area grid grid-cols-3 sm:grid-cols-4 gap-1.5 sm:gap-2 content-start py-1"></div>
 
       <div id="memoryCorrectionBar" class="hidden shrink-0 bg-slate-900/98 border-2 border-rose-500/70 rounded-2xl p-3 space-y-2 shadow-2xl anim-pop">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-black text-rose-300">❌ Kein Paar – tippe oben aufs Feld zum Schließen</span>
+          <span class="text-xs font-black text-rose-300" data-i18n="memNotPair">❌ Kein Paar – tippe oben aufs Feld zum Schließen</span>
           <span id="memCorrTimerTag" class="text-[10px] font-bold text-slate-400"></span>
         </div>
         <div id="memCorrCardsWrap" class="grid grid-cols-2 gap-2"></div>
-        <button id="memCorrContinueBtn" type="button" class="w-full py-2 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs cursor-pointer">Weiter →</button>
+        <button id="memCorrContinueBtn" type="button" class="w-full py-2 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs cursor-pointer" data-i18n="btnNextArrow">Weiter →</button>
       </div>
 
       <div id="memoryDoneBar" class="hidden shrink-0 bg-emerald-500/15 border-2 border-emerald-400/60 rounded-2xl p-3 space-y-2.5 anim-pop">
         <div class="flex items-center justify-between">
           <div>
-            <div class="text-sm font-black text-emerald-300">🎉 Alle Paare gefunden!</div>
+            <div class="text-sm font-black text-emerald-300" data-i18n="memAllFound">🎉 Alle Paare gefunden!</div>
             <div id="memDoneStats" class="text-xs text-slate-200">0 Züge • 0 Punkte</div>
           </div>
           <span class="text-2xl">🏆</span>
         </div>
         <div class="flex gap-2">
-          <button id="memDoneTutorNextBtn" type="button" class="hidden flex-1 py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer">Weiter im Tutor →</button>
-          <button id="memDoneReplayBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs cursor-pointer">Nochmal</button>
-          <button id="memDoneHomeBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer">Menü</button>
+          <button id="memDoneTutorNextBtn" type="button" class="hidden flex-1 py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer" data-i18n="btnContinueTutor">Weiter im Tutor →</button>
+          <button id="memDoneReplayBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs cursor-pointer" data-i18n="btnReplay">Nochmal</button>
+          <button id="memDoneHomeBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer" data-i18n="btnMenu">Menü</button>
         </div>
       </div>
     </section>
@@ -1082,7 +1085,7 @@
       <div id="bingoCallerCard" class="shrink-0 bg-slate-900/95 border border-amber-400/40 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-lg">
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <span class="text-[10px] font-black uppercase tracking-wider text-amber-300" id="bingoStatusTag">Gesuchtes Wort</span>
+            <span class="text-[10px] font-black uppercase tracking-wider text-amber-300" id="bingoStatusTag" data-i18n="bingoTargetWord">Gesuchtes Wort</span>
             <span id="bingoBlitzTimerBadge" class="hidden px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/50 text-[11px] font-black text-rose-300 tabular-nums">⏱️ 60s</span>
             <span id="bingoBlitzCountBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-500/20 text-[10px] font-black text-emerald-300 tabular-nums">0 ✓</span>
           </div>
@@ -1116,8 +1119,8 @@
             <span id="snapBuffer" class="font-mono text-amber-400 font-bold text-[11px] truncate">—</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button id="snapHintBtn" type="button" class="px-2 py-1 rounded-lg bg-amber-400/15 border border-amber-400/45 text-[11px] font-black text-amber-300 shrink-0 cursor-pointer" title="Nächstes Kana einfügen (−0,5 ❤️, −10 Pkt)">💡 +1 Kana</button>
-            <button id="snapSkipBtn" type="button" class="px-2 py-1 rounded-lg bg-rose-500/15 border border-rose-400/40 text-[11px] font-black text-rose-300 shrink-0 cursor-pointer" title="Lösung zeigen (−1 ❤️, −15 Pkt)">👁️ Lösung</button>
+            <button id="snapHintBtn" type="button" class="px-2 py-1 rounded-lg bg-amber-400/15 border border-amber-400/45 text-[11px] font-black text-amber-300 shrink-0 cursor-pointer" data-i18n="btnPlusKana" title="Nächstes Kana einfügen (−0,5 ❤️, −10 Pkt)">💡 +1 Kana</button>
+            <button id="snapSkipBtn" type="button" class="px-2 py-1 rounded-lg bg-rose-500/15 border border-rose-400/40 text-[11px] font-black text-rose-300 shrink-0 cursor-pointer" data-i18n="btnSolution" title="Lösung zeigen (−1 ❤️, −15 Pkt)">👁️ Lösung</button>
           </div>
         </div>
         <div class="flex items-center gap-1.5">
@@ -1189,31 +1192,31 @@
 
         <div class="grid grid-cols-3 gap-2 text-center">
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
-            <div class="text-[10px] uppercase text-slate-400 font-bold">Punkte</div>
+            <div class="text-[10px] uppercase text-slate-400 font-bold" data-i18n="statPoints">Punkte</div>
             <div id="overScore" class="text-xl font-black text-cyan-400 tabular-nums">0</div>
           </div>
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
-            <div class="text-[10px] uppercase text-slate-400 font-bold">Gelöst</div>
+            <div class="text-[10px] uppercase text-slate-400 font-bold" data-i18n="statSolved">Gelöst</div>
             <div id="overSolved" class="text-xl font-black text-emerald-400 tabular-nums">0</div>
           </div>
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
-            <div class="text-[10px] uppercase text-slate-400 font-bold" id="overStat3Label">Ø Tempo</div>
+            <div class="text-[10px] uppercase text-slate-400 font-bold" id="overStat3Label" data-i18n="statAvgSpeed">Ø Tempo</div>
             <div id="overAvgSpeed" class="text-xl font-black text-amber-400 tabular-nums">1.8s</div>
           </div>
         </div>
 
         <div id="overMissedWrap" class="space-y-2">
-          <div class="text-xs font-black uppercase text-amber-300">🔍 Fehler-Auswertung & Merkhilfen (<span id="overMissedCount">0</span>)</div>
+          <div class="text-xs font-black uppercase text-amber-300"><span data-i18n="overMissedTitle">🔍 Fehler-Auswertung & Merkhilfen</span> (<span id="overMissedCount">0</span>)</div>
           <div id="overMissedList" class="space-y-2"></div>
         </div>
       </div>
 
       <div class="shrink-0 flex flex-col gap-2">
-        <button id="overTutorNextBtn" type="button" class="hidden w-full py-3 rounded-2xl bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer">Weiter im Tutor →</button>
-        <button id="overRepeatDueBtn" type="button" class="hidden w-full py-3 rounded-2xl bg-amber-400 text-slate-950 font-black text-sm cursor-pointer">🔁 Fällige direkt wiederholen (<span id="overRepeatNum">0</span>)</button>
+        <button id="overTutorNextBtn" type="button" class="hidden w-full py-3 rounded-2xl bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer" data-i18n="btnContinueTutor">Weiter im Tutor →</button>
+        <button id="overRepeatDueBtn" type="button" class="hidden w-full py-3 rounded-2xl bg-amber-400 text-slate-950 font-black text-sm cursor-pointer"><span data-i18n="overRepeatDuePrefix">🔁 Fällige direkt wiederholen</span> (<span id="overRepeatNum">0</span>)</button>
         <div class="flex gap-2">
-          <button id="overReplayBtn" type="button" class="flex-1 py-3 rounded-2xl bg-cyan-400 text-slate-950 font-black text-sm cursor-pointer">Nochmal</button>
-          <button id="overHomeBtn" type="button" class="px-5 py-3 rounded-2xl bg-slate-800 text-slate-200 font-bold text-sm cursor-pointer">Menü</button>
+          <button id="overReplayBtn" type="button" class="flex-1 py-3 rounded-2xl bg-cyan-400 text-slate-950 font-black text-sm cursor-pointer" data-i18n="btnReplay">Nochmal</button>
+          <button id="overHomeBtn" type="button" class="px-5 py-3 rounded-2xl bg-slate-800 text-slate-200 font-bold text-sm cursor-pointer" data-i18n="btnMenu">Menü</button>
         </div>
       </div>
     </section>
@@ -1229,18 +1232,18 @@
       </div>
 
       <div class="bg-rose-500/10 border border-rose-500/35 rounded-2xl p-2.5">
-        <div class="text-[10px] font-black uppercase tracking-wider text-rose-300">Deine Wahl</div>
+        <div class="text-[10px] font-black uppercase tracking-wider text-rose-300" data-i18n="corrYourChoice">Deine Wahl</div>
         <div id="corrUserChoice" class="text-xs sm:text-sm font-bold text-rose-100 mt-0.5 jp"></div>
       </div>
 
       <div class="bg-emerald-500/10 border border-emerald-500/40 rounded-2xl p-3">
-        <div class="text-[10px] font-black uppercase tracking-wider text-emerald-300">Richtig</div>
+        <div class="text-[10px] font-black uppercase tracking-wider text-emerald-300" data-i18n="corrCorrect">Richtig</div>
         <div id="corrCorrectMain" class="text-base sm:text-lg font-black text-white mt-0.5 jp"></div>
         <div id="corrCorrectSub" class="text-xs font-bold text-emerald-200 mt-0.5"></div>
       </div>
 
       <div id="corrReasonBox" class="bg-amber-500/10 border border-amber-500/35 rounded-2xl p-2.5">
-        <div class="text-[10px] font-black uppercase tracking-wider text-amber-300">💡 Warum / Eselsbrücke</div>
+        <div class="text-[10px] font-black uppercase tracking-wider text-amber-300" data-i18n="corrWhyMnemonic">💡 Warum / Eselsbrücke</div>
         <div id="corrReason" class="text-xs font-semibold text-amber-100 mt-0.5 leading-snug"></div>
       </div>
 
@@ -1248,8 +1251,8 @@
         <div id="corrTimerBar" class="h-full bg-cyan-400 transition-all duration-100" style="width: 100%"></div>
       </div>
 
-      <button id="corrContinueBtn" type="button" class="w-full py-3 rounded-2xl bg-cyan-400 text-slate-950 font-black text-sm cursor-pointer">Weiter →</button>
-      <div class="text-center text-[10px] text-slate-400 font-semibold">Tippe außerhalb des Fensters zum Schließen</div>
+      <button id="corrContinueBtn" type="button" class="w-full py-3 rounded-2xl bg-cyan-400 text-slate-950 font-black text-sm cursor-pointer" data-i18n="btnNextArrow">Weiter →</button>
+      <div class="text-center text-[10px] text-slate-400 font-semibold" data-i18n="corrTapOutside">Tippe außerhalb des Fensters zum Schließen</div>
     </div>
   </div>
 
@@ -1264,19 +1267,19 @@
 
       <div class="space-y-2">
         <div class="bg-slate-950 border border-slate-700 rounded-2xl p-3">
-          <div class="text-[10px] font-black uppercase tracking-wider text-slate-400">Bestehender Eintrag</div>
+          <div class="text-[10px] font-black uppercase tracking-wider text-slate-400" data-i18n="dupExisting">Bestehender Eintrag</div>
           <div id="dupExistingView" class="text-xs text-white mt-1 space-y-0.5"></div>
         </div>
         <div class="bg-cyan-500/10 border border-cyan-400/40 rounded-2xl p-3">
-          <div class="text-[10px] font-black uppercase tracking-wider text-cyan-300">Neuer Eintrag</div>
+          <div class="text-[10px] font-black uppercase tracking-wider text-cyan-300" data-i18n="dupIncoming">Neuer Eintrag</div>
           <div id="dupIncomingView" class="text-xs text-white mt-1 space-y-0.5"></div>
         </div>
       </div>
 
       <div class="flex flex-col gap-1.5 pt-1">
-        <button id="dupReplaceBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs cursor-pointer">✏️ Bestehenden ändern (Überschreiben)</button>
-        <button id="dupAddNewBtn" type="button" class="w-full py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs cursor-pointer">➕ Als neuen Eintrag anlegen</button>
-        <button id="dupSkipBtn" type="button" class="w-full py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs cursor-pointer">⏭️ Überspringen</button>
+        <button id="dupReplaceBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs cursor-pointer" data-i18n="dupReplace">✏️ Bestehenden ändern (Überschreiben)</button>
+        <button id="dupAddNewBtn" type="button" class="w-full py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs cursor-pointer" data-i18n="dupAddNew">➕ Als neuen Eintrag anlegen</button>
+        <button id="dupSkipBtn" type="button" class="w-full py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs cursor-pointer" data-i18n="dupSkip">⏭️ Überspringen</button>
       </div>
     </div>
   </div>
@@ -1292,7 +1295,7 @@
       <form id="entryEditForm" class="flex-1 min-h-0 flex flex-col overflow-hidden">
         <div id="entryEditBody" class="flex-1 min-h-0 scroll-area overscroll-contain px-4 py-3 space-y-2.5">
           <div class="space-y-1">
-            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Liste</label>
+            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400" data-i18n="lblList">Liste</label>
             <select id="editEntryList" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-cyan-300"></select>
           </div>
 
@@ -1309,11 +1312,11 @@
 
           <div class="grid grid-cols-2 gap-2">
             <div class="space-y-1 min-w-0">
-              <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Deutsch *</label>
+              <label class="text-[10px] font-black uppercase tracking-wider text-slate-400" data-i18n="lblGermanReq">Deutsch *</label>
               <input id="editEntryDe" type="text" required placeholder="essen" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
             </div>
             <div class="space-y-1 min-w-0">
-              <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Englisch</label>
+              <label class="text-[10px] font-black uppercase tracking-wider text-slate-400" data-i18n="lblEnglish">Englisch</label>
               <input id="editEntryEn" type="text" placeholder="to eat" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
             </div>
           </div>
@@ -1324,22 +1327,22 @@
               <input id="editEntryEmoji" type="text" placeholder="🍜" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
             </div>
             <div class="col-span-2 space-y-1 min-w-0">
-              <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Lesungen (optional)</label>
-              <input id="editEntryReading" type="text" placeholder="z.B. たべる / ショク" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white focus:outline-none focus:border-cyan-400" />
+              <label id="editEntryReadingLabel" class="text-[10px] font-black uppercase tracking-wider text-slate-400">Kanji-Lesung (Pflicht bei Kanji)</label>
+              <input id="editEntryReading" type="text" placeholder="z.B. たべる / ショク" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white focus:outline-none focus:border-amber-400" />
             </div>
           </div>
 
           <div class="space-y-1 pb-2">
-            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Eselsbrücke / Notiz</label>
-            <textarea id="editEntryBridge" rows="3" placeholder="Merkhilfe eingeben..." class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-amber-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400"></textarea>
+            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400" data-i18n="lblMnemonicNotePlain">Eselsbrücke / Notiz</label>
+            <textarea id="editEntryBridge" rows="3" data-i18n-ph="phEnterMnemonic" placeholder="Merkhilfe eingeben..." class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-amber-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400"></textarea>
           </div>
         </div>
 
         <div class="shrink-0 px-4 py-2.5 border-t border-slate-800 bg-slate-900 flex items-center justify-between gap-2">
-          <button id="editEntryDeleteBtn" type="button" class="px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-300 font-black text-xs shrink-0 cursor-pointer">🗑️ Löschen</button>
+          <button id="editEntryDeleteBtn" type="button" class="px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-300 font-black text-xs shrink-0 cursor-pointer" data-i18n="btnDeleteIcon">🗑️ Löschen</button>
           <div class="flex items-center gap-2 ml-auto">
-            <button id="editEntryCancelBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer">Abbrechen</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs cursor-pointer">Speichern</button>
+            <button id="editEntryCancelBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer" data-i18n="btnCancel">Abbrechen</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs cursor-pointer" data-i18n="btnSave">Speichern</button>
           </div>
         </div>
       </form>
@@ -1352,8 +1355,8 @@
       <div id="confirmTitle" class="text-sm font-black text-white">Bestätigen</div>
       <p id="confirmBody" class="text-xs text-slate-300 leading-relaxed"></p>
       <div class="flex gap-2 pt-1">
-        <button id="confirmCancelBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer">Abbrechen</button>
-        <button id="confirmOkBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-500 text-white font-black text-xs cursor-pointer">Löschen</button>
+        <button id="confirmCancelBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer" data-i18n="btnCancel">Abbrechen</button>
+        <button id="confirmOkBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-500 text-white font-black text-xs cursor-pointer" data-i18n="btnDelete">Löschen</button>
       </div>
     </div>
   </div>
@@ -2477,24 +2480,282 @@
       confirmCallback: null
     };
 
-    const I18N = {
-      de: { navTutor: 'Tutor', navLearn: 'Lernen', navPlay: 'Spiele', tutorPickListHint: 'Deine aktiven Listen (einzeln oder kombiniert)' },
-      en: { navTutor: 'Tutor', navLearn: 'Learn', navPlay: 'Games', tutorPickListHint: 'Your active lists (single or combined)' }
+    const t = (de, en) => (store.settings.lang === 'en' ? en : de);
+
+    const IMPORT_PROMPTS = {
+      de: `Erstelle aus meinen Japanisch-Lektionsnotizen eine Import-Liste für NihongoGames.
+
+Gib ausschließlich den fertigen Textblock aus – ohne Einleitung, Überschrift, Erklärung oder Markdown-Codeblock.
+
+Format: genau ein Eintrag pro Zeile, sieben Felder mit Semikolon getrennt:
+kana;kanji;deutsch;englisch;eselsbrücke;emoji;lesung
+
+Regeln:
+- Keine Kopfzeile, kein JSON, kein Listenname (die Ziel-Liste wird beim Import in der App gewählt).
+- Übernimm einzelne Wörter und wichtige kurze Ausdrücke (keine langen Beispiel- oder Grammatiksätze).
+- Trenne unterschiedliche Wörter in eigene Zeilen (z. B. いす und せき jeweils als eigene Zeile).
+- Verwende für Verben die Grundform (Wörterbuchform), außer die Notizen betonen ausdrücklich eine andere Form.
+- Fülle kana, deutsch und englisch immer aus.
+- Kanji & Lesung: Wenn ein Kanji angegeben ist, MUSS das letzte Feld „lesung“ ausgefüllt sein (z. B. たべる / ショク oder しんちょう). Gibt es kein Kanji, bleiben kanji UND lesung leer: ねこ;;Katze;cat;Eselsbrücke;🐱;
+- Schreibe in „eselsbrücke“ eine kurze, einprägsame Merkhilfe (Deutsch oder Englisch) zu Aussprache oder Bedeutung.
+- Setze in „emoji“ 1–2 passende Emojis.
+- Prüfe vor der Ausgabe jede Zeile: genau 6 Semikolons (= 7 Felder), leere Felder behalten ihre Trennzeichen.
+
+Lektionsnotizen:
+[NOTIZEN HIER EINFÜGEN]`,
+      en: `Create an import list for NihongoGames from my Japanese lesson notes.
+
+Output ONLY the final plain-text block — no intro, heading, explanation, or markdown code block.
+
+Format: exactly one entry per line, seven semicolon-separated fields:
+kana;kanji;deutsch;englisch;eselsbrücke;emoji;lesung
+
+Rules:
+- No header row, no JSON, no list name (the target list is chosen inside the app).
+- Extract single vocabulary words and key short expressions (skip long example or grammar sentences).
+- Split separate vocabulary items onto their own lines (e.g. いす and せき on separate lines).
+- Use the dictionary/base form for verbs unless the notes explicitly highlight another form.
+- Always fill kana, deutsch (German), and englisch (English).
+- Kanji & reading: Whenever kanji is present, the last field "lesung" (reading) is MANDATORY (e.g. たべる / ショク or しんちょう). If there is no kanji, leave BOTH kanji and lesung empty: ねこ;;Katze;cat;Mnemonic;🐱;
+- Write a short, memorable mnemonic (English or German) in "eselsbrücke" linking sound and meaning.
+- Put 1–2 fitting emojis in "emoji".
+- Verify every line before output: exactly 6 semicolons (= 7 fields); empty fields keep their semicolons.
+
+Lesson notes:
+[PASTE NOTES HERE]`
     };
 
+    const GUIDE_HTML = {
+      de: {
+        sys: `
+          <p><b>JLPT N5 in 15er-Häppchen:</b> Alle 695 Einträge aus <i>Japanese.app</i> sind in 47 Sets à 15 Wörter aufgeteilt – inkl. Übersetzung, Visual, Kanji-Lesung und editierbarer Eselsbrücke.</p>
+          <p><b>Listen öffnen & Wörter bearbeiten:</b> Unter <b>📚 Listen</b> aktivierst du Sets links per <b>☑</b>. Tippst du auf den <b>Listennamen (›)</b>, öffnest du die Liste und kannst jedes Wort manuell bearbeiten, verschieben oder löschen (bei Kanji ist die <b>Lesung Pflicht</b>).</p>
+          <p><b>Tutor & Repeat-Stapel:</b> Im Tutor spielst du ausschließlich Wörter aus deinen aktiven Listen, sammelst XP, Pokale und faire Ranglisten-Punkte (0–1000 ★). Der <b>🔁 Repeat-Stapel</b> fasst alle fälligen Wörter listenunabhängig zusammen und bringt <b>⚡ 2× XP</b>.</p>
+        `,
+        games: `
+          <p><b>漢 Kanji Catch:</b> Fange das gesuchte Wort/Kanji aus deiner Liste vor der Fang-Linie.</p>
+          <p><b>🃏 Memory:</b> Bis zu 18 Paare (6×6), direkt spielbar ohne Abschlussbericht.</p>
+          <p><b>🎰 Wort-Bingo:</b> Klassisch auf 1 Reihe oder als <b>⏱️ 1-Min-Blitz</b> mit sofortigem neuen Brett nach jedem Bingo.</p>
+          <p><b>🖼️ Visual & Reverse Snap:</b> Standardmäßig <b>ohne Zeitdruck</b> mit eingebauter <b>QWERTZ-Romaji-Tastatur</b> (kein Aufspringen der Handytastatur). Mit <b>💡 +1 Kana</b> (−0,5 ❤️, −10 Pkt) bekommst du die nächste Silbe, mit <b>👁️ Lösung</b> (−1 ❤️, −15 Pkt) siehst du direkt das ganze Wort.</p>
+          <p><b>☄️ Meteor Defense:</b> Eingebaute Romaji-Tastatur + kompakter <b>💡</b>-Hilfe-Button für den untersten Meteor. Tempo wahlweise konstant oder steigend.</p>
+          <p><b>Fehler-Erklärungen:</b> In jedem Spiel-Setup separat wählbar (Popup-Erklärung oder nur rotes Licht) – Popups schließen auch per Tipp außerhalb.</p>
+        `
+      },
+      en: {
+        sys: `
+          <p><b>JLPT N5 in 15-word sets:</b> All 695 entries from <i>Japanese.app</i> are split into 47 bite-sized sets of 15 words — with translations, visuals, Kanji readings, and editable mnemonics.</p>
+          <p><b>Open lists & edit words:</b> In <b>📚 Lists</b>, check <b>☑</b> on the left to activate sets. Tap the <b>list name (›)</b> to open the list and manually edit, move, or delete any word (when Kanji is set, <b>Kanji reading is mandatory</b>).</p>
+          <p><b>Tutor & Repeat Stack:</b> Tutor only practices words from your active lists, awarding XP, trophies, and fair normalized rankings (0–1000 ★). The <b>🔁 Repeat Stack</b> collects all due words across every list and awards <b>⚡ 2× XP</b>.</p>
+        `,
+        games: `
+          <p><b>漢 Kanji Catch:</b> Catch the matching word/Kanji from your active lists before it hits the line.</p>
+          <p><b>🃏 Memory:</b> Up to 18 pairs (6×6), instant replay without an end report.</p>
+          <p><b>🎰 Word Bingo:</b> Classic 1-line mode or <b>⏱️ 1-Min Blitz</b> with an instant fresh board after every Bingo.</p>
+          <p><b>🖼️ Visual & Reverse Snap:</b> <b>Untimed by default</b> with the built-in <b>QWERTZ Romaji keyboard</b> (no native phone keyboard pop-up). Use <b>💡 +1 Kana</b> (−0.5 ❤️, −10 pts) for the next syllable or <b>👁️ Solution</b> (−1 ❤️, −15 pts) to reveal the full word.</p>
+          <p><b>☄️ Meteor Defense:</b> Built-in Romaji keyboard + compact <b>💡</b> hint button for the lowest meteor. Choose constant or accelerating speed.</p>
+          <p><b>Error explanations:</b> Toggleable per game in Setup (popup explanation vs. red flash only) — tap outside any popup to close it.</p>
+        `
+      }
+    };
+
+    const I18N = {
+      de: {
+        navTutor: 'Tutor', navLearn: 'Lernen', navPlay: 'Spiele',
+        navLists: 'Listen', navSound: 'Ton', navSettings: 'Einstellungen',
+        btnListsIcon: '📚 Listen', btnListsArrow: '📚 Listen →', btnAll: 'Alle', btnNone: 'Keine',
+        btnBack: '← Zurück', btnAllLists: '← Alle Listen', btnAddWord: '+ Wort', btnAddList: '+ Liste',
+        btnSave: 'Speichern', btnCancel: 'Abbrechen', btnDelete: 'Löschen', btnDeleteIcon: '🗑️ Löschen',
+        btnEdit: '✏️ Bearbeiten', btnNextArrow: 'Weiter →', btnGoArrow: 'Los →', btnGoPlay: 'Los! ▶',
+        btnListen: 'Anhören', btnSlow: 'Langsam', btnContinueTutor: 'Weiter im Tutor →',
+        btnCardView: 'Karte', btnListView: 'Liste', btnDueNow: 'Sofort in Repeat',
+        btnStartGame: 'Spiel starten ▶', btnReplay: 'Nochmal', btnMenu: 'Menü',
+        btnSample: 'Beispiel', btnImport: 'Importieren', btnKanaChart: 'あ Kana-Tabelle',
+        btnTestTone: '🔔 Ton', btnTestVoice: '🗣️ Stimme', btnRestore: 'Wiederherstellen',
+        btnCopyPrompt: '📋 Prompt kopieren', btnExpand: 'Aufklappen ▾',
+        btnPlusKana: '💡 +1 Kana', btnSolution: '👁️ Lösung',
+        repeatStackTitle: 'Repeat-Stapel', repeatDueBonus: 'fällig • Extra-Punkte sammeln',
+        recordsTitle: '🏆 Rekorde & Rangliste',
+        lblGermanFlag: '🇩🇪 Deutsch', lblEnglishFlag: '🇬🇧 Englisch',
+        lblComponents: '🧩 Bausteine', lblKnownFrom: '🔗 Kennst du aus',
+        lblMnemonic: '🐴 Eselsbrücke', lblMnemonicNote: '🐴 Eselsbrücke / Notiz',
+        lblMnemonicNotePlain: 'Eselsbrücke / Notiz', lblList: 'Liste',
+        lblGermanReq: 'Deutsch *', lblEnglish: 'Englisch', lblEntriesWord: 'Einträge',
+        hubKanjiSub: 'Reflex • Aus aktiven Listen', hubMemorySub: 'Bis 6×6 • Ohne Bericht',
+        hubBingoTitle: 'Wort-Bingo', hubBingoSub: 'Klassisch & 1-Min-Blitz',
+        hubSnapSub: 'App-Tastatur • +1 Kana Hilfe', hubMeteorSub: 'Eingebaute Romaji-Tastatur • Wellen abwehren',
+        hubMasteredLabel: 'Langzeit-Gemeistert',
+        setupDiffTitle: 'Schwierigkeit (Ähnlichkeit)', diffEasy: '🟢 Leicht', diffMedium: '🟡 Mittel', diffHard: '🔴 Schwer',
+        setupErrTitle: 'Bei Fehler (dieses Spiel)', errExplainOn: '📖 Mit Fehler-Erklärung', errExplainOff: '🔴 Nur rotes Licht',
+        setupJpDispTitle: 'Japanisch-Darstellung', jpDispBoth: '漢+あ Beides',
+        setupPromptDispTitle: 'Bedeutung / Hinweis', setupKeyboardTitle: 'Tastatur-Eingabe',
+        inpAppShort: '⌨️ App-Tastatur', inpPhoneShort: '📱 Handy-Tastatur',
+        inpAppLong: '⌨️ App-Tastatur (Romaji)', inpPhoneLong: '📱 Handy-Tastatur (JP)',
+        setupSourceTitle: 'Stapel-Quelle', srcDue: '🔁 Fällige',
+        setupFallSpeed: 'Fall-Tempo', speedCalm: 'Ruhig', speedSlow: 'Langsam', speedNormal: 'Normal', speedFast: 'Schnell',
+        setupMemoryPairs: 'Spielfeldgröße (Paare)', setupBingoMode: 'Bingo-Modus',
+        bingoClassic: '🎯 Klassisch', bingoBlitz: '⏱️ 1-Min-Blitz', setupBingoCall: 'Ansage',
+        bingoHintAudio: 'Hinweis + 🔊', bingoNoAudio: 'Ohne 🔊', bingoAudioOnly: 'Nur 🔊', setupBoard: 'Spielfeld',
+        setupSnapMode: 'Snap Modus', snapActiveType: '⌨️ Aktiv tippen', snapReverseChoice: '🔄 Reverse (Auswahl)',
+        setupTimerTitle: 'Zeitdruck', snapNoTimer: '🕊️ Ohne Zeitdruck', snapWithTimer: '⏱️ Mit Timer',
+        setupStartSpeed: 'Start-Tempo', setupSpeedCurve: 'Tempo-Verlauf',
+        speedConstant: '📏 Gleichbleibend', speedAccel: '🚀 Schneller werdend',
+        setupPickLists: 'Listen wählen',
+        decksHeaderTitle: '📚 Listen & Datenbank', decksHeaderSub: 'Liste antippen zum Bearbeiten • ☑ zum Aktivieren',
+        decksActiveLabel: 'Aktive Listen', decksRowHint: '☑ Aktivieren • Name tippen zum Öffnen • 🗑️ Löschen',
+        decksAddTitle: 'Liste & Eintrag hinzufügen', decksAddSub: 'Jeder Eintrag funktioniert in allen Spielen • bei Kanji ist die Lesung Pflicht',
+        bulkTitle: 'Massen-Import / Export', bulkTargetLabel: 'Ziel-Liste:',
+        bulkFormatPrefix: 'Format:', bulkFormatSuffix: '(oder JSON)',
+        settingsTitle: '⚙️ Einstellungen & Anleitung', settingsSub: 'Tastatur, Korrekturen, Sprache, Audio & Import-Prompt',
+        settingsKbdTitle: '⌨️ Tastatur & Kana', settingsCorrTitle: '🔍 Fehler-Erklärungen',
+        settingsCorrSub: 'Ob Erklärungen erscheinen, wählst du pro Spiel im Setup. Hier stellst du Schließmodus & Dauer ein.',
+        corrManual: '👆 Manuell / Klick außen', corrTimed: '⏱️ Sekunden-Pause', corrTimerDuration: 'Anzeigedauer bei Timer:',
+        settingsLangAudio: '🌍 Sprache & 🔊 Audio', lblSfx: '🔔 Soundeffekte', lblTts: '🗣️ Sprachausgabe',
+        lblSpeechSpeed: 'Sprechtempo:', guideTitle: '📖 Anleitung',
+        guideSysTitle: '🧭 Tutor, Listen & Wort-Editor', guideGamesTitle: '🎮 Alle 5 Spiele, Tastatur & Hilfen',
+        guidePromptTitle: '📋 Import-Prompt für Lektionsnotizen',
+        guidePromptIntro: 'Kopiere diesen Prompt für deine KI, füge deine Unterrichtsnotizen unten ein und importiere das Ergebnis unter 📚 Listen → Massen-Import.',
+        restoreTitle: 'JLPT-N5-Standardsets wiederherstellen',
+        restoreSub: 'Stellt gelöschte Standard-Sets wieder her (eigene Listen bleiben erhalten).',
+        kanjiCatchLine: 'Fang-Linie', memPairsLbl: 'Paare', memMovesLbl: 'Züge',
+        memNotPair: '❌ Kein Paar – tippe oben aufs Feld zum Schließen', memAllFound: '🎉 Alle Paare gefunden!',
+        bingoTargetWord: 'Gesuchtes Wort',
+        statPoints: 'Punkte', statSolved: 'Gelöst', statAvgSpeed: 'Ø Tempo',
+        overMissedTitle: '🔍 Fehler-Auswertung & Merkhilfen', overRepeatDuePrefix: '🔁 Fällige direkt wiederholen',
+        corrYourChoice: 'Deine Wahl', corrCorrect: 'Richtig', corrWhyMnemonic: '💡 Warum / Eselsbrücke',
+        corrTapOutside: 'Tippe außerhalb des Fensters zum Schließen',
+        dupExisting: 'Bestehender Eintrag', dupIncoming: 'Neuer Eintrag',
+        dupReplace: '✏️ Bestehenden ändern (Überschreiben)', dupAddNew: '➕ Als neuen Eintrag anlegen', dupSkip: '⏭️ Überspringen',
+        phCustomNote: 'Eigene Eselsbrücke oder Notiz...', phSearchLists: 'Listen durchsuchen...',
+        phNewListName: 'Neuer Listenname...', phKana: 'Kana * (たべる)', phKanji: 'Kanji (食べる)',
+        phKanjiReadingReq: 'Kanji-Lesung (Pflicht bei Kanji, z.B. たべる / ショク)',
+        phGerman: 'Deutsch *', phEnglish: 'Englisch', phMnemonic: 'Eselsbrücke / Notiz...', phEmoji: 'Emoji (🍜)',
+        phSearchWords: 'Wörter in dieser Liste suchen...', phEnterMnemonic: 'Merkhilfe eingeben...'
+      },
+      en: {
+        navTutor: 'Tutor', navLearn: 'Learn', navPlay: 'Games',
+        navLists: 'Lists', navSound: 'Audio', navSettings: 'Settings',
+        btnListsIcon: '📚 Lists', btnListsArrow: '📚 Lists →', btnAll: 'All', btnNone: 'None',
+        btnBack: '← Back', btnAllLists: '← All Lists', btnAddWord: '+ Word', btnAddList: '+ List',
+        btnSave: 'Save', btnCancel: 'Cancel', btnDelete: 'Delete', btnDeleteIcon: '🗑️ Delete',
+        btnEdit: '✏️ Edit', btnNextArrow: 'Next →', btnGoArrow: 'Go →', btnGoPlay: 'Go! ▶',
+        btnListen: 'Listen', btnSlow: 'Slow', btnContinueTutor: 'Continue in Tutor →',
+        btnCardView: 'Card', btnListView: 'List', btnDueNow: 'Add to Repeat',
+        btnStartGame: 'Start Game ▶', btnReplay: 'Play Again', btnMenu: 'Menu',
+        btnSample: 'Sample', btnImport: 'Import', btnKanaChart: 'あ Kana Chart',
+        btnTestTone: '🔔 Tone', btnTestVoice: '🗣️ Voice', btnRestore: 'Restore',
+        btnCopyPrompt: '📋 Copy Prompt', btnExpand: 'Expand ▾',
+        btnPlusKana: '💡 +1 Kana', btnSolution: '👁️ Solution',
+        repeatStackTitle: 'Repeat Stack', repeatDueBonus: 'due • earn bonus points',
+        recordsTitle: '🏆 Records & Rankings',
+        lblGermanFlag: '🇩🇪 German', lblEnglishFlag: '🇬🇧 English',
+        lblComponents: '🧩 Components', lblKnownFrom: '🔗 Seen in',
+        lblMnemonic: '🐴 Mnemonic', lblMnemonicNote: '🐴 Mnemonic / Note',
+        lblMnemonicNotePlain: 'Mnemonic / Note', lblList: 'List',
+        lblGermanReq: 'German *', lblEnglish: 'English', lblEntriesWord: 'entries',
+        hubKanjiSub: 'Reflex • From active lists', hubMemorySub: 'Up to 6×6 • No end report',
+        hubBingoTitle: 'Word Bingo', hubBingoSub: 'Classic & 1-Min Blitz',
+        hubSnapSub: 'App keyboard • +1 Kana hint', hubMeteorSub: 'Built-in Romaji keyboard • Defend waves',
+        hubMasteredLabel: 'Long-term Mastered',
+        setupDiffTitle: 'Difficulty (Similarity)', diffEasy: '🟢 Easy', diffMedium: '🟡 Medium', diffHard: '🔴 Hard',
+        setupErrTitle: 'On Mistake (this game)', errExplainOn: '📖 Error Explanation', errExplainOff: '🔴 Red Flash Only',
+        setupJpDispTitle: 'Japanese Script', jpDispBoth: '漢+あ Both',
+        setupPromptDispTitle: 'Meaning / Prompt', setupKeyboardTitle: 'Keyboard Input',
+        inpAppShort: '⌨️ App Keyboard', inpPhoneShort: '📱 Phone Keyboard',
+        inpAppLong: '⌨️ App Keyboard (Romaji)', inpPhoneLong: '📱 Phone Keyboard (JP)',
+        setupSourceTitle: 'Deck Source', srcDue: '🔁 Due Only',
+        setupFallSpeed: 'Fall Speed', speedCalm: 'Calm', speedSlow: 'Slow', speedNormal: 'Normal', speedFast: 'Fast',
+        setupMemoryPairs: 'Board Size (Pairs)', setupBingoMode: 'Bingo Mode',
+        bingoClassic: '🎯 Classic', bingoBlitz: '⏱️ 1-Min Blitz', setupBingoCall: 'Prompt Call',
+        bingoHintAudio: 'Prompt + 🔊', bingoNoAudio: 'No 🔊', bingoAudioOnly: '🔊 Only', setupBoard: 'Board',
+        setupSnapMode: 'Snap Mode', snapActiveType: '⌨️ Active Typing', snapReverseChoice: '🔄 Reverse (Choice)',
+        setupTimerTitle: 'Timer', snapNoTimer: '🕊️ Untimed', snapWithTimer: '⏱️ Timed',
+        setupStartSpeed: 'Start Speed', setupSpeedCurve: 'Speed Curve',
+        speedConstant: '📏 Constant', speedAccel: '🚀 Accelerating',
+        setupPickLists: 'Choose Lists',
+        decksHeaderTitle: '📚 Lists & Database', decksHeaderSub: 'Tap a list to edit words • ☑ to activate',
+        decksActiveLabel: 'Active Lists', decksRowHint: '☑ Activate • Tap name to open • 🗑️ Delete',
+        decksAddTitle: 'Add List & Entry', decksAddSub: 'Every entry works in all games • Kanji reading is mandatory when Kanji is set',
+        bulkTitle: 'Bulk Import / Export', bulkTargetLabel: 'Target List:',
+        bulkFormatPrefix: 'Format:', bulkFormatSuffix: '(or JSON)',
+        settingsTitle: '⚙️ Settings & Guide', settingsSub: 'Keyboard, corrections, language, audio & import prompt',
+        settingsKbdTitle: '⌨️ Keyboard & Kana', settingsCorrTitle: '🔍 Error Explanations',
+        settingsCorrSub: 'Choose per game in Setup whether explanations pop up. Configure close mode & duration here.',
+        corrManual: '👆 Manual / Tap Outside', corrTimed: '⏱️ Auto Timer', corrTimerDuration: 'Timer duration:',
+        settingsLangAudio: '🌍 Language & 🔊 Audio', lblSfx: '🔔 Sound Effects', lblTts: '🗣️ Speech Audio',
+        lblSpeechSpeed: 'Speech speed:', guideTitle: '📖 User Guide',
+        guideSysTitle: '🧭 Tutor, Lists & Word Editor', guideGamesTitle: '🎮 All 5 Games, Keyboard & Hints',
+        guidePromptTitle: '📋 Import Prompt for Lesson Notes',
+        guidePromptIntro: 'Copy this prompt for your AI, paste your lesson notes at the bottom, and import the output under 📚 Lists → Bulk Import.',
+        restoreTitle: 'Restore JLPT N5 Default Sets',
+        restoreSub: 'Restores deleted default sets (your custom lists stay intact).',
+        kanjiCatchLine: 'Catch Line', memPairsLbl: 'Pairs', memMovesLbl: 'Moves',
+        memNotPair: '❌ Not a pair – tap the board above to close', memAllFound: '🎉 All pairs found!',
+        bingoTargetWord: 'Target Word',
+        statPoints: 'Points', statSolved: 'Solved', statAvgSpeed: 'Avg Speed',
+        overMissedTitle: '🔍 Mistakes & Mnemonics', overRepeatDuePrefix: '🔁 Review Due Items Now',
+        corrYourChoice: 'Your Answer', corrCorrect: 'Correct', corrWhyMnemonic: '💡 Why / Mnemonic',
+        corrTapOutside: 'Tap outside this box to close',
+        dupExisting: 'Existing Entry', dupIncoming: 'New Entry',
+        dupReplace: '✏️ Update Existing (Overwrite)', dupAddNew: '➕ Save as New Entry', dupSkip: '⏭️ Skip',
+        phCustomNote: 'Your own mnemonic or note...', phSearchLists: 'Search lists...',
+        phNewListName: 'New list name...', phKana: 'Kana * (たべる)', phKanji: 'Kanji (食べる)',
+        phKanjiReadingReq: 'Kanji reading (mandatory with Kanji, e.g. たべる / ショク)',
+        phGerman: 'German *', phEnglish: 'English', phMnemonic: 'Mnemonic / Note...', phEmoji: 'Emoji (🍜)',
+        phSearchWords: 'Search words in this list...', phEnterMnemonic: 'Enter mnemonic or note...'
+      }
+    };
+
+    function syncEditReadingRequired() {
+      const kanjiEl = $('editEntryKanji');
+      const readEl = $('editEntryReading');
+      const lblEl = $('editEntryReadingLabel');
+      if (!kanjiEl || !readEl || !lblEl) return;
+      const hasKanji = kanjiEl.value.trim().length > 0;
+      readEl.required = hasKanji;
+      lblEl.textContent = hasKanji
+        ? t('Kanji-Lesung * (Pflicht)', 'Kanji Reading * (required)')
+        : t('Kanji-Lesung (bei Kanji Pflicht)', 'Kanji Reading (required with Kanji)');
+      lblEl.className = `text-[10px] font-black uppercase tracking-wider ${hasKanji ? 'text-amber-300' : 'text-slate-400'}`;
+      readEl.classList.toggle('border-amber-400/70', hasKanji && !readEl.value.trim());
+    }
+
+    function syncAddReadingRequired() {
+      const kanjiEl = $('uniKanji');
+      const readEl = $('uniReadings');
+      if (!kanjiEl || !readEl) return;
+      const hasKanji = kanjiEl.value.trim().length > 0;
+      readEl.required = hasKanji;
+      readEl.classList.toggle('border-amber-400/70', hasKanji && !readEl.value.trim());
+    }
+
     function applyLanguageUi() {
-      const dict = I18N[store.settings.lang] || I18N.de;
+      const lang = store.settings.lang === 'en' ? 'en' : 'de';
+      document.documentElement.lang = lang;
+      const dict = I18N[lang] || I18N.de;
       document.querySelectorAll('[data-i18n]').forEach(el => {
-        if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n];
+        if (dict[el.dataset.i18n] !== undefined) el.textContent = dict[el.dataset.i18n];
       });
+      document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+        if (dict[el.dataset.i18nPh] !== undefined) el.placeholder = dict[el.dataset.i18nPh];
+      });
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        if (dict[el.dataset.i18nTitle] !== undefined) el.title = dict[el.dataset.i18nTitle];
+      });
+      const guide = GUIDE_HTML[lang] || GUIDE_HTML.de;
+      if ($('guideSysBody')) $('guideSysBody').innerHTML = guide.sys;
+      if ($('guideGamesBody')) $('guideGamesBody').innerHTML = guide.games;
+      if ($('settingsImportPromptText')) $('settingsImportPromptText').value = IMPORT_PROMPTS[lang] || IMPORT_PROMPTS.de;
+      syncInputModeUi();
+      syncEditReadingRequired();
+      syncAddReadingRequired();
     }
 
     function syncInputModeUi() {
       const isJp = store.settings.inputMode === 'jp';
-      $('snapModeToggleBtn').textContent = isJp ? '📱 Handy' : '⌨️ App';
+      $('snapModeToggleBtn').textContent = isJp ? t('📱 Handy', '📱 Phone') : '⌨️ App';
       $('meteorModeToggleBtn').textContent = isJp ? '📱 JP' : '⌨️ App';
-      $('snapInput').placeholder = isJp ? 'Kana oder Kanji tippen...' : 'Unten tippen…';
-      $('meteorInput').placeholder = isJp ? 'Kana oder Kanji tippen...' : 'Unten tippen…';
+      $('snapInput').placeholder = isJp ? t('Kana oder Kanji tippen...', 'Type Kana or Kanji...') : t('Unten tippen…', 'Tap below…');
+      $('meteorInput').placeholder = isJp ? t('Kana oder Kanji tippen...', 'Type Kana or Kanji...') : t('Unten tippen…', 'Tap below…');
       $('snapBuffer').textContent = isJp ? 'JP' : '—';
       $('meteorBuffer').classList.toggle('hidden', isJp);
 
@@ -2698,7 +2959,7 @@
         }, 100);
         runtime.correctionTimer = setTimeout(() => closeCorrection(false), totalMs);
       } else {
-        $('corrContinueBtn').textContent = 'Verstanden – Weiter →';
+        $('corrContinueBtn').textContent = t('Verstanden – Weiter →', 'Got it – Continue →');
       }
 
       $('correctionOverlay').classList.remove('hidden');
@@ -2746,8 +3007,8 @@
         }, 120);
         runtime.correctionTimer = setTimeout(() => closeCorrection(false), totalMs);
       } else {
-        $('memCorrTimerTag').textContent = 'Manuell';
-        $('memCorrContinueBtn').textContent = 'Verstanden – Weiter →';
+        $('memCorrTimerTag').textContent = t('Manuell', 'Manual');
+        $('memCorrContinueBtn').textContent = t('Verstanden – Weiter →', 'Got it – Continue →');
       }
 
       $('memoryCorrectionBar').classList.remove('hidden');
@@ -2953,10 +3214,10 @@
     }
 
     function getTrophyForPct(pct) {
-      if (pct >= 100) return { icon: '👑', name: 'Meister', cls: 'text-amber-200 bg-amber-400/20 border-amber-400/60' };
-      if (pct >= 80)  return { icon: '🥇', name: 'Gold',    cls: 'text-amber-300 bg-amber-400/15 border-amber-400/45' };
-      if (pct >= 50)  return { icon: '🥈', name: 'Silber',  cls: 'text-slate-200 bg-slate-400/15 border-slate-400/40' };
-      if (pct >= 25)  return { icon: '🥉', name: 'Bronze',  cls: 'text-orange-300 bg-orange-400/15 border-orange-400/40' };
+      if (pct >= 100) return { icon: '👑', name: t('Meister', 'Master'), cls: 'text-amber-200 bg-amber-400/20 border-amber-400/60' };
+      if (pct >= 80)  return { icon: '🥇', name: 'Gold',                 cls: 'text-amber-300 bg-amber-400/15 border-amber-400/45' };
+      if (pct >= 50)  return { icon: '🥈', name: t('Silber', 'Silver'),  cls: 'text-slate-200 bg-slate-400/15 border-slate-400/40' };
+      if (pct >= 25)  return { icon: '🥉', name: 'Bronze',               cls: 'text-orange-300 bg-orange-400/15 border-orange-400/40' };
       return { icon: '🌱', name: 'Start', cls: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30' };
     }
 
@@ -3287,31 +3548,32 @@
     }
 
     const TUTOR_GAME_BRIEFS = {
-      audio_snap:         { icon: '🔊', title: 'Hör-Snap',        desc: 'Hör hin und tippe das passende Bild.' },
-      audio_memory:       { icon: '🃏', title: 'Audio-Memory',    desc: 'Finde die passenden Klang- und Bild-Paare.' },
-      klang_bingo:        { icon: '🎰', title: 'Klang-Bingo',     desc: 'Hör hin und tippe das passende Feld.' },
-      audio_to_kana:      { icon: '🔊', title: 'Klang-Snap',      desc: 'Hör hin und tippe die richtige Kana-Schreibung.' },
-      audio_kana_memory:  { icon: '🃏', title: 'Klang-Memory',    desc: 'Finde die passenden Klang- und Kana-Paare.' },
-      silent_reverse_snap:{ icon: '⚡', title: 'Wort-Snap',       desc: 'Tippe die passende Bedeutung.' },
-      silent_memory:      { icon: '🃏', title: 'Memory',          desc: 'Finde alle passenden Wort-Paare.' },
-      silent_bingo:       { icon: '🎰', title: 'Wort-Bingo',      desc: 'Tippe das gesuchte japanische Wort.' },
-      visual_snap:        { icon: '⌨️', title: 'Tipp-Übung',      desc: 'Tippe das japanische Wort – ganz ohne Zeitdruck.' },
-      meteor_calm:        { icon: '☄️', title: 'Meteor Defense',  desc: 'Tippe die Wörter, bevor sie landen!' },
-      kanji_catch:        { icon: '漢', title: 'Kanji Catch',     desc: 'Fange das passende Kanji aus der Luft!' },
-      kanji_memory:       { icon: '🃏', title: 'Kanji-Memory',    desc: 'Finde die passenden Kanji-Paare.' },
-      kanji_bingo:        { icon: '🎰', title: 'Kanji-Bingo',     desc: 'Tippe das passende Kanji-Feld.' },
-      kanji_catch_fast:   { icon: '⚡', title: 'Turbo Catch',     desc: 'Schnell reagieren – fange das richtige Wort!' },
-      bingo_blitz:        { icon: '⏱️', title: '1-Min-Blitz',     desc: 'So viele Treffer wie möglich in 60 Sekunden!' },
-      meteor_fast:        { icon: '☄️', title: 'Meteor Turbo',    desc: 'Welle für Welle – halte die Meteore auf!' }
+      audio_snap:         { icon: '🔊', de: ['Hör-Snap',        'Hör hin und tippe das passende Bild.'],                en: ['Audio Snap',       'Listen and tap the matching image.'] },
+      audio_memory:       { icon: '🃏', de: ['Audio-Memory',    'Finde die passenden Klang- und Bild-Paare.'],          en: ['Audio Memory',     'Match each spoken word with its picture.'] },
+      klang_bingo:        { icon: '🎰', de: ['Klang-Bingo',     'Hör hin und tippe das passende Feld.'],                en: ['Sound Bingo',      'Listen and tap the matching tile.'] },
+      audio_to_kana:      { icon: '🔊', de: ['Klang-Snap',      'Hör hin und tippe die richtige Kana-Schreibung.'],     en: ['Kana Snap',        'Listen and tap the right Kana spelling.'] },
+      audio_kana_memory:  { icon: '🃏', de: ['Klang-Memory',    'Finde die passenden Klang- und Kana-Paare.'],          en: ['Kana Memory',      'Match each spoken word with its Kana.'] },
+      silent_reverse_snap:{ icon: '⚡', de: ['Wort-Snap',       'Tippe die passende Bedeutung.'],                       en: ['Word Snap',        'Tap the matching meaning.'] },
+      silent_memory:      { icon: '🃏', de: ['Memory',          'Finde alle passenden Wort-Paare.'],                    en: ['Memory',           'Find all matching word pairs.'] },
+      silent_bingo:       { icon: '🎰', de: ['Wort-Bingo',      'Tippe das gesuchte japanische Wort.'],                 en: ['Word Bingo',       'Tap the matching Japanese word.'] },
+      visual_snap:        { icon: '⌨️', de: ['Tipp-Übung',      'Tippe das japanische Wort – ganz ohne Zeitdruck.'],    en: ['Typing Practice',  'Type the Japanese word — no timer pressure.'] },
+      meteor_calm:        { icon: '☄️', de: ['Meteor Defense',  'Tippe die Wörter, bevor sie landen!'],                 en: ['Meteor Defense',   'Type the words before they land!'] },
+      kanji_catch:        { icon: '漢', de: ['Kanji Catch',     'Fange das passende Kanji aus der Luft!'],              en: ['Kanji Catch',      'Catch the matching Kanji before it drops!'] },
+      kanji_memory:       { icon: '🃏', de: ['Kanji-Memory',    'Finde die passenden Kanji-Paare.'],                    en: ['Kanji Memory',     'Match all Kanji pairs.'] },
+      kanji_bingo:        { icon: '🎰', de: ['Kanji-Bingo',     'Tippe das passende Kanji-Feld.'],                      en: ['Kanji Bingo',      'Tap the matching Kanji tile.'] },
+      kanji_catch_fast:   { icon: '⚡', de: ['Turbo Catch',     'Schnell reagieren – fange das richtige Wort!'],        en: ['Turbo Catch',      'React fast — catch the right word!'] },
+      bingo_blitz:        { icon: '⏱️', de: ['1-Min-Blitz',     'So viele Treffer wie möglich in 60 Sekunden!'],        en: ['1-Min Blitz',      'Score as many hits as possible in 60 seconds!'] },
+      meteor_fast:        { icon: '☄️', de: ['Meteor Turbo',    'Welle für Welle – halte die Meteore auf!'],            en: ['Meteor Turbo',     'Wave after wave — stop the meteors!'] }
     };
 
     function showTutorGameBrief(mode, onStart) {
       stopAllTimers();
       runtime.activeGame = null;
-      const b = TUTOR_GAME_BRIEFS[mode] || { icon: '🎮', title: 'Los geht’s', desc: 'Bereit für die nächste Runde?' };
-      $('tBriefIcon').textContent = b.icon;
-      $('tBriefTitle').textContent = b.title;
-      $('tBriefDesc').textContent = b.desc;
+      const b = TUTOR_GAME_BRIEFS[mode];
+      const pair = b ? (store.settings.lang === 'en' ? b.en : b.de) : [t('Los geht’s', 'Let’s go'), t('Bereit für die nächste Runde?', 'Ready for the next round?')];
+      $('tBriefIcon').textContent = b ? b.icon : '🎮';
+      $('tBriefTitle').textContent = pair[0];
+      $('tBriefDesc').textContent = pair[1];
       runtime.tutorBriefCallback = onStart;
       showOnlyView('tutorGameBriefView');
     }
@@ -3592,7 +3854,7 @@
       if (srs.bestRating > 0) {
         rows.push({
           key: '__SRS__',
-          label: '🔁 Repeat-Stapel (2× XP)',
+          label: t('🔁 Repeat-Stapel (2× XP)', '🔁 Repeat Stack (2× XP)'),
           rating: srs.bestRating || 0,
           speed: srs.clearedTotal ? `${srs.clearedTotal} ✓` : '',
           trophy: '⚡',
@@ -3604,11 +3866,11 @@
       rows.sort((a, b) => b.rating - a.rating);
       const summaryTag = $('tutorRankSummaryTag');
       if (summaryTag) {
-        summaryTag.textContent = rows.length > 0 ? `#1 ${rows[0].rating} ★ ▾` : 'Aufklappen ▾';
+        summaryTag.textContent = rows.length > 0 ? `#1 ${rows[0].rating} ★ ▾` : t('Aufklappen ▾', 'Expand ▾');
       }
 
       if (rows.length === 0) {
-        box.innerHTML = `<div class="text-[11px] text-slate-400 text-center py-1.5">Spiele eine Runde, um Rekorde zu sammeln 🏆</div>`;
+        box.innerHTML = `<div class="text-[11px] text-slate-400 text-center py-1.5">${t('Spiele eine Runde, um Rekorde zu sammeln 🏆', 'Play a round to start setting records 🏆')}</div>`;
         return;
       }
 
@@ -3630,7 +3892,7 @@
           </div>
           <div class="flex items-center gap-2 shrink-0 text-xs font-black tabular-nums">
             ${r.speed ? `<span class="text-[10px] font-bold text-slate-400">${escapeHtml(r.speed)}</span>` : ''}
-            <span class="${r.isSrs ? 'text-amber-300' : 'text-cyan-300'}">${r.rating > 0 ? `${r.rating} ★` : 'Spielen →'}</span>
+            <span class="${r.isSrs ? 'text-amber-300' : 'text-cyan-300'}">${r.rating > 0 ? `${r.rating} ★` : t('Spielen →', 'Play →')}</span>
           </div>
         `;
         btn.addEventListener('click', () => {
@@ -3660,7 +3922,7 @@
 
       const allSelected = activeLists.length > 0 && selected.length === activeLists.length;
       selectAllBtn.classList.toggle('hidden', !hasMultiple);
-      selectAllBtn.textContent = allSelected ? '✓ Alle' : 'Alle';
+      selectAllBtn.textContent = allSelected ? t('✓ Alle', '✓ All') : t('Alle', 'All');
       selectAllBtn.className = `px-2 py-1 rounded-xl border text-[11px] font-bold cursor-pointer ${
         !hasMultiple ? 'hidden' : (allSelected ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-300' : 'bg-slate-950 border-slate-800 text-slate-300')
       }`;
@@ -3670,9 +3932,9 @@
         $('tutorHeroProgressBar').style.width = '0%';
         $('tutorHeroTrophyPill').textContent = '📚';
         $('tutorHeroTrophyPill').className = 'px-2 py-0.5 rounded-full border border-slate-700 bg-slate-900 text-slate-300 text-[11px] font-black';
-        $('tutorHeroTitle').textContent = 'Keine Liste aktiv';
-        $('tutorHeroSub').textContent = 'Aktiviere zuerst unter 📚 Listen eine Liste.';
-        $('tutorHeroActionBtn').textContent = '📚 Listen öffnen →';
+        $('tutorHeroTitle').textContent = t('Keine Liste aktiv', 'No active list');
+        $('tutorHeroSub').textContent = t('Aktiviere zuerst unter 📚 Listen eine Liste.', 'Activate a list under 📚 Lists first.');
+        $('tutorHeroActionBtn').textContent = t('📚 Listen öffnen →', '📚 Open Lists →');
         $('tutorHeroActionBtn').onclick = () => switchTab('decks');
         renderTutorRankings();
         return;
@@ -3691,9 +3953,9 @@
       $('tutorHeroTrophyPill').className = `px-2 py-0.5 rounded-full border text-[11px] font-black ${trophy.cls}`;
       $('tutorHeroTitle').textContent = selLabel;
       $('tutorHeroSub').textContent = rec && rec.bestRating > 0
-        ? `🏆 Bestwert: ${rec.bestRating} ★ • ${selEntries.length} Einträge`
-        : `${selEntries.length} Einträge • Nächster Pokal ab 25%`;
-      $('tutorHeroActionBtn').textContent = pct > 0 ? '▶ Weiterspielen' : '▶ Spielen';
+        ? `🏆 ${t('Bestwert', 'Best')}: ${rec.bestRating} ★ • ${selEntries.length} ${t('Einträge', 'entries')}`
+        : `${selEntries.length} ${t('Einträge • Nächster Pokal ab 25%', 'entries • Next trophy at 25%')}`;
+      $('tutorHeroActionBtn').textContent = pct > 0 ? t('▶ Weiterspielen', '▶ Continue') : t('▶ Spielen', '▶ Play');
       $('tutorHeroActionBtn').onclick = () => startTutorSession(selected, null);
 
       // Kompakte Listen-Pills NUR wenn 2+ Listen aktiv sind (sonst keine Dopplung!)
@@ -3737,11 +3999,12 @@
      */
     function renderPlayHub() {
       updateRepeatBadges();
-      $('bestKanjiTag').textContent = `Rekord ${store.bestKanji}`;
-      $('bestMemoryTag').textContent = `Rekord ${store.bestMemory}`;
-      $('bestBingoTag').textContent = store.bestBingoBlitz > 0 ? `Blitz ${store.bestBingoBlitz}` : `Rekord ${store.bestBingo}`;
-      $('bestSnapTag').textContent = `Rekord ${store.bestSnap}`;
-      $('bestMeteorTag').textContent = `Rekord ${store.bestMeteor}`;
+      const recLbl = t('Rekord', 'Best');
+      $('bestKanjiTag').textContent = `${recLbl} ${store.bestKanji}`;
+      $('bestMemoryTag').textContent = `${recLbl} ${store.bestMemory}`;
+      $('bestBingoTag').textContent = store.bestBingoBlitz > 0 ? `Blitz ${store.bestBingoBlitz}` : `${recLbl} ${store.bestBingo}`;
+      $('bestSnapTag').textContent = `${recLbl} ${store.bestSnap}`;
+      $('bestMeteorTag').textContent = `${recLbl} ${store.bestMeteor}`;
 
       const mastered = Object.values(store.srs).filter(r => r.streak >= 2).length;
       $('hubMasteredCount').textContent = `${mastered} / ${getAllEntries().length}`;
@@ -3753,11 +4016,11 @@
       showOnlyView('setupScreen');
 
       const meta = {
-        kanji: { icon: '漢', title: 'Kanji Catch', sub: 'Fallende Einträge aus deinen aktiven Listen' },
-        memory: { icon: '🃏', title: 'Memory', sub: 'Bis 6×6 • Ohne Bericht danach' },
-        bingo: { icon: '🎰', title: 'Wort-Bingo', sub: 'Klassisch oder 1-Minuten-Blitz' },
-        snap: { icon: '🖼️', title: 'Visual Snap', sub: 'JP-Tastatur, Romaji & Reverse' },
-        meteor: { icon: '☄️', title: 'Meteor Defense', sub: 'Tastatur direkt offen • Kana & Kanji' }
+        kanji: { icon: '漢', title: 'Kanji Catch', sub: t('Fallende Einträge aus deinen aktiven Listen', 'Falling entries from your active lists') },
+        memory: { icon: '🃏', title: 'Memory', sub: t('Bis 6×6 • Ohne Bericht danach', 'Up to 6×6 • No end report') },
+        bingo: { icon: '🎰', title: t('Wort-Bingo', 'Word Bingo'), sub: t('Klassisch oder 1-Minuten-Blitz', 'Classic or 1-Minute Blitz') },
+        snap: { icon: '🖼️', title: 'Visual Snap', sub: t('App-Tastatur, +1 Kana Hilfe & Reverse', 'App keyboard, +1 Kana hint & Reverse') },
+        meteor: { icon: '☄️', title: 'Meteor Defense', sub: t('Eingebaute Romaji-Tastatur • Wellen abwehren', 'Built-in Romaji keyboard • Defend waves') }
       }[gameType];
 
       $('setupGameIcon').textContent = meta.icon;
@@ -3771,8 +4034,8 @@
       $('setupMeteorExtra').classList.toggle('hidden', gameType !== 'meteor');
       $('setupTypingModeBox').classList.toggle('hidden', !(gameType === 'meteor' || (gameType === 'snap' && runtime.cfg.snapMode !== 'reverse')));
 
-      const diffHints = { easy: 'Klar verschieden', medium: 'Gemischt', hard: 'Super ähnlich!' };
-      $('difficultyHintText').textContent = diffHints[store.settings.difficulty] || 'Gemischt';
+      const diffHints = { easy: t('Klar verschieden', 'Clearly distinct'), medium: t('Gemischt', 'Mixed'), hard: t('Super ähnlich!', 'Very similar!') };
+      $('difficultyHintText').textContent = diffHints[store.settings.difficulty] || t('Gemischt', 'Mixed');
       document.querySelectorAll('.diff-pill').forEach(p => {
         const on = p.dataset.diff === store.settings.difficulty;
         const activeCls = p.dataset.diff === 'hard' ? 'bg-rose-500 text-white' : p.dataset.diff === 'easy' ? 'bg-emerald-400 text-slate-950' : 'bg-amber-400 text-slate-950';
@@ -3780,7 +4043,7 @@
       });
 
       const explainOn = shouldExplainErrors(gameType);
-      $('gameErrHintText').textContent = explainOn ? 'Popup-Erklärung' : 'Nur rotes Flash-Licht';
+      $('gameErrHintText').textContent = explainOn ? t('Popup-Erklärung', 'Popup explanation') : t('Nur rotes Flash-Licht', 'Red flash only');
       document.querySelectorAll('.gerr-pill').forEach(p => {
         const on = (p.dataset.gerr === 'on') === explainOn;
         const activeCls = p.dataset.gerr === 'on' ? 'bg-cyan-500 text-slate-950' : 'bg-rose-500 text-white';
@@ -3908,13 +4171,13 @@
       $('repeatDueTotal').textContent = due.length;
       const srs = store.srsStats || { bestRating: 0, clearedTotal: 0 };
       $('repeatStatsSub').textContent = srs.bestRating > 0
-        ? `🏆 Rekord: ${srs.bestRating} ★ • ${srs.clearedTotal || 0} gerettet • Auf 0 = +100 Bonus-XP`
-        : 'Alle fälligen Einträge • Auf 0 räumen = +100 Bonus-XP';
+        ? `🏆 ${t('Rekord', 'Best')}: ${srs.bestRating} ★ • ${srs.clearedTotal || 0} ${t('gerettet • Auf 0 = +100 Bonus-XP', 'cleared • Clear to 0 = +100 Bonus XP')}`
+        : t('Alle fälligen Einträge • Auf 0 räumen = +100 Bonus-XP', 'All due entries • Clear to 0 = +100 Bonus XP');
 
       const box = $('repeatListContainer');
       box.innerHTML = '';
       if (due.length === 0) {
-        box.innerHTML = `<div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-8 text-center space-y-1"><div class="text-3xl">✨</div><div class="text-sm font-black text-emerald-300">Keine Einträge fällig</div></div>`;
+        box.innerHTML = `<div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-8 text-center space-y-1"><div class="text-3xl">✨</div><div class="text-sm font-black text-emerald-300">${t('Keine Einträge fällig', 'No entries due')}</div></div>`;
         return;
       }
       due.forEach(e => {
@@ -4358,7 +4621,7 @@
           : getMeaningForPrompt(t, pDisp);
 
       if (runtime.cfg.bingoMode === 'audio') {
-        $('bingoCallerText').textContent = '🔊 Hör genau hin...';
+        $('bingoCallerText').textContent = t('🔊 Hör genau hin...', '🔊 Listen closely...');
         sfx.speak(t.kana, false, 'ja-JP');
       } else if (runtime.cfg.bingoMode === 'text') {
         sfx.stop();
@@ -4863,8 +5126,8 @@
       showOnlyView('gameMeteor');
       updateHud();
 
-      $('meteorWaveLabel').textContent = runtime.cfg.meteorProgression === 'constant' ? 'Konstant' : 'Welle 1';
-      $('meteorStatusLabel').textContent = 'Ziel erfassen!';
+      $('meteorWaveLabel').textContent = runtime.cfg.meteorProgression === 'constant' ? t('Konstant', 'Constant') : t('Welle 1', 'Wave 1');
+      $('meteorStatusLabel').textContent = t('Ziel erfassen!', 'Lock target!');
 
       const inp = $('meteorInput');
       inp.value = '';
@@ -4983,8 +5246,8 @@
             runtime.meteorBlasted++;
             runtime.meteorWave = 1 + Math.floor(runtime.meteorBlasted / 5);
             $('meteorWaveLabel').textContent = runtime.cfg.meteorProgression === 'constant'
-              ? `Konstant • ${runtime.meteorBlasted}`
-              : `Welle ${runtime.meteorWave}`;
+              ? `${t('Konstant', 'Constant')} • ${runtime.meteorBlasted}`
+              : `${t('Welle', 'Wave')} ${runtime.meteorWave}`;
             handleEntrySuccess(m.entry, 25, 4200);
             sfx.speak(m.entry.kana, false, 'ja-JP', null, { maxStartDelayMs: 320 });
 
@@ -5015,7 +5278,7 @@
         return;
       }
 
-      $('meteorStatusLabel').textContent = locked ? (locked.entry.en || locked.entry.de) : 'Ziel erfassen!';
+      $('meteorStatusLabel').textContent = locked ? (locked.entry.en || locked.entry.de) : t('Ziel erfassen!', 'Lock target!');
     }
 
     function useMeteorHint() {
@@ -5155,10 +5418,10 @@
         optsHtml += `<option value="__TUTOR__">🧭 ${escapeHtml(runtime.tutorContext.label)} (${getEntriesForLists(runtime.tutorContext.lists).length})</option>`;
       }
       if (activeLists.length > 0) {
-        optsHtml += `<option value="__ACTIVE__">✅ Aktive Listen (${getEntriesForLists(activeLists).length})</option>`;
+        optsHtml += `<option value="__ACTIVE__">✅ ${t('Aktive Listen', 'Active Lists')} (${getEntriesForLists(activeLists).length})</option>`;
       }
-      optsHtml += `<option value="__ALL__">Alle Einträge (${getAllEntries().length})</option>`;
-      if (dueCount > 0) optsHtml += `<option value="__DUE__">🔁 Fällige SRS (${dueCount})</option>`;
+      optsHtml += `<option value="__ALL__">${t('Alle Einträge', 'All Entries')} (${getAllEntries().length})</option>`;
+      if (dueCount > 0) optsHtml += `<option value="__DUE__">🔁 ${t('Fällige SRS', 'Due SRS')} (${dueCount})</option>`;
       optsHtml += lists.map(l => {
         const mark = store.activeLists.includes(l) ? '☑ ' : '';
         return `<option value="${escapeHtml(l)}">${mark}${escapeHtml(l)} (${getEntriesForList(l).length})</option>`;
@@ -5190,7 +5453,7 @@
       $('lcKana').textContent = e.kana;
       const showExtraReadings = e.readings && e.readings !== e.kana;
       $('lcReadings').classList.toggle('hidden', !showExtraReadings);
-      if (showExtraReadings) $('lcReadings').textContent = `Lesungen: ${e.readings}`;
+      if (showExtraReadings) $('lcReadings').textContent = `${t('Lesungen', 'Readings')}: ${e.readings}`;
       $('lcRomaji').textContent = e.romaji || kanaToApproxRomaji(e.kana);
       $('lcDe').textContent = e.de;
       $('lcEn').textContent = e.en;
@@ -5198,10 +5461,10 @@
       $('lcNoteEditor').classList.add('hidden');
       $('lcBridge').classList.remove('hidden');
 
-      if (!rec) { $('lcSrsBadge').textContent = 'Neu'; $('lcSrsBadge').className = 'px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold'; }
-      else if (isItemDue(rec)) { $('lcSrsBadge').textContent = 'Fällig'; $('lcSrsBadge').className = 'px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold'; }
+      if (!rec) { $('lcSrsBadge').textContent = t('Neu', 'New'); $('lcSrsBadge').className = 'px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold'; }
+      else if (isItemDue(rec)) { $('lcSrsBadge').textContent = t('Fällig', 'Due'); $('lcSrsBadge').className = 'px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold'; }
       else { $('lcSrsBadge').textContent = formatIntervalDe(rec.intervalMin); $('lcSrsBadge').className = 'px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold'; }
-      $('lcDueLabel').textContent = isItemDue(rec) ? 'Bereits in Repeat ✓' : 'Sofort in Repeat';
+      $('lcDueLabel').textContent = isItemDue(rec) ? t('Bereits in Repeat ✓', 'Already in Repeat ✓') : t('Sofort in Repeat', 'Add to Repeat');
 
       const listWrap = $('learnListContainer');
       listWrap.innerHTML = '';
@@ -5279,7 +5542,7 @@
       const filtered = lists.filter(l => !q || l.toLowerCase().includes(q));
 
       const activeEntryCount = getAllEntries().filter(e => store.activeLists.includes(e.list)).length;
-      $('decksActiveSummary').textContent = `${store.activeLists.length} Listen • ${activeEntryCount} Einträge`;
+      $('decksActiveSummary').textContent = `${store.activeLists.length} ${t('Listen', 'lists')} • ${activeEntryCount} ${t('Einträge', 'entries')}`;
 
       const grid = $('decksChecklist');
       grid.innerHTML = '';
@@ -5378,11 +5641,11 @@
       });
 
       $('deckDetailTitle').textContent = listName;
-      $('deckDetailCount').textContent = `${entries.length}${q ? ` / ${allInList.length}` : ''} Einträge • Wort antippen zum Bearbeiten`;
+      $('deckDetailCount').textContent = `${entries.length}${q ? ` / ${allInList.length}` : ''} ${t('Einträge • Wort antippen zum Bearbeiten', 'entries • Tap a word to edit')}`;
 
       const isActive = store.activeLists.includes(listName);
       const actBtn = $('deckDetailToggleActiveBtn');
-      actBtn.textContent = isActive ? '☑ Aktiv' : '☐ Inaktiv';
+      actBtn.textContent = isActive ? t('☑ Aktiv', '☑ Active') : t('☐ Inaktiv', '☐ Inactive');
       actBtn.className = `px-2.5 py-1 rounded-xl border text-[11px] font-black shrink-0 cursor-pointer ${
         isActive ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200' : 'bg-slate-950 border-slate-700 text-slate-400'
       }`;
@@ -5391,7 +5654,7 @@
       wrap.innerHTML = '';
 
       if (entries.length === 0) {
-        wrap.innerHTML = `<div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">${q ? 'Keine passenden Wörter gefunden.' : 'Diese Liste ist noch leer. Tippe oben auf „+ Wort“.'}</div>`;
+        wrap.innerHTML = `<div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">${q ? t('Keine passenden Wörter gefunden.', 'No matching words found.') : t('Diese Liste ist noch leer. Tippe oben auf „+ Wort“.', 'This list is empty. Tap “+ Word” above.')}</div>`;
         return;
       }
 
@@ -5451,18 +5714,18 @@
       runtime.editingEntryId = existing ? existing.id : null;
 
       if (existing) {
-        $('entryEditTitle').textContent = '✏️ Eintrag bearbeiten';
+        $('entryEditTitle').textContent = t('✏️ Eintrag bearbeiten', '✏️ Edit Entry');
         sel.value = lists.includes(existing.list) ? existing.list : (lists[0] || '');
         $('editEntryKana').value = existing.kana || '';
         $('editEntryKanji').value = existing.kanji && existing.kanji !== existing.kana ? existing.kanji : '';
         $('editEntryDe').value = existing.de || '';
         $('editEntryEn').value = existing.en || '';
         $('editEntryEmoji').value = existing.scene || '';
-        $('editEntryReading').value = existing.reading || '';
+        $('editEntryReading').value = existing.readings || existing.reading || '';
         $('editEntryBridge').value = existing.bridge || '';
         $('editEntryDeleteBtn').classList.remove('hidden');
       } else {
-        $('entryEditTitle').textContent = '➕ Neues Wort hinzufügen';
+        $('entryEditTitle').textContent = t('➕ Neues Wort hinzufügen', '➕ Add New Word');
         sel.value = (defaultListName && lists.includes(defaultListName)) ? defaultListName : (lists[0] || '');
         $('editEntryKana').value = '';
         $('editEntryKanji').value = '';
@@ -5474,6 +5737,7 @@
         $('editEntryDeleteBtn').classList.add('hidden');
       }
 
+      syncEditReadingRequired();
       $('entryEditModal').classList.remove('hidden');
       $('entryEditBody').scrollTop = 0;
       syncVisualViewport();
@@ -5550,9 +5814,12 @@
       }
 
       const cur = runtime.dupQueue[runtime.dupIdx];
-      $('dupTitle').textContent = '⚠️ Dublette erkannt';
+      $('dupTitle').textContent = t('⚠️ Dublette erkannt', '⚠️ Duplicate detected');
       $('dupProgress').textContent = `${runtime.dupIdx + 1} / ${runtime.dupQueue.length}`;
-      $('dupSubtitle').textContent = 'Ein Eintrag mit gleichem Kana oder Kanji existiert bereits in deiner Master-Datenbank. Was möchtest du tun?';
+      $('dupSubtitle').textContent = t(
+        'Ein Eintrag mit gleichem Kana oder Kanji existiert bereits in deiner Master-Datenbank. Was möchtest du tun?',
+        'An entry with the same Kana or Kanji already exists in your database. What would you like to do?'
+      );
       $('dupExistingView').innerHTML = formatEntryCardHtml(cur.existing);
       $('dupIncomingView').innerHTML = formatEntryCardHtml(cur.incoming);
       $('duplicateModal').classList.remove('hidden');
@@ -5609,11 +5876,11 @@
       $('toggleSfxBtn').className = `py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-between cursor-pointer ${
         s.soundEffects ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200' : 'bg-slate-950 border-slate-800 text-slate-400'
       }`;
-      $('sfxStateLabel').textContent = s.soundEffects ? 'An' : 'Aus';
+      $('sfxStateLabel').textContent = s.soundEffects ? t('An', 'On') : t('Aus', 'Off');
       $('toggleTtsBtn').className = `py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-between cursor-pointer ${
         s.speechEnabled ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200' : 'bg-slate-950 border-slate-800 text-slate-400'
       }`;
-      $('ttsStateLabel').textContent = s.speechEnabled ? 'An' : 'Aus';
+      $('ttsStateLabel').textContent = s.speechEnabled ? t('An', 'On') : t('Aus', 'Off');
       document.querySelectorAll('.ttsrate-pill').forEach(p => {
         const on = Math.abs(parseFloat(p.dataset.ttsrate) - s.speechRate) < 0.05;
         p.className = `ttsrate-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
@@ -5652,7 +5919,27 @@
     document.querySelectorAll('.sinpmode-pill').forEach(p => p.addEventListener('click', () => { store.settings.inputMode = p.dataset.sinpmode; persist(); syncInputModeUi(); renderSettingsTab(); }));
     document.querySelectorAll('.cmode-pill').forEach(p => p.addEventListener('click', () => { store.settings.correctionMode = p.dataset.cmode; persist(); renderSettingsTab(); }));
     document.querySelectorAll('.csec-pill').forEach(p => p.addEventListener('click', () => { store.settings.correctionSeconds = parseInt(p.dataset.csec, 10); store.settings.correctionMode = 'timed'; persist(); renderSettingsTab(); }));
-    document.querySelectorAll('.lang-pill').forEach(p => p.addEventListener('click', () => { store.settings.lang = p.dataset.lang; persist(); applyLanguageUi(); renderSettingsTab(); }));
+    document.querySelectorAll('.lang-pill').forEach(p => p.addEventListener('click', () => {
+      store.settings.lang = p.dataset.lang;
+      persist();
+      applyLanguageUi();
+      renderSettingsTab();
+    }));
+    $('copyImportPromptBtn').addEventListener('click', () => {
+      const text = $('settingsImportPromptText').value;
+      const done = () => triggerFeedback(true, t('Import-Prompt kopiert ✓', 'Import prompt copied ✓'));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          $('settingsImportPromptText').select();
+          try { document.execCommand('copy'); } catch (e) {}
+          done();
+        });
+      } else {
+        $('settingsImportPromptText').select();
+        try { document.execCommand('copy'); } catch (e) {}
+        done();
+      }
+    });
     $('toggleSfxBtn').addEventListener('click', () => { store.settings.soundEffects = !store.settings.soundEffects; persist(); renderSettingsTab(); if (store.settings.soundEffects) sfx.hit(2); });
     $('toggleTtsBtn').addEventListener('click', () => { store.settings.speechEnabled = !store.settings.speechEnabled; persist(); renderSettingsTab(); if (store.settings.speechEnabled) sfx.speak('こんにちは'); });
     document.querySelectorAll('.ttsrate-pill').forEach(p => p.addEventListener('click', () => { store.settings.speechRate = parseFloat(p.dataset.ttsrate); persist(); renderSettingsTab(); }));
@@ -5874,35 +6161,47 @@
     $('addTargetListSelect').addEventListener('change', e => { $('bulkTargetListSelect').value = e.target.value; });
     $('bulkTargetListSelect').addEventListener('change', e => { $('addTargetListSelect').value = e.target.value; });
 
+    $('uniKanji').addEventListener('input', syncAddReadingRequired);
+    $('uniReadings').addEventListener('input', syncAddReadingRequired);
     $('unifiedAddForm').addEventListener('submit', e => {
       e.preventDefault();
       const kana = $('uniKana').value.trim();
-      const kanji = $('uniKanji').value.trim() || kana;
+      const kanjiRaw = $('uniKanji').value.trim();
+      const kanji = kanjiRaw || kana;
+      const readings = $('uniReadings').value.trim();
       const de = $('uniDe').value.trim();
       const en = $('uniEn').value.trim() || de;
       const bridge = $('uniBridge').value.trim();
       const scene = $('uniEmoji').value.trim() || '🇯🇵';
       const list = $('addTargetListSelect').value || store.lists[0];
       if (!kana || !de) return;
+      if (kanjiRaw && kanjiRaw !== kana && !readings) {
+        syncAddReadingRequired();
+        $('uniReadings').focus();
+        triggerFeedback(false, t('Bei Kanji ist die Lesung Pflicht!', 'Kanji reading is mandatory!'));
+        return;
+      }
 
       processIncomingEntries([{
         kana, kanji, de, en, scene,
         bridge: bridge || `${kana} = ${de}`,
-        readings: '',
+        readings: kanjiRaw ? readings : '',
         romaji: kanaToApproxRomaji(kana),
         list
       }], stats => {
         e.target.reset();
+        syncAddReadingRequired();
         $('addTargetListSelect').value = list;
-        if (stats.added > 0) triggerFeedback(true, 'Eintrag gespeichert');
-        else if (stats.updated > 0) triggerFeedback(true, 'Eintrag aktualisiert');
+        if (stats.added > 0) triggerFeedback(true, t('Eintrag gespeichert', 'Entry saved'));
+        else if (stats.updated > 0) triggerFeedback(true, t('Eintrag aktualisiert', 'Entry updated'));
       });
     });
 
     $('loadSampleCsvBtn').addEventListener('click', () => {
       $('bulkImportArea').value =
-        "あめ;飴;Bonbon;candy;Süßes Bonbon im Regen (ame)!;🍬\n" +
-        "さくら;桜;Kirschblüte;cherry blossom;Sack voll rosa Kirschblüten (sakura)!;🌸";
+        "あめ;飴;Bonbon;candy;Süßes Bonbon im Regen (ame)!;🍬;あめ\n" +
+        "さくら;桜;Kirschblüte;cherry blossom;Sack voll rosa Kirschblüten (sakura)!;🌸;さくら / オウ\n" +
+        "ねこ;;Katze;cat;Neckisch schnurrt die Katze (neko)!;🐱;";
     });
 
     $('runBulkImportBtn').addEventListener('click', () => {
@@ -5917,37 +6216,39 @@
           const arr = Array.isArray(obj) ? obj : (Array.isArray(obj.entries) ? obj.entries : [...(obj.words || []), ...(obj.kanji || [])]);
           arr.forEach(item => {
             const kana = (item.kana || item.r || '').trim();
-            const kanji = (item.kanji || item.k || kana).trim();
+            const kanjiRaw = (item.kanji || item.k || '').trim();
             const de = (item.de || item.m || item.en || '').trim();
             const en = (item.en || de).trim();
+            const readings = (item.readings || item.reading || (kanjiRaw && kanjiRaw !== kana ? kana : '')).trim();
             if (kana && de) {
               parsed.push({
-                kana, kanji: kanji || kana, de, en,
+                kana, kanji: kanjiRaw || kana, de, en,
                 scene: item.scene || '🇯🇵',
                 bridge: item.bridge || item.ex || `${kana} = ${de}`,
-                readings: item.readings || '',
+                readings,
                 romaji: item.romaji || kanaToApproxRomaji(kana),
                 list: item.list || targetList
               });
             }
           });
         } catch (err) {
-          $('importFeedback').textContent = 'Ungültiges JSON';
+          $('importFeedback').textContent = t('Ungültiges JSON', 'Invalid JSON');
           return;
         }
       } else {
         raw.split(/\r?\n/).forEach(line => {
-          const t = line.trim();
-          if (!t) return;
-          const sep = t.includes(';') ? ';' : (t.includes('\t') ? '\t' : ',');
-          const parts = t.split(sep).map(s => s.trim());
+          const tLine = line.trim();
+          if (!tLine) return;
+          const sep = tLine.includes(';') ? ';' : (tLine.includes('\t') ? '\t' : ',');
+          const parts = tLine.split(sep).map(s => s.trim());
           if (parts.length >= 3 && parts[0]) {
-            const [kana, kanji, de, en, bridge, scene] = parts;
+            const [kana, kanjiRaw, de, en, bridge, scene, readingsRaw] = parts;
+            const hasKanji = Boolean(kanjiRaw && kanjiRaw !== kana);
             parsed.push({
-              kana, kanji: kanji || kana, de, en: en || de,
+              kana, kanji: kanjiRaw || kana, de, en: en || de,
               scene: scene || '🇯🇵',
               bridge: bridge || `${kana} = ${de}`,
-              readings: '',
+              readings: hasKanji ? (readingsRaw || kana) : (readingsRaw || ''),
               romaji: kanaToApproxRomaji(kana),
               list: targetList
             });
@@ -5955,7 +6256,7 @@
         });
       }
 
-      if (parsed.length === 0) { $('importFeedback').textContent = 'Keine gültigen Zeilen erkannt'; return; }
+      if (parsed.length === 0) { $('importFeedback').textContent = t('Keine gültigen Zeilen erkannt', 'No valid rows detected'); return; }
 
       processIncomingEntries(parsed, stats => {
         $('bulkImportArea').value = '';
@@ -6097,6 +6398,8 @@
       }, 180);
     });
 
+    $('editEntryKanji').addEventListener('input', syncEditReadingRequired);
+    $('editEntryReading').addEventListener('input', syncEditReadingRequired);
     $('entryEditForm').addEventListener('submit', e => {
       e.preventDefault();
       const kana = $('editEntryKana').value.trim();
@@ -6104,10 +6407,16 @@
       const de = $('editEntryDe').value.trim();
       const en = $('editEntryEn').value.trim();
       const scene = $('editEntryEmoji').value.trim() || '🇯🇵';
-      const reading = $('editEntryReading').value.trim();
+      const readings = $('editEntryReading').value.trim();
       const bridge = $('editEntryBridge').value.trim();
       const list = $('editEntryList').value || runtime.inspectedList || store.lists[0];
       if (!kana || !de) return;
+      if (kanjiRaw && kanjiRaw !== kana && !readings) {
+        syncEditReadingRequired();
+        $('editEntryReading').focus();
+        triggerFeedback(false, t('Bei Kanji ist die Lesung Pflicht!', 'Kanji reading is mandatory!'));
+        return;
+      }
 
       if (runtime.editingEntryId) {
         const entry = store.entries.find(x => x.id === runtime.editingEntryId);
@@ -6117,14 +6426,15 @@
           entry.de = de;
           entry.en = en || de;
           entry.scene = scene;
-          entry.reading = reading;
+          entry.readings = kanjiRaw ? readings : '';
+          delete entry.reading;
           entry.bridge = bridge;
           entry.list = list;
           entry.romaji = kanaToApproxRomaji(kana);
           persist();
           closeEntryEditor();
           renderDecksTab();
-          triggerFeedback(true, 'Eintrag gespeichert ✓');
+          triggerFeedback(true, t('Eintrag gespeichert ✓', 'Entry saved ✓'));
         }
       } else {
         const incoming = {
@@ -6133,7 +6443,7 @@
           de,
           en: en || de,
           scene,
-          reading,
+          readings: kanjiRaw ? readings : '',
           bridge,
           list,
           romaji: kanaToApproxRomaji(kana)
@@ -6141,8 +6451,8 @@
         closeEntryEditor();
         processIncomingEntries([incoming], stats => {
           renderDecksTab();
-          if (stats.added > 0) triggerFeedback(true, 'Wort hinzugefügt ✓');
-          else if (stats.updated > 0) triggerFeedback(true, 'Wort aktualisiert ✓');
+          if (stats.added > 0) triggerFeedback(true, t('Wort hinzugefügt ✓', 'Word added ✓'));
+          else if (stats.updated > 0) triggerFeedback(true, t('Wort aktualisiert ✓', 'Word updated ✓'));
         });
       }
     });
@@ -6152,8 +6462,11 @@
       const entry = targetId ? store.entries.find(x => x.id === targetId) : null;
       if (!entry) return;
       openConfirmModal(
-        '🗑️ Eintrag löschen?',
-        `Möchtest du „${entry.kanji || entry.kana} (${entry.de})“ wirklich aus der Liste „${entry.list}“ entfernen?`,
+        t('🗑️ Eintrag löschen?', '🗑️ Delete entry?'),
+        t(
+          `Möchtest du „${entry.kanji || entry.kana} (${entry.de})“ wirklich aus der Liste „${entry.list}“ entfernen?`,
+          `Delete “${entry.kanji || entry.kana} (${entry.en || entry.de})” from “${entry.list}”?`
+        ),
         () => {
           store.entries = store.entries.filter(x => x.id !== targetId);
           delete store.srs[targetId];
@@ -6161,7 +6474,7 @@
           persist();
           closeEntryEditor();
           renderDecksTab();
-          triggerFeedback(true, 'Eintrag gelöscht');
+          triggerFeedback(true, t('Eintrag gelöscht', 'Entry deleted'));
         }
       );
     });
