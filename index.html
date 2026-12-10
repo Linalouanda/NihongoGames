@@ -188,6 +188,72 @@
     }
     details > summary { list-style: none; }
     details > summary::-webkit-details-marker { display: none; }
+
+    /* Eingebaute Romaji QWERTZ App-Tastatur */
+    .rkbd-wrap {
+      width: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      padding-bottom: max(4px, env(safe-area-inset-bottom));
+    }
+    .rkbd-row {
+      display: flex;
+      gap: 4px;
+      width: 100%;
+    }
+    .rkbd-row-mid {
+      padding: 0 12px;
+    }
+    .rkbd-key {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 42px;
+      border-radius: 10px;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 2px 0 rgba(2, 6, 23, 0.92);
+      color: #f8fafc;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.06s ease, transform 0.06s ease, color 0.06s ease;
+    }
+    .rkbd-compact .rkbd-key {
+      height: 38px;
+      font-size: 15px;
+    }
+    .rkbd-key.rkbd-key-fn {
+      flex: 1.5 1 0;
+      background: #334155;
+      color: #fda4af;
+      font-size: 16px;
+    }
+    .rkbd-key.rkbd-key-dash {
+      background: #0f172a;
+      color: #67e8f9;
+      font-family: var(--font-jp);
+      font-size: 15px;
+    }
+    .rkbd-key:active,
+    .rkbd-key.is-pressed {
+      background: #22d3ee;
+      color: #020617;
+      transform: translateY(1px) scale(0.96);
+      box-shadow: 0 0 0 rgba(2, 6, 23, 0.92);
+    }
+    .rkbd-key.rkbd-key-fn:active,
+    .rkbd-key.rkbd-key-fn.is-pressed {
+      background: #fb7185;
+      color: #020617;
+    }
+
     ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
   </style>
@@ -587,8 +653,8 @@
         <div id="setupTypingModeBox" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
           <div class="text-xs font-black uppercase tracking-wider text-slate-400">Tastatur-Eingabe</div>
           <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-inpmode="jp" class="inpmode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">⌨️ JP-Tastatur</button>
-            <button type="button" data-inpmode="romaji" class="inpmode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🔤 Romaji → Kana</button>
+            <button type="button" data-inpmode="romaji" class="inpmode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">⌨️ App-Tastatur</button>
+            <button type="button" data-inpmode="jp" class="inpmode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">📱 Handy-Tastatur</button>
           </div>
         </div>
 
@@ -823,8 +889,8 @@
           <button id="settingsOpenKanaBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-black jp text-cyan-300 cursor-pointer">あ Kana-Tabelle</button>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" data-sinpmode="jp" class="sinpmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer">⌨️ JP-Tastatur (Kana & Kanji)</button>
-          <button type="button" data-sinpmode="romaji" class="sinpmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer">🔤 Romaji → Kana</button>
+          <button type="button" data-sinpmode="romaji" class="sinpmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer">⌨️ App-Tastatur (Romaji)</button>
+          <button type="button" data-sinpmode="jp" class="sinpmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer">📱 Handy-Tastatur (JP)</button>
         </div>
       </div>
 
@@ -995,15 +1061,15 @@
     </section>
 
     <!-- ==================== SPIEL 4: VISUAL & REVERSE SNAP ==================== -->
-    <section id="gameSnap" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-3 gap-2">
+    <section id="gameSnap" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-2.5 sm:p-3 gap-2">
       <div class="shrink-0 w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
         <div id="snapBar" class="h-full bg-cyan-400 transition-all duration-75" style="width: 100%"></div>
       </div>
 
-      <div id="snapCard" class="flex-1 min-h-0 bg-slate-900/95 border border-slate-800 rounded-3xl p-4 flex flex-col items-center justify-center text-center relative">
+      <div id="snapCard" class="flex-1 min-h-0 bg-slate-900/95 border border-slate-800 rounded-3xl p-3 sm:p-4 flex flex-col items-center justify-center text-center relative">
         <span id="snapStageBadge" class="hidden absolute top-3 left-3 px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-[10px] font-black text-cyan-300"></span>
         <button id="snapAudioBtn" type="button" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-800 text-xs flex items-center justify-center cursor-pointer">🔊</button>
-        <div id="snapEmoji" class="text-4xl sm:text-6xl mb-2">🗣️💬</div>
+        <div id="snapEmoji" class="text-4xl sm:text-6xl mb-1.5">🗣️💬</div>
         <div id="snapPromptText" class="text-lg sm:text-2xl font-black text-white leading-tight">sagen</div>
         <div id="snapSubText" class="text-xs text-slate-400 mt-1">to say • 2 Kana</div>
       </div>
@@ -1011,26 +1077,30 @@
       <div id="snapInputDock" class="shrink-0 space-y-1.5">
         <div class="flex items-center justify-between text-[11px] px-1 gap-2">
           <div class="flex items-center gap-1">
-            <button id="snapModeToggleBtn" type="button" class="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-black text-cyan-300 cursor-pointer">⌨️ JP-Tastatur</button>
+            <button id="snapModeToggleBtn" type="button" class="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-black text-cyan-300 cursor-pointer">⌨️ App-Tastatur</button>
             <button id="snapKanaHelpBtn" type="button" class="px-1.5 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-black jp text-slate-300 cursor-pointer" title="Kana-Tabelle">あ</button>
           </div>
-          <span id="snapBuffer" class="font-mono text-amber-400 font-bold truncate">Kana / Kanji</span>
+          <span id="snapBuffer" class="font-mono text-amber-400 font-bold truncate">Buffer: —</span>
           <button id="snapSkipBtn" type="button" class="text-slate-400 hover:text-rose-300 font-bold shrink-0 cursor-pointer">Überspringen</button>
         </div>
-        <div class="flex gap-2">
+        <div class="flex items-center gap-1.5">
           <input
             id="snapInput"
             type="text"
+            readonly
+            inputmode="none"
             autocomplete="off"
             autocorrect="off"
             autocapitalize="off"
             spellcheck="false"
             enterkeyhint="done"
-            placeholder="Kana oder Kanji tippen..."
-            class="flex-1 bg-slate-950 border-2 border-cyan-500/60 focus:border-cyan-400 rounded-2xl px-3 py-2.5 text-center jp font-black text-xl text-white focus:outline-none"
+            placeholder="Unten tippen…"
+            class="flex-1 bg-slate-950 border-2 border-cyan-500/60 focus:border-cyan-400 rounded-2xl px-3 py-2 text-center jp font-black text-xl text-white focus:outline-none min-w-0"
           />
-          <button id="snapCheckBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-cyan-400 text-slate-950 font-black text-sm cursor-pointer">↵</button>
+          <button id="snapClearBtn" type="button" class="px-3 py-2.5 rounded-2xl bg-slate-800 text-slate-300 font-bold text-xs shrink-0 cursor-pointer" title="Leeren">✕</button>
+          <button id="snapCheckBtn" type="button" class="px-3.5 py-2.5 rounded-2xl bg-cyan-400 text-slate-950 font-black text-sm shrink-0 cursor-pointer">↵</button>
         </div>
+        <div id="snapRomajiKbd" class="rkbd-wrap space-y-1.5 pt-1"></div>
       </div>
 
       <div id="snapReverseDock" class="hidden shrink-0 grid-cols-2 gap-2"></div>
@@ -1047,21 +1117,24 @@
       </div>
 
       <div class="shrink-0 flex items-center gap-1.5 bg-slate-950 border-2 border-rose-500/60 focus-within:border-cyan-400 rounded-2xl px-2 py-1.5">
-        <button id="meteorModeToggleBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-black text-cyan-300 shrink-0 cursor-pointer" title="Tastatur-Modus wechseln">⌨️ JP</button>
-        <span id="meteorBuffer" class="hidden font-mono text-[11px] text-amber-400 font-black shrink-0 min-w-[20px] text-center">—</span>
+        <button id="meteorModeToggleBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-black text-cyan-300 shrink-0 cursor-pointer" title="Tastatur-Modus wechseln">⌨️ App</button>
+        <span id="meteorBuffer" class="font-mono text-[11px] text-amber-400 font-black shrink-0 min-w-[20px] text-center">—</span>
         <input
           id="meteorInput"
           type="text"
+          readonly
+          inputmode="none"
           autocomplete="off"
           autocorrect="off"
           autocapitalize="off"
           spellcheck="false"
           enterkeyhint="done"
-          placeholder="Kana oder Kanji tippen..."
+          placeholder="Unten tippen…"
           class="flex-1 bg-transparent text-center jp font-black text-lg text-white focus:outline-none min-w-0"
         />
         <button id="meteorClearBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-300 shrink-0 cursor-pointer">✕</button>
       </div>
+      <div id="meteorRomajiKbd" class="rkbd-wrap rkbd-compact shrink-0 space-y-1 pt-0.5"></div>
     </section>
 
     <!-- ==================== RUNDE BEENDET / AUSWERTUNG (NICHT BEI MEMORY) ==================== -->
@@ -1345,10 +1418,17 @@
       return out;
     }
 
+    function normalizeKanaWithTrailingN(str) {
+      const n = normalizeKana(str);
+      return n.endsWith('n') ? n.slice(0, -1) + 'ん' : n;
+    }
+
     function matchesJapaneseAnswer(rawVal, entry) {
       const cleaned = String(rawVal || '').trim();
       if (!cleaned) return false;
-      if (normalizeKana(cleaned) === normalizeKana(entry.kana)) return true;
+      const targetKana = normalizeKana(entry.kana);
+      if (normalizeKana(cleaned) === targetKana) return true;
+      if (cleaned.endsWith('n') && normalizeKanaWithTrailingN(cleaned) === targetKana) return true;
       if (entry.kanji && cleaned === entry.kanji.trim()) return true;
       return false;
     }
@@ -1356,7 +1436,30 @@
     function matchesJapanesePrefix(rawVal, entry) {
       const cleaned = String(rawVal || '').trim();
       if (!cleaned) return false;
-      if (normalizeKana(entry.kana).startsWith(normalizeKana(cleaned))) return true;
+      const targetKana = normalizeKana(entry.kana);
+      const normClean = normalizeKana(cleaned);
+      if (targetKana.startsWith(normClean)) return true;
+      const m = normClean.match(/^([^a-z'-]*)([a-z'-]+)$/);
+      if (m) {
+        const kanaPrefix = m[1];
+        const tail = m[2];
+        if (tail === 'n' && targetKana.startsWith(kanaPrefix + 'ん')) return true;
+        if (targetKana.startsWith(kanaPrefix)) {
+          const rem = targetKana.slice(kanaPrefix.length);
+          const remRomaji = kanaToApproxRomaji(rem);
+          if (remRomaji.startsWith(tail)) return true;
+          if (
+            (tail === 's' && rem.startsWith('し')) ||
+            (tail === 't' && (rem.startsWith('ち') || rem.startsWith('つ'))) ||
+            (tail === 'c' && rem.startsWith('ち')) ||
+            (tail === 'f' && rem.startsWith('ふ')) ||
+            (tail === 'h' && rem.startsWith('ふ')) ||
+            (tail === 'j' && rem.startsWith('じ')) ||
+            (tail === 'z' && rem.startsWith('じ')) ||
+            (tail === 'n' && rem.startsWith('ん'))
+          ) return true;
+        }
+      }
       if (entry.kanji && entry.kanji.startsWith(cleaned)) return true;
       return false;
     }
@@ -1537,7 +1640,8 @@
         speechRate: 0.92,
         correctionMode: 'manual',
         correctionSeconds: 4,
-        inputMode: 'jp',
+        inputMode: 'romaji',
+        appKbdMigrated: true,
         jpDisplay: 'both',
         promptDisplay: 'visual_text',
         difficulty: 'medium',
@@ -1562,6 +1666,10 @@
             ...(p.settings || {}),
             gameErrorExplain: { ...defaultGameErrorExplain(), ...((p.settings && p.settings.gameErrorExplain) || {}) }
           };
+          if (!p.settings || !p.settings.appKbdMigrated) {
+            settings.inputMode = 'romaji';
+            settings.appKbdMigrated = true;
+          }
           return {
             lists,
             entries: Array.isArray(p.entries) && p.entries.length > 0 ? p.entries : defEntries,
@@ -2115,12 +2223,74 @@
 
     function syncInputModeUi() {
       const isJp = store.settings.inputMode === 'jp';
-      $('snapModeToggleBtn').textContent = isJp ? '⌨️ JP-Tastatur' : '🔤 Romaji→Kana';
-      $('meteorModeToggleBtn').textContent = isJp ? '⌨️ JP' : '🔤 Romaji';
-      $('snapInput').placeholder = isJp ? 'Kana oder Kanji tippen...' : 'Romaji tippen...';
-      $('meteorInput').placeholder = isJp ? 'Kana oder Kanji tippen...' : 'Romaji tippen...';
-      $('snapBuffer').textContent = isJp ? 'Kana / Kanji direkt' : 'Buffer: —';
+      $('snapModeToggleBtn').textContent = isJp ? '📱 Handy-Tastatur' : '⌨️ App-Tastatur';
+      $('meteorModeToggleBtn').textContent = isJp ? '📱 JP' : '⌨️ App';
+      $('snapInput').placeholder = isJp ? 'Kana oder Kanji tippen...' : 'Unten tippen…';
+      $('meteorInput').placeholder = isJp ? 'Kana oder Kanji tippen...' : 'Unten tippen…';
+      $('snapBuffer').textContent = isJp ? 'Handy-Tastatur' : 'Buffer: —';
       $('meteorBuffer').classList.toggle('hidden', isJp);
+
+      [$('snapInput'), $('meteorInput')].forEach(inp => {
+        if (!inp) return;
+        inp.readOnly = !isJp;
+        inp.setAttribute('inputmode', isJp ? 'text' : 'none');
+        if (!isJp && document.activeElement === inp) inp.blur();
+      });
+
+      const snapKbd = $('snapRomajiKbd');
+      const metKbd = $('meteorRomajiKbd');
+      if (snapKbd) snapKbd.classList.toggle('hidden', isJp);
+      if (metKbd) metKbd.classList.toggle('hidden', isJp);
+    }
+
+    const ROMAJI_QWERTZ_ROWS = [
+      ['q', 'w', 'e', 'r', 't', 'z', 'u', 'i', 'o', 'p'],
+      ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
+      ['-', 'y', 'x', 'c', 'v', 'b', 'n', 'm', '⌫']
+    ];
+
+    function handleVirtualRomajiKey(targetGame, key) {
+      if (runtime.correctionOpen) return;
+      if (targetGame === 'snap') {
+        if (runtime.activeGame !== 'snap' || runtime.snapLock || $('snapInputDock').classList.contains('hidden')) return;
+        const inp = $('snapInput');
+        if (key === '⌫') inp.value = inp.value.slice(0, -1);
+        else inp.value += key;
+        checkSnapAnswerNow(false);
+      } else if (targetGame === 'meteor') {
+        if (runtime.activeGame !== 'meteor' || !runtime.meteorOn) return;
+        const inp = $('meteorInput');
+        if (key === '⌫') inp.value = inp.value.slice(0, -1);
+        else inp.value += key;
+        checkMeteorAnswerNow(false);
+      }
+    }
+
+    function mountRomajiKeyboard(containerId, targetGame) {
+      const wrap = $(containerId);
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      ROMAJI_QWERTZ_ROWS.forEach((rowKeys, rIdx) => {
+        const row = document.createElement('div');
+        row.className = `rkbd-row${rIdx === 1 ? ' rkbd-row-mid' : ''}`;
+        rowKeys.forEach(k => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.rkey = k;
+          btn.className = 'rkbd-key' + (k === '⌫' ? ' rkbd-key-fn' : (k === '-' ? ' rkbd-key-dash' : ''));
+          btn.textContent = k === '-' ? 'ー' : k;
+          btn.setAttribute('aria-label', k === '⌫' ? 'Löschen' : (k === '-' ? 'Langer Vokal' : k));
+          btn.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            sfx.unlock();
+            btn.classList.add('is-pressed');
+            setTimeout(() => btn.classList.remove('is-pressed'), 95);
+            handleVirtualRomajiKey(targetGame, k);
+          });
+          row.appendChild(btn);
+        });
+        wrap.appendChild(row);
+      });
     }
 
     const viewIds = [
@@ -4191,7 +4361,7 @@
         const inp = $('snapInput');
         inp.value = '';
         syncInputModeUi();
-        inp.focus();
+        if (store.settings.inputMode === 'jp') inp.focus();
       }
 
       if (runtime.snapTimer) clearInterval(runtime.snapTimer);
@@ -4245,7 +4415,7 @@
         $('snapPromptText').textContent = `${runtime.snapTarget.kanji || runtime.snapTarget.kana} (${runtime.snapTarget.kana})`;
         inp.value = '';
         if (runtime.tutorContext && runtime.solved >= Math.min(6, runtime.sessionPool.length)) { setTimeout(() => endSession(true), 520); return; }
-        setTimeout(() => { nextSnapRound(); $('snapInput').focus(); }, 520);
+        setTimeout(() => { nextSnapRound(); if (store.settings.inputMode === 'jp') $('snapInput').focus(); }, 520);
       } else if (fromSubmit && currentVal.trim()) {
         $('snapCard').classList.remove('anim-shake');
         void $('snapCard').offsetWidth;
@@ -4324,8 +4494,10 @@
       const inp = $('meteorInput');
       inp.value = '';
       $('meteorBuffer').textContent = '—';
-      inp.focus();
-      requestAnimationFrame(() => inp.focus());
+      if (store.settings.inputMode === 'jp') {
+        inp.focus();
+        requestAnimationFrame(() => inp.focus());
+      }
 
       runtime.meteorOn = true;
       spawnMeteorEntity();
@@ -4538,7 +4710,7 @@
                 runtime.meteorLastTs = 0;
                 $('meteorInput').value = '';
                 $('meteorBuffer').textContent = '—';
-                $('meteorInput').focus();
+                if (store.settings.inputMode === 'jp') $('meteorInput').focus();
                 if (runtime.meteors.length === 0) spawnMeteorEntity();
               }
             }
@@ -5246,12 +5418,15 @@
       setTimeout(() => { $('importFeedback').textContent = ''; }, 2500);
     });
 
-    // Spiel-Inputs (inkl. nativer JP-IME!)
+    // Spiel-Inputs (eingebaute App-Tastatur + optionale Handy-Tastatur)
     function toggleQuickInputMode(inputEl) {
       store.settings.inputMode = store.settings.inputMode === 'jp' ? 'romaji' : 'jp';
       persist();
       syncInputModeUi();
-      if (inputEl) inputEl.focus();
+      if (inputEl) {
+        if (store.settings.inputMode === 'jp') inputEl.focus();
+        else inputEl.blur();
+      }
     }
     $('snapModeToggleBtn').addEventListener('click', () => toggleQuickInputMode($('snapInput')));
     $('meteorModeToggleBtn').addEventListener('click', () => toggleQuickInputMode($('meteorInput')));
@@ -5266,6 +5441,11 @@
     $('snapInput').addEventListener('compositionend', () => { runtime.isComposing = false; checkSnapAnswerNow(false); });
     $('snapInput').addEventListener('input', () => checkSnapAnswerNow(false));
     $('snapInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !runtime.isComposing) { e.preventDefault(); checkSnapAnswerNow(true); } });
+    $('snapClearBtn').addEventListener('click', () => {
+      $('snapInput').value = '';
+      if (store.settings.inputMode !== 'jp') $('snapBuffer').textContent = 'Buffer: —';
+      if (store.settings.inputMode === 'jp') $('snapInput').focus();
+    });
     $('snapCheckBtn').addEventListener('click', () => checkSnapAnswerNow(true));
     $('snapSkipBtn').addEventListener('click', () => { if (!runtime.snapLock && !runtime.correctionOpen) failSnapRound('Übersprungen'); });
     $('snapAudioBtn').addEventListener('click', () => {
@@ -5286,8 +5466,46 @@
     $('meteorInput').addEventListener('compositionend', () => { runtime.isComposing = false; checkMeteorAnswerNow(false, true); });
     $('meteorInput').addEventListener('input', () => checkMeteorAnswerNow(false));
     $('meteorInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !runtime.isComposing) { e.preventDefault(); checkMeteorAnswerNow(true); } });
-    $('meteorClearBtn').addEventListener('click', () => { $('meteorInput').value = ''; $('meteorBuffer').textContent = '—'; checkMeteorAnswerNow(false); $('meteorInput').focus(); });
-    $('meteorArena').addEventListener('pointerdown', () => { if (runtime.activeGame === 'meteor' && !runtime.correctionOpen) $('meteorInput').focus(); });
+    $('meteorClearBtn').addEventListener('click', () => {
+      $('meteorInput').value = '';
+      $('meteorBuffer').textContent = '—';
+      checkMeteorAnswerNow(false);
+      if (store.settings.inputMode === 'jp') $('meteorInput').focus();
+    });
+    $('meteorArena').addEventListener('pointerdown', () => {
+      if (runtime.activeGame === 'meteor' && !runtime.correctionOpen && store.settings.inputMode === 'jp') $('meteorInput').focus();
+    });
+
+    // Hardware-Tastatur-Unterstützung (Mac / iPad / Bluetooth) im App-Tastatur-Modus
+    document.addEventListener('keydown', e => {
+      if (store.settings.inputMode === 'jp' || runtime.correctionOpen) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (!$('kanaModal').classList.contains('hidden') || !$('duplicateModal').classList.contains('hidden') || !$('confirmModal').classList.contains('hidden')) return;
+
+      const ae = document.activeElement;
+      if (ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || (ae.tagName === 'INPUT' && ae.id !== 'snapInput' && ae.id !== 'meteorInput'))) return;
+
+      const inSnapTyping = runtime.activeGame === 'snap' && !$('gameSnap').classList.contains('hidden') && !$('snapInputDock').classList.contains('hidden');
+      const inMeteor = runtime.activeGame === 'meteor' && !$('gameMeteor').classList.contains('hidden') && runtime.meteorOn;
+      if (!inSnapTyping && !inMeteor) return;
+
+      const targetGame = inSnapTyping ? 'snap' : 'meteor';
+      if (/^[a-zA-Z-]$/.test(e.key)) {
+        e.preventDefault();
+        handleVirtualRomajiKey(targetGame, e.key.toLowerCase());
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        handleVirtualRomajiKey(targetGame, '⌫');
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (targetGame === 'snap') checkSnapAnswerNow(true);
+        else checkMeteorAnswerNow(true);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        if (targetGame === 'snap') { $('snapInput').value = ''; $('snapBuffer').textContent = 'Buffer: —'; }
+        else { $('meteorInput').value = ''; $('meteorBuffer').textContent = '—'; checkMeteorAnswerNow(false); }
+      }
+    });
 
     // Game Over Buttons
     $('overTutorNextBtn').addEventListener('click', advanceCurrentTutorSession);
@@ -5327,6 +5545,8 @@
       showBackToast('Nochmal wischen, um die App zu verlassen');
     });
 
+    mountRomajiKeyboard('snapRomajiKbd', 'snap');
+    mountRomajiKeyboard('meteorRomajiKbd', 'meteor');
     applyLanguageUi();
     syncAudioButtons();
     syncInputModeUi();
