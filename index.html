@@ -801,74 +801,98 @@
 
     <!-- ==================== EINHEITLICHE LISTEN & IMPORT (ÜBER 📚 ICON OBEN RECHTS) ==================== -->
     <section id="tabDecks" class="hidden flex-1 scroll-area p-3 sm:p-5 max-w-2xl w-full mx-auto space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-black text-white">📚 Listen & Datenbank</h2>
-          <p class="text-xs text-slate-400">Einheitliche Einträge für alle 5 Spiele • automatischer Dubletten-Schutz</p>
+      <!-- Listen-Übersicht -->
+      <div id="decksOverviewWrap" class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="text-lg font-black text-white">📚 Listen & Datenbank</h2>
+            <p class="text-xs text-slate-400">Liste antippen zum Bearbeiten • ☑ zum Aktivieren</p>
+          </div>
+          <button id="decksCloseBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 shrink-0 whitespace-nowrap cursor-pointer">← Zurück</button>
         </div>
-        <button id="decksCloseBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 shrink-0 whitespace-nowrap cursor-pointer">← Zurück</button>
-      </div>
 
-      <!-- Aktive Listen -->
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Aktive Listen -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-black uppercase tracking-wider text-slate-200">Aktive Listen (<span id="decksActiveSummary">0</span>)</h3>
+              <p class="text-[11px] text-slate-400">☑ Aktivieren • Name tippen zum Öffnen • 🗑️ Löschen</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button id="selectFirst3ListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-amber-300 cursor-pointer">Top 3</button>
+              <button id="selectAllListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-cyan-300 cursor-pointer">Alle</button>
+              <button id="clearAllListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-400 cursor-pointer">Keine</button>
+            </div>
+          </div>
+          <input id="decksSearchInput" type="text" placeholder="Listen durchsuchen..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" />
+          <div id="decksChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <!-- Einheitliches Anlegen -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div>
-            <h3 class="text-xs font-black uppercase tracking-wider text-slate-200">Aktive Listen (<span id="decksActiveSummary">0</span>)</h3>
-            <p class="text-[11px] text-slate-400">Tippen zum Aktivieren • 🗑️ zum Löschen</p>
+            <h3 class="text-xs font-black uppercase tracking-wider text-slate-200">Liste & Eintrag hinzufügen</h3>
+            <p class="text-[11px] text-slate-400">Keine Trennung mehr – jeder Eintrag funktioniert in allen Spielen (auch Kanji Catch)</p>
           </div>
-          <div class="flex gap-1.5">
-            <button id="selectFirst3ListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-amber-300 cursor-pointer">Top 3</button>
-            <button id="selectAllListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-cyan-300 cursor-pointer">Alle</button>
-            <button id="clearAllListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-400 cursor-pointer">Keine</button>
+
+          <div class="flex gap-2">
+            <input id="newListNameInput" type="text" placeholder="Neuer Listenname..." class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" />
+            <button id="createListBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold text-cyan-300 shrink-0 whitespace-nowrap cursor-pointer">+ Liste</button>
+          </div>
+
+          <form id="unifiedAddForm" class="grid grid-cols-2 gap-2 pt-1 min-w-0">
+            <select id="addTargetListSelect" class="col-span-2 w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-slate-200"></select>
+            <input id="uniKana" type="text" required placeholder="Kana (たべる)" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white placeholder:text-slate-500" />
+            <input id="uniKanji" type="text" placeholder="Kanji (食べる)" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white placeholder:text-slate-500" />
+            <input id="uniDe" type="text" required placeholder="Deutsch" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
+            <input id="uniEn" type="text" placeholder="Englisch" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
+            <input id="uniBridge" type="text" placeholder="Eselsbrücke / Notiz..." class="col-span-2 w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
+            <input id="uniEmoji" type="text" placeholder="Emoji (🍜)" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
+            <button type="submit" class="w-full min-w-0 py-2 px-2.5 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs cursor-pointer">Speichern</button>
+          </form>
+        </div>
+
+        <!-- Einheitlicher Massen-Import / Export -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5 overflow-hidden">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-black uppercase tracking-wider text-slate-200 min-w-0 truncate">Massen-Import / Export</h3>
+            <div class="flex gap-1.5 shrink-0">
+              <button id="loadSampleCsvBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-amber-300 cursor-pointer">Beispiel</button>
+              <button id="exportJsonBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-emerald-300 cursor-pointer">Export</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold text-slate-400 shrink-0">Ziel-Liste:</span>
+            <select id="bulkTargetListSelect" class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs font-bold text-cyan-300"></select>
+          </div>
+          <p class="text-[11px] text-slate-400 break-words">Format: <code class="text-cyan-300 break-all">kana;kanji;deutsch;englisch;eselsbrücke;emoji</code> (oder JSON)</p>
+          <textarea id="bulkImportArea" rows="4" placeholder="kana;kanji;deutsch;englisch;eselsbrücke;emoji" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs font-mono text-slate-200 placeholder:text-slate-600 focus:outline-none"></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <span id="importFeedback" class="text-[11px] text-emerald-400 font-bold min-w-0 truncate"></span>
+            <button id="runBulkImportBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs shrink-0 cursor-pointer">Importieren</button>
           </div>
         </div>
-        <input id="decksSearchInput" type="text" placeholder="Listen durchsuchen..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" />
-        <div id="decksChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-0.5"></div>
       </div>
 
-      <!-- Einheitliches Anlegen -->
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <div>
-          <h3 class="text-xs font-black uppercase tracking-wider text-slate-200">Liste & Eintrag hinzufügen</h3>
-          <p class="text-[11px] text-slate-400">Keine Trennung mehr – jeder Eintrag funktioniert in allen Spielen (auch Kanji Catch)</p>
-        </div>
-
-        <div class="flex gap-2">
-          <input id="newListNameInput" type="text" placeholder="Neuer Listenname..." class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" />
-          <button id="createListBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold text-cyan-300 shrink-0 whitespace-nowrap cursor-pointer">+ Liste</button>
-        </div>
-
-        <form id="unifiedAddForm" class="grid grid-cols-2 gap-2 pt-1 min-w-0">
-          <select id="addTargetListSelect" class="col-span-2 w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-slate-200"></select>
-          <input id="uniKana" type="text" required placeholder="Kana (たべる)" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white placeholder:text-slate-500" />
-          <input id="uniKanji" type="text" placeholder="Kanji (食べる)" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white placeholder:text-slate-500" />
-          <input id="uniDe" type="text" required placeholder="Deutsch" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
-          <input id="uniEn" type="text" placeholder="Englisch" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
-          <input id="uniBridge" type="text" placeholder="Eselsbrücke / Notiz..." class="col-span-2 w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
-          <input id="uniEmoji" type="text" placeholder="Emoji (🍜)" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
-          <button type="submit" class="w-full min-w-0 py-2 px-2.5 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs cursor-pointer">Speichern</button>
-        </form>
-      </div>
-
-      <!-- Einheitlicher Massen-Import / Export -->
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5 overflow-hidden">
+      <!-- Listen-Detailansicht (Einträge durchsuchen & manuell bearbeiten) -->
+      <div id="deckDetailView" class="hidden space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-xs font-black uppercase tracking-wider text-slate-200 min-w-0 truncate">Massen-Import / Export</h3>
-          <div class="flex gap-1.5 shrink-0">
-            <button id="loadSampleCsvBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-amber-300 cursor-pointer">Beispiel</button>
-            <button id="exportJsonBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-emerald-300 cursor-pointer">Export</button>
+          <button id="deckDetailBackBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 shrink-0 cursor-pointer">← Alle Listen</button>
+          <button id="deckDetailAddWordBtn" type="button" class="px-3 py-1.5 rounded-xl bg-cyan-400 text-slate-950 text-xs font-black shrink-0 cursor-pointer">+ Wort</button>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h2 id="deckDetailTitle" class="text-base font-black text-white truncate">Liste</h2>
+              <p id="deckDetailCount" class="text-[11px] text-slate-400">0 Einträge • Wort antippen zum Bearbeiten</p>
+            </div>
+            <button id="deckDetailToggleActiveBtn" type="button" class="px-2.5 py-1 rounded-xl border text-[11px] font-black shrink-0 cursor-pointer">☑ Aktiv</button>
           </div>
+          <input id="deckDetailSearchInput" type="text" placeholder="Wörter in dieser Liste suchen..." class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" />
         </div>
-        <div class="flex items-center gap-2">
-          <span class="text-[11px] font-bold text-slate-400 shrink-0">Ziel-Liste:</span>
-          <select id="bulkTargetListSelect" class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs font-bold text-cyan-300"></select>
-        </div>
-        <p class="text-[11px] text-slate-400 break-words">Format: <code class="text-cyan-300 break-all">kana;kanji;deutsch;englisch;eselsbrücke;emoji</code> (oder JSON)</p>
-        <textarea id="bulkImportArea" rows="4" placeholder="kana;kanji;deutsch;englisch;eselsbrücke;emoji" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs font-mono text-slate-200 placeholder:text-slate-600 focus:outline-none"></textarea>
-        <div class="flex items-center justify-between gap-2">
-          <span id="importFeedback" class="text-[11px] text-emerald-400 font-bold min-w-0 truncate"></span>
-          <button id="runBulkImportBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs shrink-0 cursor-pointer">Importieren</button>
-        </div>
+
+        <div id="deckDetailEntries" class="space-y-2 pb-4"></div>
       </div>
     </section>
 
@@ -1244,6 +1268,69 @@
         <button id="dupAddNewBtn" type="button" class="w-full py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs cursor-pointer">➕ Als neuen Eintrag anlegen</button>
         <button id="dupSkipBtn" type="button" class="w-full py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs cursor-pointer">⏭️ Überspringen</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== EINTRAG BEARBEITEN MODAL ==================== -->
+  <div id="entryEditModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-40 flex items-center justify-center p-3">
+    <div id="entryEditCard" class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-4 space-y-3 shadow-2xl anim-pop max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <span id="entryEditTitle" class="text-sm font-black text-white">✏️ Eintrag bearbeiten</span>
+        <button id="entryEditCloseBtn" type="button" class="w-7 h-7 rounded-lg bg-slate-800 text-xs font-bold text-slate-300 cursor-pointer">✕</button>
+      </div>
+
+      <form id="entryEditForm" class="space-y-2.5">
+        <div class="space-y-1">
+          <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Liste</label>
+          <select id="editEntryList" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-cyan-300"></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div class="space-y-1 min-w-0">
+            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Kana *</label>
+            <input id="editEntryKana" type="text" required placeholder="たべる" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div class="space-y-1 min-w-0">
+            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Kanji</label>
+            <input id="editEntryKanji" type="text" placeholder="食べる" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div class="space-y-1 min-w-0">
+            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Deutsch *</label>
+            <input id="editEntryDe" type="text" required placeholder="essen" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div class="space-y-1 min-w-0">
+            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Englisch</label>
+            <input id="editEntryEn" type="text" placeholder="to eat" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="space-y-1 min-w-0">
+            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Emoji</label>
+            <input id="editEntryEmoji" type="text" placeholder="🍜" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div class="col-span-2 space-y-1 min-w-0">
+            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Lesungen (optional)</label>
+            <input id="editEntryReading" type="text" placeholder="z.B. たべる / ショク" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Eselsbrücke / Notiz</label>
+          <textarea id="editEntryBridge" rows="2" placeholder="Merkhilfe eingeben..." class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-amber-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400"></textarea>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button id="editEntryDeleteBtn" type="button" class="px-3 py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-300 font-black text-xs shrink-0 cursor-pointer">🗑️ Löschen</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="editEntryCancelBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer">Abbrechen</button>
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs cursor-pointer">Speichern</button>
+          </div>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -2350,6 +2437,8 @@
 
       learnFilter: '__ACTIVE__',
       learnIndex: 0,
+      inspectedList: null,
+      editingEntryId: null,
       learnView: 'card',
 
       // Kanji Catch
@@ -2495,6 +2584,7 @@
       if (tabName !== 'settings' && tabName !== 'decks') runtime.prevTab = tabName;
       runtime.tab = tabName;
       if (tabName !== 'learn') runtime.tutorContext = null;
+      if (tabName !== 'decks') runtime.inspectedList = null;
 
       document.querySelectorAll('.nav-tab').forEach(btn => {
         const active = btn.dataset.tab === tabName;
@@ -5187,15 +5277,16 @@
         const checked = store.activeLists.includes(listName);
 
         const row = document.createElement('div');
-        row.className = `rounded-xl border flex items-center justify-between gap-1 transition ${
+        row.className = `rounded-xl border flex items-center justify-between gap-0.5 transition ${
           checked ? 'bg-cyan-500/15 border-cyan-400 text-cyan-200' : 'bg-slate-950 border-slate-800 text-slate-400'
         }`;
 
-        const toggleBtn = document.createElement('button');
-        toggleBtn.type = 'button';
-        toggleBtn.className = 'flex-1 min-w-0 p-2.5 flex items-center justify-between text-xs font-bold text-left cursor-pointer';
-        toggleBtn.innerHTML = `<span class="truncate">${checked ? '☑' : '☐'} ${escapeHtml(listName)}</span><span class="text-[10px] opacity-80 ml-2 shrink-0">${cnt}</span>`;
-        toggleBtn.addEventListener('click', () => {
+        const checkBtn = document.createElement('button');
+        checkBtn.type = 'button';
+        checkBtn.className = 'pl-2.5 pr-1.5 py-2.5 text-sm leading-none shrink-0 cursor-pointer';
+        checkBtn.title = checked ? 'Liste deaktivieren' : 'Liste aktivieren';
+        checkBtn.textContent = checked ? '☑' : '☐';
+        checkBtn.addEventListener('click', () => {
           let addedList = null;
           if (store.activeLists.includes(listName)) {
             store.activeLists = store.activeLists.filter(x => x !== listName);
@@ -5208,6 +5299,13 @@
           renderDecksTab();
         });
 
+        const openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'flex-1 min-w-0 py-2.5 px-1 flex items-center justify-between text-xs font-bold text-left cursor-pointer hover:text-white transition';
+        openBtn.title = 'Liste öffnen & Wörter bearbeiten';
+        openBtn.innerHTML = `<span class="truncate">${escapeHtml(listName)}</span><span class="text-[10px] opacity-80 ml-2 shrink-0 flex items-center gap-1">${cnt} <span class="text-xs opacity-70">›</span></span>`;
+        openBtn.addEventListener('click', () => openDeckDetail(listName));
+
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'px-2.5 py-2.5 text-xs text-slate-400 hover:text-rose-400 cursor-pointer shrink-0';
@@ -5215,7 +5313,8 @@
         delBtn.textContent = '🗑️';
         delBtn.addEventListener('click', () => deleteListWithConfirm(listName));
 
-        row.appendChild(toggleBtn);
+        row.appendChild(checkBtn);
+        row.appendChild(openBtn);
         row.appendChild(delBtn);
         grid.appendChild(row);
       });
@@ -5228,6 +5327,147 @@
       if (lists.includes(prevAdd)) $('addTargetListSelect').value = prevAdd;
       if (lists.includes(prevBulk)) $('bulkTargetListSelect').value = prevBulk;
       else $('bulkTargetListSelect').value = $('addTargetListSelect').value;
+
+      if (runtime.inspectedList && lists.includes(runtime.inspectedList)) {
+        $('decksOverviewWrap').classList.add('hidden');
+        $('deckDetailView').classList.remove('hidden');
+        renderDeckDetail();
+      } else {
+        runtime.inspectedList = null;
+        $('deckDetailView').classList.add('hidden');
+        $('decksOverviewWrap').classList.remove('hidden');
+      }
+    }
+
+    function openDeckDetail(listName) {
+      runtime.inspectedList = listName;
+      $('deckDetailSearchInput').value = '';
+      $('decksOverviewWrap').classList.add('hidden');
+      $('deckDetailView').classList.remove('hidden');
+      $('tabDecks').scrollTop = 0;
+      renderDeckDetail();
+    }
+
+    function closeDeckDetail() {
+      runtime.inspectedList = null;
+      $('deckDetailView').classList.add('hidden');
+      $('decksOverviewWrap').classList.remove('hidden');
+      renderDecksTab();
+    }
+
+    function renderDeckDetail() {
+      const listName = runtime.inspectedList;
+      if (!listName) return;
+      const allInList = getEntriesForList(listName);
+      const q = ($('deckDetailSearchInput').value || '').trim().toLowerCase();
+      const entries = allInList.filter(e => {
+        if (!q) return true;
+        return [e.kana, e.kanji, e.de, e.en, e.bridge, e.romaji].some(v => String(v || '').toLowerCase().includes(q));
+      });
+
+      $('deckDetailTitle').textContent = listName;
+      $('deckDetailCount').textContent = `${entries.length}${q ? ` / ${allInList.length}` : ''} Einträge • Wort antippen zum Bearbeiten`;
+
+      const isActive = store.activeLists.includes(listName);
+      const actBtn = $('deckDetailToggleActiveBtn');
+      actBtn.textContent = isActive ? '☑ Aktiv' : '☐ Inaktiv';
+      actBtn.className = `px-2.5 py-1 rounded-xl border text-[11px] font-black shrink-0 cursor-pointer ${
+        isActive ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200' : 'bg-slate-950 border-slate-700 text-slate-400'
+      }`;
+
+      const wrap = $('deckDetailEntries');
+      wrap.innerHTML = '';
+
+      if (entries.length === 0) {
+        wrap.innerHTML = `<div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">${q ? 'Keine passenden Wörter gefunden.' : 'Diese Liste ist noch leer. Tippe oben auf „+ Wort“.'}</div>`;
+        return;
+      }
+
+      entries.forEach(entry => {
+        const card = document.createElement('div');
+        card.className = 'bg-slate-900/95 border border-slate-800 hover:border-cyan-400/60 rounded-2xl p-3 flex items-center justify-between gap-2.5 transition';
+
+        const mainBtn = document.createElement('button');
+        mainBtn.type = 'button';
+        mainBtn.className = 'flex-1 min-w-0 text-left flex items-start gap-2.5 cursor-pointer';
+        const showKanji = entry.kanji && entry.kanji !== entry.kana;
+        mainBtn.innerHTML = `
+          <span class="text-2xl leading-none pt-0.5 shrink-0">${escapeHtml(entry.scene || '🇯🇵')}</span>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-baseline gap-x-1.5">
+              <span class="jp font-black text-sm text-white">${escapeHtml(showKanji ? entry.kanji : entry.kana)}</span>
+              ${showKanji ? `<span class="jp text-xs font-bold text-cyan-300">${escapeHtml(entry.kana)}</span>` : ''}
+            </div>
+            <div class="text-xs text-slate-200 font-semibold truncate">${escapeHtml(entry.de)}${entry.en ? ` <span class="text-slate-400 font-normal">• ${escapeHtml(entry.en)}</span>` : ''}</div>
+            ${entry.bridge ? `<div class="text-[11px] text-amber-200/90 truncate mt-0.5">🐴 ${escapeHtml(entry.bridge)}</div>` : ''}
+          </div>
+        `;
+        mainBtn.addEventListener('click', () => openEntryEditor(entry.id, listName));
+
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-1 shrink-0';
+
+        const speakBtn = document.createElement('button');
+        speakBtn.type = 'button';
+        speakBtn.className = 'w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs flex items-center justify-center cursor-pointer';
+        speakBtn.title = 'Anhören';
+        speakBtn.textContent = '🔊';
+        speakBtn.addEventListener('click', e => { e.stopPropagation(); sfx.unlock(); sfx.speak(entry.kana, true, 'ja-JP'); });
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'w-8 h-8 rounded-xl bg-slate-800 hover:bg-cyan-500/20 text-xs flex items-center justify-center cursor-pointer';
+        editBtn.title = 'Bearbeiten';
+        editBtn.textContent = '✏️';
+        editBtn.addEventListener('click', e => { e.stopPropagation(); openEntryEditor(entry.id, listName); });
+
+        actions.appendChild(speakBtn);
+        actions.appendChild(editBtn);
+
+        card.appendChild(mainBtn);
+        card.appendChild(actions);
+        wrap.appendChild(card);
+      });
+    }
+
+    function openEntryEditor(entryId = null, defaultListName = null) {
+      const lists = getAllListNames();
+      const sel = $('editEntryList');
+      sel.innerHTML = lists.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+
+      const existing = entryId ? store.entries.find(e => e.id === entryId) : null;
+      runtime.editingEntryId = existing ? existing.id : null;
+
+      if (existing) {
+        $('entryEditTitle').textContent = '✏️ Eintrag bearbeiten';
+        sel.value = lists.includes(existing.list) ? existing.list : (lists[0] || '');
+        $('editEntryKana').value = existing.kana || '';
+        $('editEntryKanji').value = existing.kanji && existing.kanji !== existing.kana ? existing.kanji : '';
+        $('editEntryDe').value = existing.de || '';
+        $('editEntryEn').value = existing.en || '';
+        $('editEntryEmoji').value = existing.scene || '';
+        $('editEntryReading').value = existing.reading || '';
+        $('editEntryBridge').value = existing.bridge || '';
+        $('editEntryDeleteBtn').classList.remove('hidden');
+      } else {
+        $('entryEditTitle').textContent = '➕ Neues Wort hinzufügen';
+        sel.value = (defaultListName && lists.includes(defaultListName)) ? defaultListName : (lists[0] || '');
+        $('editEntryKana').value = '';
+        $('editEntryKanji').value = '';
+        $('editEntryDe').value = '';
+        $('editEntryEn').value = '';
+        $('editEntryEmoji').value = '';
+        $('editEntryReading').value = '';
+        $('editEntryBridge').value = '';
+        $('editEntryDeleteBtn').classList.add('hidden');
+      }
+
+      $('entryEditModal').classList.remove('hidden');
+    }
+
+    function closeEntryEditor() {
+      runtime.editingEntryId = null;
+      $('entryEditModal').classList.add('hidden');
     }
 
     // EINHEITLICHER Dubletten-Check (Kana oder Kanji gegen gesamte Master-Datenbank)
@@ -5786,7 +6026,7 @@
     document.addEventListener('keydown', e => {
       if (store.settings.inputMode === 'jp' || runtime.correctionOpen) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (!$('kanaModal').classList.contains('hidden') || !$('duplicateModal').classList.contains('hidden') || !$('confirmModal').classList.contains('hidden')) return;
+      if (!$('kanaModal').classList.contains('hidden') || !$('duplicateModal').classList.contains('hidden') || !$('confirmModal').classList.contains('hidden') || !$('entryEditModal').classList.contains('hidden')) return;
 
       const ae = document.activeElement;
       if (ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || (ae.tagName === 'INPUT' && ae.id !== 'snapInput' && ae.id !== 'meteorInput'))) return;
@@ -5811,6 +6051,97 @@
         if (targetGame === 'snap') { $('snapInput').value = ''; $('snapBuffer').textContent = '—'; }
         else { $('meteorInput').value = ''; $('meteorBuffer').textContent = '—'; checkMeteorAnswerNow(false); }
       }
+    });
+
+    // Listen-Detailansicht & Wort-Editor Events
+    $('deckDetailBackBtn').addEventListener('click', closeDeckDetail);
+    $('deckDetailSearchInput').addEventListener('input', renderDeckDetail);
+    $('deckDetailAddWordBtn').addEventListener('click', () => openEntryEditor(null, runtime.inspectedList));
+    $('deckDetailToggleActiveBtn').addEventListener('click', () => {
+      const listName = runtime.inspectedList;
+      if (!listName) return;
+      let addedList = null;
+      if (store.activeLists.includes(listName)) {
+        store.activeLists = store.activeLists.filter(x => x !== listName);
+      } else {
+        store.activeLists.push(listName);
+        addedList = listName;
+      }
+      syncSelectedListsWithActive(addedList);
+      persist();
+      renderDeckDetail();
+    });
+    $('entryEditCloseBtn').addEventListener('click', closeEntryEditor);
+    $('entryEditCancelBtn').addEventListener('click', closeEntryEditor);
+    $('entryEditModal').addEventListener('click', e => { if (e.target === $('entryEditModal')) closeEntryEditor(); });
+
+    $('entryEditForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const kana = $('editEntryKana').value.trim();
+      const kanjiRaw = $('editEntryKanji').value.trim();
+      const de = $('editEntryDe').value.trim();
+      const en = $('editEntryEn').value.trim();
+      const scene = $('editEntryEmoji').value.trim() || '🇯🇵';
+      const reading = $('editEntryReading').value.trim();
+      const bridge = $('editEntryBridge').value.trim();
+      const list = $('editEntryList').value || runtime.inspectedList || store.lists[0];
+      if (!kana || !de) return;
+
+      if (runtime.editingEntryId) {
+        const entry = store.entries.find(x => x.id === runtime.editingEntryId);
+        if (entry) {
+          entry.kana = kana;
+          entry.kanji = kanjiRaw || '';
+          entry.de = de;
+          entry.en = en || de;
+          entry.scene = scene;
+          entry.reading = reading;
+          entry.bridge = bridge;
+          entry.list = list;
+          entry.romaji = kanaToApproxRomaji(kana);
+          persist();
+          closeEntryEditor();
+          renderDecksTab();
+          triggerFeedback(true, 'Eintrag gespeichert ✓');
+        }
+      } else {
+        const incoming = {
+          kana,
+          kanji: kanjiRaw || '',
+          de,
+          en: en || de,
+          scene,
+          reading,
+          bridge,
+          list,
+          romaji: kanaToApproxRomaji(kana)
+        };
+        closeEntryEditor();
+        processIncomingEntries([incoming], stats => {
+          renderDecksTab();
+          if (stats.added > 0) triggerFeedback(true, 'Wort hinzugefügt ✓');
+          else if (stats.updated > 0) triggerFeedback(true, 'Wort aktualisiert ✓');
+        });
+      }
+    });
+
+    $('editEntryDeleteBtn').addEventListener('click', () => {
+      const targetId = runtime.editingEntryId;
+      const entry = targetId ? store.entries.find(x => x.id === targetId) : null;
+      if (!entry) return;
+      openConfirmModal(
+        '🗑️ Eintrag löschen?',
+        `Möchtest du „${entry.kanji || entry.kana} (${entry.de})“ wirklich aus der Liste „${entry.list}“ entfernen?`,
+        () => {
+          store.entries = store.entries.filter(x => x.id !== targetId);
+          delete store.srs[targetId];
+          delete store.wordStages[targetId];
+          persist();
+          closeEntryEditor();
+          renderDecksTab();
+          triggerFeedback(true, 'Eintrag gelöscht');
+        }
+      );
     });
 
     // Game Over Buttons
@@ -5845,7 +6176,9 @@
       if (!$('kanaModal').classList.contains('hidden')) { $('kanaModal').classList.add('hidden'); armBackGuard(); return; }
       if (!$('duplicateModal').classList.contains('hidden')) { armBackGuard(); return; }
       if (!$('confirmModal').classList.contains('hidden')) { closeConfirmModal(); armBackGuard(); return; }
+      if (!$('entryEditModal').classList.contains('hidden')) { closeEntryEditor(); armBackGuard(); return; }
       if (runtime.correctionOpen) { closeCorrection(false); armBackGuard(); return; }
+      if (runtime.tab === 'decks' && runtime.inspectedList) { closeDeckDetail(); armBackGuard(); return; }
       const onHome = runtime.tab === 'tutor' && !$('tabTutor').classList.contains('hidden');
       if (!onHome) { switchTab('tutor'); armBackGuard(); return; }
       showBackToast('Nochmal wischen, um die App zu verlassen');
