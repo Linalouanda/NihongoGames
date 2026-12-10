@@ -653,11 +653,20 @@
         </div>
 
         <!-- Visual Snap -->
-        <div id="setupSnapExtra" class="hidden bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-          <div class="text-xs font-black uppercase tracking-wider text-slate-400">Snap Modus</div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-smode="visual" class="smode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">⌨️ Aktiv tippen</button>
-            <button type="button" data-smode="reverse" class="smode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🔄 Reverse (Auswahl)</button>
+        <div id="setupSnapExtra" class="hidden space-y-3">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+            <div class="text-xs font-black uppercase tracking-wider text-slate-400">Snap Modus</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-smode="visual" class="smode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">⌨️ Aktiv tippen</button>
+              <button type="button" data-smode="reverse" class="smode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🔄 Reverse (Auswahl)</button>
+            </div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+            <div class="text-xs font-black uppercase tracking-wider text-slate-400">Zeitdruck</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-stimer="off" class="stimer-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🕊️ Ohne Zeitdruck</button>
+              <button type="button" data-stimer="on" class="stimer-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">⏱️ Mit Timer</button>
+            </div>
           </div>
         </div>
 
@@ -2043,6 +2052,7 @@
         bingoMode: 'both',
         bingoSize: 3,
         snapMode: 'visual',
+        snapTimerEnabled: false,
         meteorSpeed: 1.0,
         meteorProgression: 'accelerating'
       },
@@ -2680,11 +2690,7 @@
       if (rec.stage === 0) rec.stage = 1;
 
       if (!isCorrect) {
-        if (rec.stage > 1) {
-          let prev = rec.stage - 1;
-          if (prev === 5 && !hasDistinctKanji(entry)) prev = 4;
-          rec.stage = Math.max(1, prev);
-        }
+        // Nie auf eine bereits gekonnte Stufe zurückwerfen – genau auf dieser Stufe weiterüben!
         rec.hits = 0;
         persist();
         return '';
@@ -2815,7 +2821,7 @@
       silent_reverse_snap:{ icon: '⚡', title: 'Wort-Snap',       desc: 'Tippe die passende Bedeutung.' },
       silent_memory:      { icon: '🃏', title: 'Memory',          desc: 'Finde alle passenden Wort-Paare.' },
       silent_bingo:       { icon: '🎰', title: 'Wort-Bingo',      desc: 'Tippe das gesuchte japanische Wort.' },
-      visual_snap:        { icon: '⌨️', title: 'Tipp-Snap',       desc: 'Tippe das gesuchte japanische Wort.' },
+      visual_snap:        { icon: '⌨️', title: 'Tipp-Übung',      desc: 'Tippe das japanische Wort – ganz ohne Zeitdruck.' },
       meteor_calm:        { icon: '☄️', title: 'Meteor Defense',  desc: 'Tippe die Wörter, bevor sie landen!' },
       kanji_catch:        { icon: '漢', title: 'Kanji Catch',     desc: 'Fange das passende Kanji aus der Luft!' },
       kanji_memory:       { icon: '🃏', title: 'Kanji-Memory',    desc: 'Finde die passenden Kanji-Paare.' },
@@ -2844,7 +2850,7 @@
         1: introducedLen >= 3 ? ['audio_snap', 'audio_memory'] : ['audio_snap'],
         2: introducedLen >= 4 ? ['audio_to_kana', 'klang_bingo', 'audio_kana_memory'] : (introducedLen >= 3 ? ['audio_to_kana', 'audio_kana_memory'] : ['audio_to_kana']),
         3: introducedLen >= 4 ? ['silent_reverse_snap', 'silent_memory', 'silent_bingo'] : (introducedLen >= 2 ? ['silent_reverse_snap', 'silent_memory'] : ['silent_reverse_snap']),
-        4: ['visual_snap', 'meteor_calm'],
+        4: ['visual_snap'],
         5: introducedLen >= 4 ? ['kanji_catch', 'kanji_memory', 'kanji_bingo'] : (introducedLen >= 2 ? ['kanji_catch', 'kanji_memory'] : ['kanji_catch']),
         6: introducedLen >= 4 ? ['kanji_catch_fast', 'bingo_blitz', 'meteor_fast'] : ['kanji_catch_fast', 'meteor_fast']
       };
@@ -2944,7 +2950,7 @@
           runtime.cfg.bingoSize = introducedEntries.length >= 9 ? 3 : 2;
           launchBingo(lists);
         } else if (mode === 'visual_snap') {
-          runtime.tutorContext = { ...baseCtx, overrides: { promptDisplay: 'visual_text' } };
+          runtime.tutorContext = { ...baseCtx, overrides: { promptDisplay: 'visual_text', noTimer: true } };
           runtime.cfg.snapMode = 'visual';
           launchSnap(lists);
         } else if (mode === 'meteor_calm') {
@@ -3346,6 +3352,10 @@
       document.querySelectorAll('.smode-pill').forEach(p => {
         const on = p.dataset.smode === runtime.cfg.snapMode;
         p.className = `smode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      document.querySelectorAll('.stimer-pill').forEach(p => {
+        const on = (p.dataset.stimer === 'on') === Boolean(runtime.cfg.snapTimerEnabled);
+        p.className = `stimer-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
       });
       document.querySelectorAll('.mspeed-pill').forEach(p => {
         const on = parseFloat(p.dataset.mspeed) === runtime.cfg.meteorSpeed;
@@ -4185,22 +4195,29 @@
       }
 
       if (runtime.snapTimer) clearInterval(runtime.snapTimer);
-      runtime.snapTime = 100;
+      const noTimerOverride = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.noTimer);
+      const isTypingMode = snapVar === '' && runtime.cfg.snapMode !== 'reverse';
+      const useTimer = !noTimerOverride && !(isTypingMode && !runtime.cfg.snapTimerEnabled);
       const bar = $('snapBar');
-      bar.style.width = '100%';
-      bar.className = 'h-full bg-cyan-400 transition-all duration-75';
+      if (bar.parentElement) bar.parentElement.classList.toggle('hidden', !useTimer);
 
-      runtime.snapTimer = setInterval(() => {
-        if (runtime.snapLock || runtime.correctionOpen || runtime.activeGame !== 'snap') return;
-        runtime.snapTime -= 0.72;
-        bar.style.width = `${Math.max(0, runtime.snapTime)}%`;
-        if (runtime.snapTime < 30) bar.className = 'h-full bg-rose-500 transition-all duration-75';
-        if (runtime.snapTime <= 0) {
-          clearInterval(runtime.snapTimer);
-          const typedVal = $('snapInput').value.trim();
-          failSnapRound(typedVal ? `Zeit abgelaufen (Eingabe: „${typedVal}“)` : 'Zeit abgelaufen (keine Eingabe)');
-        }
-      }, 100);
+      if (useTimer) {
+        runtime.snapTime = 100;
+        bar.style.width = '100%';
+        bar.className = 'h-full bg-cyan-400 transition-all duration-75';
+
+        runtime.snapTimer = setInterval(() => {
+          if (runtime.snapLock || runtime.correctionOpen || runtime.activeGame !== 'snap') return;
+          runtime.snapTime -= 0.72;
+          bar.style.width = `${Math.max(0, runtime.snapTime)}%`;
+          if (runtime.snapTime < 30) bar.className = 'h-full bg-rose-500 transition-all duration-75';
+          if (runtime.snapTime <= 0) {
+            clearInterval(runtime.snapTimer);
+            const typedVal = $('snapInput').value.trim();
+            failSnapRound(typedVal ? `Zeit abgelaufen (Eingabe: „${typedVal}“)` : 'Zeit abgelaufen (keine Eingabe)');
+          }
+        }, 100);
+      }
     }
 
     function checkSnapAnswerNow(fromSubmit = false) {
@@ -4226,8 +4243,9 @@
         handleEntrySuccess(runtime.snapTarget, 25, 3400);
         sfx.speak(runtime.snapTarget.kana);
         $('snapPromptText').textContent = `${runtime.snapTarget.kanji || runtime.snapTarget.kana} (${runtime.snapTarget.kana})`;
+        inp.value = '';
         if (runtime.tutorContext && runtime.solved >= Math.min(6, runtime.sessionPool.length)) { setTimeout(() => endSession(true), 520); return; }
-        setTimeout(nextSnapRound, 520);
+        setTimeout(() => { nextSnapRound(); $('snapInput').focus(); }, 520);
       } else if (fromSubmit && currentVal.trim()) {
         $('snapCard').classList.remove('anim-shake');
         void $('snapCard').offsetWidth;
@@ -4376,7 +4394,7 @@
       setTimeout(() => badge.remove(), 550);
     }
 
-    function checkMeteorAnswerNow(fromSubmit = false) {
+    function checkMeteorAnswerNow(fromSubmit = false, fromCompositionEnd = false) {
       if (!runtime.meteorOn || runtime.correctionOpen) return;
       const inp = $('meteorInput');
       const isJpMode = store.settings.inputMode === 'jp';
@@ -4436,6 +4454,20 @@
           prog.textContent = '';
         }
       }
+
+      // Automatisch leeren, wenn abgeschlossene Eingabe (Enter oder JP-IME-Bestätigung) zu keinem Meteor passt!
+      if (!locked && rawVal.length > 0 && (fromSubmit || fromCompositionEnd)) {
+        const snapshot = inp.value;
+        $('meteorStatusLabel').textContent = 'Passt nicht – neu tippen';
+        setTimeout(() => {
+          if (runtime.activeGame === 'meteor' && $('meteorInput').value === snapshot) {
+            $('meteorInput').value = '';
+            $('meteorBuffer').textContent = '—';
+          }
+        }, 160);
+        return;
+      }
+
       $('meteorStatusLabel').textContent = locked ? (locked.entry.en || locked.entry.de) : 'Ziel erfassen!';
     }
 
@@ -4466,6 +4498,11 @@
           runtime.meteors.splice(i, 1);
 
           const typedSoFar = $('meteorInput').value.trim();
+          const stillMatchesRemaining = typedSoFar && runtime.meteors.some(rem => matchesJapanesePrefix(typedSoFar, rem.entry));
+          if (!stillMatchesRemaining) {
+            $('meteorInput').value = '';
+            $('meteorBuffer').textContent = '—';
+          }
           const userChoice = typedSoFar ? `Meteor eingeschlagen (Eingabe: „${typedSoFar}“)` : 'Meteor nicht rechtzeitig abgeschossen';
           const correctMain = `${m.entry.kanji || m.entry.kana}${m.entry.kanji && m.entry.kanji !== m.entry.kana ? ` (${m.entry.kana})` : ''}`;
           const correctSub = `${m.entry.de} • ${m.entry.en} • ${m.entry.romaji}`;
@@ -4989,6 +5026,7 @@
     document.querySelectorAll('.bmode-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.bingoMode = p.dataset.bmode; openGameSetup('bingo'); }));
     document.querySelectorAll('.bsize-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.bingoSize = parseInt(p.dataset.bsize, 10); openGameSetup('bingo'); }));
     document.querySelectorAll('.smode-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.snapMode = p.dataset.smode; openGameSetup('snap'); }));
+    document.querySelectorAll('.stimer-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.snapTimerEnabled = (p.dataset.stimer === 'on'); openGameSetup('snap'); }));
     document.querySelectorAll('.mspeed-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.meteorSpeed = parseFloat(p.dataset.mspeed); openGameSetup('meteor'); }));
     document.querySelectorAll('.mprog-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.meteorProgression = p.dataset.mprogression; openGameSetup('meteor'); }));
 
@@ -5245,7 +5283,7 @@
     });
 
     $('meteorInput').addEventListener('compositionstart', () => { runtime.isComposing = true; });
-    $('meteorInput').addEventListener('compositionend', () => { runtime.isComposing = false; checkMeteorAnswerNow(false); });
+    $('meteorInput').addEventListener('compositionend', () => { runtime.isComposing = false; checkMeteorAnswerNow(false, true); });
     $('meteorInput').addEventListener('input', () => checkMeteorAnswerNow(false));
     $('meteorInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !runtime.isComposing) { e.preventDefault(); checkMeteorAnswerNow(true); } });
     $('meteorClearBtn').addEventListener('click', () => { $('meteorInput').value = ''; $('meteorBuffer').textContent = '—'; checkMeteorAnswerNow(false); $('meteorInput').focus(); });
