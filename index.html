@@ -189,16 +189,16 @@
 
   <div id="appShell">
 
-    <!-- ==================== KOPFLEISTE: LINKS LOCKER (TUTOR · LERNEN · SPIELE) | RECHTS 3 ICONS (📚 🔊 ⚙️) ==================== -->
-    <header id="mainHeader" class="shrink-0 px-3 sm:px-5 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md flex items-center justify-between gap-2 z-30">
-      <nav id="topNavTabs" class="flex items-center gap-1.5 sm:gap-2 bg-slate-900/90 px-1.5 py-1 rounded-2xl border border-slate-800 overflow-x-auto no-scrollbar">
-        <button type="button" data-tab="tutor" class="nav-tab shrink-0 px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 bg-cyan-500 text-slate-950 transition cursor-pointer">
+    <!-- ==================== KOPFLEISTE: PASST EXAKT IN DEN KASTEN (OHNE SCROLLEN) ==================== -->
+    <header id="mainHeader" class="shrink-0 px-2 sm:px-5 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md flex items-center justify-between gap-1.5 sm:gap-3 z-30">
+      <nav id="topNavTabs" class="flex-1 min-w-0 max-w-[260px] sm:max-w-[340px] flex items-center gap-0.5 sm:gap-1 bg-slate-900/90 p-0.5 sm:p-1 rounded-xl border border-slate-800">
+        <button type="button" data-tab="tutor" class="nav-tab flex-1 min-w-0 justify-center px-1 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold flex items-center gap-0.5 sm:gap-1 whitespace-nowrap bg-cyan-500 text-slate-950 transition cursor-pointer">
           <span>🧭</span><span data-i18n="navTutor">Tutor</span>
         </button>
-        <button type="button" data-tab="learn" class="nav-tab shrink-0 px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 text-slate-300 hover:text-white transition cursor-pointer">
+        <button type="button" data-tab="learn" class="nav-tab flex-1 min-w-0 justify-center px-1 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold flex items-center gap-0.5 sm:gap-1 whitespace-nowrap text-slate-300 hover:text-white transition cursor-pointer">
           <span>💡</span><span data-i18n="navLearn">Lernen</span>
         </button>
-        <button type="button" data-tab="play" class="nav-tab shrink-0 px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 text-slate-300 hover:text-white transition cursor-pointer">
+        <button type="button" data-tab="play" class="nav-tab flex-1 min-w-0 justify-center px-1 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold flex items-center gap-0.5 sm:gap-1 whitespace-nowrap text-slate-300 hover:text-white transition cursor-pointer">
           <span>🎮</span><span data-i18n="navPlay">Spiele</span>
         </button>
       </nav>
@@ -214,10 +214,10 @@
       </div>
 
       <!-- Rechts genau 3 kleine Icons: Listen, Ton, Settings -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="decksIconBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 text-sm flex items-center justify-center cursor-pointer transition" title="Listen">📚</button>
-        <button id="muteToggleBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 text-sm flex items-center justify-center cursor-pointer transition" title="Ton">🔊</button>
-        <button id="settingsBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 text-sm flex items-center justify-center cursor-pointer transition" title="Einstellungen">⚙️</button>
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="decksIconBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm flex items-center justify-center cursor-pointer transition" title="Listen">📚</button>
+        <button id="muteToggleBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm flex items-center justify-center cursor-pointer transition" title="Ton">🔊</button>
+        <button id="settingsBtn" type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm flex items-center justify-center cursor-pointer transition" title="Einstellungen">⚙️</button>
       </div>
     </header>
 
@@ -239,8 +239,11 @@
       </div>
 
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] font-black uppercase tracking-wider text-slate-400" data-i18n="tutorPickListHint">Häppchen wählen (15 Einträge)</span>
-        <input id="tutorSearchInput" type="text" placeholder="Set suchen…" class="w-36 sm:w-44 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" />
+        <span class="text-[11px] font-black uppercase tracking-wider text-slate-400" data-i18n="tutorPickListHint">Deine aktiven Listen (einzeln oder kombiniert)</span>
+        <div class="flex items-center gap-1.5">
+          <button id="tutorSelectAllActiveBtn" type="button" class="hidden px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-bold text-cyan-300 cursor-pointer">Alle</button>
+          <button id="tutorJumpListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-bold text-slate-300 hover:text-cyan-300 cursor-pointer">📚 Listen →</button>
+        </div>
       </div>
 
       <div class="space-y-2" id="tutorLessonsList"></div>
@@ -556,11 +559,14 @@
           </div>
         </div>
 
-        <!-- Aktive Listen (gemeinsam für alle Spiele!) -->
+        <!-- Aktive Listen auswählen (einzeln, mehrere oder alle!) -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-black uppercase tracking-wider text-slate-400">Aktive Listen (<span id="setupActiveCount">0</span> Einträge)</span>
-            <button id="setupJumpListsBtn" type="button" class="text-[11px] font-bold text-cyan-400 cursor-pointer">Bearbeiten →</button>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black uppercase tracking-wider text-slate-400">Listen wählen (<span id="setupActiveCount">0</span> Einträge)</span>
+            <div class="flex items-center gap-1.5">
+              <button id="setupSelectAllActiveBtn" type="button" class="text-[11px] font-bold text-emerald-300 cursor-pointer">Alle</button>
+              <button id="setupJumpListsBtn" type="button" class="text-[11px] font-bold text-cyan-400 cursor-pointer">📚 Listen →</button>
+            </div>
           </div>
           <div id="setupActiveListsChips" class="flex flex-wrap gap-1.5"></div>
         </div>
@@ -1505,6 +1511,13 @@
     function getAllEntries() { return store.entries; }
     function getAllListNames() { return store.lists; }
     function getEntriesForList(listName) { return store.entries.filter(e => e.list === listName); }
+    function getEntriesForLists(listNames) {
+      const set = new Set(Array.isArray(listNames) ? listNames : [listNames]);
+      return store.entries.filter(e => set.has(e.list));
+    }
+    function getActiveListNames() {
+      return store.lists.filter(l => store.activeLists.includes(l));
+    }
     function getEntrySrs(e) { return store.srs[e.id]; }
 
     /**
@@ -1741,7 +1754,9 @@
       prevTab: 'tutor',
       activeGame: null,
       setupGame: 'kanji',
-      tutorContext: null, // { listName, stepId } -> STRIKTER POOL!
+      tutorContext: null, // { lists: [...], key: '...', label: '...', stepId }
+      tutorSelectedLists: [],
+      gameSelectedLists: [],
       isComposing: false,
 
       cfg: {
@@ -1772,7 +1787,7 @@
       correctionTick: null,
       correctionCallback: null,
 
-      learnFilter: DEFAULT_LISTS[0],
+      learnFilter: '__ACTIVE__',
       learnIndex: 0,
       learnView: 'card',
 
@@ -1801,8 +1816,8 @@
     };
 
     const I18N = {
-      de: { navTutor: 'Tutor', navLearn: 'Lernen', navPlay: 'Spiele', tutorPickListHint: 'Häppchen wählen (15 Einträge)' },
-      en: { navTutor: 'Tutor', navLearn: 'Learn', navPlay: 'Games', tutorPickListHint: 'Pick a set (15 entries)' }
+      de: { navTutor: 'Tutor', navLearn: 'Lernen', navPlay: 'Spiele', tutorPickListHint: 'Deine aktiven Listen (einzeln oder kombiniert)' },
+      en: { navTutor: 'Tutor', navLearn: 'Learn', navPlay: 'Games', tutorPickListHint: 'Your active lists (single or combined)' }
     };
 
     function applyLanguageUi() {
@@ -1846,14 +1861,14 @@
 
       document.querySelectorAll('.nav-tab').forEach(btn => {
         const active = btn.dataset.tab === tabName;
-        btn.className = `nav-tab shrink-0 px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition cursor-pointer ${
+        btn.className = `nav-tab flex-1 min-w-0 justify-center px-1 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold flex items-center gap-0.5 sm:gap-1 whitespace-nowrap transition cursor-pointer ${
           active ? 'bg-cyan-500 text-slate-950' : 'text-slate-300 hover:text-white'
         }`;
       });
-      $('decksIconBtn').className = `w-8 h-8 rounded-xl border text-sm flex items-center justify-center cursor-pointer transition ${
+      $('decksIconBtn').className = `w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl border text-xs sm:text-sm flex items-center justify-center cursor-pointer transition ${
         tabName === 'decks' ? 'bg-cyan-500 border-cyan-400 text-slate-950' : 'bg-slate-900 border-slate-800'
       }`;
-      $('settingsBtn').className = `w-8 h-8 rounded-xl border text-sm flex items-center justify-center cursor-pointer transition ${
+      $('settingsBtn').className = `w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl border text-xs sm:text-sm flex items-center justify-center cursor-pointer transition ${
         tabName === 'settings' ? 'bg-cyan-500 border-cyan-400 text-slate-950' : 'bg-slate-900 border-slate-800'
       }`;
 
@@ -2008,32 +2023,67 @@
 
     /**
      * ============================================================================
-     * 11. EINHEITLICHER SESSION-POOL (IM TUTOR STRIKT NUR DIE GEWÄHLTE LISTE!)
+     * 11. AKTIVE LISTEN-SYNC & EINHEITLICHER SESSION-POOL
      * ============================================================================
      */
-    function buildSessionPool(forcedList = null) {
-      // IM TUTOR: Strikt NUR genau die Einträge der gelernten Liste – niemals fremde Einträge!
-      if (forcedList) {
-        const strict = getEntriesForList(forcedList);
+    function syncSelectedListsWithActive(newlyActivated = null) {
+      const active = getActiveListNames();
+      const activeSet = new Set(active);
+
+      if (newlyActivated && activeSet.has(newlyActivated)) {
+        if (!runtime.tutorSelectedLists.includes(newlyActivated)) runtime.tutorSelectedLists.push(newlyActivated);
+        if (!runtime.gameSelectedLists.includes(newlyActivated)) runtime.gameSelectedLists.push(newlyActivated);
+      }
+
+      runtime.tutorSelectedLists = active.filter(l => runtime.tutorSelectedLists.includes(l));
+      runtime.gameSelectedLists = active.filter(l => runtime.gameSelectedLists.includes(l));
+
+      if (runtime.tutorSelectedLists.length === 0 && active.length > 0) runtime.tutorSelectedLists = [...active];
+      if (runtime.gameSelectedLists.length === 0 && active.length > 0) runtime.gameSelectedLists = [...active];
+    }
+
+    function tutorKeyForLists(listNames) {
+      const arr = Array.isArray(listNames) ? listNames : [listNames];
+      return [...new Set(arr)].sort().join('||');
+    }
+
+    function formatListsLabel(listNames) {
+      const arr = Array.isArray(listNames) ? listNames : [listNames];
+      if (arr.length === 0) return 'Keine Liste';
+      if (arr.length === 1) return arr[0];
+      if (arr.length === 2) return `${arr[0]} + ${arr[1]}`;
+      return `${arr[0]} + ${arr.length - 1} weitere`;
+    }
+
+    function buildSessionPool(forcedLists = null) {
+      // IM TUTOR: Strikt NUR genau die Einträge der gewählten Tutor-Liste(n) – niemals fremde Einträge!
+      if (forcedLists) {
+        const strict = getEntriesForLists(forcedLists);
         return [...strict].sort(() => Math.random() - 0.5);
       }
 
-      const all = getAllEntries();
-      const due = getDueEntries();
+      syncSelectedListsWithActive();
+      const selectedLists = runtime.gameSelectedLists;
+      const selectedEntries = getEntriesForLists(selectedLists);
+      const dueAll = getDueEntries();
+
       if (runtime.cfg.source === 'due_only') {
-        return due.length > 0 ? [...due] : all.slice(0, 15);
+        const selectedSet = new Set(selectedLists);
+        const dueSelected = dueAll.filter(e => selectedSet.has(e.list));
+        if (dueSelected.length > 0) return [...dueSelected];
+        return dueAll.length > 0 ? [...dueAll] : [...selectedEntries].sort(() => Math.random() - 0.5);
       }
 
-      let active = all.filter(e => store.activeLists.includes(e.list));
-      if (active.length === 0) active = getEntriesForList(store.lists[0]) || all.slice(0, 15);
+      if (selectedEntries.length === 0) return [];
 
       if (runtime.cfg.source === 'srs_mix') {
-        const activeDue = due.filter(e => store.activeLists.includes(e.list));
-        const unseen = active.filter(e => !getEntrySrs(e)).sort(() => Math.random() - 0.5);
-        const rest = active.filter(e => getEntrySrs(e) && !isItemDue(getEntrySrs(e))).sort(() => Math.random() - 0.5);
+        const selectedSet = new Set(selectedLists);
+        const activeDue = dueAll.filter(e => selectedSet.has(e.list));
+        const unseen = selectedEntries.filter(e => !getEntrySrs(e)).sort(() => Math.random() - 0.5);
+        const rest = selectedEntries.filter(e => getEntrySrs(e) && !isItemDue(getEntrySrs(e))).sort(() => Math.random() - 0.5);
         return [...activeDue, ...unseen, ...rest];
       }
-      return [...active].sort(() => Math.random() - 0.5);
+      return [...selectedEntries].sort(() => Math.random() - 0.5);
     }
 
     function nextEntryFromPool(excludeIds = new Set()) {
@@ -2124,8 +2174,8 @@
 
       let tutorCompleted = false;
       if (runtime.tutorContext && (completedGoal || runtime.solved >= 5)) {
-        store.tutorDone[`${runtime.tutorContext.listName}::${runtime.tutorContext.stepId}`] = true;
-        store.lastTutorList = runtime.tutorContext.listName;
+        store.tutorDone[`${runtime.tutorContext.key}::${runtime.tutorContext.stepId}`] = true;
+        if (runtime.tutorContext.lists.length > 0) store.lastTutorList = runtime.tutorContext.lists[0];
         persist();
         tutorCompleted = true;
       }
@@ -2185,11 +2235,11 @@
 
     /**
      * ============================================================================
-     * 12. TUTOR (NUR LISTENWAHL – STRIKT DIESELBEN EINTRÄGE IN ALLEN 5 SCHRITTEN)
+     * 12. TUTOR (AKTIVE LISTEN – EINZELN ODER KOMBINIERT, STRIKT DIESELBEN EINTRÄGE)
      * ============================================================================
      */
-    function getValidStepsForList(listName) {
-      const count = getEntriesForList(listName).length;
+    function getValidStepsForLists(listNames) {
+      const count = getEntriesForLists(listNames).length;
       if (count === 0) return [];
       return TUTOR_STEPS.filter(s => {
         if (s.id === 'bingo' && count < 4) return false;
@@ -2199,163 +2249,212 @@
       });
     }
 
-    function getCurrentStepForList(listName) {
-      const steps = getValidStepsForList(listName);
+    function getCurrentStepForLists(listNames) {
+      const lists = Array.isArray(listNames) ? listNames : [listNames];
+      const key = tutorKeyForLists(lists);
+      const steps = getValidStepsForLists(lists);
       for (const step of steps) {
-        if (!store.tutorDone[`${listName}::${step.id}`]) {
-          return { listName, step, allDone: false };
+        if (!store.tutorDone[`${key}::${step.id}`]) {
+          return { lists, key, step, allDone: false };
         }
       }
-      return { listName, step: steps[0] || TUTOR_STEPS[0], allDone: true };
+      return { lists, key, step: steps[0] || TUTOR_STEPS[0], allDone: true };
     }
 
-    function getResumeTutorTarget() {
-      const lists = getAllListNames();
-      if (lists.length === 0) return null;
-
-      const preferred = store.lastTutorList && lists.includes(store.lastTutorList) ? store.lastTutorList : lists[0];
-      const prefStatus = getCurrentStepForList(preferred);
-      if (!prefStatus.allDone) {
-        return {
-          lessonIdx: lists.indexOf(preferred) + 1,
-          listName: preferred,
-          step: prefStatus.step,
-          hasStartedAny: Object.keys(store.tutorDone).length > 0,
-          allDone: false
-        };
-      }
-
-      for (let i = 0; i < lists.length; i++) {
-        const st = getCurrentStepForList(lists[i]);
-        if (!st.allDone) {
-          return {
-            lessonIdx: i + 1,
-            listName: lists[i],
-            step: st.step,
-            hasStartedAny: Object.keys(store.tutorDone).length > 0,
-            allDone: false
-          };
-        }
-      }
-      return { lessonIdx: 1, listName: lists[0], step: TUTOR_STEPS[0], hasStartedAny: true, allDone: true };
-    }
-
-    function startOrContinueListInTutor(listName) {
-      if (getEntriesForList(listName).length === 0) {
-        triggerFeedback(false, 'Diese Liste ist noch leer');
+    function startOrContinueListsInTutor(listNames) {
+      const lists = (Array.isArray(listNames) ? listNames : [listNames]).filter(Boolean);
+      if (lists.length === 0) {
+        triggerFeedback(false, 'Bitte zuerst eine Liste aktivieren');
         return;
       }
-      store.lastTutorList = listName;
-      const status = getCurrentStepForList(listName);
+      const entries = getEntriesForLists(lists);
+      if (entries.length === 0) {
+        triggerFeedback(false, 'Die gewählte Auswahl ist noch leer');
+        return;
+      }
+      runtime.tutorSelectedLists = [...lists];
+      store.lastTutorList = lists[0];
+      const status = getCurrentStepForLists(lists);
       if (status.allDone) {
-        getValidStepsForList(listName).forEach(s => { delete store.tutorDone[`${listName}::${s.id}`]; });
+        getValidStepsForLists(lists).forEach(s => { delete store.tutorDone[`${status.key}::${s.id}`]; });
         persist();
-        const firstStep = getValidStepsForList(listName)[0];
-        if (firstStep) launchTutorStep(listName, firstStep.id);
+        const firstStep = getValidStepsForLists(lists)[0];
+        if (firstStep) launchTutorStep(lists, firstStep.id);
         return;
       }
       persist();
-      launchTutorStep(listName, status.step.id);
+      launchTutorStep(lists, status.step.id);
     }
 
-    function launchTutorStep(listName, stepId) {
-      store.lastTutorList = listName;
+    function launchTutorStep(listNames, stepId) {
+      const lists = (Array.isArray(listNames) ? listNames : [listNames]).filter(Boolean);
+      const entries = getEntriesForLists(lists);
+      if (entries.length === 0) {
+        triggerFeedback(false, 'Keine Einträge in der gewählten Liste');
+        switchTab('tutor');
+        return;
+      }
+      const key = tutorKeyForLists(lists);
+      const label = formatListsLabel(lists);
+      store.lastTutorList = lists[0];
       persist();
-      runtime.tutorContext = { listName, stepId };
+      runtime.tutorContext = { lists, key, label, stepId };
 
       if (stepId === 'learn') {
-        runtime.learnFilter = listName;
+        runtime.learnFilter = '__TUTOR__';
         runtime.learnIndex = 0;
         switchTab('learn');
         return;
       }
       if (stepId === 'kanji') {
-        launchKanjiCatch(listName);
+        launchKanjiCatch(lists);
       } else if (stepId === 'memory') {
-        runtime.cfg.memoryPairs = Math.min(8, getEntriesForList(listName).length);
-        launchMemory(listName);
+        runtime.cfg.memoryPairs = Math.min(8, entries.length);
+        launchMemory(lists);
       } else if (stepId === 'bingo') {
         runtime.cfg.bingoRule = 'classic';
-        runtime.cfg.bingoSize = getEntriesForList(listName).length >= 9 ? 3 : 2;
+        runtime.cfg.bingoSize = entries.length >= 9 ? 3 : 2;
         runtime.cfg.bingoMode = 'both';
-        launchBingo(listName);
+        launchBingo(lists);
       } else if (stepId === 'type') {
         runtime.cfg.snapMode = 'visual';
-        launchSnap(listName);
+        launchSnap(lists);
+      }
+    }
+
+    function advanceCurrentTutorSession() {
+      if (!runtime.tutorContext || !runtime.tutorContext.lists || runtime.tutorContext.lists.length === 0) {
+        switchTab('tutor');
+        return;
+      }
+      const lists = runtime.tutorContext.lists;
+      const nextSt = getCurrentStepForLists(lists);
+      if (nextSt.allDone) {
+        triggerFeedback(true, '🎉 Auswahl abgeschlossen!');
+        switchTab('tutor');
+      } else {
+        launchTutorStep(lists, nextSt.step.id);
       }
     }
 
     function renderTutorTab() {
       updateRepeatBadges();
-      const lists = getAllListNames();
-      const target = getResumeTutorTarget();
-
-      let totalSteps = 0, doneSteps = 0;
-      lists.forEach(listName => {
-        getValidStepsForList(listName).forEach(s => {
-          totalSteps++;
-          if (store.tutorDone[`${listName}::${s.id}`]) doneSteps++;
-        });
-      });
-      const pct = totalSteps > 0 ? Math.round((doneSteps / totalSteps) * 100) : 0;
-      $('tutorOverallProgress').textContent = `${pct}%`;
-
-      const dueTotal = getDueEntries().length;
-      if (!target || target.allDone) {
-        $('tutorHeroTag').textContent = '🎉 Alles abgeschlossen';
-        $('tutorHeroTitle').textContent = 'Alle Sets gemeistert!';
-        $('tutorHeroSub').textContent = 'Wähle ein Set zum Wiederholen oder starte den Repeat-Stapel.';
-        $('tutorHeroActionBtn').textContent = 'Repeat starten →';
-        $('tutorHeroActionBtn').onclick = () => switchTab('repeat');
-      } else {
-        const resumeLabel = target.hasStartedAny ? 'Weitermachen' : 'Jetzt starten';
-        const setCount = getEntriesForList(target.listName).length;
-        $('tutorHeroTag').textContent = dueTotal > 0 ? `Geführter Tutor • ${dueTotal} fällig` : `Aktives Häppchen`;
-        $('tutorHeroTitle').textContent = target.listName;
-        $('tutorHeroSub').textContent = `Alle Spiele trainieren exakt diese ${setCount} Einträge.`;
-        $('tutorHeroActionBtn').textContent = `${resumeLabel} →`;
-        $('tutorHeroActionBtn').onclick = () => launchTutorStep(target.listName, target.step.id);
-      }
-
-      const q = ($('tutorSearchInput').value || '').trim().toLowerCase();
+      syncSelectedListsWithActive();
+      const activeLists = getActiveListNames();
+      const selected = runtime.tutorSelectedLists;
       const container = $('tutorLessonsList');
       container.innerHTML = '';
 
-      const filtered = lists.filter(l => !q || l.toLowerCase().includes(q));
-      filtered.forEach(listName => {
-        const items = getEntriesForList(listName);
-        const validSteps = getValidStepsForList(listName);
-        const completed = validSteps.filter(s => store.tutorDone[`${listName}::${s.id}`]).length;
-        const listPct = validSteps.length > 0 ? Math.round((completed / validSteps.length) * 100) : 0;
-        const status = getCurrentStepForList(listName);
-        const isCurrent = target && !target.allDone && target.listName === listName;
-        const preview = items.slice(0, 4).map(e => e.kanji || e.kana).join(' · ');
+      const selectAllBtn = $('tutorSelectAllActiveBtn');
+      const allSelected = activeLists.length > 0 && selected.length === activeLists.length;
+      selectAllBtn.classList.toggle('hidden', activeLists.length <= 1);
+      selectAllBtn.textContent = allSelected ? '✓ Alle' : 'Alle wählen';
+      selectAllBtn.className = `px-2 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${
+        activeLists.length <= 1 ? 'hidden' : (allSelected ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-300' : 'bg-slate-900 border-slate-800 text-slate-300')
+      }`;
 
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = `w-full text-left rounded-2xl border p-3.5 space-y-2 transition cursor-pointer ${
-          isCurrent ? 'bg-slate-900/95 border-cyan-500/60 shadow-lg' : 'bg-slate-900/80 border-slate-800 hover:border-slate-600'
-        }`;
+      if (activeLists.length === 0) {
+        $('tutorOverallProgress').textContent = '0%';
+        $('tutorHeroTag').textContent = 'Keine Liste aktiv';
+        $('tutorHeroTitle').textContent = 'Zuerst Listen aktivieren';
+        $('tutorHeroSub').textContent = 'Aktiviere unter 📚 Listen die Sets oder eigene Listen, die du lernen möchtest.';
+        $('tutorHeroActionBtn').textContent = '📚 Listen öffnen →';
+        $('tutorHeroActionBtn').onclick = () => switchTab('decks');
 
-        const actionBadge = status.allDone
-          ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 shrink-0">✓ Fertig</span>`
-          : completed > 0
-            ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-cyan-500/20 text-cyan-300 shrink-0">Weitermachen →</span>`
-            : `<span class="px-2.5 py-1 rounded-full text-[10px] font-black bg-slate-800 text-slate-300 shrink-0">Starten →</span>`;
-
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="text-sm font-black text-white truncate">${escapeHtml(listName)}</div>
-              <div class="text-[11px] text-slate-400 font-bold truncate mt-0.5 jp">${items.length} Einträge • ${escapeHtml(preview)}</div>
-            </div>
-            ${actionBadge}
-          </div>
-          <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden">
-            <div class="h-full ${status.allDone ? 'bg-emerald-400' : 'bg-cyan-400'} transition-all" style="width: ${listPct}%"></div>
+        container.innerHTML = `
+          <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-5 text-center space-y-2.5">
+            <div class="text-2xl">📚</div>
+            <div class="text-xs font-bold text-slate-300">Aktuell sind keine Listen aktiviert.</div>
+            <button type="button" id="tutorEmptyDecksBtn" class="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 text-xs font-black cursor-pointer">Listen auswählen →</button>
           </div>
         `;
-        card.addEventListener('click', () => startOrContinueListInTutor(listName));
+        $('tutorEmptyDecksBtn').addEventListener('click', () => switchTab('decks'));
+        return;
+      }
+
+      const selEntries = getEntriesForLists(selected);
+      const selStatus = getCurrentStepForLists(selected);
+      const selSteps = getValidStepsForLists(selected);
+      const selDone = selSteps.filter(s => store.tutorDone[`${selStatus.key}::${s.id}`]).length;
+      const pct = selSteps.length > 0 ? Math.round((selDone / selSteps.length) * 100) : 0;
+      $('tutorOverallProgress').textContent = `${pct}%`;
+
+      const dueTotal = getDueEntries().length;
+      const selLabel = formatListsLabel(selected);
+      $('tutorHeroTag').textContent = selected.length > 1
+        ? `Kombi (${selected.length} Listen)${dueTotal > 0 ? ` • ${dueTotal} fällig` : ''}`
+        : (dueTotal > 0 ? `Geführter Tutor • ${dueTotal} fällig` : 'Aktive Auswahl');
+      $('tutorHeroTitle').textContent = selLabel;
+      $('tutorHeroSub').textContent = selEntries.length > 0
+        ? `Alle Übungen nutzen exakt diese ${selEntries.length} Einträge.`
+        : 'Die gewählte Auswahl enthält noch keine Einträge.';
+      $('tutorHeroActionBtn').textContent = selStatus.allDone
+        ? 'Nochmal starten →'
+        : (selDone > 0 ? 'Weitermachen →' : 'Jetzt starten →');
+      $('tutorHeroActionBtn').onclick = () => startOrContinueListsInTutor(selected);
+
+      activeLists.forEach(listName => {
+        const items = getEntriesForList(listName);
+        const validSteps = getValidStepsForLists([listName]);
+        const key = tutorKeyForLists([listName]);
+        const completed = validSteps.filter(s => store.tutorDone[`${key}::${s.id}`]).length;
+        const listPct = validSteps.length > 0 ? Math.round((completed / validSteps.length) * 100) : 0;
+        const isChecked = selected.includes(listName);
+        const preview = items.slice(0, 4).map(e => e.kanji || e.kana).join(' · ');
+
+        const card = document.createElement('div');
+        card.className = `w-full rounded-2xl border p-3.5 space-y-2 transition ${
+          isChecked ? 'bg-slate-900/95 border-cyan-500/60 shadow-lg' : 'bg-slate-900/75 border-slate-800 hover:border-slate-600'
+        }`;
+
+        const topRow = document.createElement('div');
+        topRow.className = 'flex items-center justify-between gap-2';
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'flex-1 min-w-0 text-left cursor-pointer';
+        toggleBtn.innerHTML = `
+          <div class="text-sm font-black ${isChecked ? 'text-white' : 'text-slate-300'} truncate">
+            <span class="${isChecked ? 'text-cyan-400' : 'text-slate-500'} mr-1">${isChecked ? '☑' : '☐'}</span>${escapeHtml(listName)}
+          </div>
+          <div class="text-[11px] text-slate-400 font-bold truncate mt-0.5 jp">${items.length} Einträge${preview ? ` • ${escapeHtml(preview)}` : ''}</div>
+        `;
+        toggleBtn.addEventListener('click', () => {
+          if (activeLists.length === 1) {
+            startOrContinueListsInTutor([listName]);
+            return;
+          }
+          if (runtime.tutorSelectedLists.includes(listName)) {
+            if (runtime.tutorSelectedLists.length <= 1) {
+              triggerFeedback(false, 'Mindestens 1 Liste wählen');
+              return;
+            }
+            runtime.tutorSelectedLists = runtime.tutorSelectedLists.filter(x => x !== listName);
+          } else {
+            runtime.tutorSelectedLists.push(listName);
+          }
+          renderTutorTab();
+        });
+
+        const startBtn = document.createElement('button');
+        startBtn.type = 'button';
+        startBtn.className = `px-2.5 py-1.5 rounded-xl text-[10px] font-black shrink-0 cursor-pointer transition ${
+          completed >= validSteps.length && validSteps.length > 0
+            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+            : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500 hover:text-slate-950'
+        }`;
+        startBtn.textContent = activeLists.length > 1 ? 'Nur diese ▶' : (completed > 0 ? 'Weiter ▶' : 'Start ▶');
+        startBtn.addEventListener('click', () => startOrContinueListsInTutor([listName]));
+
+        topRow.appendChild(toggleBtn);
+        topRow.appendChild(startBtn);
+
+        const barWrap = document.createElement('div');
+        barWrap.className = 'w-full h-1.5 bg-slate-950 rounded-full overflow-hidden';
+        barWrap.innerHTML = `<div class="h-full ${listPct === 100 ? 'bg-emerald-400' : 'bg-cyan-400'} transition-all" style="width: ${listPct}%"></div>`;
+
+        card.appendChild(topRow);
+        card.appendChild(barWrap);
         container.appendChild(card);
       });
     }
@@ -2466,26 +2565,54 @@
         p.className = `mprog-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-rose-500 text-white' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
       });
 
-      const activeEntries = getAllEntries().filter(e => store.activeLists.includes(e.list));
-      $('setupActiveCount').textContent = activeEntries.length;
+      syncSelectedListsWithActive();
+      const activeLists = getActiveListNames();
+      const selectedLists = runtime.gameSelectedLists;
+      const selectedEntries = getEntriesForLists(selectedLists);
+      $('setupActiveCount').textContent = selectedEntries.length;
+
+      const selAllBtn = $('setupSelectAllActiveBtn');
+      const allSel = activeLists.length > 0 && selectedLists.length === activeLists.length;
+      selAllBtn.classList.toggle('hidden', activeLists.length <= 1);
+      selAllBtn.textContent = allSel ? '✓ Alle' : 'Alle';
+
       const chips = $('setupActiveListsChips');
       chips.innerHTML = '';
-      const shown = store.activeLists.slice(0, 6);
-      shown.forEach(l => {
-        const span = document.createElement('span');
-        span.className = 'px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-bold text-cyan-300';
-        span.textContent = l;
-        chips.appendChild(span);
-      });
-      if (store.activeLists.length > 6) {
-        const more = document.createElement('span');
-        more.className = 'px-2 py-0.5 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-300';
-        more.textContent = `+${store.activeLists.length - 6} weitere`;
-        chips.appendChild(more);
+      if (activeLists.length === 0) {
+        chips.innerHTML = `<div class="text-[11px] text-amber-300 font-bold">Keine Liste aktiv — bitte unter 📚 Listen mindestens eine aktivieren.</div>`;
+      } else {
+        activeLists.forEach(l => {
+          const on = selectedLists.includes(l);
+          const cnt = getEntriesForList(l).length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-2.5 py-1 rounded-xl border text-[11px] font-bold cursor-pointer transition ${
+            on ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200' : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-600'
+          }`;
+          btn.textContent = `${on ? '☑' : '☐'} ${l} (${cnt})`;
+          btn.addEventListener('click', () => {
+            if (runtime.gameSelectedLists.includes(l)) {
+              if (runtime.gameSelectedLists.length <= 1) {
+                triggerFeedback(false, 'Mindestens 1 Liste wählen');
+                return;
+              }
+              runtime.gameSelectedLists = runtime.gameSelectedLists.filter(x => x !== l);
+            } else {
+              runtime.gameSelectedLists.push(l);
+            }
+            openGameSetup(runtime.setupGame);
+          });
+          chips.appendChild(btn);
+        });
       }
     }
 
     function launchConfiguredGame() {
+      const pool = buildSessionPool();
+      if (pool.length === 0) {
+        triggerFeedback(false, 'Bitte zuerst unter 📚 Listen eine Liste aktivieren');
+        return;
+      }
       const g = runtime.setupGame;
       if (g === 'kanji') launchKanjiCatch();
       else if (g === 'memory') launchMemory();
@@ -2780,8 +2907,8 @@
       sfx.bingo();
       let tutorDoneNow = false;
       if (runtime.tutorContext) {
-        store.tutorDone[`${runtime.tutorContext.listName}::${runtime.tutorContext.stepId}`] = true;
-        store.lastTutorList = runtime.tutorContext.listName;
+        store.tutorDone[`${runtime.tutorContext.key}::${runtime.tutorContext.stepId}`] = true;
+        if (runtime.tutorContext.lists.length > 0) store.lastTutorList = runtime.tutorContext.lists[0];
         persist();
         tutorDoneNow = true;
       }
@@ -3469,6 +3596,10 @@
      * ============================================================================
      */
     function getLearnFilteredEntries() {
+      if (runtime.learnFilter === '__TUTOR__' && runtime.tutorContext && runtime.tutorContext.lists) {
+        return getEntriesForLists(runtime.tutorContext.lists);
+      }
+      if (runtime.learnFilter === '__ACTIVE__') return getEntriesForLists(getActiveListNames());
       if (runtime.learnFilter === '__DUE__') return getDueEntries();
       if (runtime.learnFilter === '__ALL__') return getAllEntries();
       return getEntriesForList(runtime.learnFilter);
@@ -3477,18 +3608,30 @@
     function renderLearnTab() {
       const showTutor = runtime.tutorContext && runtime.tutorContext.stepId === 'learn';
       $('learnTutorBanner').classList.toggle('hidden', !showTutor);
-      if (showTutor) $('learnTutorLabel').textContent = `${runtime.tutorContext.listName} • Karten ansehen`;
+      if (showTutor) $('learnTutorLabel').textContent = `${runtime.tutorContext.label} • Karten ansehen`;
 
       const sel = $('learnListFilter');
       const lists = getAllListNames();
+      const activeLists = getActiveListNames();
       const dueCount = getDueEntries().length;
 
-      sel.innerHTML = `<option value="__ALL__">Alle Einträge (${getAllEntries().length})</option>` +
-        (dueCount > 0 ? `<option value="__DUE__">🔁 Fällige SRS (${dueCount})</option>` : '') +
-        lists.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)} (${getEntriesForList(l).length})</option>`).join('');
+      let optsHtml = '';
+      if (showTutor) {
+        optsHtml += `<option value="__TUTOR__">🧭 ${escapeHtml(runtime.tutorContext.label)} (${getEntriesForLists(runtime.tutorContext.lists).length})</option>`;
+      }
+      if (activeLists.length > 0) {
+        optsHtml += `<option value="__ACTIVE__">✅ Aktive Listen (${getEntriesForLists(activeLists).length})</option>`;
+      }
+      optsHtml += `<option value="__ALL__">Alle Einträge (${getAllEntries().length})</option>`;
+      if (dueCount > 0) optsHtml += `<option value="__DUE__">🔁 Fällige SRS (${dueCount})</option>`;
+      optsHtml += lists.map(l => {
+        const mark = store.activeLists.includes(l) ? '☑ ' : '';
+        return `<option value="${escapeHtml(l)}">${mark}${escapeHtml(l)} (${getEntriesForList(l).length})</option>`;
+      }).join('');
+      sel.innerHTML = optsHtml;
 
       if ([...sel.options].some(o => o.value === runtime.learnFilter)) sel.value = runtime.learnFilter;
-      else { runtime.learnFilter = lists[0] || '__ALL__'; sel.value = runtime.learnFilter; }
+      else { runtime.learnFilter = activeLists.length > 0 ? '__ACTIVE__' : (lists[0] || '__ALL__'); sel.value = runtime.learnFilter; }
 
       const entries = getLearnFilteredEntries();
       if (entries.length === 0) {
@@ -3587,6 +3730,7 @@
           store.entries = store.entries.filter(e => e.list !== listName);
           if (store.activeLists.length === 0 && store.lists.length > 0) store.activeLists = [store.lists[0]];
           if (store.lastTutorList === listName) store.lastTutorList = store.lists[0];
+          syncSelectedListsWithActive();
           persist();
           renderDecksTab();
           triggerFeedback(true, 'Liste gelöscht');
@@ -3619,8 +3763,14 @@
         toggleBtn.className = 'flex-1 min-w-0 p-2.5 flex items-center justify-between text-xs font-bold text-left cursor-pointer';
         toggleBtn.innerHTML = `<span class="truncate">${checked ? '☑' : '☐'} ${escapeHtml(listName)}</span><span class="text-[10px] opacity-80 ml-2 shrink-0">${cnt}</span>`;
         toggleBtn.addEventListener('click', () => {
-          if (store.activeLists.includes(listName)) store.activeLists = store.activeLists.filter(x => x !== listName);
-          else store.activeLists.push(listName);
+          let addedList = null;
+          if (store.activeLists.includes(listName)) {
+            store.activeLists = store.activeLists.filter(x => x !== listName);
+          } else {
+            store.activeLists.push(listName);
+            addedList = listName;
+          }
+          syncSelectedListsWithActive(addedList);
           persist();
           renderDecksTab();
         });
@@ -3674,12 +3824,13 @@
         } else {
           store.entries.unshift({ ...data, id: uid('u') });
           if (!store.lists.includes(data.list)) store.lists.unshift(data.list);
-          if (!store.activeLists.includes(data.list)) store.activeLists.push(data.list);
+          if (!store.activeLists.includes(data.list)) { store.activeLists.push(data.list); syncSelectedListsWithActive(data.list); }
           addedDirect++;
         }
       });
 
       if (dupes.length === 0) {
+        syncSelectedListsWithActive();
         persist();
         renderDecksTab();
         if (typeof onFinish === 'function') onFinish({ added: addedDirect, updated: 0, skipped: 0 });
@@ -3696,6 +3847,7 @@
     function showNextDuplicateDialog() {
       if (runtime.dupIdx >= runtime.dupQueue.length) {
         $('duplicateModal').classList.add('hidden');
+        syncSelectedListsWithActive();
         persist();
         renderDecksTab();
         const stats = runtime.dupStats;
@@ -3722,12 +3874,12 @@
       if (action === 'replace') {
         Object.assign(cur.existing, cur.incoming, { id: cur.existing.id });
         if (!store.lists.includes(cur.incoming.list)) store.lists.unshift(cur.incoming.list);
-        if (!store.activeLists.includes(cur.incoming.list)) store.activeLists.push(cur.incoming.list);
+        if (!store.activeLists.includes(cur.incoming.list)) { store.activeLists.push(cur.incoming.list); syncSelectedListsWithActive(cur.incoming.list); }
         runtime.dupStats.updated++;
       } else if (action === 'add_new') {
         store.entries.unshift({ ...cur.incoming, id: uid('u') });
         if (!store.lists.includes(cur.incoming.list)) store.lists.unshift(cur.incoming.list);
-        if (!store.activeLists.includes(cur.incoming.list)) store.activeLists.push(cur.incoming.list);
+        if (!store.activeLists.includes(cur.incoming.list)) { store.activeLists.push(cur.incoming.list); syncSelectedListsWithActive(cur.incoming.list); }
         runtime.dupStats.added++;
       } else {
         runtime.dupStats.skipped++;
@@ -3796,7 +3948,11 @@
     $('settingsCloseBtn').addEventListener('click', () => switchTab(runtime.prevTab || 'tutor'));
     $('repeatBackBtn').addEventListener('click', () => switchTab(runtime.prevTab || 'play'));
 
-    $('tutorSearchInput').addEventListener('input', renderTutorTab);
+    $('tutorJumpListsBtn').addEventListener('click', () => switchTab('decks'));
+    $('tutorSelectAllActiveBtn').addEventListener('click', () => {
+      runtime.tutorSelectedLists = [...getActiveListNames()];
+      renderTutorTab();
+    });
     $('decksSearchInput').addEventListener('input', renderDecksTab);
 
     // Settings
@@ -3821,6 +3977,7 @@
           DEFAULT_LISTS.forEach(l => { if (!store.lists.includes(l)) store.lists.push(l); });
           createDefaultMasterEntries().forEach(de => { if (!store.entries.some(e => e.id === de.id)) store.entries.push(de); });
           if (store.activeLists.length === 0) store.activeLists = [DEFAULT_LISTS[0]];
+          syncSelectedListsWithActive();
           persist();
           triggerFeedback(true, 'JLPT-N5-Sets wiederhergestellt');
         }
@@ -3842,13 +3999,9 @@
     $('confirmOkBtn').addEventListener('click', () => { const cb = runtime.confirmCallback; closeConfirmModal(); if (typeof cb === 'function') cb(); });
 
     // Memory Done
-    $('memDoneTutorNextBtn').addEventListener('click', () => {
-      const target = getResumeTutorTarget();
-      if (!target || target.allDone) switchTab('tutor');
-      else launchTutorStep(target.listName, target.step.id);
-    });
+    $('memDoneTutorNextBtn').addEventListener('click', advanceCurrentTutorSession);
     $('memDoneReplayBtn').addEventListener('click', () => {
-      if (runtime.tutorContext) launchTutorStep(runtime.tutorContext.listName, runtime.tutorContext.stepId);
+      if (runtime.tutorContext) launchTutorStep(runtime.tutorContext.lists, runtime.tutorContext.stepId);
       else launchMemory();
     });
     $('memDoneHomeBtn').addEventListener('click', () => switchTab(runtime.tutorContext ? 'tutor' : 'play'));
@@ -3857,6 +4010,10 @@
     document.querySelectorAll('.setup-trigger').forEach(btn => btn.addEventListener('click', () => openGameSetup(btn.dataset.openSetup)));
     $('setupBackBtn').addEventListener('click', () => switchTab('play'));
     $('setupJumpListsBtn').addEventListener('click', () => switchTab('decks'));
+    $('setupSelectAllActiveBtn').addEventListener('click', () => {
+      runtime.gameSelectedLists = [...getActiveListNames()];
+      openGameSetup(runtime.setupGame);
+    });
     $('launchConfiguredGameBtn').addEventListener('click', launchConfiguredGame);
 
     document.querySelectorAll('.diff-pill').forEach(p => p.addEventListener('click', () => { store.settings.difficulty = p.dataset.diff; persist(); openGameSetup(runtime.setupGame); }));
@@ -3906,13 +4063,12 @@
     // Lernen
     $('learnCompleteTutorStepBtn').addEventListener('click', () => {
       if (runtime.tutorContext) {
-        const listName = runtime.tutorContext.listName;
-        store.tutorDone[`${listName}::learn`] = true;
-        store.lastTutorList = listName;
+        store.tutorDone[`${runtime.tutorContext.key}::learn`] = true;
+        if (runtime.tutorContext.lists.length > 0) store.lastTutorList = runtime.tutorContext.lists[0];
         persist();
         triggerFeedback(true, 'Weiter im Tutor ✓');
-        const nextSt = getCurrentStepForList(listName);
-        if (!nextSt.allDone) { launchTutorStep(listName, nextSt.step.id); return; }
+        advanceCurrentTutorSession();
+        return;
       }
       switchTab('tutor');
     });
@@ -3942,14 +4098,33 @@
     });
 
     // Einheitliche Listen & Import
-    $('selectFirst3ListsBtn').addEventListener('click', () => { store.activeLists = store.lists.slice(0, 3); persist(); renderDecksTab(); });
-    $('selectAllListsBtn').addEventListener('click', () => { store.activeLists = [...store.lists]; persist(); renderDecksTab(); });
-    $('clearAllListsBtn').addEventListener('click', () => { store.activeLists = []; persist(); renderDecksTab(); });
+    $('selectFirst3ListsBtn').addEventListener('click', () => {
+      store.activeLists = store.lists.slice(0, 3);
+      runtime.tutorSelectedLists = [...store.activeLists];
+      runtime.gameSelectedLists = [...store.activeLists];
+      persist();
+      renderDecksTab();
+    });
+    $('selectAllListsBtn').addEventListener('click', () => {
+      store.activeLists = [...store.lists];
+      runtime.tutorSelectedLists = [...store.activeLists];
+      runtime.gameSelectedLists = [...store.activeLists];
+      persist();
+      renderDecksTab();
+    });
+    $('clearAllListsBtn').addEventListener('click', () => {
+      store.activeLists = [];
+      runtime.tutorSelectedLists = [];
+      runtime.gameSelectedLists = [];
+      persist();
+      renderDecksTab();
+    });
     $('createListBtn').addEventListener('click', () => {
       const name = $('newListNameInput').value.trim();
       if (!name || getAllListNames().includes(name)) return;
       store.lists.unshift(name);
       store.activeLists.push(name);
+      syncSelectedListsWithActive(name);
       $('newListNameInput').value = '';
       persist();
       renderDecksTab();
@@ -4084,17 +4259,13 @@
     $('meteorArena').addEventListener('pointerdown', () => { if (runtime.activeGame === 'meteor' && !runtime.correctionOpen) $('meteorInput').focus(); });
 
     // Game Over Buttons
-    $('overTutorNextBtn').addEventListener('click', () => {
-      const target = getResumeTutorTarget();
-      if (!target || target.allDone) switchTab('tutor');
-      else launchTutorStep(target.listName, target.step.id);
-    });
+    $('overTutorNextBtn').addEventListener('click', advanceCurrentTutorSession);
     $('overRepeatDueBtn').addEventListener('click', () => {
       runtime.cfg.source = 'due_only';
       launchConfiguredGame();
     });
     $('overReplayBtn').addEventListener('click', () => {
-      if (runtime.tutorContext) launchTutorStep(runtime.tutorContext.listName, runtime.tutorContext.stepId);
+      if (runtime.tutorContext) launchTutorStep(runtime.tutorContext.lists, runtime.tutorContext.stepId);
       else launchConfiguredGame();
     });
     $('overHomeBtn').addEventListener('click', () => switchTab(runtime.tutorContext ? 'tutor' : 'play'));
