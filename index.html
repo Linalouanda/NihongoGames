@@ -1668,10 +1668,16 @@
       constructor() {
         this.ctx = null;
         this.unlocked = false;
+        this.ttsUnlocked = false;
         this.jaVoice = null;
         this.deVoice = null;
         this.enVoice = null;
         this.activeUtterance = null;
+        this.speakTimer = null;
+        this.isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        try {
+          if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
+        } catch (e) {}
         this.refreshVoices();
         if ('speechSynthesis' in window && window.speechSynthesis.addEventListener) {
           window.speechSynthesis.addEventListener('voiceschanged', () => this.refreshVoices());
@@ -1681,34 +1687,47 @@
         if (!('speechSynthesis' in window)) return;
         try {
           const voices = window.speechSynthesis.getVoices() || [];
-          const pickVoice = prefix => {
+          const pickVoice = (prefix, preferredNames = []) => {
             const matches = voices.filter(v => v.lang && v.lang.replace('_', '-').toLowerCase().startsWith(prefix));
-            return matches.find(v => v.localService) || matches[0] || null;
+            for (const name of preferredNames) {
+              const found = matches.find(v => v.name && v.name.toLowerCase().includes(name));
+              if (found) return found;
+            }
+            return matches.find(v => v.default) || matches.find(v => v.localService) || matches[0] || null;
           };
-          this.jaVoice = pickVoice('ja');
-          this.deVoice = pickVoice('de');
-          this.enVoice = pickVoice('en');
+          this.jaVoice = pickVoice('ja', ['kyoko', 'o-ren', 'google', 'hattori', 'siri']);
+          this.deVoice = pickVoice('de', ['anna', 'helena', 'martin', 'google', 'siri']);
+          this.enVoice = pickVoice('en', ['samantha', 'daniel', 'karen', 'google', 'siri']);
           const statusEl = $('audioVoiceStatus');
           if (statusEl) {
-            statusEl.textContent = this.jaVoice
-              ? `Stimme: ${this.jaVoice.name.slice(0, 20)}`
-              : (voices.length > 0 ? 'Stimme: System ja-JP' : 'System-TTS bereit');
+            statusEl.textContent = this.isIOS
+              ? 'iOS System-TTS (ja-JP / de-DE)'
+              : (this.jaVoice ? `Stimme: ${this.jaVoice.name.slice(0, 22)}` : 'System-TTS bereit');
           }
         } catch (e) {}
       }
       unlock() {
-        if (this.unlocked) return;
-        this.unlocked = true;
         try {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) {
-            if (!this.ctx) this.ctx = new AC();
-            if (this.ctx.state === 'suspended') this.ctx.resume();
-            const buf = this.ctx.createBuffer(1, 1, 22050);
-            const src = this.ctx.createBufferSource();
-            src.buffer = buf;
-            src.connect(this.ctx.destination);
-            src.start(0);
+          if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
+        } catch (e) {}
+        if (!this.unlocked) {
+          this.unlocked = true;
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) {
+              if (!this.ctx) this.ctx = new AC();
+              if (this.ctx.state === 'suspended') this.ctx.resume();
+              const buf = this.ctx.createBuffer(1, 1, 22050);
+              const src = this.ctx.createBufferSource();
+              src.buffer = buf;
+              src.connect(this.ctx.destination);
+              src.start(0);
+            }
+          } catch (e) {}
+        }
+        try {
+          if ('speechSynthesis' in window && window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
           }
         } catch (e) {}
         this.refreshVoices();
@@ -1716,6 +1735,7 @@
       beep(f1, f2, dur = 0.12, type = 'triangle', vol = 0.18) {
         if (!store.settings.soundEffects) return;
         try {
+          if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return;
           if (!this.ctx) this.ctx = new AC();
@@ -1740,21 +1760,40 @@
       speak(text, force = false, langCode = 'ja-JP', rateOverride = null) {
         if ((!store.settings.speechEnabled && !force) || !text || !('speechSynthesis' in window)) return;
         try {
+          if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
           const synth = window.speechSynthesis;
-          if (!this.jaVoice && !this.deVoice) this.refreshVoices();
-          if (synth.speaking || synth.pending) synth.cancel();
-          if (synth.paused) synth.resume();
-          const u = new SpeechSynthesisUtterance(String(text));
-          const low = String(langCode || 'ja-JP').toLowerCase();
-          u.lang = langCode || 'ja-JP';
-          u.rate = rateOverride || (low.startsWith('ja') ? (store.settings.speechRate || 0.92) : 1.0);
-          u.volume = 1.0;
-          const chosenVoice = low.startsWith('de') ? this.deVoice : low.startsWith('en') ? this.enVoice : this.jaVoice;
-          if (chosenVoice) u.voice = chosenVoice;
-          this.activeUtterance = u;
-          u.onend = () => { if (this.activeUtterance === u) this.activeUtterance = null; };
-          u.onerror = () => { if (this.activeUtterance === u) this.activeUtterance = null; };
-          synth.speak(u);
+          clearTimeout(this.speakTimer);
+          const cleanText = String(text).trim();
+          if (!cleanText) return;
+
+          const runSpeak = () => {
+            try {
+              if (synth.paused) synth.resume();
+              const u = new SpeechSynthesisUtterance(cleanText);
+              const low = String(langCode || 'ja-JP').toLowerCase();
+              u.lang = langCode || 'ja-JP';
+              u.rate = rateOverride || (low.startsWith('ja') ? (store.settings.speechRate || 0.92) : 1.0);
+              u.volume = 1.0;
+              // Auf iOS Safari NICHT manuell u.voice setzen (verhindert stumme/nicht geladene iOS-Stimmen!)
+              if (!this.isIOS) {
+                if (!this.jaVoice && !this.deVoice) this.refreshVoices();
+                const chosenVoice = low.startsWith('de') ? this.deVoice : low.startsWith('en') ? this.enVoice : this.jaVoice;
+                if (chosenVoice) u.voice = chosenVoice;
+              }
+              this.activeUtterance = u;
+              u.onend = () => { if (this.activeUtterance === u) this.activeUtterance = null; };
+              u.onerror = () => { if (this.activeUtterance === u) this.activeUtterance = null; };
+              synth.speak(u);
+            } catch (e) {}
+          };
+
+          // iOS Safari schluckt speak() im selben Tick direkt nach cancel() -> nur bei Bedarf canceln + 60ms Pause
+          if (synth.speaking || synth.pending) {
+            synth.cancel();
+            this.speakTimer = setTimeout(runSpeak, 65);
+          } else {
+            runSpeak();
+          }
         } catch (e) {}
       }
       speakPrompt(entry, force = false) {
@@ -1767,7 +1806,7 @@
     }
     const sfx = new SoundEngine();
     document.addEventListener('pointerdown', () => sfx.unlock(), { passive: true });
-    document.addEventListener('touchstart', () => sfx.unlock(), { passive: true });
+    document.addEventListener('touchend', () => sfx.unlock(), { passive: true });
 
     function syncAudioButtons() {
       const anyOn = store.settings.soundEffects || store.settings.speechEnabled;
@@ -4660,12 +4699,14 @@
     // Tutor Intro (Stufe 1 Hören & Stufe 5 Kanji-Bausteine)
     $('tIntroQuitBtn').addEventListener('click', () => switchTab('tutor'));
     $('tIntroPlayBtn').addEventListener('click', () => {
+      sfx.unlock();
       const e = runtime.tutorIntroQueue[runtime.tutorIntroIdx];
-      if (e) sfx.speak(e.kana, false, 'ja-JP');
+      if (e) sfx.speak(e.kana, true, 'ja-JP');
     });
     $('tIntroSlowBtn').addEventListener('click', () => {
+      sfx.unlock();
       const e = runtime.tutorIntroQueue[runtime.tutorIntroIdx];
-      if (e) sfx.speak(e.kana, false, 'ja-JP', 0.65);
+      if (e) sfx.speak(e.kana, true, 'ja-JP', 0.65);
     });
     $('tIntroPrevBtn').addEventListener('click', () => {
       if (runtime.tutorIntroIdx > 0) { runtime.tutorIntroIdx--; renderTutorIntroCard(); }
@@ -4767,7 +4808,7 @@
     $('learnGridViewBtn').addEventListener('click', () => setLearnViewMode('list'));
     $('lcPrevBtn').addEventListener('click', () => { runtime.learnIndex--; renderLearnTab(); });
     $('lcNextBtn').addEventListener('click', () => { runtime.learnIndex++; renderLearnTab(); });
-    $('lcAudioBtn').addEventListener('click', () => { const e = getLearnFilteredEntries()[runtime.learnIndex]; if (e) sfx.speak(e.kana); });
+    $('lcAudioBtn').addEventListener('click', () => { sfx.unlock(); const e = getLearnFilteredEntries()[runtime.learnIndex]; if (e) sfx.speak(e.kana, true, 'ja-JP'); });
     $('lcDueNowBtn').addEventListener('click', () => { const e = getLearnFilteredEntries()[runtime.learnIndex]; if (e) { recordSrsReview(e.id, false, 8000); renderLearnTab(); } });
     $('lcEditNoteBtn').addEventListener('click', () => {
       const e = getLearnFilteredEntries()[runtime.learnIndex];
@@ -4935,9 +4976,10 @@
     $('snapModeToggleBtn').addEventListener('click', () => toggleQuickInputMode($('snapInput')));
     $('meteorModeToggleBtn').addEventListener('click', () => toggleQuickInputMode($('meteorInput')));
     $('bingoSpeakBtn').addEventListener('click', () => {
+      sfx.unlock();
       if (!runtime.bingoTarget) return;
-      if (runtime.cfg.bingoMode === 'audio') sfx.speak(runtime.bingoTarget.kana, false, 'ja-JP');
-      else sfx.speakPrompt(runtime.bingoTarget);
+      if (runtime.cfg.bingoMode === 'audio') sfx.speak(runtime.bingoTarget.kana, true, 'ja-JP');
+      else sfx.speakPrompt(runtime.bingoTarget, true);
     });
 
     $('snapInput').addEventListener('compositionstart', () => { runtime.isComposing = true; });
@@ -4947,17 +4989,19 @@
     $('snapCheckBtn').addEventListener('click', () => checkSnapAnswerNow(true));
     $('snapSkipBtn').addEventListener('click', () => { if (!runtime.snapLock && !runtime.correctionOpen) failSnapRound('Übersprungen'); });
     $('snapAudioBtn').addEventListener('click', () => {
+      sfx.unlock();
       if (!runtime.snapTarget) return;
       if (isTutorSilentPrompt()) { triggerFeedback(false, 'Stilles Lesen: Audio kommt nach der Antwort'); return; }
       const snapVar = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.snapVariant) || '';
-      if (snapVar === 'audio_to_meaning') sfx.speak(runtime.snapTarget.kana, false, 'ja-JP');
+      if (snapVar === 'audio_to_meaning') sfx.speak(runtime.snapTarget.kana, true, 'ja-JP');
       else if (snapVar === 'kana_to_audio') triggerFeedback(false, 'Tippe unten auf die 🔊 Klang-Buttons');
-      else if (runtime.cfg.snapMode === 'reverse') sfx.speak(runtime.snapTarget.kana, false, 'ja-JP');
-      else sfx.speakPrompt(runtime.snapTarget);
+      else if (runtime.cfg.snapMode === 'reverse') sfx.speak(runtime.snapTarget.kana, true, 'ja-JP');
+      else sfx.speakPrompt(runtime.snapTarget, true);
     });
     $('snapEmoji').addEventListener('click', () => {
+      sfx.unlock();
       const snapVar = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.snapVariant) || '';
-      if (snapVar === 'audio_to_meaning' && runtime.snapTarget) sfx.speak(runtime.snapTarget.kana, false, 'ja-JP');
+      if (snapVar === 'audio_to_meaning' && runtime.snapTarget) sfx.speak(runtime.snapTarget.kana, true, 'ja-JP');
     });
 
     $('meteorInput').addEventListener('compositionstart', () => { runtime.isComposing = true; });
