@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NihongoGames" />
   <meta name="theme-color" content="#080c14" />
+  <meta name="referrer" content="no-referrer" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -230,27 +231,38 @@
       </div>
     </header>
 
-    <!-- ==================== TAB 1: TUTOR (6-STUFEN-LERNWEG + AKTIVE LISTEN) ==================== -->
+    <!-- ==================== TAB 1: TUTOR (MINIMALISTISCH & GAMIFIZIERT – DIDAKTIK UNSICHTBAR) ==================== -->
     <section id="tabTutor" class="flex-1 scroll-area p-3 sm:p-5 max-w-2xl w-full mx-auto space-y-3.5">
       <div id="tutorHeroCard" class="bg-gradient-to-br from-cyan-500/20 via-indigo-500/20 to-slate-900 border border-cyan-400/40 rounded-3xl p-4 space-y-3 shadow-lg">
-        <div class="flex items-center justify-between gap-2">
-          <span id="tutorHeroTag" class="px-2.5 py-0.5 rounded-full bg-cyan-400/20 text-cyan-300 text-[10px] font-black uppercase tracking-wider truncate">6-Stufen-Tutor</span>
-          <span id="tutorOverallProgress" class="text-xs font-black text-slate-300 tabular-nums shrink-0">0%</span>
+        <!-- Kompakte Gamification-Leiste: Serie, XP, Pokale -->
+        <div class="flex items-center justify-between gap-2 text-[11px] font-black">
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 tabular-nums" id="tutorStreakBadge">🔥 0</span>
+            <span class="px-2 py-0.5 rounded-full bg-cyan-400/15 border border-cyan-400/35 text-cyan-300 tabular-nums" id="tutorXpBadge">⚡ 0 XP</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-400/15 border border-indigo-400/35 text-indigo-200 tabular-nums" id="tutorTrophiesBadge">🏆 0</span>
+          </div>
+          <span id="tutorHeroTrophyPill" class="px-2 py-0.5 rounded-full border text-[11px] font-black">🌱</span>
         </div>
-        <div>
-          <h1 id="tutorHeroTitle" class="text-lg font-black text-white leading-snug">JLPT N5 • Set 01</h1>
-          <p id="tutorHeroSub" class="text-xs text-slate-300 mt-0.5">Ohr vor Auge • Schrittweise von Hören bis Tempo</p>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <h1 id="tutorHeroTitle" class="text-lg font-black text-white leading-snug truncate">JLPT N5 • Set 01</h1>
+            <span id="tutorOverallProgress" class="text-xs font-black text-cyan-300 tabular-nums shrink-0">0%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-950/90 rounded-full overflow-hidden">
+            <div id="tutorHeroProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all" style="width: 0%"></div>
+          </div>
+          <p id="tutorHeroSub" class="text-[11px] text-slate-300 font-semibold">Bestwert: —</p>
         </div>
-        <!-- Wort-Treppe (Stufe 1 → 6 + Gemeistert, antippbar für gezielte Stufe) -->
-        <div id="tutorStaircase" class="grid grid-cols-8 gap-1 pt-0.5"></div>
+
         <div class="flex gap-2">
-          <button id="tutorHeroActionBtn" type="button" class="flex-1 py-2.5 px-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-xs sm:text-sm cursor-pointer">Session starten →</button>
-          <button id="tutorRepeatQuickBtn" type="button" class="hidden py-2.5 px-3.5 rounded-2xl bg-amber-400 text-slate-950 font-black text-xs shrink-0 cursor-pointer">🔁 Repeat (<span id="tutorDueCount">0</span>)</button>
+          <button id="tutorHeroActionBtn" type="button" class="flex-1 py-2.5 px-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-sm cursor-pointer">▶ Spielen</button>
+          <button id="tutorRepeatQuickBtn" type="button" class="hidden py-2.5 px-3 rounded-2xl bg-amber-400 text-slate-950 font-black text-xs shrink-0 cursor-pointer">🔁 2× XP (<span id="tutorDueCount">0</span>)</button>
         </div>
       </div>
 
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] font-black uppercase tracking-wider text-slate-400" data-i18n="tutorPickListHint">Deine aktiven Listen (einzeln oder kombiniert)</span>
+        <span class="text-[11px] font-black uppercase tracking-wider text-slate-400" data-i18n="tutorPickListHint">Deine aktiven Listen</span>
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="tutorSelectAllActiveBtn" type="button" class="hidden px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-bold text-cyan-300 cursor-pointer">Alle</button>
           <button id="tutorJumpListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-bold text-slate-300 hover:text-cyan-300 cursor-pointer">📚 Listen →</button>
@@ -258,12 +270,21 @@
       </div>
 
       <div class="space-y-2" id="tutorLessonsList"></div>
+
+      <!-- Faire Listen-Rangliste & Rekorde (0–1000 ★ unabhängig von Listengröße + SRS-Challenge) -->
+      <div id="tutorRankingCard" class="bg-slate-900/85 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-black uppercase tracking-wider text-amber-300">🏆 Rekorde & Rangliste</span>
+          <span class="text-[10px] font-bold text-slate-400">Fairer Score (0–1000 ★)</span>
+        </div>
+        <div id="tutorRankingList" class="space-y-1.5"></div>
+      </div>
     </section>
 
-    <!-- ==================== TUTOR-INTRO: STUFE 1 (OHR VOR AUGE) & STUFE 5 (KANJI-BAUSTEINE) ==================== -->
+    <!-- ==================== KURZE WORT-KARTE (MINIMALISTISCH, OHNE DIDAKTIK-TEXT) ==================== -->
     <section id="tutorIntroView" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-3 sm:p-4 gap-3">
       <div class="shrink-0 flex items-center justify-between gap-2">
-        <span id="tIntroStageBadge" class="px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-[11px] font-black text-cyan-200 truncate">👂 Stufe 1: Hören + Bedeutung</span>
+        <span id="tIntroStageBadge" class="px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-[11px] font-black text-cyan-200 truncate">✨ Neues Wort</span>
         <div class="flex items-center gap-2 shrink-0">
           <span id="tIntroCounter" class="text-xs font-black text-slate-400 tabular-nums">1 / 6</span>
           <button id="tIntroQuitBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 cursor-pointer">✕</button>
@@ -271,18 +292,14 @@
       </div>
 
       <div id="tIntroCard" class="flex-1 min-h-0 scroll-area bg-slate-900/95 border border-slate-800 rounded-3xl p-4 sm:p-5 flex flex-col items-center justify-between text-center gap-3 shadow-xl">
-        <div id="tIntroRuleHint" class="text-[11px] font-bold text-cyan-300/90 bg-cyan-500/10 border border-cyan-500/25 rounded-full px-3 py-1">👂 Erst hören – noch keine Schrift</div>
-
-        <div class="space-y-2 w-full">
+        <div class="space-y-2 w-full pt-1">
           <div id="tIntroEmoji" class="text-6xl leading-none">🏛️</div>
 
-          <!-- Nur bei Stufe 5 sichtbar (Kanji & Kana) -->
           <div id="tIntroScriptWrap" class="hidden space-y-0.5 pt-1">
             <div id="tIntroKanji" class="jp text-4xl font-black text-white">大使館</div>
             <div id="tIntroKana" class="jp text-base font-bold text-cyan-300">たいしかん</div>
           </div>
 
-          <!-- Audio-Tasten (Normal + Langsam) -->
           <div class="flex items-center justify-center gap-2 pt-1">
             <button id="tIntroPlayBtn" type="button" class="px-4 py-2 rounded-2xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-black text-xs flex items-center gap-1.5 cursor-pointer">
               <span>🔊</span><span>Anhören</span>
@@ -293,7 +310,6 @@
           </div>
         </div>
 
-        <!-- Bedeutung -->
         <div class="w-full grid grid-cols-2 gap-2">
           <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-2.5">
             <div class="text-[10px] font-black uppercase text-amber-400">🇩🇪 Deutsch</div>
@@ -305,19 +321,17 @@
           </div>
         </div>
 
-        <!-- Kanji-Bausteine + bekannte Wörter (nur bei Stufe 5) -->
         <div id="tIntroKanjiBox" class="hidden w-full space-y-2 text-left">
           <div class="bg-indigo-500/10 border border-indigo-400/35 rounded-2xl p-2.5 space-y-1.5">
-            <div class="text-[10px] font-black uppercase tracking-wider text-indigo-300">🧩 Kanji-Bausteine</div>
+            <div class="text-[10px] font-black uppercase tracking-wider text-indigo-300">🧩 Bausteine</div>
             <div id="tIntroComponentsList" class="space-y-1 text-xs"></div>
           </div>
           <div id="tIntroRelatedWrap" class="hidden bg-emerald-500/10 border border-emerald-400/30 rounded-2xl p-2.5 space-y-1">
-            <div class="text-[10px] font-black uppercase tracking-wider text-emerald-300">🔗 Kennst du schon mit diesem Kanji</div>
+            <div class="text-[10px] font-black uppercase tracking-wider text-emerald-300">🔗 Kennst du aus</div>
             <div id="tIntroRelatedList" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
 
-        <!-- Eselsbrücke -->
         <div class="w-full bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-pink-500/15 border border-amber-500/35 rounded-2xl p-3 text-left">
           <div class="text-[10px] font-black uppercase tracking-wider text-amber-300">🐴 Eselsbrücke</div>
           <p id="tIntroBridge" class="text-xs font-bold text-amber-100 mt-0.5 leading-snug"></p>
@@ -467,7 +481,7 @@
       <div class="space-y-2">
         <button id="hubRepeatBtn" type="button" class="w-full bg-slate-900/95 border border-amber-400/40 hover:border-amber-300 rounded-2xl px-4 py-3 flex items-center justify-between transition cursor-pointer">
           <span class="flex items-center gap-2 text-sm font-black text-amber-300">
-            <span>🔁</span><span>Repeat-Stapel (SRS)</span>
+            <span>🔁</span><span>Repeat-Stapel</span><span class="px-1.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-[10px] font-black text-amber-200">⚡ 2× XP</span>
           </span>
           <span class="flex items-center gap-2">
             <span id="navRepeatBadge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-400 text-slate-950">0</span>
@@ -658,13 +672,16 @@
       </button>
     </section>
 
-    <!-- ==================== EINHEITLICHER REPEAT-STAPEL (SRS) ==================== -->
+    <!-- ==================== EINHEITLICHER REPEAT-STAPEL (SRS • 2x BONUS-XP) ==================== -->
     <section id="tabRepeat" class="hidden flex-1 flex flex-col overflow-hidden p-3 sm:p-5 max-w-2xl w-full mx-auto gap-3">
-      <div class="shrink-0 bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-sm font-black text-amber-300">🔁 Repeat-Stapel (<span id="repeatDueTotal">0</span> fällig)</h2>
-            <p class="text-[11px] text-slate-400">Alle fälligen Einträge aus allen Listen (unabhängig von der Listenauswahl)</p>
+      <div class="shrink-0 bg-gradient-to-br from-amber-500/15 via-slate-900 to-slate-900 border border-amber-400/40 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h2 class="text-sm font-black text-amber-300">🔁 Repeat-Stapel (<span id="repeatDueTotal">0</span>)</h2>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">⚡ 2× XP</span>
+            </div>
+            <p id="repeatStatsSub" class="text-[11px] text-slate-300 mt-0.5">Rekord: — • Stapel auf 0 = +100 Bonus-XP</p>
           </div>
           <button id="repeatBackBtn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 shrink-0 whitespace-nowrap cursor-pointer">← Zurück</button>
         </div>
@@ -1016,8 +1033,8 @@
     <section id="gameOverScreen" class="hidden flex-1 scroll-area p-4 max-w-lg w-full mx-auto flex flex-col justify-between gap-4">
       <div class="space-y-4">
         <div id="overTutorBanner" class="hidden bg-emerald-500/15 border border-emerald-400/40 rounded-2xl p-3 text-center space-y-1">
-          <div class="text-xs font-black text-emerald-300" id="overTutorMsg">✓ Runde abgeschlossen!</div>
-          <div id="overLevelUpList" class="hidden flex flex-wrap justify-center gap-1 pt-1"></div>
+          <div class="text-sm font-black text-emerald-300" id="overTutorMsg">⚡ +50 XP</div>
+          <div id="overRewardSub" class="text-[11px] font-bold text-amber-200"></div>
         </div>
 
         <div id="overBlitzBanner" class="hidden bg-amber-500/15 border border-amber-400/40 rounded-2xl p-3 text-center">
@@ -1517,6 +1534,11 @@
             srs: p.srs || {},
             wordStages: p.wordStages || {},
             tutorDone: p.tutorDone || {},
+            totalXp: p.totalXp || 0,
+            dailyStreak: p.dailyStreak || 0,
+            lastPlayDate: p.lastPlayDate || '',
+            listRecords: p.listRecords || {},
+            srsStats: p.srsStats || { bestRating: 0, clearedTotal: 0, clearedRounds: 0, xp: 0 },
             lastTutorList: p.lastTutorList && lists.includes(p.lastTutorList) ? p.lastTutorList : lists[0],
             settings,
             bestKanji: p.bestKanji || 0,
@@ -1569,6 +1591,11 @@
             srs: {},
             wordStages: {},
             tutorDone: {},
+            totalXp: 0,
+            dailyStreak: 0,
+            lastPlayDate: '',
+            listRecords: {},
+            srsStats: { bestRating: 0, clearedTotal: 0, clearedRounds: 0, xp: 0 },
             lastTutorList: lists[0],
             settings,
             bestKanji: p.bestKanji || 0,
@@ -1588,6 +1615,11 @@
         srs: {},
         wordStages: {},
         tutorDone: {},
+        totalXp: 0,
+        dailyStreak: 0,
+        lastPlayDate: '',
+        listRecords: {},
+        srsStats: { bestRating: 0, clearedTotal: 0, clearedRounds: 0, xp: 0 },
         lastTutorList: DEFAULT_LISTS[0],
         settings: defaultSettings(),
         bestKanji: 0,
@@ -1668,13 +1700,19 @@
       constructor() {
         this.ctx = null;
         this.unlocked = false;
-        this.ttsUnlocked = false;
         this.jaVoice = null;
         this.deVoice = null;
         this.enVoice = null;
         this.activeUtterance = null;
         this.speakTimer = null;
+        this.speakSeq = 0;
         this.isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        this.audioEl = new Audio();
+        this.audioEl.preload = 'auto';
+        this.audioEl.setAttribute('playsinline', '');
+        this.audioEl.setAttribute('webkit-playsinline', '');
+        this.silentWav = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+        this.lastEngineUsed = 'Audio-TTS';
         try {
           if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
         } catch (e) {}
@@ -1684,27 +1722,26 @@
         }
       }
       refreshVoices() {
-        if (!('speechSynthesis' in window)) return;
-        try {
-          const voices = window.speechSynthesis.getVoices() || [];
-          const pickVoice = (prefix, preferredNames = []) => {
-            const matches = voices.filter(v => v.lang && v.lang.replace('_', '-').toLowerCase().startsWith(prefix));
-            for (const name of preferredNames) {
-              const found = matches.find(v => v.name && v.name.toLowerCase().includes(name));
-              if (found) return found;
-            }
-            return matches.find(v => v.default) || matches.find(v => v.localService) || matches[0] || null;
-          };
-          this.jaVoice = pickVoice('ja', ['kyoko', 'o-ren', 'google', 'hattori', 'siri']);
-          this.deVoice = pickVoice('de', ['anna', 'helena', 'martin', 'google', 'siri']);
-          this.enVoice = pickVoice('en', ['samantha', 'daniel', 'karen', 'google', 'siri']);
-          const statusEl = $('audioVoiceStatus');
-          if (statusEl) {
-            statusEl.textContent = this.isIOS
-              ? 'iOS System-TTS (ja-JP / de-DE)'
-              : (this.jaVoice ? `Stimme: ${this.jaVoice.name.slice(0, 22)}` : 'System-TTS bereit');
-          }
-        } catch (e) {}
+        const statusEl = $('audioVoiceStatus');
+        if ('speechSynthesis' in window) {
+          try {
+            const voices = window.speechSynthesis.getVoices() || [];
+            const pickVoice = (prefix, preferredNames = []) => {
+              const matches = voices.filter(v => v.lang && v.lang.replace('_', '-').toLowerCase().startsWith(prefix));
+              for (const name of preferredNames) {
+                const found = matches.find(v => v.name && v.name.toLowerCase().includes(name));
+                if (found) return found;
+              }
+              return matches.find(v => v.default) || matches.find(v => v.localService) || matches[0] || null;
+            };
+            this.jaVoice = pickVoice('ja', ['kyoko', 'o-ren', 'google', 'hattori', 'siri']);
+            this.deVoice = pickVoice('de', ['anna', 'helena', 'martin', 'google', 'siri']);
+            this.enVoice = pickVoice('en', ['samantha', 'daniel', 'karen', 'google', 'siri']);
+          } catch (e) {}
+        }
+        if (statusEl) {
+          statusEl.textContent = `Engine: ${this.lastEngineUsed} (bereit)`;
+        }
       }
       unlock() {
         try {
@@ -1712,6 +1749,7 @@
         } catch (e) {}
         if (!this.unlocked) {
           this.unlocked = true;
+          // 1) WebAudio entsperren (Soundeffekte)
           try {
             const AC = window.AudioContext || window.webkitAudioContext;
             if (AC) {
@@ -1724,13 +1762,21 @@
               src.start(0);
             }
           } catch (e) {}
+          // 2) Wiederverwendbares HTML5-<audio> auf iOS dauerhaft entsperren (Silent WAV)
+          try {
+            if (!this.audioEl.src || this.audioEl.paused) {
+              this.audioEl.src = this.silentWav;
+              this.audioEl.volume = 0.01;
+              const p = this.audioEl.play();
+              if (p && p.then) p.then(() => { this.audioEl.volume = 1.0; }).catch(() => { this.audioEl.volume = 1.0; });
+            }
+          } catch (e) {}
         }
         try {
           if ('speechSynthesis' in window && window.speechSynthesis.paused) {
             window.speechSynthesis.resume();
           }
         } catch (e) {}
-        this.refreshVoices();
       }
       beep(f1, f2, dur = 0.12, type = 'triangle', vol = 0.18) {
         if (!store.settings.soundEffects) return;
@@ -1757,44 +1803,90 @@
       hit(streak = 1) { const b = Math.min(streak * 18, 220); this.beep(520 + b, 860 + b, 0.12, 'triangle', 0.18); }
       bingo() { this.beep(523, 784, 0.14, 'triangle', 0.2); setTimeout(() => this.beep(784, 1046, 0.22, 'triangle', 0.22), 120); }
       miss() { this.beep(190, 110, 0.2, 'sawtooth', 0.16); }
-      speak(text, force = false, langCode = 'ja-JP', rateOverride = null) {
-        if ((!store.settings.speechEnabled && !force) || !text || !('speechSynthesis' in window)) return;
+      speakFallbackTts(cleanText, langCode, rate) {
+        if (!('speechSynthesis' in window)) return;
         try {
-          if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
           const synth = window.speechSynthesis;
           clearTimeout(this.speakTimer);
-          const cleanText = String(text).trim();
-          if (!cleanText) return;
-
-          const runSpeak = () => {
+          const run = () => {
             try {
               if (synth.paused) synth.resume();
               const u = new SpeechSynthesisUtterance(cleanText);
               const low = String(langCode || 'ja-JP').toLowerCase();
               u.lang = langCode || 'ja-JP';
-              u.rate = rateOverride || (low.startsWith('ja') ? (store.settings.speechRate || 0.92) : 1.0);
+              u.rate = rate;
               u.volume = 1.0;
-              // Auf iOS Safari NICHT manuell u.voice setzen (verhindert stumme/nicht geladene iOS-Stimmen!)
               if (!this.isIOS) {
-                if (!this.jaVoice && !this.deVoice) this.refreshVoices();
-                const chosenVoice = low.startsWith('de') ? this.deVoice : low.startsWith('en') ? this.enVoice : this.jaVoice;
-                if (chosenVoice) u.voice = chosenVoice;
+                const chosen = low.startsWith('de') ? this.deVoice : low.startsWith('en') ? this.enVoice : this.jaVoice;
+                if (chosen) u.voice = chosen;
               }
               this.activeUtterance = u;
+              this.lastEngineUsed = 'System-TTS';
               u.onend = () => { if (this.activeUtterance === u) this.activeUtterance = null; };
               u.onerror = () => { if (this.activeUtterance === u) this.activeUtterance = null; };
               synth.speak(u);
             } catch (e) {}
           };
-
-          // iOS Safari schluckt speak() im selben Tick direkt nach cancel() -> nur bei Bedarf canceln + 60ms Pause
           if (synth.speaking || synth.pending) {
             synth.cancel();
-            this.speakTimer = setTimeout(runSpeak, 65);
+            this.speakTimer = setTimeout(run, 65);
           } else {
-            runSpeak();
+            run();
           }
         } catch (e) {}
+      }
+      speak(text, force = false, langCode = 'ja-JP', rateOverride = null) {
+        if ((!store.settings.speechEnabled && !force) || !text) return;
+        const cleanText = String(text).replace(/[（(][^）)]*[）)]/g, '').trim() || String(text).trim();
+        if (!cleanText) return;
+        const seq = ++this.speakSeq;
+        const low = String(langCode || 'ja-JP').toLowerCase();
+        const tl = low.startsWith('de') ? 'de' : low.startsWith('en') ? 'en' : 'ja';
+        const rate = rateOverride || (tl === 'ja' ? (store.settings.speechRate || 0.92) : 1.0);
+
+        try {
+          if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
+        } catch (e) {}
+
+        // Laufende System-TTS stoppen
+        try {
+          if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+            window.speechSynthesis.cancel();
+          }
+        } catch (e) {}
+
+        // Primär: echtes MP3-Audio über wiederverwendetes HTML5-<audio> (zuverlässig auf iPhone Safari & Home-Screen-App!)
+        if (navigator.onLine !== false) {
+          try {
+            const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(cleanText.slice(0, 140))}`;
+            const el = this.audioEl;
+            el.pause();
+            el.onended = null;
+            el.onerror = () => {
+              if (seq !== this.speakSeq) return;
+              this.speakFallbackTts(cleanText, langCode, rate);
+            };
+            el.onplaying = () => {
+              this.lastEngineUsed = 'HD-Audio';
+              const statusEl = $('audioVoiceStatus');
+              if (statusEl) statusEl.textContent = '✓ HD-Audio aktiv';
+            };
+            el.volume = 1.0;
+            el.src = url;
+            el.playbackRate = Math.max(0.55, Math.min(1.5, rate));
+            const playPromise = el.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch(() => {
+                if (seq !== this.speakSeq) return;
+                this.speakFallbackTts(cleanText, langCode, rate);
+              });
+            }
+            return;
+          } catch (e) {}
+        }
+
+        // Offline-Fallback: System-TTS
+        this.speakFallbackTts(cleanText, langCode, rate);
       }
       speakPrompt(entry, force = false) {
         if (!entry) return;
@@ -2300,9 +2392,13 @@
       runtime.score += pts + Math.min(runtime.streak * 3, 30);
 
       recordSrsReview(entry.id, true, elapsed, fastThresholdMs);
-      let stageToast = '';
       if (runtime.tutorContext) {
-        stageToast = recordTutorStageOutcome(entry, true, elapsed);
+        recordTutorStageOutcome(entry, true, elapsed);
+      }
+      if (!runtime.tutorContext && runtime.cfg.source === 'due_only') {
+        if (!store.srsStats) store.srsStats = { bestRating: 0, clearedTotal: 0, clearedRounds: 0, xp: 0 };
+        store.srsStats.clearedTotal = (store.srsStats.clearedTotal || 0) + 1;
+        runtime.sessionPool = runtime.sessionPool.filter(e => e.id !== entry.id);
       }
       if (runtime.activeGame === 'kanji') store.bestKanji = Math.max(store.bestKanji, runtime.score);
       if (runtime.activeGame === 'memory') store.bestMemory = Math.max(store.bestMemory, runtime.score);
@@ -2313,12 +2409,10 @@
       if (runtime.activeGame === 'snap') store.bestSnap = Math.max(store.bestSnap, runtime.score);
       if (runtime.activeGame === 'meteor') store.bestMeteor = Math.max(store.bestMeteor, runtime.score);
 
-      if (!runtime.tutorContext && runtime.cfg.source === 'due_only') {
-        runtime.sessionPool = runtime.sessionPool.filter(e => e.id !== entry.id);
-      }
       persist();
       sfx.hit(runtime.streak);
-      const finalToast = stageToast || toastText || (runtime.tutorContext && runtime.tutorContext.stage === 1 ? `${entry.de} ✓` : `${entry.kana} ✓`);
+      const streakToast = runtime.streak >= 3 && runtime.streak % 3 === 0 ? `🔥 ${runtime.streak}x Serie!` : '';
+      const finalToast = streakToast || toastText || (runtime.tutorContext && runtime.tutorContext.stage === 1 ? `${entry.de} ✓` : `${entry.kana} ✓`);
       triggerFeedback(true, finalToast);
       updateHud();
     }
@@ -2346,6 +2440,104 @@
       updateHud();
     }
 
+    function getTrophyForPct(pct) {
+      if (pct >= 100) return { icon: '👑', name: 'Meister', cls: 'text-amber-200 bg-amber-400/20 border-amber-400/60' };
+      if (pct >= 80)  return { icon: '🥇', name: 'Gold',    cls: 'text-amber-300 bg-amber-400/15 border-amber-400/45' };
+      if (pct >= 50)  return { icon: '🥈', name: 'Silber',  cls: 'text-slate-200 bg-slate-400/15 border-slate-400/40' };
+      if (pct >= 25)  return { icon: '🥉', name: 'Bronze',  cls: 'text-orange-300 bg-orange-400/15 border-orange-400/40' };
+      return { icon: '🌱', name: 'Start', cls: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30' };
+    }
+
+    function countEarnedTrophies() {
+      let count = 0;
+      getAllListNames().forEach(l => {
+        const items = getEntriesForList(l);
+        if (items.length > 0 && computeMasteryPct(items) >= 25) count++;
+      });
+      return count;
+    }
+
+    function updateDailyStreakNow() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (store.lastPlayDate === today) return;
+      const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      store.dailyStreak = store.lastPlayDate === yest ? (store.dailyStreak || 0) + 1 : 1;
+      store.lastPlayDate = today;
+    }
+
+    // Fairer, von der Listengröße unabhängiger Runden-Score (0–1000 ★)
+    function computeRoundRating(isMemory = false) {
+      const solved = runtime.solved || 0;
+      if (solved <= 0) return 0;
+      const mistakes = isMemory ? Math.max(0, (runtime.memMoves || 0) - (runtime.memMatched || 0)) : (runtime.sessionMistakes ? runtime.sessionMistakes.length : 0);
+      const acc = solved / Math.max(1, solved + mistakes);
+      const accPts = Math.round(acc * 500);
+
+      let speedPts = 0;
+      if (isMemory) {
+        const eff = Math.min(1, (runtime.memTotalPairs || 1) / Math.max(1, runtime.memMoves || 1));
+        speedPts = Math.round(eff * 350);
+      } else {
+        const avgMs = runtime.responseTimes.length > 0
+          ? runtime.responseTimes.reduce((a, b) => a + b, 0) / runtime.responseTimes.length
+          : 3500;
+        speedPts = avgMs <= 1200 ? 350 : avgMs >= 6000 ? 0 : Math.round(((6000 - avgMs) / 4800) * 350);
+      }
+      const streakPts = Math.min(150, (runtime.maxStreak || 0) * 25);
+      return Math.min(1000, accPts + speedPts + streakPts);
+    }
+
+    function awardRoundGamification(isMemory = false) {
+      const rating = computeRoundRating(isMemory);
+      if (runtime.solved <= 0) return { rating: 0, xpEarned: 0, isNewRecord: false, isSrs: false, clearedSrs: false, label: '' };
+
+      updateDailyStreakNow();
+      const isSrs = !runtime.tutorContext && runtime.cfg.source === 'due_only';
+      const baseXp = runtime.solved * 10 + Math.round(rating / 20);
+      let xpEarned = isSrs ? baseXp * 2 : baseXp;
+      let clearedSrs = false;
+      let isNewRecord = false;
+      let label = '';
+
+      if (isSrs) {
+        if (!store.srsStats) store.srsStats = { bestRating: 0, clearedTotal: 0, clearedRounds: 0, xp: 0 };
+        if (getDueEntries().length === 0) {
+          clearedSrs = true;
+          xpEarned += 100;
+          store.srsStats.clearedRounds = (store.srsStats.clearedRounds || 0) + 1;
+        }
+        if (rating > (store.srsStats.bestRating || 0)) {
+          store.srsStats.bestRating = rating;
+          isNewRecord = true;
+        }
+        store.srsStats.xp = (store.srsStats.xp || 0) + xpEarned;
+        label = '🔁 Repeat-Stapel';
+      } else {
+        const lists = runtime.tutorContext ? runtime.tutorContext.lists : runtime.gameSelectedLists;
+        const recKey = lists && lists.length === 1 ? lists[0] : formatListsLabel(lists || []);
+        if (recKey && recKey !== 'Keine Liste') {
+          if (!store.listRecords) store.listRecords = {};
+          const prev = store.listRecords[recKey] || { bestRating: 0, bestSpeedMs: 0, plays: 0, xp: 0 };
+          const avgMs = runtime.responseTimes.length > 0
+            ? Math.round(runtime.responseTimes.reduce((a, b) => a + b, 0) / runtime.responseTimes.length)
+            : 0;
+          if (rating > (prev.bestRating || 0)) {
+            prev.bestRating = rating;
+            isNewRecord = true;
+          }
+          if (avgMs > 0 && (!prev.bestSpeedMs || avgMs < prev.bestSpeedMs)) prev.bestSpeedMs = avgMs;
+          prev.plays = (prev.plays || 0) + 1;
+          prev.xp = (prev.xp || 0) + xpEarned;
+          store.listRecords[recKey] = prev;
+          label = recKey;
+        }
+      }
+
+      store.totalXp = (store.totalXp || 0) + xpEarned;
+      persist();
+      return { rating, xpEarned, isNewRecord, isSrs, clearedSrs, label };
+    }
+
     function endSession(completedGoal = false) {
       const finishedGame = runtime.activeGame || runtime.setupGame;
       if (finishedGame === 'memory') {
@@ -2359,32 +2551,22 @@
       stopAllTimers();
       runtime.activeGame = null;
 
-      let tutorCompleted = false;
-      if (runtime.tutorContext && (completedGoal || runtime.solved >= 4)) {
-        if (runtime.tutorContext.lists.length > 0) store.lastTutorList = runtime.tutorContext.lists[0];
-        persist();
-        tutorCompleted = true;
+      if (runtime.tutorContext && runtime.tutorContext.lists.length > 0) {
+        store.lastTutorList = runtime.tutorContext.lists[0];
       }
+      const reward = awardRoundGamification(false);
 
       showOnlyView('gameOverScreen');
-      const showTutorBanner = Boolean(runtime.tutorContext && (tutorCompleted || runtime.tutorLeveledUp.length > 0));
-      $('overTutorBanner').classList.toggle('hidden', !showTutorBanner);
-      if (showTutorBanner) {
-        const stInfo = TUTOR_STAGES.find(s => s.id === runtime.tutorContext.stage);
-        const upCount = runtime.tutorLeveledUp.length;
-        $('overTutorMsg').textContent = upCount > 0
-          ? `🎉 ${upCount} ${upCount === 1 ? 'Wort' : 'Wörter'} eine Stufe aufgestiegen!`
-          : `✓ ${stInfo ? stInfo.title : 'Tutor-Runde'} trainiert!`;
-        const upEl = $('overLevelUpList');
-        upEl.innerHTML = '';
-        upEl.classList.toggle('hidden', upCount === 0);
-        runtime.tutorLeveledUp.forEach(u => {
-          const badge = document.createElement('span');
-          badge.className = 'px-2 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-black text-emerald-200 jp';
-          const lbl = u.newStage >= 7 ? '★ Gemeistert' : `Stufe ${u.newStage}`;
-          badge.textContent = `${u.entry.kanji || u.entry.kana} → ${lbl}`;
-          upEl.appendChild(badge);
-        });
+      const showReward = reward.xpEarned > 0;
+      $('overTutorBanner').classList.toggle('hidden', !showReward);
+      if (showReward) {
+        const headlineParts = [`⚡ +${reward.xpEarned} XP`];
+        if (reward.isSrs) headlineParts.push('2× SRS-Bonus');
+        if (reward.isNewRecord) headlineParts.unshift('🏆 NEUER REKORD!');
+        $('overTutorMsg').textContent = headlineParts.join(' • ');
+        $('overRewardSub').textContent = reward.clearedSrs
+          ? `✨ Repeat-Stapel komplett auf 0! (+100 Bonus-XP) • Wertung: ${reward.rating} ★`
+          : `Runden-Wertung: ${reward.rating} / 1000 ★${reward.label ? ` (${reward.label})` : ''}`;
       }
       $('overTutorNextBtn').classList.toggle('hidden', !runtime.tutorContext);
 
@@ -2773,13 +2955,11 @@
       $('tIntroBridge').textContent = e.bridge || `${e.kana} = ${e.de}`;
 
       if (stage === 1) {
-        $('tIntroStageBadge').textContent = '👂 Stufe 1: Hören + Bedeutung';
-        $('tIntroRuleHint').textContent = '👂 Ohr vor Auge – erst Klang & Bild, noch keine Schrift';
+        $('tIntroStageBadge').textContent = '✨ Neues Wort';
         $('tIntroScriptWrap').classList.add('hidden');
         $('tIntroKanjiBox').classList.add('hidden');
       } else {
-        $('tIntroStageBadge').textContent = '漢 Stufe 5: Kanji & Bausteine';
-        $('tIntroRuleHint').textContent = '🧩 Neues Kanji zu einem Wort, das du schon kennst';
+        $('tIntroStageBadge').textContent = '漢 Kanji-Tipp';
         $('tIntroScriptWrap').classList.remove('hidden');
         $('tIntroKanji').textContent = e.kanji || e.kana;
         $('tIntroKana').textContent = e.kana;
@@ -2795,11 +2975,10 @@
           row.className = 'flex items-center justify-between gap-2 bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5';
           row.innerHTML = info
             ? `<div class="flex items-center gap-2 min-w-0"><span class="jp text-lg font-black text-indigo-300 shrink-0">${escapeHtml(ch)}</span><div class="min-w-0"><div class="text-xs font-extrabold text-white truncate">${escapeHtml(info[0])}</div><div class="text-[10px] text-slate-400 truncate">${escapeHtml(info[1])}</div></div></div>`
-            : `<div class="flex items-center gap-2"><span class="jp text-lg font-black text-indigo-300">${escapeHtml(ch)}</span><span class="text-[11px] text-slate-400">Kanji-Zeichen</span></div>`;
+            : `<div class="flex items-center gap-2"><span class="jp text-lg font-black text-indigo-300">${escapeHtml(ch)}</span><span class="text-[11px] text-slate-400">Kanji</span></div>`;
           compWrap.appendChild(row);
         });
 
-        // Schon bekannte Wörter mit einem dieser Kanji suchen (Lesungen organisch sammeln!)
         const related = getAllEntries().filter(other => {
           if (other.id === e.id || !other.kanji) return false;
           const known = getWordStageRec(other).stage >= 1 || other.list === e.list;
@@ -2820,9 +2999,7 @@
       }
 
       $('tIntroPrevBtn').classList.toggle('opacity-40', runtime.tutorIntroIdx === 0);
-      $('tIntroNextBtn').textContent = runtime.tutorIntroIdx + 1 >= total
-        ? (stage === 1 ? 'Hör-Übung starten ▶' : 'Kanji-Übung starten ▶')
-        : 'Nächstes Wort →';
+      $('tIntroNextBtn').textContent = runtime.tutorIntroIdx + 1 >= total ? 'Los geht’s ▶' : 'Weiter →';
 
       sfx.speak(e.kana, false, 'ja-JP');
     }
@@ -2835,6 +3012,78 @@
       startTutorSession(runtime.tutorContext.lists, null);
     }
 
+    function renderTutorRankings() {
+      const box = $('tutorRankingList');
+      if (!box) return;
+      box.innerHTML = '';
+
+      const rows = [];
+      const recs = store.listRecords || {};
+      Object.entries(recs).forEach(([name, r]) => {
+        if (!r || !r.bestRating) return;
+        const listExists = store.lists.includes(name);
+        const pct = listExists ? computeMasteryPct(getEntriesForList(name)) : 0;
+        const trophy = listExists ? getTrophyForPct(pct).icon : '🏆';
+        rows.push({
+          key: name,
+          label: name,
+          rating: r.bestRating,
+          speed: r.bestSpeedMs ? `${(r.bestSpeedMs / 1000).toFixed(1)}s` : '',
+          trophy,
+          isSrs: false,
+          playable: listExists
+        });
+      });
+
+      const srs = store.srsStats || {};
+      if (srs.bestRating > 0 || getDueEntries().length > 0) {
+        rows.push({
+          key: '__SRS__',
+          label: '🔁 Repeat-Stapel (2× XP)',
+          rating: srs.bestRating || 0,
+          speed: srs.clearedTotal ? `${srs.clearedTotal} ✓` : '',
+          trophy: '⚡',
+          isSrs: true,
+          playable: true
+        });
+      }
+
+      rows.sort((a, b) => b.rating - a.rating);
+
+      if (rows.length === 0) {
+        box.innerHTML = `<div class="text-[11px] text-slate-400 text-center py-2">Spiele deine erste Runde, um Rekorde & Pokale freizuschalten! 🏆</div>`;
+        return;
+      }
+
+      const medals = ['🥇', '🥈', '🥉'];
+      rows.slice(0, 6).forEach((r, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full rounded-xl border px-3 py-2 flex items-center justify-between gap-2 text-left transition cursor-pointer ${
+          r.isSrs
+            ? 'bg-amber-500/10 border-amber-400/35 hover:border-amber-300'
+            : 'bg-slate-950/80 border-slate-800 hover:border-cyan-400/50'
+        }`;
+        const rankBadge = idx < 3 && r.rating > 0 ? medals[idx] : `#${idx + 1}`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-xs font-black w-5 text-center shrink-0">${rankBadge}</span>
+            <span class="text-sm shrink-0">${r.trophy}</span>
+            <span class="text-xs font-bold ${r.isSrs ? 'text-amber-200' : 'text-white'} truncate">${escapeHtml(r.label)}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 text-xs font-black tabular-nums">
+            ${r.speed ? `<span class="text-[10px] font-bold text-slate-400">${escapeHtml(r.speed)}</span>` : ''}
+            <span class="${r.isSrs ? 'text-amber-300' : 'text-cyan-300'}">${r.rating > 0 ? `${r.rating} ★` : 'Spielen →'}</span>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          if (r.isSrs) switchTab('repeat');
+          else if (r.playable) startTutorSession([r.key], null);
+        });
+        box.appendChild(btn);
+      });
+    }
+
     function renderTutorTab() {
       updateRepeatBadges();
       syncSelectedListsWithActive();
@@ -2842,6 +3091,10 @@
       const selected = runtime.tutorSelectedLists;
       const container = $('tutorLessonsList');
       container.innerHTML = '';
+
+      $('tutorStreakBadge').textContent = `🔥 ${store.dailyStreak || 0}`;
+      $('tutorXpBadge').textContent = `⚡ ${store.totalXp || 0} XP`;
+      $('tutorTrophiesBadge').textContent = `🏆 ${countEarnedTrophies()}`;
 
       const selectAllBtn = $('tutorSelectAllActiveBtn');
       const allSelected = activeLists.length > 0 && selected.length === activeLists.length;
@@ -2853,10 +3106,11 @@
 
       if (activeLists.length === 0) {
         $('tutorOverallProgress').textContent = '0%';
-        $('tutorHeroTag').textContent = 'Keine Liste aktiv';
-        $('tutorHeroTitle').textContent = 'Zuerst Listen aktivieren';
-        $('tutorHeroSub').textContent = 'Aktiviere unter 📚 Listen die Sets oder eigene Listen, die du lernen möchtest.';
-        $('tutorStaircase').innerHTML = '';
+        $('tutorHeroProgressBar').style.width = '0%';
+        $('tutorHeroTrophyPill').textContent = '📚';
+        $('tutorHeroTrophyPill').className = 'px-2 py-0.5 rounded-full border border-slate-700 bg-slate-900 text-slate-300 text-[11px] font-black';
+        $('tutorHeroTitle').textContent = 'Listen aktivieren';
+        $('tutorHeroSub').textContent = 'Wähle unter 📚 Listen aus, was du spielen möchtest.';
         $('tutorHeroActionBtn').textContent = '📚 Listen öffnen →';
         $('tutorHeroActionBtn').onclick = () => switchTab('decks');
 
@@ -2868,69 +3122,34 @@
           </div>
         `;
         $('tutorEmptyDecksBtn').addEventListener('click', () => switchTab('decks'));
+        renderTutorRankings();
         return;
       }
 
       const selEntries = getEntriesForLists(selected);
-      const counts = computeStageCounts(selEntries);
       const pct = computeMasteryPct(selEntries);
-      $('tutorOverallProgress').textContent = `${pct}%`;
-
-      const plan = pickNextTutorPlan(selected);
-      const dueTotal = getDueEntries().length;
+      const trophy = getTrophyForPct(pct);
       const selLabel = formatListsLabel(selected);
-      $('tutorHeroTag').textContent = selected.length > 1
-        ? `6-Stufen-Tutor • ${selected.length} Listen`
-        : (dueTotal > 0 ? `6-Stufen-Tutor • ${dueTotal} fällig` : '6-Stufen-Tutor');
+      const recKey = selected.length === 1 ? selected[0] : selLabel;
+      const rec = (store.listRecords && store.listRecords[recKey]) || null;
+
+      $('tutorOverallProgress').textContent = `${pct}%`;
+      $('tutorHeroProgressBar').style.width = `${pct}%`;
+      $('tutorHeroTrophyPill').textContent = `${trophy.icon} ${trophy.name}`;
+      $('tutorHeroTrophyPill').className = `px-2 py-0.5 rounded-full border text-[11px] font-black ${trophy.cls}`;
       $('tutorHeroTitle').textContent = selLabel;
-
-      if (plan) {
-        const stMeta = TUTOR_STAGES.find(s => s.id === plan.stage);
-        $('tutorHeroSub').textContent = `Nächstes Ziel: ${stMeta ? stMeta.icon + ' ' + stMeta.title : 'Training'} • ${plan.reason}`;
-      } else {
-        $('tutorHeroSub').textContent = 'Die gewählte Auswahl enthält noch keine Einträge.';
-      }
-
-      // Wort-Treppe rendern (Neu, Stufen 1..6, ★ Gemeistert) – jede Stufe direkt antippbar!
-      const stair = $('tutorStaircase');
-      stair.innerHTML = '';
-      const cols = [
-        { st: 0, icon: 'Neu', cls: 'text-slate-400 border-slate-800 bg-slate-950/70' },
-        { st: 1, icon: '👂',  cls: 'text-sky-300 border-sky-500/35 bg-sky-500/10' },
-        { st: 2, icon: '🔊',  cls: 'text-cyan-300 border-cyan-500/35 bg-cyan-500/10' },
-        { st: 3, icon: '📖',  cls: 'text-teal-300 border-teal-500/35 bg-teal-500/10' },
-        { st: 4, icon: '⌨️',  cls: 'text-amber-300 border-amber-500/35 bg-amber-500/10' },
-        { st: 5, icon: '漢',  cls: 'text-indigo-300 border-indigo-500/35 bg-indigo-500/10' },
-        { st: 6, icon: '⚡',  cls: 'text-rose-300 border-rose-500/35 bg-rose-500/10' },
-        { st: 7, icon: '★',   cls: 'text-emerald-300 border-emerald-500/35 bg-emerald-500/10' }
-      ];
-      cols.forEach(c => {
-        const cnt = counts[c.st] || 0;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        const isNext = plan && ((c.st === plan.stage) || (c.st === 0 && plan.stage === 1 && counts[1] === 0));
-        btn.className = `rounded-xl border py-1.5 px-0.5 flex flex-col items-center justify-center text-center transition cursor-pointer ${
-          cnt > 0 ? c.cls : 'text-slate-600 border-slate-800/70 bg-slate-950/40'
-        } ${isNext ? 'ring-1 ring-cyan-400' : ''}`;
-        btn.title = c.st === 0 ? 'Neue Wörter (startet Stufe 1)' : c.st === 7 ? 'Gemeistert (Tempo-Wiederholung)' : TUTOR_STAGES[c.st - 1].title;
-        btn.innerHTML = `<span class="text-[11px] leading-none">${c.icon}</span><span class="text-[11px] font-black tabular-nums mt-0.5">${cnt}</span>`;
-        btn.addEventListener('click', () => {
-          const targetSt = c.st === 0 ? 1 : (c.st === 7 ? 6 : c.st);
-          startTutorSession(selected, targetSt);
-        });
-        stair.appendChild(btn);
-      });
-
-      const startedCount = selEntries.length - counts[0];
-      $('tutorHeroActionBtn').textContent = startedCount > 0 ? 'Weiterlernen →' : 'Session starten →';
+      $('tutorHeroSub').textContent = rec && rec.bestRating > 0
+        ? `🏆 Bestwert: ${rec.bestRating} ★ • ${selEntries.length} Einträge`
+        : `${selEntries.length} Einträge • Nächster Pokal ab 25%`;
+      $('tutorHeroActionBtn').textContent = pct > 0 ? '▶ Weiterspielen' : '▶ Spielen';
       $('tutorHeroActionBtn').onclick = () => startTutorSession(selected, null);
 
       activeLists.forEach(listName => {
         const items = getEntriesForList(listName);
         const listPct = computeMasteryPct(items);
-        const listCounts = computeStageCounts(items);
+        const listTrophy = getTrophyForPct(listPct);
+        const listRec = (store.listRecords && store.listRecords[listName]) || null;
         const isChecked = selected.includes(listName);
-        const preview = items.slice(0, 4).map(e => e.kanji || e.kana).join(' · ');
 
         const card = document.createElement('div');
         card.className = `w-full rounded-2xl border p-3.5 space-y-2 transition ${
@@ -2944,10 +3163,12 @@
         toggleBtn.type = 'button';
         toggleBtn.className = 'flex-1 min-w-0 text-left cursor-pointer';
         toggleBtn.innerHTML = `
-          <div class="text-sm font-black ${isChecked ? 'text-white' : 'text-slate-300'} truncate">
-            <span class="${isChecked ? 'text-cyan-400' : 'text-slate-500'} mr-1">${isChecked ? '☑' : '☐'}</span>${escapeHtml(listName)}
+          <div class="flex items-center gap-1.5 text-sm font-black ${isChecked ? 'text-white' : 'text-slate-300'}">
+            <span class="${isChecked ? 'text-cyan-400' : 'text-slate-500'} shrink-0">${isChecked ? '☑' : '☐'}</span>
+            <span class="shrink-0">${listTrophy.icon}</span>
+            <span class="truncate">${escapeHtml(listName)}</span>
           </div>
-          <div class="text-[11px] text-slate-400 font-bold truncate mt-0.5 jp">${items.length} Einträge • ★ ${listCounts[7]} • ${escapeHtml(preview)}</div>
+          <div class="text-[11px] text-slate-400 font-bold truncate mt-0.5">${items.length} Einträge • ${listPct}%${listRec && listRec.bestRating ? ` • 🏆 ${listRec.bestRating} ★` : ''}</div>
         `;
         toggleBtn.addEventListener('click', () => {
           if (activeLists.length === 1) {
@@ -2968,12 +3189,12 @@
 
         const startBtn = document.createElement('button');
         startBtn.type = 'button';
-        startBtn.className = `px-2.5 py-1.5 rounded-xl text-[10px] font-black shrink-0 cursor-pointer transition ${
+        startBtn.className = `px-3 py-1.5 rounded-xl text-[11px] font-black shrink-0 cursor-pointer transition ${
           listPct === 100
-            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+            ? 'bg-amber-400/20 text-amber-200 border border-amber-400/40'
             : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500 hover:text-slate-950'
         }`;
-        startBtn.textContent = activeLists.length > 1 ? 'Nur diese ▶' : (listPct > 0 ? 'Weiter ▶' : 'Start ▶');
+        startBtn.textContent = activeLists.length > 1 ? '▶' : (listPct > 0 ? 'Weiter ▶' : 'Start ▶');
         startBtn.addEventListener('click', () => startTutorSession([listName], null));
 
         topRow.appendChild(toggleBtn);
@@ -2981,12 +3202,14 @@
 
         const barWrap = document.createElement('div');
         barWrap.className = 'w-full h-1.5 bg-slate-950 rounded-full overflow-hidden';
-        barWrap.innerHTML = `<div class="h-full ${listPct === 100 ? 'bg-emerald-400' : 'bg-cyan-400'} transition-all" style="width: ${listPct}%"></div>`;
+        barWrap.innerHTML = `<div class="h-full ${listPct === 100 ? 'bg-amber-400' : 'bg-cyan-400'} transition-all" style="width: ${listPct}%"></div>`;
 
         card.appendChild(topRow);
         card.appendChild(barWrap);
         container.appendChild(card);
       });
+
+      renderTutorRankings();
     }
 
     /**
@@ -3161,6 +3384,10 @@
       updateRepeatBadges();
       const due = getDueEntries();
       $('repeatDueTotal').textContent = due.length;
+      const srs = store.srsStats || { bestRating: 0, clearedTotal: 0 };
+      $('repeatStatsSub').textContent = srs.bestRating > 0
+        ? `🏆 Rekord: ${srs.bestRating} ★ • ${srs.clearedTotal || 0} gerettet • Auf 0 = +100 Bonus-XP`
+        : 'Alle fälligen Einträge • Auf 0 räumen = +100 Bonus-XP';
 
       const box = $('repeatListContainer');
       box.innerHTML = '';
@@ -3221,8 +3448,7 @@
       const t = runtime.kcTarget;
       const diff = activeDifficulty();
       const diffBadge = diff === 'hard' ? '🔴 Schwer' : diff === 'easy' ? '🟢 Leicht' : '🟡 Mittel';
-      const stPrefix = runtime.tutorContext ? `Stufe ${runtime.tutorContext.stage} • ` : '';
-      $('kcCatBadge').textContent = `${stPrefix}${t.list} • ${diffBadge}`;
+      $('kcCatBadge').textContent = `${t.list} • ${diffBadge}`;
       $('kcExtraHint').textContent = t.scene || '';
 
       const pDisp = activePromptDisplay();
@@ -3391,15 +3617,7 @@
       runtime.memLock = false;
       runtime.promptShownAt = Date.now();
 
-      const modeBadge = $('memModeBadge');
-      const modeLabels = {
-        audio_meaning: '👂 Audio ↔ Bild',
-        audio_kana: '🔊 Audio ↔ Kana',
-        standard: runtime.tutorContext ? `Stufe ${runtime.tutorContext.stage}` : ''
-      };
-      const mLbl = modeLabels[memVar] || '';
-      modeBadge.textContent = mLbl;
-      modeBadge.classList.toggle('hidden', !mLbl);
+      $('memModeBadge').classList.add('hidden');
 
       const cards = [];
       chosen.forEach(e => {
@@ -3471,13 +3689,12 @@
       let tutorDoneNow = false;
       if (runtime.tutorContext) {
         if (runtime.tutorContext.lists.length > 0) store.lastTutorList = runtime.tutorContext.lists[0];
-        persist();
         tutorDoneNow = true;
       }
-      const upCount = runtime.tutorLeveledUp ? runtime.tutorLeveledUp.length : 0;
-      $('memDoneStats').textContent = upCount > 0
-        ? `${runtime.memMoves} Züge • 🎉 ${upCount} ${upCount === 1 ? 'Wort' : 'Wörter'} aufgestiegen!`
-        : `${runtime.memMoves} Züge • ${runtime.score} Punkte`;
+      const reward = awardRoundGamification(true);
+      const recTag = reward.isNewRecord ? '🏆 Neuer Rekord! • ' : '';
+      const srsTag = reward.isSrs ? ' (2× XP)' : '';
+      $('memDoneStats').textContent = `${recTag}⚡ +${reward.xpEarned} XP${srsTag} • ${reward.rating} ★ • ${runtime.memMoves} Züge`;
       $('memDoneTutorNextBtn').classList.toggle('hidden', !tutorDoneNow);
       $('memoryDoneBar').classList.remove('hidden');
     }
@@ -3605,9 +3822,7 @@
       const t = runtime.bingoTarget;
       const pDisp = activePromptDisplay();
 
-      $('bingoStatusTag').textContent = runtime.tutorContext
-        ? `Stufe ${runtime.tutorContext.stage} • Gesuchtes Wort`
-        : 'Gesuchtes Wort';
+      $('bingoStatusTag').textContent = 'Gesuchtes Wort';
 
       const promptText = pDisp === 'visual'
         ? (t.scene || '🇯🇵')
@@ -3770,29 +3985,22 @@
       const diff = activeDifficulty();
       const snapVar = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.snapVariant) || '';
 
-      const stBadge = $('snapStageBadge');
-      if (runtime.tutorContext) {
-        const stMeta = TUTOR_STAGES.find(s => s.id === runtime.tutorContext.stage);
-        stBadge.textContent = stMeta ? `${stMeta.icon} Stufe ${stMeta.id}` : `Stufe ${runtime.tutorContext.stage}`;
-        stBadge.classList.remove('hidden');
-      } else {
-        stBadge.classList.add('hidden');
-      }
+      $('snapStageBadge').classList.add('hidden');
+      $('snapAudioBtn').classList.toggle('hidden', isTutorSilentPrompt() || snapVar === 'kana_to_audio');
 
       $('snapCard').classList.remove('anim-pop', 'anim-shake');
       void $('snapCard').offsetWidth;
       $('snapCard').classList.add('anim-pop');
 
       if (snapVar === 'audio_to_meaning') {
-        // STUFE 1: Ohr vor Auge – KEINE japanische Schrift, nur Audio → Bedeutung/Bild wählen!
         $('snapInputDock').classList.add('hidden');
         $('snapReverseDock').classList.remove('hidden');
         $('snapReverseDock').classList.add('grid');
 
         $('snapEmoji').textContent = '🔊';
         $('snapEmoji').className = 'text-6xl mb-2 cursor-pointer';
-        $('snapPromptText').textContent = 'Hör genau hin…';
-        $('snapSubText').textContent = 'Tippe auf 🔊 zum Wiederholen • Welches Bild passt?';
+        $('snapPromptText').textContent = 'Hör genau hin';
+        $('snapSubText').textContent = 'Tippe auf 🔊 zum Wiederholen';
         sfx.speak(t.kana, false, 'ja-JP');
 
         const distractors = pickDistractors(t, getDistractorPool(), 3, diff);
@@ -3881,7 +4089,7 @@
 
         if (jpDisp === 'kana') {
           $('snapEmoji').textContent = t.kana;
-          $('snapPromptText').textContent = isTutorSilentPrompt() ? 'Still lesen → Bedeutung' : 'Bedeutung wählen';
+          $('snapPromptText').textContent = 'Bedeutung wählen';
         } else if (jpDisp === 'kanji') {
           $('snapEmoji').textContent = t.kanji || t.kana;
           $('snapPromptText').textContent = 'Bedeutung wählen';
@@ -3890,9 +4098,7 @@
           $('snapPromptText').textContent = t.kana;
         }
         $('snapEmoji').className = 'text-3xl sm:text-5xl font-black jp text-cyan-300 mb-1';
-        $('snapSubText').textContent = isTutorSilentPrompt()
-          ? '📖 Ohne Audio – Audio erst nach Antwort'
-          : (diff === 'hard' ? '🔴 Schwer (ähnliche Auswahl)' : 'Bedeutung wählen');
+        $('snapSubText').textContent = diff === 'hard' && !runtime.tutorContext ? '🔴 Schwer' : '';
         if (!isTutorSilentPrompt()) sfx.speak(t.kana, false, 'ja-JP');
 
         const distractors = pickDistractors(t, getDistractorPool(), 3, diff);
@@ -4783,6 +4989,10 @@
       const anyOn = store.settings.soundEffects || store.settings.speechEnabled;
       store.settings.soundEffects = !anyOn;
       store.settings.speechEnabled = !anyOn;
+      if (anyOn) {
+        try { sfx.audioEl.pause(); } catch (e) {}
+        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      }
       persist();
       syncAudioButtons();
       if (runtime.tab === 'settings') renderSettingsTab();
@@ -4990,11 +5200,10 @@
     $('snapSkipBtn').addEventListener('click', () => { if (!runtime.snapLock && !runtime.correctionOpen) failSnapRound('Übersprungen'); });
     $('snapAudioBtn').addEventListener('click', () => {
       sfx.unlock();
-      if (!runtime.snapTarget) return;
-      if (isTutorSilentPrompt()) { triggerFeedback(false, 'Stilles Lesen: Audio kommt nach der Antwort'); return; }
+      if (!runtime.snapTarget || isTutorSilentPrompt()) return;
       const snapVar = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.snapVariant) || '';
       if (snapVar === 'audio_to_meaning') sfx.speak(runtime.snapTarget.kana, true, 'ja-JP');
-      else if (snapVar === 'kana_to_audio') triggerFeedback(false, 'Tippe unten auf die 🔊 Klang-Buttons');
+      else if (snapVar === 'kana_to_audio') return;
       else if (runtime.cfg.snapMode === 'reverse') sfx.speak(runtime.snapTarget.kana, true, 'ja-JP');
       else sfx.speakPrompt(runtime.snapTarget, true);
     });
