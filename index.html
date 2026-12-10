@@ -1852,7 +1852,11 @@
         this.enVoice = null;
         this.activeUtterance = null;
         this.speakTimer = null;
+        this.startGuardTimer = null;
+        this.pendingDoneTimer = null;
         this.speakSeq = 0;
+        this.prefetched = new Set();
+        this.prefetchTimers = [];
         this.isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         this.audioEl = new Audio();
         this.audioEl.preload = 'auto';
@@ -1950,12 +1954,77 @@
       hit(streak = 1) { const b = Math.min(streak * 18, 220); this.beep(520 + b, 860 + b, 0.12, 'triangle', 0.18); }
       bingo() { this.beep(523, 784, 0.14, 'triangle', 0.2); setTimeout(() => this.beep(784, 1046, 0.22, 'triangle', 0.22), 120); }
       miss() { this.beep(190, 110, 0.2, 'sawtooth', 0.16); }
-      speakFallbackTts(cleanText, langCode, rate) {
-        if (!('speechSynthesis' in window)) return;
+      cleanTtsText(text) {
+        return String(text || '').replace(/[（(][^）)]*[）)]/g, '').trim() || String(text || '').trim();
+      }
+      buildTtsUrl(cleanText, langCode = 'ja-JP') {
+        const low = String(langCode || 'ja-JP').toLowerCase();
+        const tl = low.startsWith('de') ? 'de' : low.startsWith('en') ? 'en' : 'ja';
+        return `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(cleanText.slice(0, 140))}`;
+      }
+      stop() {
+        this.speakSeq++;
+        clearTimeout(this.speakTimer);
+        clearTimeout(this.startGuardTimer);
+        clearTimeout(this.pendingDoneTimer);
+        try {
+          const el = this.audioEl;
+          el.onended = null;
+          el.onerror = null;
+          el.onplaying = null;
+          el.pause();
+          try { el.currentTime = 0; } catch (e) {}
+        } catch (e) {}
+        try {
+          if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+            window.speechSynthesis.cancel();
+          }
+        } catch (e) {}
+        this.activeUtterance = null;
+      }
+      prefetchUrl(url) {
+        if (!url || navigator.onLine === false || this.prefetched.has(url)) return;
+        if (this.prefetched.size > 100) this.prefetched.clear();
+        this.prefetched.add(url);
+        try {
+          const a = new Audio();
+          a.referrerPolicy = 'no-referrer';
+          a.preload = 'auto';
+          a.src = url;
+          a.load();
+        } catch (e) {}
+      }
+      prefetchEntries(entries, includePromptLang = false) {
+        this.prefetchTimers.forEach(t => clearTimeout(t));
+        this.prefetchTimers = [];
+        if (!Array.isArray(entries) || !store.settings.speechEnabled || navigator.onLine === false) return;
+        const slice = entries.slice(0, 16);
+        const pDisp = activePromptDisplay();
+        const useEn = pDisp === 'en' || (pDisp !== 'de' && store.settings.lang === 'en');
+        const pLang = useEn ? 'en-US' : 'de-DE';
+        slice.forEach((e, idx) => {
+          if (!e) return;
+          const tid = setTimeout(() => {
+            const jp = this.cleanTtsText(e.kana);
+            if (jp) this.prefetchUrl(this.buildTtsUrl(jp, 'ja-JP'));
+            if (includePromptLang) {
+              const pr = this.cleanTtsText(useEn ? (e.en || e.de) : (e.de || e.en));
+              if (pr) this.prefetchUrl(this.buildTtsUrl(pr, pLang));
+            }
+          }, idx * 80);
+          this.prefetchTimers.push(tid);
+        });
+      }
+      speakFallbackTts(cleanText, langCode, rate, seq, onDone) {
+        if (!('speechSynthesis' in window)) {
+          if (typeof onDone === 'function') onDone();
+          return;
+        }
         try {
           const synth = window.speechSynthesis;
           clearTimeout(this.speakTimer);
           const run = () => {
+            if (seq !== this.speakSeq) return;
             try {
               if (synth.paused) synth.resume();
               const u = new SpeechSynthesisUtterance(cleanText);
@@ -1969,27 +2038,52 @@
               }
               this.activeUtterance = u;
               this.lastEngineUsed = 'System-TTS';
-              u.onend = () => { if (this.activeUtterance === u) this.activeUtterance = null; };
-              u.onerror = () => { if (this.activeUtterance === u) this.activeUtterance = null; };
+              const finish = () => {
+                if (this.activeUtterance === u) this.activeUtterance = null;
+                if (seq === this.speakSeq && typeof onDone === 'function') onDone();
+              };
+              u.onend = finish;
+              u.onerror = finish;
               synth.speak(u);
-            } catch (e) {}
+            } catch (e) {
+              if (seq === this.speakSeq && typeof onDone === 'function') onDone();
+            }
           };
           if (synth.speaking || synth.pending) {
             synth.cancel();
-            this.speakTimer = setTimeout(run, 65);
+            this.speakTimer = setTimeout(run, 50);
           } else {
             run();
           }
-        } catch (e) {}
+        } catch (e) {
+          if (seq === this.speakSeq && typeof onDone === 'function') onDone();
+        }
       }
-      speak(text, force = false, langCode = 'ja-JP', rateOverride = null) {
-        if ((!store.settings.speechEnabled && !force) || !text) return;
-        const cleanText = String(text).replace(/[（(][^）)]*[）)]/g, '').trim() || String(text).trim();
-        if (!cleanText) return;
+      speak(text, force = false, langCode = 'ja-JP', rateOverride = null, opts = {}) {
+        const { maxStartDelayMs = 0, onDone = null } = opts || {};
+        if ((!store.settings.speechEnabled && !force) || !text) {
+          if (typeof onDone === 'function') onDone();
+          return;
+        }
+        const cleanText = this.cleanTtsText(text);
+        if (!cleanText) {
+          if (typeof onDone === 'function') onDone();
+          return;
+        }
         const seq = ++this.speakSeq;
+        clearTimeout(this.speakTimer);
+        clearTimeout(this.startGuardTimer);
         const low = String(langCode || 'ja-JP').toLowerCase();
         const tl = low.startsWith('de') ? 'de' : low.startsWith('en') ? 'en' : 'ja';
         const rate = rateOverride || (tl === 'ja' ? (store.settings.speechRate || 0.92) : 1.0);
+
+        let doneCalled = false;
+        const finish = () => {
+          if (doneCalled) return;
+          doneCalled = true;
+          clearTimeout(this.startGuardTimer);
+          if (seq === this.speakSeq && typeof onDone === 'function') onDone();
+        };
 
         try {
           if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
@@ -2005,15 +2099,45 @@
         // Primär: echtes MP3-Audio über wiederverwendetes HTML5-<audio> (zuverlässig auf iPhone Safari & Home-Screen-App!)
         if (navigator.onLine !== false) {
           try {
-            const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(cleanText.slice(0, 140))}`;
+            const url = this.buildTtsUrl(cleanText, langCode);
             const el = this.audioEl;
-            el.pause();
+            let started = false;
             el.onended = null;
+            el.onerror = null;
+            el.onplaying = null;
+            el.pause();
+
+            if (maxStartDelayMs > 0) {
+              this.startGuardTimer = setTimeout(() => {
+                if (seq === this.speakSeq && !started) {
+                  // Netz zu langsam: lieber abbrechen statt verspätet ins nächste Wort reinzureden!
+                  this.speakSeq++;
+                  try { el.onended = null; el.onerror = null; el.onplaying = null; el.pause(); } catch (e) {}
+                  if (!doneCalled) {
+                    doneCalled = true;
+                    if (typeof onDone === 'function') onDone();
+                  }
+                }
+              }, maxStartDelayMs);
+            }
+
+            el.onended = () => {
+              if (seq !== this.speakSeq) return;
+              finish();
+            };
             el.onerror = () => {
               if (seq !== this.speakSeq) return;
-              this.speakFallbackTts(cleanText, langCode, rate);
+              clearTimeout(this.startGuardTimer);
+              if (maxStartDelayMs > 0) { finish(); return; }
+              this.speakFallbackTts(cleanText, langCode, rate, seq, finish);
             };
             el.onplaying = () => {
+              if (seq !== this.speakSeq) {
+                try { el.pause(); } catch (e) {}
+                return;
+              }
+              started = true;
+              clearTimeout(this.startGuardTimer);
               this.lastEngineUsed = 'HD-Audio';
               const statusEl = $('audioVoiceStatus');
               if (statusEl) statusEl.textContent = '✓ HD-Audio aktiv';
@@ -2022,10 +2146,16 @@
             el.src = url;
             el.playbackRate = Math.max(0.55, Math.min(1.5, rate));
             const playPromise = el.play();
-            if (playPromise && typeof playPromise.catch === 'function') {
-              playPromise.catch(() => {
+            if (playPromise && typeof playPromise.then === 'function') {
+              playPromise.then(() => {
+                if (seq !== this.speakSeq) {
+                  try { el.pause(); } catch (e) {}
+                }
+              }).catch(() => {
                 if (seq !== this.speakSeq) return;
-                this.speakFallbackTts(cleanText, langCode, rate);
+                clearTimeout(this.startGuardTimer);
+                if (maxStartDelayMs > 0) { finish(); return; }
+                this.speakFallbackTts(cleanText, langCode, rate, seq, finish);
               });
             }
             return;
@@ -2033,7 +2163,40 @@
         }
 
         // Offline-Fallback: System-TTS
-        this.speakFallbackTts(cleanText, langCode, rate);
+        this.speakFallbackTts(cleanText, langCode, rate, seq, finish);
+      }
+      speakThen(text, onNext, { minDelayMs = 340, maxWaitMs = 1100, afterEndMs = 110, maxStartDelayMs = 420 } = {}) {
+        clearTimeout(this.pendingDoneTimer);
+        const startTs = Date.now();
+        let proceeded = false;
+        const proceed = (cutAudio = false) => {
+          if (proceeded) return;
+          proceeded = true;
+          clearTimeout(this.pendingDoneTimer);
+          if (cutAudio) this.stop();
+          if (typeof onNext === 'function') onNext();
+        };
+
+        if (!store.settings.speechEnabled || !text) {
+          this.pendingDoneTimer = setTimeout(() => proceed(false), minDelayMs);
+          return;
+        }
+
+        const seqBefore = this.speakSeq + 1;
+        this.pendingDoneTimer = setTimeout(() => {
+          if (this.speakSeq === seqBefore) proceed(true);
+        }, maxWaitMs);
+
+        this.speak(text, false, 'ja-JP', null, {
+          maxStartDelayMs,
+          onDone: () => {
+            if (proceeded) return;
+            const elapsed = Date.now() - startTs;
+            const waitMore = Math.max(afterEndMs, minDelayMs - elapsed);
+            clearTimeout(this.pendingDoneTimer);
+            this.pendingDoneTimer = setTimeout(() => proceed(false), waitMore);
+          }
+        });
       }
       speakPrompt(entry, force = false) {
         if (!entry) return;
@@ -2263,6 +2426,7 @@
         checkSnapAnswerNow(false);
       } else if (targetGame === 'meteor') {
         if (runtime.activeGame !== 'meteor' || !runtime.meteorOn) return;
+        sfx.stop();
         const inp = $('meteorInput');
         if (key === '⌫') inp.value = inp.value.slice(0, -1);
         else inp.value += key;
@@ -2379,6 +2543,7 @@
     }
 
     function stopAllTimers() {
+      sfx.stop();
       if (runtime.snapTimer) { clearInterval(runtime.snapTimer); runtime.snapTimer = null; }
       if (runtime.bingoBlitzInterval) { clearInterval(runtime.bingoBlitzInterval); runtime.bingoBlitzInterval = null; }
       runtime.meteorOn = false;
@@ -2487,6 +2652,7 @@
     }
 
     function closeCorrection(silent = false) {
+      sfx.stop();
       clearTimeout(runtime.correctionTimer);
       clearInterval(runtime.correctionTick);
       runtime.correctionOpen = false;
@@ -3680,6 +3846,7 @@
       runtime.activeGame = 'kanji';
       runtime.setupGame = 'kanji';
       runtime.sessionPool = buildSessionPool(forcedList);
+      sfx.prefetchEntries(runtime.sessionPool, false);
       runtime.recentIds = [];
       runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
       runtime.responseTimes = []; runtime.sessionMistakes = [];
@@ -3767,18 +3934,20 @@
       if (!runtime.kcOn || runtime.correctionOpen || !runtime.kcTarget) return;
       if (tileObj.item.id === runtime.kcTarget.id) {
         handleEntrySuccess(tileObj.item, 20, 2200, `${tileObj.item.kanji || tileObj.item.kana} ✓`);
-        sfx.speak(tileObj.item.kana);
 
         tileObj.el.classList.add('border-emerald-400', 'bg-emerald-500/30', 'kanji-burst');
         runtime.kcTiles.forEach(t => { if (t !== tileObj) t.el.remove(); else setTimeout(() => t.el.remove(), 220); });
         runtime.kcTiles = [];
 
         if (runtime.tutorContext && runtime.solved >= Math.min(8, runtime.sessionPool.length)) {
-          setTimeout(() => endSession(true), 300);
+          sfx.speakThen(tileObj.item.kana, () => endSession(true), { minDelayMs: 280, maxWaitMs: 900, maxStartDelayMs: 360 });
           return;
         }
-        pickNextKanjiTarget();
-        spawnKanjiWave();
+        sfx.speakThen(tileObj.item.kana, () => {
+          if (!runtime.kcOn || runtime.activeGame !== 'kanji') return;
+          pickNextKanjiTarget();
+          spawnKanjiWave();
+        }, { minDelayMs: 260, maxWaitMs: 950, maxStartDelayMs: 360 });
       } else {
         tileObj.el.classList.add('border-rose-500', 'bg-rose-500/30', 'anim-shake');
         failCurrentKanji(runtime.kcTarget, tileObj.item);
@@ -3862,6 +4031,7 @@
       const pool = buildSessionPool(forcedList);
       const count = Math.min(runtime.cfg.memoryPairs, pool.length);
       const chosen = pickClusteredSet(pool, count, activeDifficulty());
+      sfx.prefetchEntries(chosen, activePromptDisplay() !== 'visual');
       const memVar = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.memoryVariant) || 'standard';
 
       runtime.memTotalPairs = chosen.length;
@@ -4047,6 +4217,7 @@
       $('bingoBlitzCountBadge').textContent = '0 ✓';
 
       buildNewBingoBoard();
+      sfx.prefetchEntries(runtime.bingoCells.map(c => c.entry), runtime.cfg.bingoMode === 'both');
       showOnlyView('gameBingo');
       updateHud();
       nextBingoCall();
@@ -4088,6 +4259,7 @@
         $('bingoCallerText').textContent = '🔊 Hör genau hin...';
         sfx.speak(t.kana, false, 'ja-JP');
       } else if (runtime.cfg.bingoMode === 'text') {
+        sfx.stop();
         $('bingoCallerText').textContent = promptText;
       } else {
         $('bingoCallerText').textContent = promptText;
@@ -4166,8 +4338,11 @@
           }
           return;
         }
-        if (runtime.cfg.bingoMode === 'text') sfx.speak(cell.entry.kana, false, 'ja-JP');
-        nextBingoCall();
+        if (runtime.cfg.bingoMode === 'text' && !isBlitz) {
+          sfx.speakThen(cell.entry.kana, () => { if (runtime.activeGame === 'bingo') nextBingoCall(); }, { minDelayMs: 220, maxWaitMs: 900, maxStartDelayMs: 350 });
+        } else {
+          nextBingoCall();
+        }
       } else {
         const picked = cell.entry;
         const userChoice = `${picked.kanji || picked.kana} (${picked.kana}) – „${picked.de}“`;
@@ -4212,6 +4387,7 @@
       runtime.activeGame = 'snap';
       runtime.setupGame = 'snap';
       runtime.sessionPool = buildSessionPool(forcedList);
+      sfx.prefetchEntries(runtime.sessionPool, false);
       runtime.recentIds = [];
       runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
       runtime.responseTimes = []; runtime.sessionMistakes = [];
@@ -4224,6 +4400,7 @@
 
     function nextSnapRound() {
       if (runtime.activeGame !== 'snap') return;
+      sfx.stop();
       if (runtime.lives <= 0 || (!runtime.tutorContext && runtime.cfg.source === 'due_only' && runtime.sessionPool.length === 0)) {
         endSession(runtime.lives > 0);
         return;
@@ -4358,9 +4535,16 @@
             if (c.id === t.id) {
               btn.classList.add('border-emerald-400', 'bg-emerald-500/20');
               handleEntrySuccess(t, 20, 2200);
-              if (isTutorSilentPrompt()) sfx.speak(t.kana, false, 'ja-JP');
-              if (runtime.tutorContext && runtime.solved >= Math.min(8, Math.max(5, runtime.sessionPool.length))) { setTimeout(() => endSession(true), 450); return; }
-              setTimeout(nextSnapRound, 450);
+              const finishStep = () => {
+                if (runtime.activeGame !== 'snap') return;
+                if (runtime.tutorContext && runtime.solved >= Math.min(8, Math.max(5, runtime.sessionPool.length))) { endSession(true); return; }
+                nextSnapRound();
+              };
+              if (isTutorSilentPrompt()) {
+                sfx.speakThen(t.kana, finishStep, { minDelayMs: 360, maxWaitMs: 1150, maxStartDelayMs: 400 });
+              } else {
+                setTimeout(finishStep, 420);
+              }
             } else {
               btn.classList.add('border-rose-500', 'bg-rose-500/20');
               failSnapRound(`Gewählt: „${c.de}“ (= ${c.kana})`);
@@ -4447,13 +4631,18 @@
       if (matchesJapaneseAnswer(currentVal, runtime.snapTarget)) {
         runtime.snapLock = true;
         clearInterval(runtime.snapTimer);
+        const solvedEntry = runtime.snapTarget;
         const pts = runtime.snapHintsUsed > 0 ? Math.max(5, 25 - runtime.snapHintsUsed * 8) : 25;
-        handleEntrySuccess(runtime.snapTarget, pts, 3400);
-        sfx.speak(runtime.snapTarget.kana);
-        $('snapPromptText').textContent = `${runtime.snapTarget.kanji || runtime.snapTarget.kana} (${runtime.snapTarget.kana})`;
+        handleEntrySuccess(solvedEntry, pts, 3400);
+        $('snapPromptText').textContent = `${solvedEntry.kanji || solvedEntry.kana} (${solvedEntry.kana})`;
         inp.value = '';
-        if (runtime.tutorContext && runtime.solved >= Math.min(6, runtime.sessionPool.length)) { setTimeout(() => endSession(true), 520); return; }
-        setTimeout(() => { nextSnapRound(); if (store.settings.inputMode === 'jp') $('snapInput').focus(); }, 520);
+        const advanceSnap = () => {
+          if (runtime.activeGame !== 'snap') return;
+          if (runtime.tutorContext && runtime.solved >= Math.min(6, runtime.sessionPool.length)) { endSession(true); return; }
+          nextSnapRound();
+          if (store.settings.inputMode === 'jp') $('snapInput').focus();
+        };
+        sfx.speakThen(solvedEntry.kana, advanceSnap, { minDelayMs: 420, maxWaitMs: 1200, afterEndMs: 120, maxStartDelayMs: 420 });
       } else if (fromSubmit && currentVal.trim()) {
         $('snapCard').classList.remove('anim-shake');
         void $('snapCard').offsetWidth;
@@ -4492,12 +4681,16 @@
         const allRevealed = runtime.snapHintsUsed >= totalTokens;
         if (!allRevealed && runtime.tutorContext) recordTutorStageOutcome(t, true, 6500);
         if (allRevealed) recordSrsReview(t.id, false, 8000);
-        sfx.speak(t.kana);
         $('snapPromptText').textContent = `${t.kanji || t.kana} (${t.kana})`;
         inp.value = '';
         updateHud();
-        if (runtime.tutorContext && runtime.solved >= Math.min(6, runtime.sessionPool.length)) { setTimeout(() => endSession(true), 680); return; }
-        setTimeout(() => { nextSnapRound(); if (store.settings.inputMode === 'jp') $('snapInput').focus(); }, 680);
+        const advanceAfterHint = () => {
+          if (runtime.activeGame !== 'snap') return;
+          if (runtime.tutorContext && runtime.solved >= Math.min(6, runtime.sessionPool.length)) { endSession(true); return; }
+          nextSnapRound();
+          if (store.settings.inputMode === 'jp') $('snapInput').focus();
+        };
+        sfx.speakThen(t.kana, advanceAfterHint, { minDelayMs: 500, maxWaitMs: 1250, afterEndMs: 140, maxStartDelayMs: 420 });
       }
     }
 
@@ -4554,6 +4747,7 @@
       runtime.activeGame = 'meteor';
       runtime.setupGame = 'meteor';
       runtime.sessionPool = buildSessionPool(forcedList);
+      sfx.prefetchEntries(runtime.sessionPool, false);
       runtime.recentIds = [];
       runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
       runtime.responseTimes = []; runtime.sessionMistakes = [];
@@ -4690,7 +4884,7 @@
               ? `Konstant • ${runtime.meteorBlasted}`
               : `Welle ${runtime.meteorWave}`;
             handleEntrySuccess(m.entry, 25, 4200);
-            sfx.speak(m.entry.kana);
+            sfx.speak(m.entry.kana, false, 'ja-JP', null, { maxStartDelayMs: 320 });
 
             if (runtime.tutorContext && runtime.meteorBlasted >= Math.min(7, Math.max(5, runtime.sessionPool.length))) {
               setTimeout(() => endSession(true), 320);
@@ -5575,7 +5769,7 @@
 
     $('meteorInput').addEventListener('compositionstart', () => { runtime.isComposing = true; });
     $('meteorInput').addEventListener('compositionend', () => { runtime.isComposing = false; checkMeteorAnswerNow(false, true); });
-    $('meteorInput').addEventListener('input', () => checkMeteorAnswerNow(false));
+    $('meteorInput').addEventListener('input', () => { if ($('meteorInput').value.length > 0) sfx.stop(); checkMeteorAnswerNow(false); });
     $('meteorInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !runtime.isComposing) { e.preventDefault(); checkMeteorAnswerNow(true); } });
     $('meteorHintBtn').addEventListener('click', useMeteorHint);
     $('meteorClearBtn').addEventListener('click', () => {
