@@ -230,32 +230,104 @@
       </div>
     </header>
 
-    <!-- ==================== TAB 1: TUTOR (NUR LISTENWAHL – PFAD VERBORGEN) ==================== -->
+    <!-- ==================== TAB 1: TUTOR (6-STUFEN-LERNWEG + AKTIVE LISTEN) ==================== -->
     <section id="tabTutor" class="flex-1 scroll-area p-3 sm:p-5 max-w-2xl w-full mx-auto space-y-3.5">
       <div id="tutorHeroCard" class="bg-gradient-to-br from-cyan-500/20 via-indigo-500/20 to-slate-900 border border-cyan-400/40 rounded-3xl p-4 space-y-3 shadow-lg">
-        <div class="flex items-center justify-between">
-          <span id="tutorHeroTag" class="px-2.5 py-0.5 rounded-full bg-cyan-400/20 text-cyan-300 text-[10px] font-black uppercase tracking-wider">Geführter Tutor</span>
-          <span id="tutorOverallProgress" class="text-xs font-black text-slate-300 tabular-nums">0%</span>
+        <div class="flex items-center justify-between gap-2">
+          <span id="tutorHeroTag" class="px-2.5 py-0.5 rounded-full bg-cyan-400/20 text-cyan-300 text-[10px] font-black uppercase tracking-wider truncate">6-Stufen-Tutor</span>
+          <span id="tutorOverallProgress" class="text-xs font-black text-slate-300 tabular-nums shrink-0">0%</span>
         </div>
         <div>
           <h1 id="tutorHeroTitle" class="text-lg font-black text-white leading-snug">JLPT N5 • Set 01</h1>
-          <p id="tutorHeroSub" class="text-xs text-slate-300 mt-0.5">Alle Übungen nutzen exakt die 15 Einträge dieses Sets.</p>
+          <p id="tutorHeroSub" class="text-xs text-slate-300 mt-0.5">Ohr vor Auge • Schrittweise von Hören bis Tempo</p>
         </div>
+        <!-- Wort-Treppe (Stufe 1 → 6 + Gemeistert, antippbar für gezielte Stufe) -->
+        <div id="tutorStaircase" class="grid grid-cols-8 gap-1 pt-0.5"></div>
         <div class="flex gap-2">
-          <button id="tutorHeroActionBtn" type="button" class="flex-1 py-2.5 px-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-xs sm:text-sm cursor-pointer">Jetzt starten →</button>
-          <button id="tutorRepeatQuickBtn" type="button" class="hidden py-2.5 px-3.5 rounded-2xl bg-amber-400 text-slate-950 font-black text-xs cursor-pointer">🔁 Repeat (<span id="tutorDueCount">0</span>)</button>
+          <button id="tutorHeroActionBtn" type="button" class="flex-1 py-2.5 px-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-xs sm:text-sm cursor-pointer">Session starten →</button>
+          <button id="tutorRepeatQuickBtn" type="button" class="hidden py-2.5 px-3.5 rounded-2xl bg-amber-400 text-slate-950 font-black text-xs shrink-0 cursor-pointer">🔁 Repeat (<span id="tutorDueCount">0</span>)</button>
         </div>
       </div>
 
       <div class="flex items-center justify-between gap-2">
         <span class="text-[11px] font-black uppercase tracking-wider text-slate-400" data-i18n="tutorPickListHint">Deine aktiven Listen (einzeln oder kombiniert)</span>
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 shrink-0">
           <button id="tutorSelectAllActiveBtn" type="button" class="hidden px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-bold text-cyan-300 cursor-pointer">Alle</button>
           <button id="tutorJumpListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-bold text-slate-300 hover:text-cyan-300 cursor-pointer">📚 Listen →</button>
         </div>
       </div>
 
       <div class="space-y-2" id="tutorLessonsList"></div>
+    </section>
+
+    <!-- ==================== TUTOR-INTRO: STUFE 1 (OHR VOR AUGE) & STUFE 5 (KANJI-BAUSTEINE) ==================== -->
+    <section id="tutorIntroView" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-3 sm:p-4 gap-3">
+      <div class="shrink-0 flex items-center justify-between gap-2">
+        <span id="tIntroStageBadge" class="px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-[11px] font-black text-cyan-200 truncate">👂 Stufe 1: Hören + Bedeutung</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="tIntroCounter" class="text-xs font-black text-slate-400 tabular-nums">1 / 6</span>
+          <button id="tIntroQuitBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div id="tIntroCard" class="flex-1 min-h-0 scroll-area bg-slate-900/95 border border-slate-800 rounded-3xl p-4 sm:p-5 flex flex-col items-center justify-between text-center gap-3 shadow-xl">
+        <div id="tIntroRuleHint" class="text-[11px] font-bold text-cyan-300/90 bg-cyan-500/10 border border-cyan-500/25 rounded-full px-3 py-1">👂 Erst hören – noch keine Schrift</div>
+
+        <div class="space-y-2 w-full">
+          <div id="tIntroEmoji" class="text-6xl leading-none">🏛️</div>
+
+          <!-- Nur bei Stufe 5 sichtbar (Kanji & Kana) -->
+          <div id="tIntroScriptWrap" class="hidden space-y-0.5 pt-1">
+            <div id="tIntroKanji" class="jp text-4xl font-black text-white">大使館</div>
+            <div id="tIntroKana" class="jp text-base font-bold text-cyan-300">たいしかん</div>
+          </div>
+
+          <!-- Audio-Tasten (Normal + Langsam) -->
+          <div class="flex items-center justify-center gap-2 pt-1">
+            <button id="tIntroPlayBtn" type="button" class="px-4 py-2 rounded-2xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-black text-xs flex items-center gap-1.5 cursor-pointer">
+              <span>🔊</span><span>Anhören</span>
+            </button>
+            <button id="tIntroSlowBtn" type="button" class="px-3 py-2 rounded-2xl bg-slate-800 border border-slate-700 text-slate-200 font-extrabold text-xs flex items-center gap-1 cursor-pointer">
+              <span>🐢</span><span>Langsam</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bedeutung -->
+        <div class="w-full grid grid-cols-2 gap-2">
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-2.5">
+            <div class="text-[10px] font-black uppercase text-amber-400">🇩🇪 Deutsch</div>
+            <div id="tIntroDe" class="text-sm font-extrabold text-white mt-0.5">Botschaft</div>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-2.5">
+            <div class="text-[10px] font-black uppercase text-sky-400">🇬🇧 English</div>
+            <div id="tIntroEn" class="text-sm font-extrabold text-white mt-0.5">embassy</div>
+          </div>
+        </div>
+
+        <!-- Kanji-Bausteine + bekannte Wörter (nur bei Stufe 5) -->
+        <div id="tIntroKanjiBox" class="hidden w-full space-y-2 text-left">
+          <div class="bg-indigo-500/10 border border-indigo-400/35 rounded-2xl p-2.5 space-y-1.5">
+            <div class="text-[10px] font-black uppercase tracking-wider text-indigo-300">🧩 Kanji-Bausteine</div>
+            <div id="tIntroComponentsList" class="space-y-1 text-xs"></div>
+          </div>
+          <div id="tIntroRelatedWrap" class="hidden bg-emerald-500/10 border border-emerald-400/30 rounded-2xl p-2.5 space-y-1">
+            <div class="text-[10px] font-black uppercase tracking-wider text-emerald-300">🔗 Kennst du schon mit diesem Kanji</div>
+            <div id="tIntroRelatedList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Eselsbrücke -->
+        <div class="w-full bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-pink-500/15 border border-amber-500/35 rounded-2xl p-3 text-left">
+          <div class="text-[10px] font-black uppercase tracking-wider text-amber-300">🐴 Eselsbrücke</div>
+          <p id="tIntroBridge" class="text-xs font-bold text-amber-100 mt-0.5 leading-snug"></p>
+        </div>
+      </div>
+
+      <div class="shrink-0 flex items-center gap-2">
+        <button id="tIntroPrevBtn" type="button" class="px-4 py-3 rounded-2xl bg-slate-900 border border-slate-800 text-sm font-black text-slate-200 cursor-pointer">←</button>
+        <button id="tIntroNextBtn" type="button" class="flex-1 py-3 px-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-sm cursor-pointer">Weiter →</button>
+      </div>
     </section>
 
     <!-- ==================== TAB 2: LERNEN (ESELSBRÜCKEN / NOTIZEN & VISUALS) ==================== -->
@@ -669,6 +741,10 @@
             <button id="exportJsonBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-emerald-300 cursor-pointer">Export</button>
           </div>
         </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-bold text-slate-400 shrink-0">Ziel-Liste:</span>
+          <select id="bulkTargetListSelect" class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs font-bold text-cyan-300"></select>
+        </div>
         <p class="text-[11px] text-slate-400 break-words">Format: <code class="text-cyan-300 break-all">kana;kanji;deutsch;englisch;eselsbrücke;emoji</code> (oder JSON)</p>
         <textarea id="bulkImportArea" rows="4" placeholder="kana;kanji;deutsch;englisch;eselsbrücke;emoji" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs font-mono text-slate-200 placeholder:text-slate-600 focus:outline-none"></textarea>
         <div class="flex items-center justify-between gap-2">
@@ -816,9 +892,10 @@
 
     <!-- ==================== SPIEL 2: MEMORY ==================== -->
     <section id="gameMemory" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-2xl w-full mx-auto p-2.5 sm:p-3 gap-2">
-      <div class="shrink-0 bg-slate-900/95 border border-slate-800 rounded-2xl px-3.5 py-2 flex items-center justify-between text-xs font-black">
+      <div class="shrink-0 bg-slate-900/95 border border-slate-800 rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 text-xs font-black">
         <span class="text-emerald-300">🃏 Paare: <span id="memPairsLabel">0 / 6</span></span>
-        <span class="text-slate-400">Züge: <span id="memMovesLabel" class="text-white">0</span></span>
+        <span id="memModeBadge" class="hidden px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-black truncate"></span>
+        <span class="text-slate-400 shrink-0">Züge: <span id="memMovesLabel" class="text-white">0</span></span>
       </div>
 
       <div id="memoryGrid" class="flex-1 min-h-0 scroll-area grid grid-cols-3 sm:grid-cols-4 gap-1.5 sm:gap-2 content-start py-1"></div>
@@ -872,6 +949,7 @@
       </div>
 
       <div id="snapCard" class="flex-1 min-h-0 bg-slate-900/95 border border-slate-800 rounded-3xl p-4 flex flex-col items-center justify-center text-center relative">
+        <span id="snapStageBadge" class="hidden absolute top-3 left-3 px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-[10px] font-black text-cyan-300"></span>
         <button id="snapAudioBtn" type="button" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-800 text-xs flex items-center justify-center cursor-pointer">🔊</button>
         <div id="snapEmoji" class="text-4xl sm:text-6xl mb-2">🗣️💬</div>
         <div id="snapPromptText" class="text-lg sm:text-2xl font-black text-white leading-tight">sagen</div>
@@ -937,8 +1015,9 @@
     <!-- ==================== RUNDE BEENDET / AUSWERTUNG (NICHT BEI MEMORY) ==================== -->
     <section id="gameOverScreen" class="hidden flex-1 scroll-area p-4 max-w-lg w-full mx-auto flex flex-col justify-between gap-4">
       <div class="space-y-4">
-        <div id="overTutorBanner" class="hidden bg-emerald-500/15 border border-emerald-400/40 rounded-2xl p-3 text-center">
-          <div class="text-xs font-black text-emerald-300" id="overTutorMsg">✓ Schritt abgeschlossen!</div>
+        <div id="overTutorBanner" class="hidden bg-emerald-500/15 border border-emerald-400/40 rounded-2xl p-3 text-center space-y-1">
+          <div class="text-xs font-black text-emerald-300" id="overTutorMsg">✓ Runde abgeschlossen!</div>
+          <div id="overLevelUpList" class="hidden flex flex-wrap justify-center gap-1 pt-1"></div>
         </div>
 
         <div id="overBlitzBanner" class="hidden bg-amber-500/15 border border-amber-400/40 rounded-2xl p-3 text-center">
@@ -1265,12 +1344,18 @@
      * ============================================================================
      */
     const KANJI_SIMILAR_GROUPS = [
-      '日白百目月明', '人入八大太天夫犬', '木本休体来米東', '右左古友名石',
-      '語話読言書', '聞間門問開', '土上干十下士出山', '千午年半分',
-      '小少水子', '万方力九七', '見貝買目', '金今会食飲', '前後行待持時',
-      '四西田国円口中', '男女母毎女安好', '電雨雲空雪天', '新親立位',
-      '高京校社店病', '車東軽', '川三二一', '長張', '多外名'
+      '日白百目月明', '人入八大太天夫犬', '木本休体来米東未末', '右左古友名石',
+      '語話読言書誌誰計', '聞間門問開閉関', '土上干十下士出山', '千午年半分',
+      '小少水子字', '万方力九七', '見貝買売目真', '金今会食飲飯飴館', '前後行待持時寺',
+      '四西田国円口中回図園', '男女母毎安好妹姉妻婚', '電雨雲空雪天零', '新親立位章',
+      '高京校社店病疲痛広座庫庭廊席', '車東軽転', '川三二一', '長張', '多外名夕',
+      '近返辺週道過遠遅達違', '泳洗海池河洋消涼渡浴汚混測', '休体住位低仕他何作使供便借側働',
+      '晴暗晩暖暑昨明早映曇', '紙細終結絵緑緒線締練縦紅', '茶花若英荷菓菜葉蔵薄薬苦落',
+      '鉄鉛銀鍵鍋金', '押持掃授撮探手', '忘忙悪意心感思考'
     ];
+
+    // Eingebettete Baustein-/Radikal-Zerlegung für Stufe 5 (Kanji just-in-time, keine extra Radikal-Liste!)
+    const KANJI_COMPONENTS = {"一": ["eins", "一 ein Strich"], "七": ["sieben", "一 eins + 乚 Haken"], "万": ["zehntausend", "一 eins + 勹 umschließen"], "丈": ["Länge / robust", "十 zehn + 又 Hand"], "三": ["drei", "一 drei Striche"], "上": ["oben", "一 Linie + 卜 darüber"], "下": ["unten", "一 Linie + 卜 darunter"], "両": ["beide", "一 eins + 冂 Rahmen + 山 zwei Teile"], "並": ["aufreihen", "丷 zwei + 业 Basis"], "中": ["Mitte / innen", "口 Rahmen + 丨 Mitte"], "丸": ["rund / Kugel", "九 neun + 丶 Punkt"], "主": ["Herr / Haupt-", "丶 Flamme + 王 König"], "乗": ["einsteigen / fahren", "禾 Korn + 北 zwei Seiten"], "九": ["neun", "丿 Strich + 乙 Bogen"], "乳": ["Milch", "爫 Kralle + 子 Kind + 乚 Brust"], "事": ["Sache / Angelegenheit", "口 Mund + 彐 Hand + 亅 Stab"], "二": ["zwei", "一 zwei Striche"], "五": ["fünf", "一 oben + 乂 kreuzen + 一 unten"], "交": ["kreuzen / Austausch", "亠 Deckel + 父 kreuzen"], "京": ["Hauptstadt", "亠 Dach + 口 Turm + 小 klein"], "人": ["Mensch", "人 zwei Beine"], "今": ["jetzt", "𠆢 Dach + 乛 sammeln"], "仕": ["dienen / Arbeit", "亻 Mensch + 士 Krieger"], "他": ["andere", "亻 Mensch + 也 auch"], "休": ["ausruhen", "亻 Mensch + 木 Baum"], "会": ["treffen", "𠆢 Dach + 云 Wolke/sprechen"], "位": ["Rang / Position", "亻 Mensch + 立 stehen"], "低": ["niedrig", "亻 Mensch + 氐 tief"], "住": ["wohnen", "亻 Mensch + 主 Hausherr"], "体": ["Körper", "亻 Mensch + 本 Wurzel"], "何": ["was", "亻 Mensch + 可 möglich"], "作": ["machen / herstellen", "亻 Mensch + 乍 plötzlich"], "使": ["benutzen / Bote", "亻 Mensch + 吏 Beamter"], "供": ["begleiten / Kind", "亻 Mensch + 共 gemeinsam"], "便": ["bequem / Post", "亻 Mensch + 更 wechseln"], "借": ["leihen", "亻 Mensch + 昔 früher"], "側": ["Seite", "亻 Mensch + 則 Regel"], "傘": ["Regenschirm", "𠆢 Schirmdach + 人 vier Menschen + 十 Griff"], "働": ["arbeiten", "亻 Mensch + 動 bewegen"], "元": ["Ursprung / gesund", "二 zwei + 儿 Mensch"], "兄": ["älterer Bruder", "口 Mund + 儿 Beine"], "先": ["vorher / Lehrer", "牛 Fuß + 儿 Mensch"], "入": ["hineingehen", "入 Eingang"], "全": ["ganz / alle", "𠆢 Dach + 王 König"], "八": ["acht", "八 teilen"], "公": ["öffentlich", "八 teilen + 厶 privat"], "六": ["sechs", "亠 Deckel + 八 acht"], "円": ["Yen / rund", "冂 Rahmen + ┴ innen"], "冊": ["Band / Zählwort Bücher", "冂 Rahmen + 丨 gebundene Streifen"], "再": ["wieder / erneut", "一 eins + 冉 Gestell"], "写": ["kopieren / Foto", "冖 Dach + 与 geben"], "冬": ["Winter", "夂 gehen + 冫 Eis"], "冷": ["kalt / kühl", "冫 Eis + 令 Befehl"], "出": ["hinausgehen", "山 zwei Berge / Schritt hinaus"], "分": ["teilen / Minute", "八 teilen + 刀 Messer"], "切": ["schneiden", "七 sieben + 刀 Messer"], "初": ["Anfang / erst", "衤 Kleidung + 刀 Messer"], "利": ["Nutzen / Vorteil", "禾 Getreide + 刂 Messer"], "前": ["vor / vorne", "丷 oben + 月 Mond + 刂 Messer"], "力": ["Kraft", "力 Muskelarm"], "勉": ["sich anstrengen", "免 entkommen + 力 Kraft"], "動": ["bewegen", "重 schwer + 力 Kraft"], "勢": ["Schwung / Kraft", "埶 setzen + 力 Kraft"], "勤": ["arbeiten / Dienst", "菫 Lehm + 力 Kraft"], "北": ["Norden", "北 zwei Rücken an Rücken"], "匹": ["Zählwort Kleintiere", "匚 Kiste + 儿 Beine"], "医": ["Arzt / Medizin", "匚 Kiste + 矢 Pfeil"], "十": ["zehn", "十 Kreuz"], "千": ["tausend", "丿 Strich + 十 zehn"], "午": ["Mittag", "𠂉 oben + 十 zehn"], "半": ["halb", "丷 zwei + 干 teilen"], "南": ["Süden", "十 oben + 冂 Rahmen + 干 innen"], "危": ["gefährlich", "⺈ Mensch + 厂 Klippe + 厄 knien"], "卵": ["Ei", "卯 zwei Hälften + 丶 Dotter"], "厚": ["dick / tief", "厂 Klippe + 日 Sonne + 子 Kind"], "去": ["weggehen / vergangen", "土 Erde + 厶 weg"], "友": ["Freund", "𠂇 Hand + 又 Hand"], "取": ["nehmen", "耳 Ohr + 又 Hand"], "口": ["Mund", "口 Öffnung"], "古": ["alt", "十 zehn + 口 Mund"], "台": ["Podest / Zählwort Geräte", "厶 privat + 口 Mund"], "右": ["rechts", "𠂇 Hand + 口 Mund"], "号": ["Nummer / Ruf", "口 Mund + 丂 Klang"], "同": ["gleich / selbe", "冂 Rahmen + 一 eins + 口 Mund"], "名": ["Name", "夕 Abend + 口 Mund"], "向": ["Richtung / zuwenden", "丿 oben + 冂 Haus + 口 Fenster"], "吸": ["einatmen / saugen", "口 Mund + 及 erreichen"], "吹": ["blasen / wehen", "口 Mund + 欠 gähnen"], "呂": ["Wirbel / Bad", "口 zwei verbundene Öffnungen"], "味": ["Geschmack", "口 Mund + 未 noch nicht"], "呼": ["rufen", "口 Mund + 乎 Atem"], "咲": ["blühen", "口 Mund + 关 lachen"], "問": ["fragen", "門 Tor + 口 Mund"], "喫": ["genießen / Tee trinken", "口 Mund + 契 Vertrag"], "四": ["vier", "囗 Rahmen + 儿 innen"], "回": ["Mal / drehen", "囗 außen + 口 innen"], "困": ["in Not sein", "囗 Rahmen + 木 Baum"], "図": ["Plan / Zeichnung", "囗 Rahmen + ⺍ Inhalt"], "国": ["Land", "囗 Grenze + 玉 Juwel"], "園": ["Park / Garten", "囗 Mauer + 袁 Gewand"], "土": ["Erde / Boden", "土 Kreuz auf Boden"], "地": ["Boden / Ort", "土 Erde + 也 auch"], "堂": ["Halle / Saal", "尚 hoch + 土 Erde"], "塩": ["Salz", "土 Erde + 監 Becken + 皿 Schale"], "士": ["Gelehrter / Krieger", "十 zehn + 一 Basis"], "声": ["Stimme", "士 oben + 尸 Körper"], "売": ["verkaufen", "士 oben + 冖 Dach + 儿 Beine"], "変": ["verändern / seltsam", "亦 auch + 攵 schlagen"], "夏": ["Sommer", "頁 Kopf + 夂 gehen"], "夕": ["Abend", "夕 Halbmond"], "外": ["außen", "夕 Abend + 卜 Orakel"], "多": ["viel", "夕 zweimal Abend"], "夜": ["Nacht", "亠 Dach + 亻 Mensch + 夕 Abend"], "大": ["groß", "大 Mensch mit offenen Armen"], "天": ["Himmel", "一 über + 大 groß"], "太": ["dick / fett", "大 groß + 丶 Punkt"], "夫": ["Ehemann", "二 zwei + 人 Mensch"], "奥": ["Innen / Ehefrau", "宀 Dach + 米 Reis + 大 groß"], "女": ["Frau", "女 kniende Gestalt"], "好": ["mögen / gut", "女 Frau + 子 Kind"], "妹": ["jüngere Schwester", "女 Frau + 未 noch nicht"], "妻": ["Ehefrau", "十 + 彐 Hand + 女 Frau"], "姉": ["ältere Schwester", "女 Frau + 市 Stadt"], "始": ["beginnen", "女 Frau + 台 Podest"], "婚": ["Heirat", "女 Frau + 昏 Dämmerung"], "嫌": ["nicht mögen", "女 Frau + 兼 doppelt"], "子": ["Kind", "子 Kind mit Armen"], "字": ["Schriftzeichen", "宀 Dach + 子 Kind"], "学": ["lernen / Schule", "⺍ Funken + 冖 Dach + 子 Kind"], "安": ["billig / sicher", "宀 Dach + 女 Frau"], "官": ["Beamter / Amt", "宀 Dach + 㠯 Gebäude"], "室": ["Zimmer / Raum", "宀 Dach + 至 ankommen"], "家": ["Haus / Familie", "宀 Dach + 豕 Schwein"], "宿": ["Herberge / Hausaufgabe", "宀 Dach + 亻 Mensch + 百 hundert"], "寒": ["kalt (Wetter)", "宀 Dach + 井 Stroh + 冫 Eis"], "寝": ["schlafen", "宀 Dach + 丬 Bett + 彐 Hand + 又"], "封": ["versiegeln / Umschlag", "圭 Erde + 寸 Hand"], "小": ["klein", "小 drei kleine Teile"], "少": ["wenig", "小 klein + 丿 Abstrich"], "局": ["Amt / Büro", "尸 Dach + 句 Satz"], "屋": ["Laden / Dach", "尸 Dach + 至 ankommen"], "履": ["Schuhe anziehen", "尸 Körper + 復 Schritt"], "山": ["Berg", "山 drei Gipfel"], "川": ["Fluss", "川 drei Strömungen"], "左": ["links", "𠂇 Hand + 工 Arbeit"], "差": ["Unterschied", "羊 Schaf + 工 Arbeit"], "布": ["Stoff / Tuch", "𠂇 Hand + 巾 Tuch"], "帰": ["heimkehren", "刂 + 彐 Hand + 冖 + 巾 Tuch"], "帽": ["Hut / Mütze", "巾 Tuch + 冒 bedecken"], "干": ["trocknen", "干 Gestell"], "年": ["Jahr", "𠂉 oben + 干 Gestell"], "幹": ["Stamm / Hauptlinie", "十 + 早 + 干 Stamm"], "広": ["weit / breit", "广 Dach + 厶 offen"], "店": ["Laden / Geschäft", "广 Dach + 占 Platz"], "度": ["Mal / Grad", "广 Dach + 廿 + 又 Hand"], "座": ["sitzen / Platz", "广 Dach + 坐 zwei Menschen auf Erde"], "庫": ["Lager / Garage", "广 Dach + 車 Wagen"], "庭": ["Garten / Hof", "广 Dach + 廷 Hof"], "廊": ["Flur / Korridor", "广 Dach + 郎 Raum"], "建": ["bauen", "廴 Weg + 聿 Pinsel"], "弁": ["Box / sprechen", "厶 + 廾 zwei Hände"], "引": ["ziehen", "弓 Bogen + 丨 Sehne"], "弟": ["jüngerer Bruder", "丷 + 弓 Bogen + 丨"], "弱": ["schwach", "弓 zwei Bögen + 冫 Federn"], "張": ["spannen / strecken", "弓 Bogen + 長 lang"], "強": ["stark", "弓 Bogen + 厶 + 虫 Insekt"], "弾": ["spielen (Instrument)", "弓 Bogen + 単 einzeln"], "当": ["treffen / wirklich", "⺍ oben + 彐 Hand"], "待": ["warten", "彳 Schritt + 寺 Tempel"], "後": ["nach / hinten", "彳 Schritt + 幺 Faden + 夂 Fuß"], "徒": ["zu Fuß / Schüler", "彳 Schritt + 走 laufen"], "御": ["höflich / lenken", "彳 Schritt + 卸 steuern"], "忘": ["vergessen", "亡 weg + 心 Herz"], "忙": ["beschäftigt", "忄 Herz + 亡 weg"], "悪": ["schlecht / böse", "亜 unter + 心 Herz"], "意": ["Sinn / Bedeutung", "音 Klang + 心 Herz"], "戸": ["Tür", "戸 Flügeltür"], "所": ["Ort / Stelle", "戸 Tür + 斤 Axt"], "手": ["Hand", "手 Finger"], "押": ["drücken", "扌 Hand + 甲 Panzer"], "持": ["halten / haben", "扌 Hand + 寺 Tempel"], "掃": ["fegen / putzen", "扌 Hand + 彐 + 巾 Besen"], "授": ["lehren / verleihen", "扌 Hand + 受 empfangen"], "撮": ["fotografieren", "扌 Hand + 最 am meisten"], "教": ["lehren / unterrichten", "孝 Kind+alt + 攵 Stock"], "散": ["spazieren / verstreuen", "昔 + 月 + 攵 schlagen"], "文": ["Text / Satz", "文 Muster"], "料": ["Zutat / Gebühr", "米 Reis + 斗 Schöpfmaß"], "新": ["neu", "立 stehen + 木 Baum + 斤 Axt"], "方": ["Richtung / Person", "方 Kompass"], "旅": ["Reise", "方 Fahne + 𠂉 + 氏 Menschen"], "族": ["Familie / Stamm", "方 Fahne + 矢 Pfeil"], "日": ["Tag / Sonne", "日 Sonne"], "早": ["früh", "日 Sonne + 十 Baum"], "明": ["hell / klar", "日 Sonne + 月 Mond"], "映": ["spiegeln / Film", "日 Sonne + 央 Mitte"], "春": ["Frühling", "三 drei + 人 Mensch + 日 Sonne"], "昨": ["gestern", "日 Sonne + 乍 kurz"], "昼": ["Mittag / Tag", "尺 Maß + 旦 Sonnenaufgang"], "時": ["Zeit / Stunde", "日 Sonne + 寺 Tempel"], "晩": ["Abend", "日 Sonne + 免 später"], "晴": ["sonnig / klar", "日 Sonne + 青 blau"], "暇": ["freie Zeit", "日 Sonne + 叚 frei"], "暑": ["heiß (Wetter)", "日 Sonne + 者 Person"], "暖": ["warm", "日 Sonne + 爰 Hand"], "暗": ["dunkel", "日 Sonne + 音 Klang"], "曇": ["bewölkt", "日 Sonne + 雲 Wolke"], "曜": ["Wochentag", "日 Sonne + 羽 Flügel + 隹 Vogel"], "曲": ["Melodie / biegen", "曲 gebogene Form"], "書": ["schreiben", "聿 Pinsel + 日 Blatt"], "月": ["Monat / Mond", "月 Mondsichel"], "有": ["vorhanden / berühmt", "𠂇 Hand + 月 Fleisch"], "服": ["Kleidung", "月 Körper + 卩 + 又 Hand"], "朝": ["Morgen", "十 + 日 Sonne + 十 + 月 Mond"], "木": ["Baum / Holz", "木 Stamm und Äste"], "本": ["Buch / Ursprung", "木 Baum + 一 Wurzel"], "机": ["Schreibtisch", "木 Holz + 几 Tischchen"], "村": ["Dorf", "木 Baum + 寸 Maß"], "来": ["kommen", "木 Baum + 丷 Ähren"], "杯": ["Tasse / Glas", "木 Holz + 不 nicht"], "東": ["Osten", "木 Baum + 日 Sonne dahinter"], "果": ["Frucht / Ergebnis", "田 Frucht + 木 Baum"], "校": ["Schule", "木 Holz + 交 Austausch"], "棚": ["Regal", "木 Holz + 朋 zwei Bretter"], "椅": ["Stuhl", "木 Holz + 奇 seltsam"], "業": ["Arbeit / Beruf", "业 oben + 木 Gestell"], "楽": ["Spaß / Musik", "白 + 幺 + 木 Instrument"], "構": ["Bau / kein Problem", "木 Holz + 冓 Balken"], "横": ["seitlich / quer", "木 Holz + 黄 gelb"], "橋": ["Brücke", "木 Holz + 喬 hoch"], "機": ["Maschine / Flugzeug", "木 Holz + 幾 fein"], "次": ["nächste", "冫 Eis + 欠 gähnen"], "欲": ["wollen / Begierde", "谷 Tal + 欠 verlangen"], "歌": ["Lied / singen", "哥 zweimal Stimme + 欠 Atem"], "止": ["anhalten / stoppen", "止 Fußabdruck"], "歩": ["gehen / Schritt", "止 Fuß + 少 Schritt"], "歯": ["Zahn", "止 oben + 米 Zähne + 凵 Kiefer"], "歳": ["Jahre alt", "止 + 戈 + 少 Zeit"], "死": ["sterben", "歹 Knochen + 匕 Mensch"], "段": ["Stufe / Treppe", "𠂆 Klippe + 殳 Werkzeug"], "母": ["Mutter", "母 Frau mit Punkten"], "毎": ["jeder / täglich", "𠂉 oben + 母 Mutter"], "気": ["Geist / Energie / Luft", "气 Dampf + メ Kreuz"], "水": ["Wasser", "水 Fluss mit Tropfen"], "汚": ["schmutzig", "氵 Wasser + 亏 krumm"], "池": ["Teich", "氵 Wasser + 也 auch"], "河": ["Fluss", "氵 Wasser + 可 möglich"], "油": ["Öl", "氵 Wasser + 由 Ursache"], "泳": ["schwimmen", "氵 Wasser + 永 ewig"], "洋": ["Ozean / westlich", "氵 Wasser + 羊 Schaf"], "洗": ["waschen", "氵 Wasser + 先 vorher"], "派": ["Stil / schick", "氵 Wasser + 𠂆 Zweig"], "浴": ["baden / duschen", "氵 Wasser + 谷 Tal"], "海": ["Meer", "氵 Wasser + 毎 täglich"], "消": ["löschen / ausmachen", "氵 Wasser + 肖 klein"], "涼": ["kühl / frisch", "氵 Wasser + 京 Hauptstadt"], "渡": ["überqueren / geben", "氵 Wasser + 度 Maß"], "漢": ["China / Kanji", "氵 Wasser + 艹 + 夫"], "濯": ["Wäsche waschen", "氵 Wasser + 羽 Flügel + 隹 Vogel"], "火": ["Feuer", "火 Flammen"], "灰": ["Asche / grau", "厂 Dach + 火 Feuer"], "点": ["Punkt / einschalten", "占 oben + 灬 Feuer"], "熱": ["heiß / Fieber", "埶 + 灬 Feuer"], "父": ["Vater", "父 gekreuzte Äxte"], "牛": ["Kuh / Rind", "牛 Hörner"], "物": ["Ding / Sache", "牛 Rind + 勿 Teil"], "犬": ["Hund", "大 groß + 丶 Punkt"], "狭": ["eng / schmal", "犭 Tier + 夹 klemmen"], "猫": ["Katze", "犭 Tier + 苗 Spross"], "玄": ["Eingang / tief", "亠 + 幺 Faden"], "理": ["Grund / ordnen", "王 Edelstein + 里 Dorf"], "瓶": ["Flasche", "并 + 瓦 Tongefäß"], "甘": ["süß", "廿 + 一 etwas im Mund"], "生": ["Leben / Schüler", "生 sprießende Pflanze"], "田": ["Reisfeld", "田 vier Parzellen"], "男": ["Mann", "田 Feld + 力 Kraft"], "町": ["Stadtteil / Städtchen", "田 Feld + 丁 Straße"], "画": ["Bild / Plan", "一 + 田 Feld + 凵 Rahmen"], "留": ["bleiben / Studium", "卯 + 田 Feld"], "番": ["Nummer / Reihe", "釆 + 田 Feld"], "疲": ["müde", "疒 Krankheit + 皮 Haut"], "病": ["Krankheit", "疒 Krankheit + 丙 Kern"], "痛": ["Schmerz", "疒 Krankheit + 甬 durch"], "白": ["weiß", "丶 Strahl + 日 Sonne"], "百": ["hundert", "一 eins + 白 weiß"], "皆": ["alle", "比 Vergleich + 白 weiß"], "皿": ["Teller", "皿 flache Schale"], "目": ["Auge", "目 Auge mit Pupille"], "真": ["wahr / echt / Foto", "十 + 目 Auge + ハ"], "着": ["ankommen / tragen", "羊 Schaf + 目 Auge"], "知": ["wissen / kennen", "矢 Pfeil + 口 Mund"], "短": ["kurz", "矢 Pfeil + 豆 Bohne"], "石": ["Stein", "厂 Klippe + 口 Fels"], "砂": ["Sand / Zucker", "石 Stein + 少 wenig"], "碗": ["Schale / Schüssel", "石 Stein + 宛 rund"], "磨": ["putzen / polieren", "麻 Hanf + 石 Stein"], "社": ["Firma / Schrein", "礻 Altar + 土 Erde"], "私": ["ich / privat", "禾 Getreide + 厶 privat"], "秋": ["Herbst", "禾 Getreide + 火 Feuer"], "空": ["Himmel / leer", "穴 Höhle + 工 Arbeit"], "窓": ["Fenster", "穴 Öffnung + 厶 + 心 Herz"], "立": ["stehen", "立 Mensch auf Boden"], "章": ["Kapitel / Text", "立 + 早"], "符": ["Ticket / Zeichen", "⺮ Bambus + 付 anfügen"], "筆": ["Pinsel / Stift", "⺮ Bambus + 聿 schreiben"], "筒": ["Rohr / Hülle", "⺮ Bambus + 同 gleich"], "答": ["Antwort", "⺮ Bambus + 合 passen"], "箱": ["Kiste / Schachtel", "⺮ Bambus + 相 gegenseitig"], "箸": ["Essstäbchen", "⺮ Bambus + 者 Person"], "米": ["Reis", "米 Körner"], "糖": ["Zucker", "米 Reis + 唐 fein"], "紅": ["rot / schwarzer Tee", "糸 Faden + 工 Arbeit"], "紙": ["Papier", "糸 Faden + 氏 Familie"], "細": ["dünn / fein", "糸 Faden + 田 Feld"], "終": ["enden / Schluss", "糸 Faden + 冬 Winter"], "結": ["binden / heiraten", "糸 Faden + 吉 Glück"], "絵": ["Bild / Zeichnung", "糸 Faden + 会 treffen"], "緑": ["grün", "糸 Faden + 录 Wasser"], "緒": ["zusammen / Schnur", "糸 Faden + 者 Person"], "線": ["Linie / Bahnlinie", "糸 Faden + 泉 Quelle"], "締": ["zubinden / schließen", "糸 Faden + 帝 Kaiser"], "練": ["üben / trainieren", "糸 Faden + 東 Osten"], "縦": ["senkrecht / längs", "糸 Faden + 従 folgen"], "置": ["hinstellen / legen", "罒 Netz + 直 gerade"], "習": ["lernen / üben", "羽 Flügel + 白 weiß"], "者": ["Person", "耂 alt + 日 Sonne"], "耳": ["Ohr", "耳 Ohrmuschel"], "聞": ["hören / fragen", "門 Tor + 耳 Ohr"], "肉": ["Fleisch", "冂 Stück + 人 zwei Fasern"], "背": ["Rücken / Größe", "北 Rücken + 月 Körper"], "脱": ["ausziehen", "月 Körper + 兑 lösen"], "腹": ["Bauch", "月 Körper + 复 voll"], "自": ["selbst", "自 Nase"], "船": ["Schiff / Boot", "舟 Boot + 八 + 口"], "良": ["gut", "丶 + 艮 solide"], "色": ["Farbe", "⺈ oben + 巴 Gestalt"], "花": ["Blume", "艹 Gras + 化 wandeln"], "若": ["jung", "艹 Gras + 右 rechts"], "英": ["Englisch / Blüte", "艹 Gras + 央 Mitte"], "茶": ["Tee", "艹 Gras + 人 Mensch + 木 Baum"], "荷": ["Gepäck", "艹 Gras + 何 was"], "菓": ["Süßigkeit", "艹 Gras + 果 Frucht"], "菜": ["Gemüse", "艹 Gras + 采 pflücken"], "葉": ["Blatt / Wort", "艹 Gras + 世 Welt + 木 Baum"], "蔵": ["Lager / Kühlschrank", "艹 Gras + 臣 + 戈"], "薄": ["dünn / blass", "艹 Gras + 氵 Wasser + 専"], "薬": ["Medizin", "艹 Gras + 楽 Heilung"], "行": ["gehen", "彳 Schritt + 亍 Kreuzung"], "西": ["Westen", "西 Vogelnest"], "見": ["sehen", "目 Auge + 儿 Beine"], "覚": ["merken / aufwachen", "⺍ + 冖 + 見 sehen"], "親": ["Eltern / freundlich", "立 stehen + 木 Baum + 見 sehen"], "角": ["Ecke / Horn", "⺈ + 用 Horn"], "言": ["sagen / Wort", "言 Schallwellen aus Mund"], "計": ["messen / Uhr", "言 Wort + 十 zehn"], "話": ["sprechen / Geschichte", "言 Wort + 舌 Zunge"], "誌": ["Zeitschrift", "言 Wort + 志 Wille"], "誕": ["Geburt", "言 Wort + 延 lang"], "語": ["Sprache", "言 Wort + 五 fünf + 口 Mund"], "読": ["lesen", "言 Wort + 売 verkaufen"], "誰": ["wer", "言 Wort + 隹 Vogel"], "警": ["warnen / Polizei", "敬 achten + 言 Wort"], "豚": ["Schwein", "月 Fleisch + 豕 Schwein"], "貝": ["Muschel / Geld", "目 + ハ Muschel"], "財": ["Vermögen / Geldbeutel", "貝 Geld + 才 Talent"], "買": ["kaufen", "罒 Netz + 貝 Geld"], "貸": ["verleihen", "代 ersetzen + 貝 Geld"], "賑": ["lebhaft / belebt", "貝 Geld + 辰 viel"], "質": ["Qualität / Frage", "斤 zwei Äxte + 貝 Wert"], "赤": ["rot", "土 Erde + 火 Glut"], "走": ["rennen / laufen", "土 Erde + 止 Fuß"], "起": ["aufstehen / aufwachen", "走 laufen + 己 selbst"], "足": ["Fuß / genügen", "口 Knie + 止 Fuß"], "車": ["Auto / Wagen", "車 Achse und Räder"], "転": ["rollen / Fahrrad", "車 Wagen + 云 drehen"], "軽": ["leicht (Gewicht)", "車 Wagen + 圣 leicht"], "辛": ["scharf / hart", "立 + 十 Nadel"], "辞": ["Wort / Wörterbuch", "舌 Zunge + 辛 scharf"], "辺": ["Gegend / Nähe", "辶 Weg + 刀 Seite"], "近": ["nah", "辶 Weg + 斤 Axt"], "返": ["zurückgeben", "辶 Weg + 反 zurück"], "週": ["Woche", "辶 Weg + 周 Runde"], "遅": ["spät / langsam", "辶 Weg + 犀 Nashorn"], "遊": ["spielen", "辶 Weg + 方 + 子 Kind"], "過": ["vorbeigehen / zu sehr", "辶 Weg + 咼 Wirbel"], "道": ["Weg / Straße", "辶 Weg + 首 Kopf"], "達": ["erreichen / Plural", "辶 Weg + 幸 Glück"], "違": ["anders / falsch", "辶 Weg + 韋 herum"], "遠": ["weit / fern", "辶 Weg + 袁 weit"], "邪": ["Erkältung / böse", "牙 Zahn + 阝 Ort"], "部": ["Teil / Zimmer", "立 + 口 + 阝 Ort"], "郵": ["Post", "垂 hängen + 阝 Ort"], "酒": ["Alkohol / Sake", "氵 Wasser + 酉 Krug"], "醤": ["Sojasauce", "将 + 酉 Krug"], "重": ["schwer / wichtig", "千 + 里 Dorf"], "野": ["Feld / Gemüse", "里 Dorf + 予 offen"], "金": ["Gold / Geld / Freitag", "𠆢 Dach + 王 + 丷 Nuggets"], "鉄": ["Eisen / Bahn", "金 Metall + 失"], "鉛": ["Blei / Bleistift", "金 Metall + 㕣 Tal"], "銀": ["Silber / Bank", "金 Metall + 艮 fest"], "鍵": ["Schlüssel", "金 Metall + 建 bauen"], "長": ["lang / Chef", "長 langes Haar"], "門": ["Tor", "門 Doppeltür"], "閉": ["schließen", "門 Tor + 才 Riegel"], "開": ["öffnen", "門 Tor + 开 öffnen"], "間": ["Zwischenraum / Zeit", "門 Tor + 日 Sonne"], "関": ["Grenze / betreffen", "門 Tor + 关 Riegel"], "降": ["herunterkommen / regnen", "阝 Hügel + 夂 + 㐄"], "院": ["Institut / Krankenhaus", "阝 Hügel + 完 fertig"], "除": ["entfernen / aufräumen", "阝 Hügel + 余 Rest"], "階": ["Stockwerk / Treppe", "阝 Hügel + 皆 alle"], "隣": ["Nachbar / nebenan", "阝 Hügel + 米 + 舛"], "雑": ["gemischt / Zeitschrift", "九 + 木 + 隹 Vogel"], "難": ["schwierig", "𦰩 + 隹 Vogel"], "雨": ["Regen", "雨 Wolke mit Tropfen"], "雪": ["Schnee", "雨 Regen + 彐 fegen"], "雲": ["Wolke", "雨 Regen + 云 Wolke"], "零": ["Null", "雨 Regen + 令 Tropfen"], "電": ["Strom / Elektrizität", "雨 Regen + 申 Blitz"], "青": ["blau / grün", "生 sprießen + 月"], "静": ["ruhig / leise", "青 blau + 争 Streit"], "面": ["Gesicht / Fläche", "面 Maske"], "靴": ["Schuh", "革 Leder + 化 formen"], "鞄": ["Tasche", "革 Leder + 包 einpacken"], "音": ["Klang / Geräusch", "立 stehen + 日 Mund"], "頃": ["ungefähr (Zeit)", "匕 + 頁 Kopf"], "頭": ["Kopf", "豆 Bohne + 頁 Kopf"], "頼": ["bitten / verlassen", "束 Bündel + 頁 Kopf"], "題": ["Thema / Aufgabe", "是 richtig + 頁 Kopf"], "顔": ["Gesicht", "彦 + 頁 Kopf"], "風": ["Wind / Stil", "几 Segel + 虫 Insekt"], "飛": ["fliegen", "飛 Flügel"], "食": ["essen / Nahrung", "𠆢 Dach + 良 gut"], "飯": ["Reis / Mahlzeit", "飠 Essen + 反 zurück"], "飲": ["trinken", "飠 Essen + 欠 gähnen"], "飴": ["Bonbon", "飠 Essen + 台 Podest"], "館": ["Gebäude / Halle", "飠 Essen + 官 Amt"], "駅": ["Bahnhof", "馬 Pferd + 尺 Station"], "高": ["hoch / teuer", "高 hoher Turm"], "魚": ["Fisch", "魚 Kopf, Körper, Flosse"], "鳥": ["Vogel", "鳥 Vogel mit Federn"], "鳴": ["zwitschern / klingeln", "口 Mund + 鳥 Vogel"], "鶏": ["Huhn", "奚 + 鳥 Vogel"], "鹸": ["Seife", "鹵 Salz + 僉 alle"], "黄": ["gelb", "艹 + 田 Feld + ハ"], "黒": ["schwarz", "里 + 灬 Feuer/Ruß"], "鼻": ["Nase", "自 Nase + 田 + 廾"], "離": ["trennen / weg", "离 + 隹 Vogel"], "込": ["hineingehen / voll", "辶 Weg + 入 hinein"], "鍋": ["Topf", "金 Metall + 咼 rund"], "混": ["mischen", "氵 Wasser + 昆 zusammen"], "身": ["Körper / selbst", "身 gewölbter Bauch"], "測": ["messen", "氵 Wasser + 則 Regel"], "吊": ["aufhängen", "口 + 巾 Tuch"], "革": ["Leder", "革 Tierhaut"], "看": ["anschauen / Schild", "手 Hand über + 目 Auge"], "板": ["Brett / Tafel", "木 Holz + 反 flach"], "産": ["hervorbringen / Produkt", "立 + 厂 + 生 Leben"], "無": ["ohne / nichts", "無 + 灬 Feuer"], "察": ["untersuchen / Polizei", "宀 Dach + 祭 prüfen"], "落": ["fallen / verlieren", "艹 Gras + 氵 Wasser + 各"], "席": ["Sitzplatz", "广 Dach + 廿 + 巾 Tuch"], "苦": ["bitter / schwer", "艹 Gras + 古 alt"], "探": ["suchen", "扌 Hand + 罙 tief"], "参": ["teilnehmen", "厶 + 大 + 彡"], "加": ["hinzufügen", "力 Kraft + 口 Mund"], "未": ["noch nicht", "木 Baum + kurzer Strich oben"], "末": ["Ende / Spitze", "木 Baum + langer Strich oben"], "寺": ["Tempel", "土 Erde + 寸 Maß"], "送": ["senden / bringen", "辶 Weg + 关"], "届": ["liefern", "尸 + 由"], "研": ["forschen / schleifen", "石 Stein + 开"], "究": ["erforschen", "穴 Höhle + 九 neun"], "世": ["Welt", "世 drei Jahrzehnte"], "界": ["Welt / Grenze", "田 Feld + 介 dazwischen"], "都": ["Metropole", "者 Person + 阝 Stadt"], "市": ["Stadt / Markt", "亠 + 巾 Marktstand"], "県": ["Präfektur", "目 + 𠃋 + 小"], "区": ["Bezirk", "匚 Rahmen + 乂"], "通": ["passieren / pendeln", "辶 Weg + 甬 durch"], "運": ["transportieren / Glück", "辶 Weg + 軍 Truppe"], "急": ["eilen / dringend", "⺈ + 彐 + 心 Herz"], "思": ["denken", "田 Kopf + 心 Herz"], "考": ["überlegen", "耂 alt + 丂"], "感": ["fühlen", "咸 + 心 Herz"], "心": ["Herz / Geist", "心 Herz"], "愛": ["Liebe", "爫 + 冖 + 心 Herz + 夂"], "悲": ["traurig", "非 nicht + 心 Herz"], "嬉": ["froh / glücklich", "女 Frau + 喜 Freude"], "喜": ["Freude", "吉 + 口 lächeln"], "怒": ["wütend", "奴 + 心 Herz"], "笑": ["lachen", "⺮ Bambus + 夭 beugen"], "泣": ["weinen", "氵 Wasser + 立 stehen"]};
 
     function levenshtein(a, b) {
       const m = a.length, n = b.length;
@@ -1375,12 +1460,13 @@
       "Basics & Begrüßung", "Zahlen & Zählwörter", "Zeit & Kalender", "Körper & Gesundheit", "Unterwegs & Orte", "Farben, Natur & Tiere", "Adjektive & Alltag"
     ]);
 
-    const TUTOR_STEPS = [
-      { id: 'learn', icon: '💡', label: 'Karten & Eselsbrücken' },
-      { id: 'kanji', icon: '漢', label: 'Kanji Catch' },
-      { id: 'memory', icon: '🃏', label: 'Memory' },
-      { id: 'bingo', icon: '🎰', label: 'Wort-Bingo' },
-      { id: 'type', icon: '⌨️', label: 'Aktiv tippen' }
+    const TUTOR_STAGES = [
+      { id: 1, icon: '👂', short: 'Hören',  title: 'Stufe 1: Hören + Bedeutung', desc: 'Ohr vor Auge – keine Schrift, nur Klang & Bild' },
+      { id: 2, icon: '🔊', short: 'Klang',  title: 'Stufe 2: Klang ↔ Kana',      desc: 'Gehörtes in Kana erkennen & umgekehrt' },
+      { id: 3, icon: '📖', short: 'Lesen',  title: 'Stufe 3: Stilles Lesen',     desc: 'Kana verstehen ohne Audio (Audio erst danach)' },
+      { id: 4, icon: '⌨️', short: 'Abruf',  title: 'Stufe 4: Aktiver Abruf',     desc: 'Von der Bedeutung zum japanischen Wort' },
+      { id: 5, icon: '漢', short: 'Kanji',  title: 'Stufe 5: Kanji & Bausteine', desc: 'Kanji über Bausteine & bekannte Wörter' },
+      { id: 6, icon: '⚡', short: 'Tempo',  title: 'Stufe 6: Tempo (< 2,4 s)',   desc: 'Kana & Kanji gemischt auf einen Blick' }
     ];
 
     function uid(prefix = 'e') {
@@ -1429,6 +1515,7 @@
             entries: Array.isArray(p.entries) && p.entries.length > 0 ? p.entries : defEntries,
             activeLists: Array.isArray(p.activeLists) ? p.activeLists.filter(l => lists.includes(l)) : [lists[0]],
             srs: p.srs || {},
+            wordStages: p.wordStages || {},
             tutorDone: p.tutorDone || {},
             lastTutorList: p.lastTutorList && lists.includes(p.lastTutorList) ? p.lastTutorList : lists[0],
             settings,
@@ -1480,6 +1567,7 @@
             entries: [...customEntries, ...defEntries],
             activeLists: userCustomLists.length > 0 ? [...userCustomLists, DEFAULT_LISTS[0]] : [DEFAULT_LISTS[0]],
             srs: {},
+            wordStages: {},
             tutorDone: {},
             lastTutorList: lists[0],
             settings,
@@ -1498,6 +1586,7 @@
         entries: defEntries,
         activeLists: [DEFAULT_LISTS[0]],
         srs: {},
+        wordStages: {},
         tutorDone: {},
         lastTutorList: DEFAULT_LISTS[0],
         settings: defaultSettings(),
@@ -1648,7 +1737,7 @@
       hit(streak = 1) { const b = Math.min(streak * 18, 220); this.beep(520 + b, 860 + b, 0.12, 'triangle', 0.18); }
       bingo() { this.beep(523, 784, 0.14, 'triangle', 0.2); setTimeout(() => this.beep(784, 1046, 0.22, 'triangle', 0.22), 120); }
       miss() { this.beep(190, 110, 0.2, 'sawtooth', 0.16); }
-      speak(text, force = false, langCode = 'ja-JP') {
+      speak(text, force = false, langCode = 'ja-JP', rateOverride = null) {
         if ((!store.settings.speechEnabled && !force) || !text || !('speechSynthesis' in window)) return;
         try {
           const synth = window.speechSynthesis;
@@ -1658,7 +1747,7 @@
           const u = new SpeechSynthesisUtterance(String(text));
           const low = String(langCode || 'ja-JP').toLowerCase();
           u.lang = langCode || 'ja-JP';
-          u.rate = low.startsWith('ja') ? (store.settings.speechRate || 0.92) : 1.0;
+          u.rate = rateOverride || (low.startsWith('ja') ? (store.settings.speechRate || 0.92) : 1.0);
           u.volume = 1.0;
           const chosenVoice = low.startsWith('de') ? this.deVoice : low.startsWith('en') ? this.enVoice : this.jaVoice;
           if (chosenVoice) u.voice = chosenVoice;
@@ -1670,7 +1759,7 @@
       }
       speakPrompt(entry, force = false) {
         if (!entry) return;
-        const pDisp = store.settings.promptDisplay;
+        const pDisp = activePromptDisplay();
         const useEn = pDisp === 'en' || (pDisp !== 'de' && store.settings.lang === 'en');
         const txt = useEn ? (entry.en || entry.de) : (entry.de || entry.en);
         if (txt) this.speak(txt, force, useEn ? 'en-US' : 'de-DE');
@@ -1777,9 +1866,15 @@
       prevTab: 'tutor',
       activeGame: null,
       setupGame: 'kanji',
-      tutorContext: null, // { lists: [...], key: '...', label: '...', stepId }
+      tutorContext: null, // { lists, key, label, stage, game, poolEntries, allListEntries, overrides }
       tutorSelectedLists: [],
       gameSelectedLists: [],
+      tutorStageRotation: {},
+      tutorLeveledUp: [],
+      tutorIntroQueue: [],
+      tutorIntroIdx: 0,
+      tutorIntroStage: 1,
+      tutorIntroAfter: null,
       isComposing: false,
 
       cfg: {
@@ -1861,9 +1956,22 @@
     }
 
     const viewIds = [
-      'tabTutor', 'tabLearn', 'tabPlay', 'setupScreen', 'tabRepeat', 'tabDecks', 'tabSettings',
+      'tabTutor', 'tutorIntroView', 'tabLearn', 'tabPlay', 'setupScreen', 'tabRepeat', 'tabDecks', 'tabSettings',
       'gameKanji', 'gameMemory', 'gameBingo', 'gameSnap', 'gameMeteor', 'gameOverScreen'
     ];
+
+    function activeJpDisplay() {
+      return (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.jpDisplay) || store.settings.jpDisplay;
+    }
+    function activePromptDisplay() {
+      return (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.promptDisplay) || store.settings.promptDisplay;
+    }
+    function activeDifficulty() {
+      return (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.difficulty) || store.settings.difficulty;
+    }
+    function isTutorSilentPrompt() {
+      return Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.silentPrompt);
+    }
 
     function showOnlyView(viewId) {
       viewIds.forEach(id => $(id).classList.toggle('hidden', id !== viewId));
@@ -2079,7 +2187,10 @@
     }
 
     function buildSessionPool(forcedLists = null) {
-      // IM TUTOR: Strikt NUR genau die Einträge der gewählten Tutor-Liste(n) – niemals fremde Einträge!
+      // IM TUTOR: Strikt NUR die fokussierten Einträge der gewählten Tutor-Liste(n) – niemals fremde Einträge!
+      if (runtime.tutorContext && Array.isArray(runtime.tutorContext.poolEntries) && runtime.tutorContext.poolEntries.length > 0) {
+        return [...runtime.tutorContext.poolEntries].sort(() => Math.random() - 0.5);
+      }
       if (forcedLists) {
         const strict = getEntriesForLists(forcedLists);
         return [...strict].sort(() => Math.random() - 0.5);
@@ -2105,6 +2216,16 @@
         return [...activeDue, ...unseen, ...rest];
       }
       return [...selectedEntries].sort(() => Math.random() - 0.5);
+    }
+
+    function getDistractorPool() {
+      if (runtime.tutorContext && Array.isArray(runtime.tutorContext.allListEntries) && runtime.tutorContext.allListEntries.length > 0) {
+        return runtime.tutorContext.allListEntries;
+      }
+      if (!runtime.tutorContext && runtime.cfg.source === 'due_only' && runtime.sessionPool.length < 4) {
+        return getAllEntries();
+      }
+      return runtime.sessionPool;
     }
 
     function nextEntryFromPool(excludeIds = new Set()) {
@@ -2140,6 +2261,10 @@
       runtime.score += pts + Math.min(runtime.streak * 3, 30);
 
       recordSrsReview(entry.id, true, elapsed, fastThresholdMs);
+      let stageToast = '';
+      if (runtime.tutorContext) {
+        stageToast = recordTutorStageOutcome(entry, true, elapsed);
+      }
       if (runtime.activeGame === 'kanji') store.bestKanji = Math.max(store.bestKanji, runtime.score);
       if (runtime.activeGame === 'memory') store.bestMemory = Math.max(store.bestMemory, runtime.score);
       if (runtime.activeGame === 'bingo') {
@@ -2154,7 +2279,8 @@
       }
       persist();
       sfx.hit(runtime.streak);
-      triggerFeedback(true, toastText || `${entry.kana} ✓`);
+      const finalToast = stageToast || toastText || (runtime.tutorContext && runtime.tutorContext.stage === 1 ? `${entry.de} ✓` : `${entry.kana} ✓`);
+      triggerFeedback(true, finalToast);
       updateHud();
     }
 
@@ -2164,6 +2290,7 @@
       if (losesLife) runtime.lives = Math.max(0, runtime.lives - 1);
       if (entry) {
         recordSrsReview(entry.id, false, 10000);
+        if (runtime.tutorContext) recordTutorStageOutcome(entry, false, 10000);
         if (runtime.activeGame !== 'memory') {
           runtime.sessionMistakes.push(mistakeDetail || {
             icon: entry.scene || '📝',
@@ -2194,15 +2321,32 @@
       runtime.activeGame = null;
 
       let tutorCompleted = false;
-      if (runtime.tutorContext && (completedGoal || runtime.solved >= 5)) {
-        store.tutorDone[`${runtime.tutorContext.key}::${runtime.tutorContext.stepId}`] = true;
+      if (runtime.tutorContext && (completedGoal || runtime.solved >= 4)) {
         if (runtime.tutorContext.lists.length > 0) store.lastTutorList = runtime.tutorContext.lists[0];
         persist();
         tutorCompleted = true;
       }
 
       showOnlyView('gameOverScreen');
-      $('overTutorBanner').classList.toggle('hidden', !tutorCompleted);
+      const showTutorBanner = Boolean(runtime.tutorContext && (tutorCompleted || runtime.tutorLeveledUp.length > 0));
+      $('overTutorBanner').classList.toggle('hidden', !showTutorBanner);
+      if (showTutorBanner) {
+        const stInfo = TUTOR_STAGES.find(s => s.id === runtime.tutorContext.stage);
+        const upCount = runtime.tutorLeveledUp.length;
+        $('overTutorMsg').textContent = upCount > 0
+          ? `🎉 ${upCount} ${upCount === 1 ? 'Wort' : 'Wörter'} eine Stufe aufgestiegen!`
+          : `✓ ${stInfo ? stInfo.title : 'Tutor-Runde'} trainiert!`;
+        const upEl = $('overLevelUpList');
+        upEl.innerHTML = '';
+        upEl.classList.toggle('hidden', upCount === 0);
+        runtime.tutorLeveledUp.forEach(u => {
+          const badge = document.createElement('span');
+          badge.className = 'px-2 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-black text-emerald-200 jp';
+          const lbl = u.newStage >= 7 ? '★ Gemeistert' : `Stufe ${u.newStage}`;
+          badge.textContent = `${u.entry.kanji || u.entry.kana} → ${lbl}`;
+          upEl.appendChild(badge);
+        });
+      }
       $('overTutorNextBtn').classList.toggle('hidden', !runtime.tutorContext);
 
       $('overBlitzBanner').classList.toggle('hidden', !wasBlitz);
@@ -2256,91 +2400,392 @@
 
     /**
      * ============================================================================
-     * 12. TUTOR (AKTIVE LISTEN – EINZELN ODER KOMBINIERT, STRIKT DIESELBEN EINTRÄGE)
+     * 12. 6-STUFEN-TUTOR (WORT-TREPPE, OHR VOR AUGE, JUST-IN-TIME KANJI-BAUSTEINE)
      * ============================================================================
      */
-    function getValidStepsForLists(listNames) {
-      const count = getEntriesForLists(listNames).length;
-      if (count === 0) return [];
-      return TUTOR_STEPS.filter(s => {
-        if (s.id === 'bingo' && count < 4) return false;
-        if (s.id === 'memory' && count < 2) return false;
-        if (s.id === 'kanji' && count < 2) return false;
-        return true;
-      });
+    function hasDistinctKanji(entry) {
+      return Boolean(entry && entry.kanji && /[\u4e00-\u9faf]/.test(entry.kanji) && entry.kanji !== entry.kana);
     }
 
-    function getCurrentStepForLists(listNames) {
-      const lists = Array.isArray(listNames) ? listNames : [listNames];
-      const key = tutorKeyForLists(lists);
-      const steps = getValidStepsForLists(lists);
-      for (const step of steps) {
-        if (!store.tutorDone[`${key}::${step.id}`]) {
-          return { lists, key, step, allDone: false };
+    function extractKanjiChars(str) {
+      return [...new Set(String(str || '').match(/[\u4e00-\u9faf]/g) || [])];
+    }
+
+    function getWordStageRec(entry) {
+      if (!store.wordStages) store.wordStages = {};
+      return store.wordStages[entry.id] || { stage: 0, hits: 0, seenStage1: false, seenStage5: false };
+    }
+
+    function ensureWordStageRec(entry) {
+      if (!store.wordStages) store.wordStages = {};
+      if (!store.wordStages[entry.id]) {
+        store.wordStages[entry.id] = { stage: 0, hits: 0, seenStage1: false, seenStage5: false };
+      }
+      return store.wordStages[entry.id];
+    }
+
+    function recordTutorStageOutcome(entry, isCorrect, elapsedMs = 2000) {
+      if (!entry || !runtime.tutorContext) return '';
+      const rec = ensureWordStageRec(entry);
+      const playedStage = runtime.tutorContext.stage || 1;
+      if (rec.stage === 0) rec.stage = 1;
+
+      if (!isCorrect) {
+        if (rec.stage > 1) {
+          let prev = rec.stage - 1;
+          if (prev === 5 && !hasDistinctKanji(entry)) prev = 4;
+          rec.stage = Math.max(1, prev);
+        }
+        rec.hits = 0;
+        persist();
+        return '';
+      }
+
+      // Nur aufsteigen, wenn das Wort auf der gespielten (oder niedrigeren) Stufe trainiert wurde
+      if (rec.stage > playedStage && playedStage < 6) {
+        return '';
+      }
+
+      // Stufe 6 (Tempo): verlangt schnelle Erkennung (< 2,4 s)
+      if (rec.stage === 6 && elapsedMs > 2400) {
+        return `✓ Richtig (${(elapsedMs / 1000).toFixed(1)}s – Ziel < 2,4s)`;
+      }
+
+      rec.hits = (rec.hits || 0) + 1;
+      const needed = 2;
+      if (rec.hits >= needed) {
+        rec.hits = 0;
+        let next = rec.stage + 1;
+        if (next === 5 && !hasDistinctKanji(entry)) next = 6;
+        rec.stage = Math.min(7, next);
+        if (!runtime.tutorLeveledUp.some(u => u.entry.id === entry.id)) {
+          runtime.tutorLeveledUp.push({ entry, newStage: rec.stage });
+        }
+        persist();
+        const stLbl = rec.stage >= 7 ? '★ Gemeistert!' : `→ Stufe ${rec.stage}!`;
+        return `${playedStage === 1 ? entry.de : entry.kana} ${stLbl}`;
+      }
+      persist();
+      return '';
+    }
+
+    function computeStageCounts(entries) {
+      const counts = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
+      entries.forEach(e => {
+        const st = Math.min(7, Math.max(0, getWordStageRec(e).stage || 0));
+        counts[st]++;
+      });
+      return counts;
+    }
+
+    function computeMasteryPct(entries) {
+      if (!entries.length) return 0;
+      const total = entries.reduce((sum, e) => sum + Math.min(7, getWordStageRec(e).stage || 0), 0);
+      return Math.round((total / (entries.length * 7)) * 100);
+    }
+
+    function pickNextTutorPlan(listNames, forcedStage = null) {
+      const allEntries = getEntriesForLists(listNames);
+      if (allEntries.length === 0) return null;
+
+      const byStage = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] };
+      const dueByStage = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
+      allEntries.forEach(e => {
+        const st = Math.min(7, Math.max(0, getWordStageRec(e).stage || 0));
+        byStage[st].push(e);
+        if (st >= 1 && st <= 6 && isItemDue(getEntrySrs(e))) dueByStage[st].push(e);
+      });
+
+      let targetStage = forcedStage;
+      let reason = '';
+      let batch = [];
+
+      if (targetStage) {
+        if (targetStage === 1) {
+          batch = [...byStage[1], ...byStage[0].slice(0, Math.max(0, 6 - byStage[1].length))].slice(0, 7);
+          if (batch.length === 0) batch = allEntries.slice(0, 7);
+        } else if (targetStage === 5) {
+          batch = byStage[5].slice(0, 8);
+          if (batch.length === 0) batch = allEntries.filter(hasDistinctKanji).slice(0, 8);
+        } else {
+          batch = byStage[targetStage].slice(0, 8);
+          if (batch.length === 0) batch = allEntries.slice(0, 8);
+        }
+        reason = `Gezieltes Training auf Stufe ${targetStage}`;
+      } else {
+        // 1) Fällige Wörter zuerst (niedrigste Stufe zuerst)
+        const dueStage = [1, 2, 3, 4, 5, 6].find(s => dueByStage[s].length > 0);
+        if (dueStage) {
+          targetStage = dueStage;
+          batch = [...dueByStage[dueStage], ...byStage[dueStage].filter(e => !dueByStage[dueStage].includes(e))].slice(0, 7);
+          reason = `${dueByStage[dueStage].length} fällige Wörter auf Stufe ${dueStage}`;
+        } else {
+          // 2) Laufende Wörter in Stufen 1..6 (bevorzugt niedrigste aktive Stufe mit >= 3 Wörtern, oder überhaupt Wörter)
+          const activeStages = [1, 2, 3, 4, 5, 6].filter(s => byStage[s].length > 0);
+          const needMoreNew = byStage[0].length > 0 && (activeStages.length === 0 || (byStage[1].length + byStage[2].length + byStage[3].length + byStage[4].length + byStage[5].length + byStage[6].length) < 4);
+
+          if (needMoreNew) {
+            targetStage = 1;
+            batch = [...byStage[1], ...byStage[0].slice(0, Math.max(1, 6 - byStage[1].length))].slice(0, 6);
+            reason = `${Math.min(byStage[0].length, 6)} neue Wörter (Ohr vor Auge)`;
+          } else if (activeStages.length > 0) {
+            // Rotiere leicht zwischen aktiven Stufen, damit es abwechslungsreich bleibt
+            const lastStage = runtime.tutorContext ? runtime.tutorContext.stage : 0;
+            const picked = activeStages.find(s => s !== lastStage && byStage[s].length >= 2) || activeStages[0];
+            targetStage = picked;
+            batch = byStage[picked].slice(0, 7);
+            reason = `${batch.length} Wörter bereit für Stufe ${picked}`;
+          } else {
+            // Alle gemeistert -> Tempo-Auffrischung Stufe 6
+            targetStage = 6;
+            batch = [...allEntries].sort(() => Math.random() - 0.5).slice(0, 8);
+            reason = `Alle gemeistert • Tempo-Auffrischung`;
+          }
         }
       }
-      return { lists, key, step: steps[0] || TUTOR_STEPS[0], allDone: true };
+
+      if (batch.length === 0) return null;
+      return { stage: targetStage, batch, allEntries, reason };
     }
 
-    function startOrContinueListsInTutor(listNames) {
+    function pickGameForTutorStage(stage, batchLen, allLen) {
+      const rot = runtime.tutorStageRotation[stage] || 0;
+      runtime.tutorStageRotation[stage] = rot + 1;
+
+      const modesByStage = {
+        1: allLen >= 3 ? ['audio_snap', 'audio_memory'] : ['audio_snap'],
+        2: allLen >= 4 ? ['klang_bingo', 'kana_to_audio', 'audio_kana_memory'] : (allLen >= 3 ? ['kana_to_audio', 'audio_kana_memory'] : ['kana_to_audio']),
+        3: allLen >= 4 ? ['silent_reverse_snap', 'silent_memory', 'silent_bingo'] : (allLen >= 2 ? ['silent_reverse_snap', 'silent_memory'] : ['silent_reverse_snap']),
+        4: ['visual_snap', 'meteor_calm'],
+        5: allLen >= 4 ? ['kanji_catch', 'kanji_memory', 'kanji_bingo'] : (allLen >= 2 ? ['kanji_catch', 'kanji_memory'] : ['kanji_catch']),
+        6: allLen >= 4 ? ['kanji_catch_fast', 'bingo_blitz', 'meteor_fast'] : ['kanji_catch_fast', 'meteor_fast']
+      };
+      const choices = modesByStage[stage] || ['visual_snap'];
+      return choices[rot % choices.length];
+    }
+
+    function startTutorSession(listNames, forcedStage = null) {
       const lists = (Array.isArray(listNames) ? listNames : [listNames]).filter(Boolean);
-      if (lists.length === 0) {
-        triggerFeedback(false, 'Bitte zuerst eine Liste aktivieren');
-        return;
-      }
-      const entries = getEntriesForLists(lists);
-      if (entries.length === 0) {
-        triggerFeedback(false, 'Die gewählte Auswahl ist noch leer');
+      const plan = pickNextTutorPlan(lists, forcedStage);
+      if (!plan) {
+        triggerFeedback(false, 'Die gewählte Liste ist noch leer');
         return;
       }
       runtime.tutorSelectedLists = [...lists];
       store.lastTutorList = lists[0];
-      const status = getCurrentStepForLists(lists);
-      if (status.allDone) {
-        getValidStepsForLists(lists).forEach(s => { delete store.tutorDone[`${status.key}::${s.id}`]; });
-        persist();
-        const firstStep = getValidStepsForLists(lists)[0];
-        if (firstStep) launchTutorStep(lists, firstStep.id);
-        return;
-      }
       persist();
-      launchTutorStep(lists, status.step.id);
+
+      // Just-in-time Intro für neue Wörter auf Stufe 1 (Ohr vor Auge, OHNE Schrift!)
+      if (plan.stage === 1) {
+        const unseen1 = plan.batch.filter(e => !getWordStageRec(e).seenStage1);
+        if (unseen1.length > 0) {
+          showTutorIntro(1, unseen1, () => launchTutorStageGame(lists, plan));
+          return;
+        }
+      }
+
+      // Just-in-time Baustein-Intro für neue Wörter auf Stufe 5 (Kanji & Radikale)
+      if (plan.stage === 5) {
+        const unseen5 = plan.batch.filter(e => hasDistinctKanji(e) && !getWordStageRec(e).seenStage5);
+        if (unseen5.length > 0) {
+          showTutorIntro(5, unseen5, () => launchTutorStageGame(lists, plan));
+          return;
+        }
+      }
+
+      launchTutorStageGame(lists, plan);
     }
 
-    function launchTutorStep(listNames, stepId) {
-      const lists = (Array.isArray(listNames) ? listNames : [listNames]).filter(Boolean);
-      const entries = getEntriesForLists(lists);
-      if (entries.length === 0) {
-        triggerFeedback(false, 'Keine Einträge in der gewählten Liste');
-        switchTab('tutor');
-        return;
-      }
+    function launchTutorStageGame(lists, plan) {
+      const { stage, batch, allEntries } = plan;
+      // Sicherstellen, dass alle Wörter im Batch mindestens auf der aktuellen Stufe markiert sind
+      batch.forEach(e => {
+        const rec = ensureWordStageRec(e);
+        if (rec.stage === 0) rec.stage = 1;
+      });
+      persist();
+
+      const mode = pickGameForTutorStage(stage, batch.length, allEntries.length);
       const key = tutorKeyForLists(lists);
       const label = formatListsLabel(lists);
-      store.lastTutorList = lists[0];
-      persist();
-      runtime.tutorContext = { lists, key, label, stepId };
+      runtime.tutorLeveledUp = [];
 
-      if (stepId === 'learn') {
-        runtime.learnFilter = '__TUTOR__';
-        runtime.learnIndex = 0;
-        switchTab('learn');
-        return;
-      }
-      if (stepId === 'kanji') {
-        launchKanjiCatch(lists);
-      } else if (stepId === 'memory') {
-        runtime.cfg.memoryPairs = Math.min(8, entries.length);
+      const baseCtx = {
+        lists, key, label, stage, mode,
+        poolEntries: batch,
+        allListEntries: allEntries,
+        overrides: {}
+      };
+
+      if (mode === 'audio_snap') {
+        runtime.tutorContext = { ...baseCtx, overrides: { snapVariant: 'audio_to_meaning', promptDisplay: 'visual_text' } };
+        runtime.cfg.snapMode = 'reverse';
+        launchSnap(lists);
+      } else if (mode === 'audio_memory') {
+        runtime.tutorContext = { ...baseCtx, overrides: { memoryVariant: 'audio_meaning', promptDisplay: 'visual_text' } };
+        runtime.cfg.memoryPairs = Math.min(6, batch.length);
         launchMemory(lists);
-      } else if (stepId === 'bingo') {
+      } else if (mode === 'klang_bingo') {
+        runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kana' } };
         runtime.cfg.bingoRule = 'classic';
-        runtime.cfg.bingoSize = entries.length >= 9 ? 3 : 2;
-        runtime.cfg.bingoMode = 'both';
+        runtime.cfg.bingoMode = 'audio';
+        runtime.cfg.bingoSize = allEntries.length >= 9 ? 3 : 2;
         launchBingo(lists);
-      } else if (stepId === 'type') {
+      } else if (mode === 'kana_to_audio') {
+        runtime.tutorContext = { ...baseCtx, overrides: { snapVariant: 'kana_to_audio', jpDisplay: 'kana' } };
+        runtime.cfg.snapMode = 'reverse';
+        launchSnap(lists);
+      } else if (mode === 'audio_kana_memory') {
+        runtime.tutorContext = { ...baseCtx, overrides: { memoryVariant: 'audio_kana', jpDisplay: 'kana' } };
+        runtime.cfg.memoryPairs = Math.min(6, batch.length);
+        launchMemory(lists);
+      } else if (mode === 'silent_reverse_snap') {
+        runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kana', promptDisplay: 'visual_text', silentPrompt: true } };
+        runtime.cfg.snapMode = 'reverse';
+        launchSnap(lists);
+      } else if (mode === 'silent_memory') {
+        runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kana', promptDisplay: 'visual_text', silentPrompt: true } };
+        runtime.cfg.memoryPairs = Math.min(6, batch.length);
+        launchMemory(lists);
+      } else if (mode === 'silent_bingo') {
+        runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kana', promptDisplay: 'visual_text' } };
+        runtime.cfg.bingoRule = 'classic';
+        runtime.cfg.bingoMode = 'text';
+        runtime.cfg.bingoSize = allEntries.length >= 9 ? 3 : 2;
+        launchBingo(lists);
+      } else if (mode === 'visual_snap') {
+        runtime.tutorContext = { ...baseCtx, overrides: { promptDisplay: 'visual_text' } };
         runtime.cfg.snapMode = 'visual';
         launchSnap(lists);
+      } else if (mode === 'meteor_calm') {
+        runtime.tutorContext = { ...baseCtx, overrides: { promptDisplay: 'visual_text' } };
+        runtime.cfg.meteorSpeed = 0.78;
+        runtime.cfg.meteorProgression = 'constant';
+        launchMeteor(lists);
+      } else if (mode === 'kanji_catch') {
+        runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: 'visual_text', difficulty: 'hard' } };
+        runtime.cfg.kanjiSpeed = 1;
+        launchKanjiCatch(lists);
+      } else if (mode === 'kanji_memory') {
+        runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: 'visual_text' } };
+        runtime.cfg.memoryPairs = Math.min(6, batch.length);
+        launchMemory(lists);
+      } else if (mode === 'kanji_bingo') {
+        runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: 'visual_text' } };
+        runtime.cfg.bingoRule = 'classic';
+        runtime.cfg.bingoMode = 'text';
+        runtime.cfg.bingoSize = allEntries.length >= 9 ? 3 : 2;
+        launchBingo(lists);
+      } else if (mode === 'kanji_catch_fast') {
+        runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'both', promptDisplay: 'visual_text', difficulty: 'hard' } };
+        runtime.cfg.kanjiSpeed = 2;
+        launchKanjiCatch(lists);
+      } else if (mode === 'bingo_blitz') {
+        runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'both', promptDisplay: 'visual_text' } };
+        runtime.cfg.bingoRule = 'timed60';
+        runtime.cfg.bingoMode = 'text';
+        runtime.cfg.bingoSize = allEntries.length >= 9 ? 3 : 2;
+        launchBingo(lists);
+      } else {
+        runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'both', promptDisplay: 'visual_text' } };
+        runtime.cfg.meteorSpeed = 1.15;
+        runtime.cfg.meteorProgression = 'accelerating';
+        launchMeteor(lists);
       }
+    }
+
+    // ==================== JUST-IN-TIME INTRO (STUFE 1 HÖREN & STUFE 5 KANJI-BAUSTEINE) ====================
+    function showTutorIntro(stageNum, entries, onDone) {
+      stopAllTimers();
+      runtime.activeGame = null;
+      runtime.tutorIntroStage = stageNum;
+      runtime.tutorIntroQueue = [...entries];
+      runtime.tutorIntroIdx = 0;
+      runtime.tutorIntroAfter = onDone;
+      showOnlyView('tutorIntroView');
+      renderTutorIntroCard();
+    }
+
+    function renderTutorIntroCard() {
+      const e = runtime.tutorIntroQueue[runtime.tutorIntroIdx];
+      if (!e) {
+        const doneCb = runtime.tutorIntroAfter;
+        runtime.tutorIntroAfter = null;
+        if (typeof doneCb === 'function') doneCb();
+        else switchTab('tutor');
+        return;
+      }
+
+      const stage = runtime.tutorIntroStage;
+      const total = runtime.tutorIntroQueue.length;
+      const rec = ensureWordStageRec(e);
+      if (stage === 1) {
+        if (rec.stage === 0) rec.stage = 1;
+        rec.seenStage1 = true;
+      } else if (stage === 5) {
+        rec.seenStage5 = true;
+      }
+      persist();
+
+      $('tIntroCounter').textContent = `${runtime.tutorIntroIdx + 1} / ${total}`;
+      $('tIntroEmoji').textContent = e.scene || '🇯🇵';
+      $('tIntroDe').textContent = e.de;
+      $('tIntroEn').textContent = e.en;
+      $('tIntroBridge').textContent = e.bridge || `${e.kana} = ${e.de}`;
+
+      if (stage === 1) {
+        $('tIntroStageBadge').textContent = '👂 Stufe 1: Hören + Bedeutung';
+        $('tIntroRuleHint').textContent = '👂 Ohr vor Auge – erst Klang & Bild, noch keine Schrift';
+        $('tIntroScriptWrap').classList.add('hidden');
+        $('tIntroKanjiBox').classList.add('hidden');
+      } else {
+        $('tIntroStageBadge').textContent = '漢 Stufe 5: Kanji & Bausteine';
+        $('tIntroRuleHint').textContent = '🧩 Neues Kanji zu einem Wort, das du schon kennst';
+        $('tIntroScriptWrap').classList.remove('hidden');
+        $('tIntroKanji').textContent = e.kanji || e.kana;
+        $('tIntroKana').textContent = e.kana;
+        $('tIntroKanjiBox').classList.remove('hidden');
+
+        // Bausteine jedes Kanji-Zeichens anzeigen
+        const chars = extractKanjiChars(e.kanji);
+        const compWrap = $('tIntroComponentsList');
+        compWrap.innerHTML = '';
+        chars.forEach(ch => {
+          const info = KANJI_COMPONENTS[ch];
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-1.5';
+          row.innerHTML = info
+            ? `<div class="flex items-center gap-2 min-w-0"><span class="jp text-lg font-black text-indigo-300 shrink-0">${escapeHtml(ch)}</span><div class="min-w-0"><div class="text-xs font-extrabold text-white truncate">${escapeHtml(info[0])}</div><div class="text-[10px] text-slate-400 truncate">${escapeHtml(info[1])}</div></div></div>`
+            : `<div class="flex items-center gap-2"><span class="jp text-lg font-black text-indigo-300">${escapeHtml(ch)}</span><span class="text-[11px] text-slate-400">Kanji-Zeichen</span></div>`;
+          compWrap.appendChild(row);
+        });
+
+        // Schon bekannte Wörter mit einem dieser Kanji suchen (Lesungen organisch sammeln!)
+        const related = getAllEntries().filter(other => {
+          if (other.id === e.id || !other.kanji) return false;
+          const known = getWordStageRec(other).stage >= 1 || other.list === e.list;
+          if (!known) return false;
+          return chars.some(ch => other.kanji.includes(ch));
+        }).slice(0, 4);
+
+        const relWrap = $('tIntroRelatedWrap');
+        const relList = $('tIntroRelatedList');
+        relList.innerHTML = '';
+        relWrap.classList.toggle('hidden', related.length === 0);
+        related.forEach(r => {
+          const pill = document.createElement('span');
+          pill.className = 'px-2 py-0.5 rounded-lg bg-slate-950 border border-emerald-500/30 text-[11px] jp font-bold text-emerald-200';
+          pill.textContent = `${r.kanji} (${r.kana} • ${r.de})`;
+          relList.appendChild(pill);
+        });
+      }
+
+      $('tIntroPrevBtn').classList.toggle('opacity-40', runtime.tutorIntroIdx === 0);
+      $('tIntroNextBtn').textContent = runtime.tutorIntroIdx + 1 >= total
+        ? (stage === 1 ? 'Hör-Übung starten ▶' : 'Kanji-Übung starten ▶')
+        : 'Nächstes Wort →';
+
+      sfx.speak(e.kana, false, 'ja-JP');
     }
 
     function advanceCurrentTutorSession() {
@@ -2348,14 +2793,7 @@
         switchTab('tutor');
         return;
       }
-      const lists = runtime.tutorContext.lists;
-      const nextSt = getCurrentStepForLists(lists);
-      if (nextSt.allDone) {
-        triggerFeedback(true, '🎉 Auswahl abgeschlossen!');
-        switchTab('tutor');
-      } else {
-        launchTutorStep(lists, nextSt.step.id);
-      }
+      startTutorSession(runtime.tutorContext.lists, null);
     }
 
     function renderTutorTab() {
@@ -2379,6 +2817,7 @@
         $('tutorHeroTag').textContent = 'Keine Liste aktiv';
         $('tutorHeroTitle').textContent = 'Zuerst Listen aktivieren';
         $('tutorHeroSub').textContent = 'Aktiviere unter 📚 Listen die Sets oder eigene Listen, die du lernen möchtest.';
+        $('tutorStaircase').innerHTML = '';
         $('tutorHeroActionBtn').textContent = '📚 Listen öffnen →';
         $('tutorHeroActionBtn').onclick = () => switchTab('decks');
 
@@ -2394,32 +2833,63 @@
       }
 
       const selEntries = getEntriesForLists(selected);
-      const selStatus = getCurrentStepForLists(selected);
-      const selSteps = getValidStepsForLists(selected);
-      const selDone = selSteps.filter(s => store.tutorDone[`${selStatus.key}::${s.id}`]).length;
-      const pct = selSteps.length > 0 ? Math.round((selDone / selSteps.length) * 100) : 0;
+      const counts = computeStageCounts(selEntries);
+      const pct = computeMasteryPct(selEntries);
       $('tutorOverallProgress').textContent = `${pct}%`;
 
+      const plan = pickNextTutorPlan(selected);
       const dueTotal = getDueEntries().length;
       const selLabel = formatListsLabel(selected);
       $('tutorHeroTag').textContent = selected.length > 1
-        ? `Kombi (${selected.length} Listen)${dueTotal > 0 ? ` • ${dueTotal} fällig` : ''}`
-        : (dueTotal > 0 ? `Geführter Tutor • ${dueTotal} fällig` : 'Aktive Auswahl');
+        ? `6-Stufen-Tutor • ${selected.length} Listen`
+        : (dueTotal > 0 ? `6-Stufen-Tutor • ${dueTotal} fällig` : '6-Stufen-Tutor');
       $('tutorHeroTitle').textContent = selLabel;
-      $('tutorHeroSub').textContent = selEntries.length > 0
-        ? `Alle Übungen nutzen exakt diese ${selEntries.length} Einträge.`
-        : 'Die gewählte Auswahl enthält noch keine Einträge.';
-      $('tutorHeroActionBtn').textContent = selStatus.allDone
-        ? 'Nochmal starten →'
-        : (selDone > 0 ? 'Weitermachen →' : 'Jetzt starten →');
-      $('tutorHeroActionBtn').onclick = () => startOrContinueListsInTutor(selected);
+
+      if (plan) {
+        const stMeta = TUTOR_STAGES.find(s => s.id === plan.stage);
+        $('tutorHeroSub').textContent = `Nächstes Ziel: ${stMeta ? stMeta.icon + ' ' + stMeta.title : 'Training'} • ${plan.reason}`;
+      } else {
+        $('tutorHeroSub').textContent = 'Die gewählte Auswahl enthält noch keine Einträge.';
+      }
+
+      // Wort-Treppe rendern (Neu, Stufen 1..6, ★ Gemeistert) – jede Stufe direkt antippbar!
+      const stair = $('tutorStaircase');
+      stair.innerHTML = '';
+      const cols = [
+        { st: 0, icon: 'Neu', cls: 'text-slate-400 border-slate-800 bg-slate-950/70' },
+        { st: 1, icon: '👂',  cls: 'text-sky-300 border-sky-500/35 bg-sky-500/10' },
+        { st: 2, icon: '🔊',  cls: 'text-cyan-300 border-cyan-500/35 bg-cyan-500/10' },
+        { st: 3, icon: '📖',  cls: 'text-teal-300 border-teal-500/35 bg-teal-500/10' },
+        { st: 4, icon: '⌨️',  cls: 'text-amber-300 border-amber-500/35 bg-amber-500/10' },
+        { st: 5, icon: '漢',  cls: 'text-indigo-300 border-indigo-500/35 bg-indigo-500/10' },
+        { st: 6, icon: '⚡',  cls: 'text-rose-300 border-rose-500/35 bg-rose-500/10' },
+        { st: 7, icon: '★',   cls: 'text-emerald-300 border-emerald-500/35 bg-emerald-500/10' }
+      ];
+      cols.forEach(c => {
+        const cnt = counts[c.st] || 0;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isNext = plan && ((c.st === plan.stage) || (c.st === 0 && plan.stage === 1 && counts[1] === 0));
+        btn.className = `rounded-xl border py-1.5 px-0.5 flex flex-col items-center justify-center text-center transition cursor-pointer ${
+          cnt > 0 ? c.cls : 'text-slate-600 border-slate-800/70 bg-slate-950/40'
+        } ${isNext ? 'ring-1 ring-cyan-400' : ''}`;
+        btn.title = c.st === 0 ? 'Neue Wörter (startet Stufe 1)' : c.st === 7 ? 'Gemeistert (Tempo-Wiederholung)' : TUTOR_STAGES[c.st - 1].title;
+        btn.innerHTML = `<span class="text-[11px] leading-none">${c.icon}</span><span class="text-[11px] font-black tabular-nums mt-0.5">${cnt}</span>`;
+        btn.addEventListener('click', () => {
+          const targetSt = c.st === 0 ? 1 : (c.st === 7 ? 6 : c.st);
+          startTutorSession(selected, targetSt);
+        });
+        stair.appendChild(btn);
+      });
+
+      const startedCount = selEntries.length - counts[0];
+      $('tutorHeroActionBtn').textContent = startedCount > 0 ? 'Weiterlernen →' : 'Session starten →';
+      $('tutorHeroActionBtn').onclick = () => startTutorSession(selected, null);
 
       activeLists.forEach(listName => {
         const items = getEntriesForList(listName);
-        const validSteps = getValidStepsForLists([listName]);
-        const key = tutorKeyForLists([listName]);
-        const completed = validSteps.filter(s => store.tutorDone[`${key}::${s.id}`]).length;
-        const listPct = validSteps.length > 0 ? Math.round((completed / validSteps.length) * 100) : 0;
+        const listPct = computeMasteryPct(items);
+        const listCounts = computeStageCounts(items);
         const isChecked = selected.includes(listName);
         const preview = items.slice(0, 4).map(e => e.kanji || e.kana).join(' · ');
 
@@ -2438,11 +2908,11 @@
           <div class="text-sm font-black ${isChecked ? 'text-white' : 'text-slate-300'} truncate">
             <span class="${isChecked ? 'text-cyan-400' : 'text-slate-500'} mr-1">${isChecked ? '☑' : '☐'}</span>${escapeHtml(listName)}
           </div>
-          <div class="text-[11px] text-slate-400 font-bold truncate mt-0.5 jp">${items.length} Einträge${preview ? ` • ${escapeHtml(preview)}` : ''}</div>
+          <div class="text-[11px] text-slate-400 font-bold truncate mt-0.5 jp">${items.length} Einträge • ★ ${listCounts[7]} • ${escapeHtml(preview)}</div>
         `;
         toggleBtn.addEventListener('click', () => {
           if (activeLists.length === 1) {
-            startOrContinueListsInTutor([listName]);
+            startTutorSession([listName], null);
             return;
           }
           if (runtime.tutorSelectedLists.includes(listName)) {
@@ -2460,12 +2930,12 @@
         const startBtn = document.createElement('button');
         startBtn.type = 'button';
         startBtn.className = `px-2.5 py-1.5 rounded-xl text-[10px] font-black shrink-0 cursor-pointer transition ${
-          completed >= validSteps.length && validSteps.length > 0
+          listPct === 100
             ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
             : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500 hover:text-slate-950'
         }`;
-        startBtn.textContent = activeLists.length > 1 ? 'Nur diese ▶' : (completed > 0 ? 'Weiter ▶' : 'Start ▶');
-        startBtn.addEventListener('click', () => startOrContinueListsInTutor([listName]));
+        startBtn.textContent = activeLists.length > 1 ? 'Nur diese ▶' : (listPct > 0 ? 'Weiter ▶' : 'Start ▶');
+        startBtn.addEventListener('click', () => startTutorSession([listName], null));
 
         topRow.appendChild(toggleBtn);
         topRow.appendChild(startBtn);
@@ -2710,12 +3180,14 @@
       runtime.kcTarget = nextEntryFromPool();
       runtime.promptShownAt = Date.now();
       const t = runtime.kcTarget;
-      const diffBadge = store.settings.difficulty === 'hard' ? '🔴 Schwer' : store.settings.difficulty === 'easy' ? '🟢 Leicht' : '🟡 Mittel';
-      $('kcCatBadge').textContent = `${t.list} • ${diffBadge}`;
+      const diff = activeDifficulty();
+      const diffBadge = diff === 'hard' ? '🔴 Schwer' : diff === 'easy' ? '🟢 Leicht' : '🟡 Mittel';
+      const stPrefix = runtime.tutorContext ? `Stufe ${runtime.tutorContext.stage} • ` : '';
+      $('kcCatBadge').textContent = `${stPrefix}${t.list} • ${diffBadge}`;
       $('kcExtraHint').textContent = t.scene || '';
 
-      const pDisp = store.settings.promptDisplay;
-      const jpDisp = store.settings.jpDisplay;
+      const pDisp = activePromptDisplay();
+      const jpDisp = activeJpDisplay();
       const meaningText = getMeaningForPrompt(t, pDisp);
 
       if (pDisp === 'visual') {
@@ -2729,7 +3201,7 @@
       if (jpDisp === 'kana') {
         $('kcSubPrompt').textContent = (t.kanji && t.kanji !== t.kana) ? `Kana zu ${t.kanji} fangen` : 'Passendes Kana fangen';
       } else if (jpDisp === 'kanji') {
-        $('kcSubPrompt').textContent = 'Passende Schreibweise fangen';
+        $('kcSubPrompt').textContent = 'Passendes Kanji fangen';
       } else {
         $('kcSubPrompt').textContent = t.readings && t.readings !== t.kana ? t.readings : t.kana;
       }
@@ -2741,13 +3213,10 @@
       const w = arena.clientWidth || 320;
       const target = runtime.kcTarget;
 
-      // Im Tutor STRIKT aus demselben sessionPool; im Repeat-Stapel bei <4 fälligen Einträgen nur Distraktoren auffüllen
-      const distractorPool = (!runtime.tutorContext && runtime.cfg.source === 'due_only' && runtime.sessionPool.length < 4)
-        ? getAllEntries()
-        : runtime.sessionPool;
-      const distractors = pickDistractors(target, distractorPool, 3, store.settings.difficulty);
+      const distractorPool = getDistractorPool();
+      const distractors = pickDistractors(target, distractorPool, 3, activeDifficulty());
       const waveItems = [target, ...distractors].sort(() => Math.random() - 0.5);
-      const jpDisp = store.settings.jpDisplay;
+      const jpDisp = activeJpDisplay();
       const colW = (w - 12) / waveItems.length;
       const tileW = Math.min(84, Math.max(60, Math.floor(colW - 6)));
       const baseSpeed = [42, 68, 98, 132][runtime.cfg.kanjiSpeed] || 68;
@@ -2873,7 +3342,8 @@
 
       const pool = buildSessionPool(forcedList);
       const count = Math.min(runtime.cfg.memoryPairs, pool.length);
-      const chosen = pickClusteredSet(pool, count, store.settings.difficulty);
+      const chosen = pickClusteredSet(pool, count, activeDifficulty());
+      const memVar = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.memoryVariant) || 'standard';
 
       runtime.memTotalPairs = chosen.length;
       runtime.memMatched = 0;
@@ -2882,10 +3352,28 @@
       runtime.memLock = false;
       runtime.promptShownAt = Date.now();
 
+      const modeBadge = $('memModeBadge');
+      const modeLabels = {
+        audio_meaning: '👂 Audio ↔ Bild',
+        audio_kana: '🔊 Audio ↔ Kana',
+        standard: runtime.tutorContext ? `Stufe ${runtime.tutorContext.stage}` : ''
+      };
+      const mLbl = modeLabels[memVar] || '';
+      modeBadge.textContent = mLbl;
+      modeBadge.classList.toggle('hidden', !mLbl);
+
       const cards = [];
       chosen.forEach(e => {
-        cards.push({ id: `${e.id}_jp`, key: e.id, type: 'jp', entry: e, matched: false, flipped: false, wrong: false });
-        cards.push({ id: `${e.id}_de`, key: e.id, type: 'de', entry: e, matched: false, flipped: false, wrong: false });
+        if (memVar === 'audio_meaning') {
+          cards.push({ id: `${e.id}_aud`, key: e.id, type: 'audio', entry: e, matched: false, flipped: false, wrong: false });
+          cards.push({ id: `${e.id}_de`, key: e.id, type: 'de', entry: e, matched: false, flipped: false, wrong: false });
+        } else if (memVar === 'audio_kana') {
+          cards.push({ id: `${e.id}_aud`, key: e.id, type: 'audio', entry: e, matched: false, flipped: false, wrong: false });
+          cards.push({ id: `${e.id}_jp`, key: e.id, type: 'jp', entry: e, matched: false, flipped: false, wrong: false });
+        } else {
+          cards.push({ id: `${e.id}_jp`, key: e.id, type: 'jp', entry: e, matched: false, flipped: false, wrong: false });
+          cards.push({ id: `${e.id}_de`, key: e.id, type: 'de', entry: e, matched: false, flipped: false, wrong: false });
+        }
       });
       runtime.memCards = cards.sort(() => Math.random() - 0.5);
 
@@ -2904,6 +3392,8 @@
       const cardHeightCls = pairs >= 15 ? 'h-14 sm:h-16 p-1' : pairs >= 10 ? 'h-16 sm:h-20 p-1.5' : 'h-20 sm:h-24 p-1.5';
       const jpTextCls = pairs >= 15 ? 'text-[10px] sm:text-xs' : pairs >= 10 ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
       const compactPrompt = pairs >= 12;
+      const jpDisp = activeJpDisplay();
+      const pDisp = activePromptDisplay();
 
       const grid = $('memoryGrid');
       grid.className = `flex-1 min-h-0 scroll-area grid ${colsCls} gap-1.5 sm:gap-2 content-start py-1`;
@@ -2922,10 +3412,14 @@
 
         if (!show) {
           btn.innerHTML = `<span class="${pairs >= 15 ? 'text-sm' : 'text-xl'} font-black opacity-40">?</span>`;
+        } else if (c.type === 'audio') {
+          btn.innerHTML = c.matched
+            ? `<span class="text-lg">🔊</span><span class="text-[10px] font-bold text-emerald-200 truncate max-w-full">${escapeHtml(c.entry.de)}</span>`
+            : `<span class="text-2xl">🔊</span><span class="text-[10px] font-black text-cyan-300 mt-0.5">Klang</span>`;
         } else if (c.type === 'jp') {
-          btn.innerHTML = `<div class="text-cyan-300 flex flex-col items-center">${renderJpCardHtml(c.entry, store.settings.jpDisplay, jpTextCls)}</div>`;
+          btn.innerHTML = `<div class="text-cyan-300 flex flex-col items-center">${renderJpCardHtml(c.entry, jpDisp, jpTextCls)}</div>`;
         } else {
-          btn.innerHTML = renderPromptCardHtml(c.entry, store.settings.promptDisplay, compactPrompt);
+          btn.innerHTML = renderPromptCardHtml(c.entry, pDisp, compactPrompt);
         }
 
         btn.addEventListener('click', () => handleMemoryFlip(idx));
@@ -2937,12 +3431,14 @@
       sfx.bingo();
       let tutorDoneNow = false;
       if (runtime.tutorContext) {
-        store.tutorDone[`${runtime.tutorContext.key}::${runtime.tutorContext.stepId}`] = true;
         if (runtime.tutorContext.lists.length > 0) store.lastTutorList = runtime.tutorContext.lists[0];
         persist();
         tutorDoneNow = true;
       }
-      $('memDoneStats').textContent = `${runtime.memMoves} Züge • ${runtime.score} Punkte`;
+      const upCount = runtime.tutorLeveledUp ? runtime.tutorLeveledUp.length : 0;
+      $('memDoneStats').textContent = upCount > 0
+        ? `${runtime.memMoves} Züge • 🎉 ${upCount} ${upCount === 1 ? 'Wort' : 'Wörter'} aufgestiegen!`
+        : `${runtime.memMoves} Züge • ${runtime.score} Punkte`;
       $('memDoneTutorNextBtn').classList.toggle('hidden', !tutorDoneNow);
       $('memoryDoneBar').classList.remove('hidden');
     }
@@ -2953,8 +3449,12 @@
       if (!c || c.flipped || c.matched) return;
 
       c.flipped = true;
-      if (c.type === 'jp') sfx.speak(c.entry.kana, false, 'ja-JP');
-      else if (store.settings.promptDisplay !== 'visual') sfx.speakPrompt(c.entry);
+      if (c.type === 'audio') {
+        sfx.speak(c.entry.kana, false, 'ja-JP');
+      } else if (!isTutorSilentPrompt()) {
+        if (c.type === 'jp') sfx.speak(c.entry.kana, false, 'ja-JP');
+        else if (activePromptDisplay() !== 'visual') sfx.speakPrompt(c.entry);
+      }
       runtime.memFlipped.push(c);
       renderMemoryGrid();
 
@@ -2966,7 +3466,8 @@
           b.matched = true;
           runtime.memMatched++;
           runtime.memFlipped = [];
-          handleEntrySuccess(a.entry, 30, 5000, `${a.entry.kana} ✓`);
+          handleEntrySuccess(a.entry, 30, 5000);
+          if (isTutorSilentPrompt()) sfx.speak(a.entry.kana, false, 'ja-JP');
           runtime.promptShownAt = Date.now();
           renderMemoryGrid();
 
@@ -3001,11 +3502,17 @@
      * ============================================================================
      */
     function buildNewBingoBoard() {
-      const pool = buildSessionPool(runtime.bingoForcedList);
+      let pool = buildSessionPool(runtime.bingoForcedList);
       let size = runtime.cfg.bingoSize || 3;
+      // Im Tutor bei kleinerem Fokus-Batch die restlichen Felder strikt aus denselben gewählten Listen auffüllen
+      if (runtime.tutorContext && pool.length < size * size && runtime.tutorContext.allListEntries.length >= size * size) {
+        const poolIds = new Set(pool.map(e => e.id));
+        const extras = runtime.tutorContext.allListEntries.filter(e => !poolIds.has(e.id)).sort(() => Math.random() - 0.5);
+        pool = [...pool, ...extras.slice(0, size * size - pool.length)];
+      }
       if (pool.length < size * size) size = pool.length >= 9 ? 3 : 2;
       const total = Math.min(size * size, pool.length);
-      const chosen = pickClusteredSet(pool, total, store.settings.difficulty);
+      const chosen = pickClusteredSet(pool, total, activeDifficulty());
 
       runtime.bingoSize = size;
       runtime.bingoLines = 0;
@@ -3057,7 +3564,11 @@
       runtime.bingoTarget = runtime.bingoQueue.shift();
       runtime.promptShownAt = Date.now();
       const t = runtime.bingoTarget;
-      const pDisp = store.settings.promptDisplay;
+      const pDisp = activePromptDisplay();
+
+      $('bingoStatusTag').textContent = runtime.tutorContext
+        ? `Stufe ${runtime.tutorContext.stage} • Gesuchtes Wort`
+        : 'Gesuchtes Wort';
 
       const promptText = pDisp === 'visual'
         ? (t.scene || '🇯🇵')
@@ -3083,6 +3594,7 @@
       const cols = runtime.bingoSize === 4 ? 'grid-cols-4' : runtime.bingoSize === 2 ? 'grid-cols-2' : 'grid-cols-3';
       grid.className = `flex-1 min-h-0 grid gap-2 content-center ${cols}`;
       grid.innerHTML = '';
+      const jpDisp = activeJpDisplay();
 
       runtime.bingoCells.forEach((cell, idx) => {
         const btn = document.createElement('button');
@@ -3094,7 +3606,7 @@
         }`;
         const sizeCls = runtime.bingoSize === 4 ? 'text-xs' : 'text-sm sm:text-base';
         btn.innerHTML = `
-          ${renderJpCardHtml(cell.entry, store.settings.jpDisplay, sizeCls)}
+          ${renderJpCardHtml(cell.entry, jpDisp, sizeCls)}
           ${cell.marked ? `<span class="text-[10px] font-black text-emerald-300 mt-0.5">✓</span>` : ''}
         `;
         btn.addEventListener('click', () => handleBingoTap(idx));
@@ -3214,21 +3726,123 @@
       runtime.promptShownAt = Date.now();
       const t = runtime.snapTarget;
       const syls = tokenizeKanaWord(t.kana).length;
-      const pDisp = store.settings.promptDisplay;
-      const jpDisp = store.settings.jpDisplay;
+      const pDisp = activePromptDisplay();
+      const jpDisp = activeJpDisplay();
+      const diff = activeDifficulty();
+      const snapVar = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.snapVariant) || '';
+
+      const stBadge = $('snapStageBadge');
+      if (runtime.tutorContext) {
+        const stMeta = TUTOR_STAGES.find(s => s.id === runtime.tutorContext.stage);
+        stBadge.textContent = stMeta ? `${stMeta.icon} Stufe ${stMeta.id}` : `Stufe ${runtime.tutorContext.stage}`;
+        stBadge.classList.remove('hidden');
+      } else {
+        stBadge.classList.add('hidden');
+      }
 
       $('snapCard').classList.remove('anim-pop', 'anim-shake');
       void $('snapCard').offsetWidth;
       $('snapCard').classList.add('anim-pop');
 
-      if (runtime.cfg.snapMode === 'reverse') {
+      if (snapVar === 'audio_to_meaning') {
+        // STUFE 1: Ohr vor Auge – KEINE japanische Schrift, nur Audio → Bedeutung/Bild wählen!
+        $('snapInputDock').classList.add('hidden');
+        $('snapReverseDock').classList.remove('hidden');
+        $('snapReverseDock').classList.add('grid');
+
+        $('snapEmoji').textContent = '🔊';
+        $('snapEmoji').className = 'text-6xl mb-2 cursor-pointer';
+        $('snapPromptText').textContent = 'Hör genau hin…';
+        $('snapSubText').textContent = 'Tippe auf 🔊 zum Wiederholen • Welches Bild passt?';
+        sfx.speak(t.kana, false, 'ja-JP');
+
+        const distractors = pickDistractors(t, getDistractorPool(), 3, diff);
+        const choices = [t, ...distractors].sort(() => Math.random() - 0.5);
+        const dock = $('snapReverseDock');
+        dock.innerHTML = '';
+
+        choices.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'p-2.5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-cyan-400 text-center flex flex-col items-center justify-center transition cursor-pointer min-h-[60px]';
+          btn.innerHTML = renderPromptCardHtml(c, pDisp, false);
+          btn.addEventListener('click', () => {
+            if (runtime.snapLock || runtime.correctionOpen) return;
+            runtime.snapLock = true;
+            clearInterval(runtime.snapTimer);
+            if (c.id === t.id) {
+              btn.classList.add('border-emerald-400', 'bg-emerald-500/20');
+              handleEntrySuccess(t, 20, 2600);
+              if (runtime.tutorContext && runtime.solved >= Math.min(8, Math.max(5, runtime.sessionPool.length))) { setTimeout(() => endSession(true), 450); return; }
+              setTimeout(nextSnapRound, 450);
+            } else {
+              btn.classList.add('border-rose-500', 'bg-rose-500/20');
+              failSnapRound(`Gewählt: „${c.de}“`);
+            }
+          });
+          dock.appendChild(btn);
+        });
+      } else if (snapVar === 'kana_to_audio') {
+        // STUFE 2 (Reverse): Kana sehen → richtiges Audio aus 4 hörbaren Buttons wählen!
+        $('snapInputDock').classList.add('hidden');
+        $('snapReverseDock').classList.remove('hidden');
+        $('snapReverseDock').classList.add('grid');
+
+        $('snapEmoji').textContent = t.kana;
+        $('snapEmoji').className = 'text-3xl sm:text-5xl font-black jp text-cyan-300 mb-1';
+        $('snapPromptText').textContent = 'Welcher Klang passt?';
+        $('snapSubText').textContent = 'Erst 🔊 anhören, dann ✓ wählen';
+
+        const distractors = pickDistractors(t, getDistractorPool(), 3, diff);
+        const choices = [t, ...distractors].sort(() => Math.random() - 0.5);
+        const dock = $('snapReverseDock');
+        dock.innerHTML = '';
+
+        choices.forEach((c, idx) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'p-2 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-1.5';
+
+          const listenBtn = document.createElement('button');
+          listenBtn.type = 'button';
+          listenBtn.className = 'flex-1 py-2.5 px-2 rounded-xl bg-slate-950 border border-slate-700 hover:border-cyan-400 text-xs font-black text-cyan-300 flex items-center justify-center gap-1.5 cursor-pointer';
+          listenBtn.innerHTML = `<span>🔊</span><span>Klang ${idx + 1}</span>`;
+          listenBtn.addEventListener('click', () => {
+            if (runtime.snapLock || runtime.correctionOpen) return;
+            sfx.speak(c.kana, false, 'ja-JP');
+          });
+
+          const pickBtn = document.createElement('button');
+          pickBtn.type = 'button';
+          pickBtn.className = 'px-3 py-2.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 hover:bg-cyan-400 hover:text-slate-950 text-xs font-black text-cyan-200 cursor-pointer';
+          pickBtn.textContent = '✓';
+          pickBtn.addEventListener('click', () => {
+            if (runtime.snapLock || runtime.correctionOpen) return;
+            runtime.snapLock = true;
+            clearInterval(runtime.snapTimer);
+            if (c.id === t.id) {
+              wrap.classList.add('border-emerald-400', 'bg-emerald-500/20');
+              handleEntrySuccess(t, 20, 3500);
+              sfx.speak(t.kana, false, 'ja-JP');
+              if (runtime.tutorContext && runtime.solved >= Math.min(8, Math.max(5, runtime.sessionPool.length))) { setTimeout(() => endSession(true), 450); return; }
+              setTimeout(nextSnapRound, 450);
+            } else {
+              wrap.classList.add('border-rose-500', 'bg-rose-500/20');
+              failSnapRound(`Gewählt: Klang ${idx + 1} (${c.kana})`);
+            }
+          });
+
+          wrap.appendChild(listenBtn);
+          wrap.appendChild(pickBtn);
+          dock.appendChild(wrap);
+        });
+      } else if (runtime.cfg.snapMode === 'reverse') {
         $('snapInputDock').classList.add('hidden');
         $('snapReverseDock').classList.remove('hidden');
         $('snapReverseDock').classList.add('grid');
 
         if (jpDisp === 'kana') {
           $('snapEmoji').textContent = t.kana;
-          $('snapPromptText').textContent = 'Bedeutung wählen';
+          $('snapPromptText').textContent = isTutorSilentPrompt() ? 'Still lesen → Bedeutung' : 'Bedeutung wählen';
         } else if (jpDisp === 'kanji') {
           $('snapEmoji').textContent = t.kanji || t.kana;
           $('snapPromptText').textContent = 'Bedeutung wählen';
@@ -3237,14 +3851,12 @@
           $('snapPromptText').textContent = t.kana;
         }
         $('snapEmoji').className = 'text-3xl sm:text-5xl font-black jp text-cyan-300 mb-1';
-        $('snapSubText').textContent = store.settings.difficulty === 'hard' ? '🔴 Schwer (ähnliche Auswahl)' : 'Bedeutung wählen';
-        sfx.speak(t.kana);
+        $('snapSubText').textContent = isTutorSilentPrompt()
+          ? '📖 Ohne Audio – Audio erst nach Antwort'
+          : (diff === 'hard' ? '🔴 Schwer (ähnliche Auswahl)' : 'Bedeutung wählen');
+        if (!isTutorSilentPrompt()) sfx.speak(t.kana, false, 'ja-JP');
 
-        // Im Tutor strikt aus runtime.sessionPool; im Repeat-Stapel bei <4 fälligen Einträgen nur Distraktoren auffüllen
-        const distractorPool = (!runtime.tutorContext && runtime.cfg.source === 'due_only' && runtime.sessionPool.length < 4)
-          ? getAllEntries()
-          : runtime.sessionPool;
-        const distractors = pickDistractors(t, distractorPool, 3, store.settings.difficulty);
+        const distractors = pickDistractors(t, getDistractorPool(), 3, diff);
         const choices = [t, ...distractors].sort(() => Math.random() - 0.5);
         const dock = $('snapReverseDock');
         dock.innerHTML = '';
@@ -3261,7 +3873,8 @@
             if (c.id === t.id) {
               btn.classList.add('border-emerald-400', 'bg-emerald-500/20');
               handleEntrySuccess(t, 20, 2200);
-              if (runtime.tutorContext && runtime.solved >= Math.min(6, runtime.sessionPool.length)) { setTimeout(() => endSession(true), 450); return; }
+              if (isTutorSilentPrompt()) sfx.speak(t.kana, false, 'ja-JP');
+              if (runtime.tutorContext && runtime.solved >= Math.min(8, Math.max(5, runtime.sessionPool.length))) { setTimeout(() => endSession(true), 450); return; }
               setTimeout(nextSnapRound, 450);
             } else {
               btn.classList.add('border-rose-500', 'bg-rose-500/20');
@@ -3439,7 +4052,7 @@
       const w = arena.clientWidth || 320;
       const activeSet = new Set(runtime.meteors.map(m => m.entry.id));
       const entry = nextEntryFromPool(activeSet);
-      const pDisp = store.settings.promptDisplay;
+      const pDisp = activePromptDisplay();
 
       const boxW = 142;
       const x = 8 + Math.random() * Math.max(10, w - boxW - 16);
@@ -3542,6 +4155,10 @@
             handleEntrySuccess(m.entry, 25, 4200);
             sfx.speak(m.entry.kana);
 
+            if (runtime.tutorContext && runtime.meteorBlasted >= Math.min(7, Math.max(5, runtime.sessionPool.length))) {
+              setTimeout(() => endSession(true), 320);
+              return;
+            }
             if (!runtime.tutorContext && runtime.cfg.source === 'due_only' && runtime.sessionPool.length === 0) { endSession(true); return; }
             if (runtime.meteors.length === 0) spawnMeteorEntity();
             return;
@@ -3825,9 +4442,13 @@
       });
 
       const opts = lists.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
-      const prev = $('addTargetListSelect').value;
+      const prevAdd = $('addTargetListSelect').value;
+      const prevBulk = $('bulkTargetListSelect').value;
       $('addTargetListSelect').innerHTML = opts;
-      if (lists.includes(prev)) $('addTargetListSelect').value = prev;
+      $('bulkTargetListSelect').innerHTML = opts;
+      if (lists.includes(prevAdd)) $('addTargetListSelect').value = prevAdd;
+      if (lists.includes(prevBulk)) $('bulkTargetListSelect').value = prevBulk;
+      else $('bulkTargetListSelect').value = $('addTargetListSelect').value;
     }
 
     // EINHEITLICHER Dubletten-Check (Kana oder Kanji gegen gesamte Master-Datenbank)
@@ -4011,7 +4632,8 @@
         'Fehlende JLPT-N5-Sets aus Japanese.app werden wieder hinzugefügt. Deine eigenen Listen, Notizen und Lernfortschritte bleiben erhalten.',
         'Wiederherstellen',
         () => {
-          DEFAULT_LISTS.forEach(l => { if (!store.lists.includes(l)) store.lists.push(l); });
+          const customLists = store.lists.filter(l => !DEFAULT_LISTS.includes(l));
+          store.lists = [...customLists, ...DEFAULT_LISTS];
           createDefaultMasterEntries().forEach(de => { if (!store.entries.some(e => e.id === de.id)) store.entries.push(de); });
           if (store.activeLists.length === 0) store.activeLists = [DEFAULT_LISTS[0]];
           syncSelectedListsWithActive();
@@ -4035,10 +4657,28 @@
     $('confirmModal').addEventListener('click', e => { if (e.target === $('confirmModal')) closeConfirmModal(); });
     $('confirmOkBtn').addEventListener('click', () => { const cb = runtime.confirmCallback; closeConfirmModal(); if (typeof cb === 'function') cb(); });
 
+    // Tutor Intro (Stufe 1 Hören & Stufe 5 Kanji-Bausteine)
+    $('tIntroQuitBtn').addEventListener('click', () => switchTab('tutor'));
+    $('tIntroPlayBtn').addEventListener('click', () => {
+      const e = runtime.tutorIntroQueue[runtime.tutorIntroIdx];
+      if (e) sfx.speak(e.kana, false, 'ja-JP');
+    });
+    $('tIntroSlowBtn').addEventListener('click', () => {
+      const e = runtime.tutorIntroQueue[runtime.tutorIntroIdx];
+      if (e) sfx.speak(e.kana, false, 'ja-JP', 0.65);
+    });
+    $('tIntroPrevBtn').addEventListener('click', () => {
+      if (runtime.tutorIntroIdx > 0) { runtime.tutorIntroIdx--; renderTutorIntroCard(); }
+    });
+    $('tIntroNextBtn').addEventListener('click', () => {
+      runtime.tutorIntroIdx++;
+      renderTutorIntroCard();
+    });
+
     // Memory Done
     $('memDoneTutorNextBtn').addEventListener('click', advanceCurrentTutorSession);
     $('memDoneReplayBtn').addEventListener('click', () => {
-      if (runtime.tutorContext) launchTutorStep(runtime.tutorContext.lists, runtime.tutorContext.stepId);
+      if (runtime.tutorContext) startTutorSession(runtime.tutorContext.lists, runtime.tutorContext.stage);
       else launchMemory();
     });
     $('memDoneHomeBtn').addEventListener('click', () => switchTab(runtime.tutorContext ? 'tutor' : 'play'));
@@ -4179,8 +4819,11 @@
       persist();
       renderDecksTab();
       $('addTargetListSelect').value = name;
+      $('bulkTargetListSelect').value = name;
       triggerFeedback(true, `Liste „${name}“ erstellt`);
     });
+    $('addTargetListSelect').addEventListener('change', e => { $('bulkTargetListSelect').value = e.target.value; });
+    $('bulkTargetListSelect').addEventListener('change', e => { $('addTargetListSelect').value = e.target.value; });
 
     $('unifiedAddForm').addEventListener('submit', e => {
       e.preventDefault();
@@ -4216,7 +4859,7 @@
     $('runBulkImportBtn').addEventListener('click', () => {
       const raw = $('bulkImportArea').value.trim();
       if (!raw) return;
-      const targetList = $('addTargetListSelect').value || store.lists[0];
+      const targetList = $('bulkTargetListSelect').value || $('addTargetListSelect').value || store.lists[0];
       const parsed = [];
 
       if (raw.startsWith('[') || raw.startsWith('{')) {
@@ -4305,8 +4948,16 @@
     $('snapSkipBtn').addEventListener('click', () => { if (!runtime.snapLock && !runtime.correctionOpen) failSnapRound('Übersprungen'); });
     $('snapAudioBtn').addEventListener('click', () => {
       if (!runtime.snapTarget) return;
-      if (runtime.cfg.snapMode === 'reverse') sfx.speak(runtime.snapTarget.kana, false, 'ja-JP');
+      if (isTutorSilentPrompt()) { triggerFeedback(false, 'Stilles Lesen: Audio kommt nach der Antwort'); return; }
+      const snapVar = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.snapVariant) || '';
+      if (snapVar === 'audio_to_meaning') sfx.speak(runtime.snapTarget.kana, false, 'ja-JP');
+      else if (snapVar === 'kana_to_audio') triggerFeedback(false, 'Tippe unten auf die 🔊 Klang-Buttons');
+      else if (runtime.cfg.snapMode === 'reverse') sfx.speak(runtime.snapTarget.kana, false, 'ja-JP');
       else sfx.speakPrompt(runtime.snapTarget);
+    });
+    $('snapEmoji').addEventListener('click', () => {
+      const snapVar = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.snapVariant) || '';
+      if (snapVar === 'audio_to_meaning' && runtime.snapTarget) sfx.speak(runtime.snapTarget.kana, false, 'ja-JP');
     });
 
     $('meteorInput').addEventListener('compositionstart', () => { runtime.isComposing = true; });
@@ -4324,7 +4975,7 @@
       launchConfiguredGame();
     });
     $('overReplayBtn').addEventListener('click', () => {
-      if (runtime.tutorContext) launchTutorStep(runtime.tutorContext.lists, runtime.tutorContext.stepId);
+      if (runtime.tutorContext) startTutorSession(runtime.tutorContext.lists, runtime.tutorContext.stage);
       else launchConfiguredGame();
     });
     $('overHomeBtn').addEventListener('click', () => switchTab(runtime.tutorContext ? 'tutor' : 'play'));
