@@ -1075,13 +1075,16 @@
       </div>
 
       <div id="snapInputDock" class="shrink-0 space-y-1.5">
-        <div class="flex items-center justify-between text-[11px] px-1 gap-2">
-          <div class="flex items-center gap-1">
-            <button id="snapModeToggleBtn" type="button" class="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-black text-cyan-300 cursor-pointer">⌨️ App-Tastatur</button>
-            <button id="snapKanaHelpBtn" type="button" class="px-1.5 py-0.5 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-black jp text-slate-300 cursor-pointer" title="Kana-Tabelle">あ</button>
+        <div class="flex items-center justify-between text-[11px] px-0.5 gap-1.5">
+          <div class="flex items-center gap-1 min-w-0">
+            <button id="snapModeToggleBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-black text-cyan-300 shrink-0 cursor-pointer">⌨️ App</button>
+            <button id="snapKanaHelpBtn" type="button" class="px-1.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-black jp text-slate-300 shrink-0 cursor-pointer" title="Kana-Tabelle">あ</button>
+            <span id="snapBuffer" class="font-mono text-amber-400 font-bold text-[11px] truncate">—</span>
           </div>
-          <span id="snapBuffer" class="font-mono text-amber-400 font-bold truncate">Buffer: —</span>
-          <button id="snapSkipBtn" type="button" class="text-slate-400 hover:text-rose-300 font-bold shrink-0 cursor-pointer">Überspringen</button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="snapHintBtn" type="button" class="px-2 py-1 rounded-lg bg-amber-400/15 border border-amber-400/45 text-[11px] font-black text-amber-300 shrink-0 cursor-pointer" title="Nächstes Kana einfügen (−0,5 ❤️, −10 Pkt)">💡 +1 Kana</button>
+            <button id="snapSkipBtn" type="button" class="px-2 py-1 rounded-lg bg-rose-500/15 border border-rose-400/40 text-[11px] font-black text-rose-300 shrink-0 cursor-pointer" title="Lösung zeigen (−1 ❤️, −15 Pkt)">👁️ Lösung</button>
+          </div>
         </div>
         <div class="flex items-center gap-1.5">
           <input
@@ -1132,6 +1135,7 @@
           placeholder="Unten tippen…"
           class="flex-1 bg-transparent text-center jp font-black text-lg text-white focus:outline-none min-w-0"
         />
+        <button id="meteorHintBtn" type="button" class="px-2 py-1 rounded-lg bg-amber-400/15 border border-amber-400/45 text-[11px] font-black text-amber-300 shrink-0 cursor-pointer" title="+1 Kana für Ziel (−0,5 ❤️, −10 Pkt)">💡</button>
         <button id="meteorClearBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-300 shrink-0 cursor-pointer">✕</button>
       </div>
       <div id="meteorRomajiKbd" class="rkbd-wrap rkbd-compact shrink-0 space-y-1 pt-0.5"></div>
@@ -2196,7 +2200,7 @@
       bingoBlitzSec: 60, bingoBlitzInterval: null, bingoBlitzBingos: 0, bingoForcedList: null,
 
       // Snap
-      snapTarget: null, snapTimer: null, snapTime: 100, snapLock: false,
+      snapTarget: null, snapTimer: null, snapTime: 100, snapLock: false, snapHintsUsed: 0,
 
       // Meteor
       meteorOn: false, meteors: [], meteorWave: 1, meteorBlasted: 0, meteorLastTs: 0, meteorSpawnTs: 0, meteorRaf: null,
@@ -2223,11 +2227,11 @@
 
     function syncInputModeUi() {
       const isJp = store.settings.inputMode === 'jp';
-      $('snapModeToggleBtn').textContent = isJp ? '📱 Handy-Tastatur' : '⌨️ App-Tastatur';
+      $('snapModeToggleBtn').textContent = isJp ? '📱 Handy' : '⌨️ App';
       $('meteorModeToggleBtn').textContent = isJp ? '📱 JP' : '⌨️ App';
       $('snapInput').placeholder = isJp ? 'Kana oder Kanji tippen...' : 'Unten tippen…';
       $('meteorInput').placeholder = isJp ? 'Kana oder Kanji tippen...' : 'Unten tippen…';
-      $('snapBuffer').textContent = isJp ? 'Handy-Tastatur' : 'Buffer: —';
+      $('snapBuffer').textContent = isJp ? 'JP' : '—';
       $('meteorBuffer').classList.toggle('hidden', isJp);
 
       [$('snapInput'), $('meteorInput')].forEach(inp => {
@@ -2366,8 +2370,11 @@
       } else if (runtime.activeGame === 'bingo' && runtime.cfg.bingoRule === 'timed60') {
         $('hudHearts').textContent = `⏱️ ${runtime.bingoBlitzSec}s`;
       } else {
-        const alive = Math.max(0, runtime.lives);
-        $('hudHearts').textContent = '❤️'.repeat(alive) + '🖤'.repeat(Math.max(0, 3 - alive));
+        const alive = Math.max(0, Math.min(3, Math.round(runtime.lives * 2) / 2));
+        const full = Math.floor(alive);
+        const half = (alive - full) >= 0.5 ? 1 : 0;
+        const empty = Math.max(0, 3 - full - half);
+        $('hudHearts').textContent = '❤️'.repeat(full) + '💔'.repeat(half) + '🖤'.repeat(empty);
       }
     }
 
@@ -2625,10 +2632,39 @@
       updateHud();
     }
 
-    function handleEntryFailure(entry, mistakeDetail = null, toastText = '') {
+    function showHintToast(text) {
+      const toast = $('feedbackToast');
+      if (!toast || !text) return;
+      toast.textContent = text;
+      toast.className = 'px-3.5 py-1 rounded-full text-xs font-black shadow-xl border bg-amber-400 text-slate-950 border-amber-200 show';
+      clearTimeout(feedbackToastTimer);
+      feedbackToastTimer = setTimeout(() => toast.classList.remove('show'), 950);
+    }
+
+    function computeNextKanaHint(currentVal, entry) {
+      const tokens = tokenizeKanaWord(normalizeKana(entry.kana));
+      const clean = normalizeKana(currentVal || '');
+      let matchedCount = 0;
+      let built = '';
+      for (let i = 0; i < tokens.length; i++) {
+        if (clean.startsWith(built + tokens[i])) {
+          built += tokens[i];
+          matchedCount = i + 1;
+        } else {
+          break;
+        }
+      }
+      const nextIdx = Math.min(matchedCount, Math.max(0, tokens.length - 1));
+      const revealed = tokens.slice(0, nextIdx + 1).join('');
+      const addedToken = tokens[nextIdx] || '';
+      const isComplete = nextIdx + 1 >= tokens.length;
+      return { revealed, addedToken, isComplete, totalTokens: tokens.length };
+    }
+
+    function handleEntryFailure(entry, mistakeDetail = null, toastText = '', lifeCost = 1) {
       runtime.streak = 0;
       const losesLife = runtime.activeGame !== 'memory' && !(runtime.activeGame === 'bingo' && runtime.cfg.bingoRule === 'timed60');
-      if (losesLife) runtime.lives = Math.max(0, runtime.lives - 1);
+      if (losesLife && lifeCost > 0) runtime.lives = Math.max(0, Math.round((runtime.lives - lifeCost) * 2) / 2);
       if (entry) {
         recordSrsReview(entry.id, false, 10000);
         if (runtime.tutorContext) recordTutorStageOutcome(entry, false, 10000);
@@ -4194,6 +4230,7 @@
       }
 
       runtime.snapLock = false;
+      runtime.snapHintsUsed = 0;
       runtime.snapTarget = nextEntryFromPool();
       runtime.promptShownAt = Date.now();
       const t = runtime.snapTarget;
@@ -4399,10 +4436,10 @@
         const { kana, buffer } = convertRomajiStream(inp.value);
         if (fromSubmit && buffer === 'n') {
           inp.value = kana + 'ん';
-          $('snapBuffer').textContent = 'Buffer: —';
+          $('snapBuffer').textContent = '—';
         } else {
           inp.value = kana + buffer;
-          $('snapBuffer').textContent = `Buffer: ${buffer || '—'}`;
+          $('snapBuffer').textContent = buffer || '—';
         }
       }
 
@@ -4410,7 +4447,8 @@
       if (matchesJapaneseAnswer(currentVal, runtime.snapTarget)) {
         runtime.snapLock = true;
         clearInterval(runtime.snapTimer);
-        handleEntrySuccess(runtime.snapTarget, 25, 3400);
+        const pts = runtime.snapHintsUsed > 0 ? Math.max(5, 25 - runtime.snapHintsUsed * 8) : 25;
+        handleEntrySuccess(runtime.snapTarget, pts, 3400);
         sfx.speak(runtime.snapTarget.kana);
         $('snapPromptText').textContent = `${runtime.snapTarget.kanji || runtime.snapTarget.kana} (${runtime.snapTarget.kana})`;
         inp.value = '';
@@ -4423,7 +4461,47 @@
       }
     }
 
-    function failSnapRound(userChoiceLabel = 'Übersprungen') {
+    function useSnapHint() {
+      if (runtime.activeGame !== 'snap' || runtime.snapLock || runtime.correctionOpen || !runtime.snapTarget) return;
+      if ($('snapInputDock').classList.contains('hidden')) return;
+      sfx.unlock();
+
+      const t = runtime.snapTarget;
+      const inp = $('snapInput');
+      const { revealed, addedToken, isComplete, totalTokens } = computeNextKanaHint(inp.value, t);
+
+      runtime.snapHintsUsed++;
+      runtime.lives = Math.max(0, Math.round((runtime.lives - 0.5) * 2) / 2);
+      runtime.score = Math.max(0, runtime.score - 10);
+      updateHud();
+      sfx.beep(440, 620, 0.1, 'sine', 0.14);
+
+      inp.value = revealed;
+      $('snapBuffer').textContent = '—';
+      showHintToast(`💡 +${addedToken}  −0,5 ❤️  −10 Pkt`);
+
+      if (runtime.lives <= 0) {
+        failSnapRound('Keine Herzen mehr (Tipp)', true, 0, 0);
+        return;
+      }
+
+      if (isComplete) {
+        runtime.snapLock = true;
+        clearInterval(runtime.snapTimer);
+        runtime.solved++;
+        const allRevealed = runtime.snapHintsUsed >= totalTokens;
+        if (!allRevealed && runtime.tutorContext) recordTutorStageOutcome(t, true, 6500);
+        if (allRevealed) recordSrsReview(t.id, false, 8000);
+        sfx.speak(t.kana);
+        $('snapPromptText').textContent = `${t.kanji || t.kana} (${t.kana})`;
+        inp.value = '';
+        updateHud();
+        if (runtime.tutorContext && runtime.solved >= Math.min(6, runtime.sessionPool.length)) { setTimeout(() => endSession(true), 680); return; }
+        setTimeout(() => { nextSnapRound(); if (store.settings.inputMode === 'jp') $('snapInput').focus(); }, 680);
+      }
+    }
+
+    function failSnapRound(userChoiceLabel = 'Lösung angesehen', forceExplain = false, lifeCost = 1, scorePenalty = 0) {
       runtime.snapLock = true;
       clearInterval(runtime.snapTimer);
       const t = runtime.snapTarget;
@@ -4431,7 +4509,8 @@
       const correctSub = `${t.de} • ${t.en} • ${t.romaji}`;
       const reason = t.bridge || `${t.kana} (${t.romaji}) bedeutet „${t.de}“.`;
 
-      const explain = shouldExplainErrors('snap');
+      if (scorePenalty > 0) runtime.score = Math.max(0, runtime.score - scorePenalty);
+      const explain = forceExplain || shouldExplainErrors('snap');
       handleEntryFailure(t, {
         icon: t.scene || '🖼️',
         userChoice: userChoiceLabel,
@@ -4439,7 +4518,7 @@
         correctSub,
         reason,
         speak: t.kana
-      }, explain ? `${t.de} = ${t.kana}` : '');
+      }, explain ? `${t.de} = ${t.kana}` : '', lifeCost);
 
       $('snapCard').classList.add('anim-shake');
 
@@ -4452,7 +4531,7 @@
       }
 
       showCorrectionModal({
-        title: '❌ Lösung ansehen',
+        title: forceExplain ? '👁️ Lösung' : '❌ Lösung ansehen',
         userChoice: userChoiceLabel,
         correctMain,
         correctSub,
@@ -4641,6 +4720,35 @@
       }
 
       $('meteorStatusLabel').textContent = locked ? (locked.entry.en || locked.entry.de) : 'Ziel erfassen!';
+    }
+
+    function useMeteorHint() {
+      if (runtime.activeGame !== 'meteor' || !runtime.meteorOn || runtime.correctionOpen || runtime.meteors.length === 0) return;
+      sfx.unlock();
+      const inp = $('meteorInput');
+      const rawVal = inp.value.trim();
+
+      let target = rawVal ? runtime.meteors.find(m => matchesJapanesePrefix(rawVal, m.entry)) : null;
+      if (!target) {
+        target = runtime.meteors.reduce((low, cur) => (cur.y > low.y ? cur : low), runtime.meteors[0]);
+      }
+      if (!target) return;
+
+      const { revealed, addedToken } = computeNextKanaHint(inp.value, target.entry);
+      runtime.lives = Math.max(0, Math.round((runtime.lives - 0.5) * 2) / 2);
+      runtime.score = Math.max(0, runtime.score - 10);
+      updateHud();
+      sfx.beep(440, 620, 0.1, 'sine', 0.14);
+      showHintToast(`💡 +${addedToken}  −0,5 ❤️  −10 Pkt`);
+
+      if (runtime.lives <= 0) {
+        endSession(false);
+        return;
+      }
+
+      inp.value = revealed;
+      $('meteorBuffer').textContent = '—';
+      checkMeteorAnswerNow(false);
     }
 
     function stepMeteorLoop(ts) {
@@ -5443,11 +5551,14 @@
     $('snapInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !runtime.isComposing) { e.preventDefault(); checkSnapAnswerNow(true); } });
     $('snapClearBtn').addEventListener('click', () => {
       $('snapInput').value = '';
-      if (store.settings.inputMode !== 'jp') $('snapBuffer').textContent = 'Buffer: —';
+      if (store.settings.inputMode !== 'jp') $('snapBuffer').textContent = '—';
       if (store.settings.inputMode === 'jp') $('snapInput').focus();
     });
     $('snapCheckBtn').addEventListener('click', () => checkSnapAnswerNow(true));
-    $('snapSkipBtn').addEventListener('click', () => { if (!runtime.snapLock && !runtime.correctionOpen) failSnapRound('Übersprungen'); });
+    $('snapHintBtn').addEventListener('click', useSnapHint);
+    $('snapSkipBtn').addEventListener('click', () => {
+      if (!runtime.snapLock && !runtime.correctionOpen) failSnapRound('Lösung angesehen', true, 1, 15);
+    });
     $('snapAudioBtn').addEventListener('click', () => {
       sfx.unlock();
       if (!runtime.snapTarget || isTutorSilentPrompt()) return;
@@ -5466,6 +5577,7 @@
     $('meteorInput').addEventListener('compositionend', () => { runtime.isComposing = false; checkMeteorAnswerNow(false, true); });
     $('meteorInput').addEventListener('input', () => checkMeteorAnswerNow(false));
     $('meteorInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !runtime.isComposing) { e.preventDefault(); checkMeteorAnswerNow(true); } });
+    $('meteorHintBtn').addEventListener('click', useMeteorHint);
     $('meteorClearBtn').addEventListener('click', () => {
       $('meteorInput').value = '';
       $('meteorBuffer').textContent = '—';
@@ -5502,7 +5614,7 @@
         else checkMeteorAnswerNow(true);
       } else if (e.key === 'Escape') {
         e.preventDefault();
-        if (targetGame === 'snap') { $('snapInput').value = ''; $('snapBuffer').textContent = 'Buffer: —'; }
+        if (targetGame === 'snap') { $('snapInput').value = ''; $('snapBuffer').textContent = '—'; }
         else { $('meteorInput').value = ''; $('meteorBuffer').textContent = '—'; checkMeteorAnswerNow(false); }
       }
     });
