@@ -231,10 +231,10 @@
       </div>
     </header>
 
-    <!-- ==================== TAB 1: TUTOR (MINIMALISTISCH & GAMIFIZIERT – DIDAKTIK UNSICHTBAR) ==================== -->
-    <section id="tabTutor" class="flex-1 scroll-area p-3 sm:p-5 max-w-2xl w-full mx-auto space-y-3.5">
-      <div id="tutorHeroCard" class="bg-gradient-to-br from-cyan-500/20 via-indigo-500/20 to-slate-900 border border-cyan-400/40 rounded-3xl p-4 space-y-3 shadow-lg">
-        <!-- Kompakte Gamification-Leiste: Serie, XP, Pokale -->
+    <!-- ==================== TAB 1: TUTOR (ULTRA-SIMPEL & KLAR) ==================== -->
+    <section id="tabTutor" class="flex-1 scroll-area p-3 sm:p-5 max-w-2xl w-full mx-auto space-y-3">
+      <!-- 1) EINE klare Hauptkarte zum Weiterspielen -->
+      <div id="tutorHeroCard" class="bg-gradient-to-br from-cyan-500/20 via-indigo-500/20 to-slate-900 border border-cyan-400/40 rounded-3xl p-4 space-y-3.5 shadow-lg">
         <div class="flex items-center justify-between gap-2 text-[11px] font-black">
           <div class="flex items-center gap-1.5">
             <span class="px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 tabular-nums" id="tutorStreakBadge">🔥 0</span>
@@ -246,38 +246,64 @@
 
         <div class="space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <h1 id="tutorHeroTitle" class="text-lg font-black text-white leading-snug truncate">JLPT N5 • Set 01</h1>
+            <h1 id="tutorHeroTitle" class="text-xl font-black text-white leading-snug truncate">JLPT N5 • Set 01</h1>
             <span id="tutorOverallProgress" class="text-xs font-black text-cyan-300 tabular-nums shrink-0">0%</span>
           </div>
           <div class="w-full h-2 bg-slate-950/90 rounded-full overflow-hidden">
             <div id="tutorHeroProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all" style="width: 0%"></div>
           </div>
-          <p id="tutorHeroSub" class="text-[11px] text-slate-300 font-semibold">Bestwert: —</p>
+          <div class="flex items-center justify-between gap-2">
+            <p id="tutorHeroSub" class="text-[11px] text-slate-300 font-semibold truncate">0 Einträge</p>
+            <button id="tutorJumpListsBtn" type="button" class="text-[11px] font-bold text-cyan-300 hover:text-white shrink-0 cursor-pointer">📚 Listen</button>
+          </div>
         </div>
 
-        <div class="flex gap-2">
-          <button id="tutorHeroActionBtn" type="button" class="flex-1 py-2.5 px-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-sm cursor-pointer">▶ Spielen</button>
-          <button id="tutorRepeatQuickBtn" type="button" class="hidden py-2.5 px-3 rounded-2xl bg-amber-400 text-slate-950 font-black text-xs shrink-0 cursor-pointer">🔁 2× XP (<span id="tutorDueCount">0</span>)</button>
+        <!-- Kompakte Listen-Auswahl (nur sichtbar, wenn 2+ Listen aktiv sind) -->
+        <div id="tutorMultiListRow" class="hidden flex flex-wrap items-center gap-1.5 pt-0.5">
+          <div id="tutorLessonsList" class="flex flex-wrap gap-1.5"></div>
+          <button id="tutorSelectAllActiveBtn" type="button" class="hidden px-2 py-1 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-bold text-cyan-300 cursor-pointer">Alle</button>
         </div>
+
+        <button id="tutorHeroActionBtn" type="button" class="w-full py-3 px-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-base shadow-md cursor-pointer">▶ Spielen</button>
       </div>
 
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] font-black uppercase tracking-wider text-slate-400" data-i18n="tutorPickListHint">Deine aktiven Listen</span>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="tutorSelectAllActiveBtn" type="button" class="hidden px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-bold text-cyan-300 cursor-pointer">Alle</button>
-          <button id="tutorJumpListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-bold text-slate-300 hover:text-cyan-300 cursor-pointer">📚 Listen →</button>
+      <!-- 2) Repeat-Stapel Bonus-Challenge (nur wenn fällige Wörter da sind) -->
+      <button id="tutorRepeatQuickBtn" type="button" class="hidden w-full bg-gradient-to-r from-amber-500/15 via-slate-900 to-slate-900 border border-amber-400/45 hover:border-amber-300 rounded-2xl px-4 py-3 flex items-center justify-between gap-2 transition cursor-pointer">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-xl shrink-0">🔁</span>
+          <div class="text-left min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm font-black text-amber-200">Repeat-Stapel</span>
+              <span class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">⚡ 2× XP</span>
+            </div>
+            <div class="text-[11px] text-slate-400 font-semibold"><span id="tutorDueCount">0</span> fällig • Extra-Punkte sammeln</div>
+          </div>
         </div>
-      </div>
+        <span class="text-xs font-black text-amber-300 shrink-0">Los →</span>
+      </button>
 
-      <div class="space-y-2" id="tutorLessonsList"></div>
+      <!-- 3) Kompakte aufklappbare Rangliste & Rekorde -->
+      <details id="tutorRankingCard" class="bg-slate-900/85 border border-slate-800 rounded-2xl p-3.5 group">
+        <summary class="flex items-center justify-between gap-2 cursor-pointer">
+          <span class="text-xs font-black text-amber-300">🏆 Rekorde & Rangliste</span>
+          <span id="tutorRankSummaryTag" class="text-[11px] font-bold text-slate-400">Aufklappen ▾</span>
+        </summary>
+        <div id="tutorRankingList" class="space-y-1.5 pt-3"></div>
+      </details>
+    </section>
 
-      <!-- Faire Listen-Rangliste & Rekorde (0–1000 ★ unabhängig von Listengröße + SRS-Challenge) -->
-      <div id="tutorRankingCard" class="bg-slate-900/85 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-black uppercase tracking-wider text-amber-300">🏆 Rekorde & Rangliste</span>
-          <span class="text-[10px] font-bold text-slate-400">Fairer Score (0–1000 ★)</span>
+    <!-- ==================== KURZE SPIEL-EINFÜHRUNG (1 KARTE VOR START) ==================== -->
+    <section id="tutorGameBriefView" class="hidden flex-1 flex flex-col items-center justify-center p-5 max-w-md w-full mx-auto">
+      <div class="w-full bg-slate-900/95 border border-cyan-400/40 rounded-3xl p-6 text-center space-y-4 shadow-2xl anim-pop">
+        <div id="tBriefIcon" class="text-5xl leading-none">🔊</div>
+        <div class="space-y-1">
+          <h2 id="tBriefTitle" class="text-xl font-black text-white">Hör-Snap</h2>
+          <p id="tBriefDesc" class="text-sm text-slate-300 font-semibold">Hör hin und tippe das passende Bild.</p>
         </div>
-        <div id="tutorRankingList" class="space-y-1.5"></div>
+        <div class="flex gap-2 pt-2">
+          <button id="tBriefCancelBtn" type="button" class="px-4 py-3 rounded-2xl bg-slate-800 text-slate-300 font-bold text-sm cursor-pointer">←</button>
+          <button id="tBriefStartBtn" type="button" class="flex-1 py-3 px-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-base cursor-pointer">Los! ▶</button>
+        </div>
       </div>
     </section>
 
@@ -1997,7 +2023,7 @@
       prevTab: 'tutor',
       activeGame: null,
       setupGame: 'kanji',
-      tutorContext: null, // { lists, key, label, stage, game, poolEntries, allListEntries, overrides }
+      tutorContext: null, // { lists, key, label, stage, mode, poolEntries, introducedEntries, overrides }
       tutorSelectedLists: [],
       gameSelectedLists: [],
       tutorStageRotation: {},
@@ -2006,6 +2032,7 @@
       tutorIntroIdx: 0,
       tutorIntroStage: 1,
       tutorIntroAfter: null,
+      tutorBriefCallback: null,
       isComposing: false,
 
       cfg: {
@@ -2087,7 +2114,7 @@
     }
 
     const viewIds = [
-      'tabTutor', 'tutorIntroView', 'tabLearn', 'tabPlay', 'setupScreen', 'tabRepeat', 'tabDecks', 'tabSettings',
+      'tabTutor', 'tutorIntroView', 'tutorGameBriefView', 'tabLearn', 'tabPlay', 'setupScreen', 'tabRepeat', 'tabDecks', 'tabSettings',
       'gameKanji', 'gameMemory', 'gameBingo', 'gameSnap', 'gameMeteor', 'gameOverScreen'
     ];
 
@@ -2350,8 +2377,9 @@
     }
 
     function getDistractorPool() {
-      if (runtime.tutorContext && Array.isArray(runtime.tutorContext.allListEntries) && runtime.tutorContext.allListEntries.length > 0) {
-        return runtime.tutorContext.allListEntries;
+      // IM TUTOR: Strikt NUR bereits eingeführte Wörter aus den gewählten Listen – niemals unbekannte Wörter!
+      if (runtime.tutorContext && Array.isArray(runtime.tutorContext.introducedEntries) && runtime.tutorContext.introducedEntries.length > 0) {
+        return runtime.tutorContext.introducedEntries;
       }
       if (!runtime.tutorContext && runtime.cfg.source === 'due_only' && runtime.sessionPool.length < 4) {
         return getAllEntries();
@@ -2769,17 +2797,56 @@
       return { stage: targetStage, batch, allEntries, reason };
     }
 
-    function pickGameForTutorStage(stage, batchLen, allLen) {
+    function isEntryIntroduced(entry) {
+      const r = getWordStageRec(entry);
+      return (r.stage || 0) >= 1 || Boolean(r.seenStage1);
+    }
+
+    function getIntroducedEntriesForLists(listNames) {
+      return getEntriesForLists(listNames).filter(isEntryIntroduced);
+    }
+
+    const TUTOR_GAME_BRIEFS = {
+      audio_snap:         { icon: '🔊', title: 'Hör-Snap',        desc: 'Hör hin und tippe das passende Bild.' },
+      audio_memory:       { icon: '🃏', title: 'Audio-Memory',    desc: 'Finde die passenden Klang- und Bild-Paare.' },
+      klang_bingo:        { icon: '🎰', title: 'Klang-Bingo',     desc: 'Hör hin und tippe das passende Feld.' },
+      audio_to_kana:      { icon: '🔊', title: 'Klang-Snap',      desc: 'Hör hin und tippe die richtige Kana-Schreibung.' },
+      audio_kana_memory:  { icon: '🃏', title: 'Klang-Memory',    desc: 'Finde die passenden Klang- und Kana-Paare.' },
+      silent_reverse_snap:{ icon: '⚡', title: 'Wort-Snap',       desc: 'Tippe die passende Bedeutung.' },
+      silent_memory:      { icon: '🃏', title: 'Memory',          desc: 'Finde alle passenden Wort-Paare.' },
+      silent_bingo:       { icon: '🎰', title: 'Wort-Bingo',      desc: 'Tippe das gesuchte japanische Wort.' },
+      visual_snap:        { icon: '⌨️', title: 'Tipp-Snap',       desc: 'Tippe das gesuchte japanische Wort.' },
+      meteor_calm:        { icon: '☄️', title: 'Meteor Defense',  desc: 'Tippe die Wörter, bevor sie landen!' },
+      kanji_catch:        { icon: '漢', title: 'Kanji Catch',     desc: 'Fange das passende Kanji aus der Luft!' },
+      kanji_memory:       { icon: '🃏', title: 'Kanji-Memory',    desc: 'Finde die passenden Kanji-Paare.' },
+      kanji_bingo:        { icon: '🎰', title: 'Kanji-Bingo',     desc: 'Tippe das passende Kanji-Feld.' },
+      kanji_catch_fast:   { icon: '⚡', title: 'Turbo Catch',     desc: 'Schnell reagieren – fange das richtige Wort!' },
+      bingo_blitz:        { icon: '⏱️', title: '1-Min-Blitz',     desc: 'So viele Treffer wie möglich in 60 Sekunden!' },
+      meteor_fast:        { icon: '☄️', title: 'Meteor Turbo',    desc: 'Welle für Welle – halte die Meteore auf!' }
+    };
+
+    function showTutorGameBrief(mode, onStart) {
+      stopAllTimers();
+      runtime.activeGame = null;
+      const b = TUTOR_GAME_BRIEFS[mode] || { icon: '🎮', title: 'Los geht’s', desc: 'Bereit für die nächste Runde?' };
+      $('tBriefIcon').textContent = b.icon;
+      $('tBriefTitle').textContent = b.title;
+      $('tBriefDesc').textContent = b.desc;
+      runtime.tutorBriefCallback = onStart;
+      showOnlyView('tutorGameBriefView');
+    }
+
+    function pickGameForTutorStage(stage, batchLen, introducedLen) {
       const rot = runtime.tutorStageRotation[stage] || 0;
       runtime.tutorStageRotation[stage] = rot + 1;
 
       const modesByStage = {
-        1: allLen >= 3 ? ['audio_snap', 'audio_memory'] : ['audio_snap'],
-        2: allLen >= 4 ? ['klang_bingo', 'kana_to_audio', 'audio_kana_memory'] : (allLen >= 3 ? ['kana_to_audio', 'audio_kana_memory'] : ['kana_to_audio']),
-        3: allLen >= 4 ? ['silent_reverse_snap', 'silent_memory', 'silent_bingo'] : (allLen >= 2 ? ['silent_reverse_snap', 'silent_memory'] : ['silent_reverse_snap']),
+        1: introducedLen >= 3 ? ['audio_snap', 'audio_memory'] : ['audio_snap'],
+        2: introducedLen >= 4 ? ['audio_to_kana', 'klang_bingo', 'audio_kana_memory'] : (introducedLen >= 3 ? ['audio_to_kana', 'audio_kana_memory'] : ['audio_to_kana']),
+        3: introducedLen >= 4 ? ['silent_reverse_snap', 'silent_memory', 'silent_bingo'] : (introducedLen >= 2 ? ['silent_reverse_snap', 'silent_memory'] : ['silent_reverse_snap']),
         4: ['visual_snap', 'meteor_calm'],
-        5: allLen >= 4 ? ['kanji_catch', 'kanji_memory', 'kanji_bingo'] : (allLen >= 2 ? ['kanji_catch', 'kanji_memory'] : ['kanji_catch']),
-        6: allLen >= 4 ? ['kanji_catch_fast', 'bingo_blitz', 'meteor_fast'] : ['kanji_catch_fast', 'meteor_fast']
+        5: introducedLen >= 4 ? ['kanji_catch', 'kanji_memory', 'kanji_bingo'] : (introducedLen >= 2 ? ['kanji_catch', 'kanji_memory'] : ['kanji_catch']),
+        6: introducedLen >= 4 ? ['kanji_catch_fast', 'bingo_blitz', 'meteor_fast'] : ['kanji_catch_fast', 'meteor_fast']
       };
       const choices = modesByStage[stage] || ['visual_snap'];
       return choices[rot % choices.length];
@@ -2796,16 +2863,14 @@
       store.lastTutorList = lists[0];
       persist();
 
-      // Just-in-time Intro für neue Wörter auf Stufe 1 (Ohr vor Auge, OHNE Schrift!)
-      if (plan.stage === 1) {
-        const unseen1 = plan.batch.filter(e => !getWordStageRec(e).seenStage1);
-        if (unseen1.length > 0) {
-          showTutorIntro(1, unseen1, () => launchTutorStageGame(lists, plan));
-          return;
-        }
+      // Just-in-time Intro für noch nicht eingeführte Wörter (strikt vor jedem Spiel!)
+      const unseen1 = plan.batch.filter(e => !isEntryIntroduced(e));
+      if (unseen1.length > 0) {
+        showTutorIntro(1, unseen1, () => launchTutorStageGame(lists, plan));
+        return;
       }
 
-      // Just-in-time Baustein-Intro für neue Wörter auf Stufe 5 (Kanji & Radikale)
+      // Just-in-time Baustein-Tipp für Kanji-Wörter auf Stufe 5
       if (plan.stage === 5) {
         const unseen5 = plan.batch.filter(e => hasDistinctKanji(e) && !getWordStageRec(e).seenStage5);
         if (unseen5.length > 0) {
@@ -2818,15 +2883,18 @@
     }
 
     function launchTutorStageGame(lists, plan) {
-      const { stage, batch, allEntries } = plan;
-      // Sicherstellen, dass alle Wörter im Batch mindestens auf der aktuellen Stufe markiert sind
+      const { stage, batch } = plan;
+      // Sicherstellen, dass alle Wörter im Batch als eingeführt markiert sind
       batch.forEach(e => {
         const rec = ensureWordStageRec(e);
         if (rec.stage === 0) rec.stage = 1;
+        rec.seenStage1 = true;
       });
       persist();
 
-      const mode = pickGameForTutorStage(stage, batch.length, allEntries.length);
+      // STRIKT NUR bereits eingeführte Wörter aus den gewählten Listen!
+      const introducedEntries = getIntroducedEntriesForLists(lists);
+      const mode = pickGameForTutorStage(stage, batch.length, introducedEntries.length);
       const key = tutorKeyForLists(lists);
       const label = formatListsLabel(lists);
       runtime.tutorLeveledUp = [];
@@ -2834,85 +2902,90 @@
       const baseCtx = {
         lists, key, label, stage, mode,
         poolEntries: batch,
-        allListEntries: allEntries,
+        introducedEntries,
         overrides: {}
       };
 
-      if (mode === 'audio_snap') {
-        runtime.tutorContext = { ...baseCtx, overrides: { snapVariant: 'audio_to_meaning', promptDisplay: 'visual_text' } };
-        runtime.cfg.snapMode = 'reverse';
-        launchSnap(lists);
-      } else if (mode === 'audio_memory') {
-        runtime.tutorContext = { ...baseCtx, overrides: { memoryVariant: 'audio_meaning', promptDisplay: 'visual_text' } };
-        runtime.cfg.memoryPairs = Math.min(6, batch.length);
-        launchMemory(lists);
-      } else if (mode === 'klang_bingo') {
-        runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kana' } };
-        runtime.cfg.bingoRule = 'classic';
-        runtime.cfg.bingoMode = 'audio';
-        runtime.cfg.bingoSize = allEntries.length >= 9 ? 3 : 2;
-        launchBingo(lists);
-      } else if (mode === 'kana_to_audio') {
-        runtime.tutorContext = { ...baseCtx, overrides: { snapVariant: 'kana_to_audio', jpDisplay: 'kana' } };
-        runtime.cfg.snapMode = 'reverse';
-        launchSnap(lists);
-      } else if (mode === 'audio_kana_memory') {
-        runtime.tutorContext = { ...baseCtx, overrides: { memoryVariant: 'audio_kana', jpDisplay: 'kana' } };
-        runtime.cfg.memoryPairs = Math.min(6, batch.length);
-        launchMemory(lists);
-      } else if (mode === 'silent_reverse_snap') {
-        runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kana', promptDisplay: 'visual_text', silentPrompt: true } };
-        runtime.cfg.snapMode = 'reverse';
-        launchSnap(lists);
-      } else if (mode === 'silent_memory') {
-        runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kana', promptDisplay: 'visual_text', silentPrompt: true } };
-        runtime.cfg.memoryPairs = Math.min(6, batch.length);
-        launchMemory(lists);
-      } else if (mode === 'silent_bingo') {
-        runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kana', promptDisplay: 'visual_text' } };
-        runtime.cfg.bingoRule = 'classic';
-        runtime.cfg.bingoMode = 'text';
-        runtime.cfg.bingoSize = allEntries.length >= 9 ? 3 : 2;
-        launchBingo(lists);
-      } else if (mode === 'visual_snap') {
-        runtime.tutorContext = { ...baseCtx, overrides: { promptDisplay: 'visual_text' } };
-        runtime.cfg.snapMode = 'visual';
-        launchSnap(lists);
-      } else if (mode === 'meteor_calm') {
-        runtime.tutorContext = { ...baseCtx, overrides: { promptDisplay: 'visual_text' } };
-        runtime.cfg.meteorSpeed = 0.78;
-        runtime.cfg.meteorProgression = 'constant';
-        launchMeteor(lists);
-      } else if (mode === 'kanji_catch') {
-        runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: 'visual_text', difficulty: 'hard' } };
-        runtime.cfg.kanjiSpeed = 1;
-        launchKanjiCatch(lists);
-      } else if (mode === 'kanji_memory') {
-        runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: 'visual_text' } };
-        runtime.cfg.memoryPairs = Math.min(6, batch.length);
-        launchMemory(lists);
-      } else if (mode === 'kanji_bingo') {
-        runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: 'visual_text' } };
-        runtime.cfg.bingoRule = 'classic';
-        runtime.cfg.bingoMode = 'text';
-        runtime.cfg.bingoSize = allEntries.length >= 9 ? 3 : 2;
-        launchBingo(lists);
-      } else if (mode === 'kanji_catch_fast') {
-        runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'both', promptDisplay: 'visual_text', difficulty: 'hard' } };
-        runtime.cfg.kanjiSpeed = 2;
-        launchKanjiCatch(lists);
-      } else if (mode === 'bingo_blitz') {
-        runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'both', promptDisplay: 'visual_text' } };
-        runtime.cfg.bingoRule = 'timed60';
-        runtime.cfg.bingoMode = 'text';
-        runtime.cfg.bingoSize = allEntries.length >= 9 ? 3 : 2;
-        launchBingo(lists);
-      } else {
-        runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'both', promptDisplay: 'visual_text' } };
-        runtime.cfg.meteorSpeed = 1.15;
-        runtime.cfg.meteorProgression = 'accelerating';
-        launchMeteor(lists);
-      }
+      const startNow = () => {
+        if (mode === 'audio_snap') {
+          runtime.tutorContext = { ...baseCtx, overrides: { snapVariant: 'audio_to_meaning', promptDisplay: 'visual_text' } };
+          runtime.cfg.snapMode = 'reverse';
+          launchSnap(lists);
+        } else if (mode === 'audio_memory') {
+          runtime.tutorContext = { ...baseCtx, overrides: { memoryVariant: 'audio_meaning', promptDisplay: 'visual_text' } };
+          runtime.cfg.memoryPairs = Math.min(6, batch.length);
+          launchMemory(lists);
+        } else if (mode === 'klang_bingo') {
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kana' } };
+          runtime.cfg.bingoRule = 'classic';
+          runtime.cfg.bingoMode = 'audio';
+          runtime.cfg.bingoSize = introducedEntries.length >= 9 ? 3 : 2;
+          launchBingo(lists);
+        } else if (mode === 'audio_to_kana') {
+          runtime.tutorContext = { ...baseCtx, overrides: { snapVariant: 'audio_to_kana', jpDisplay: 'kana' } };
+          runtime.cfg.snapMode = 'reverse';
+          launchSnap(lists);
+        } else if (mode === 'audio_kana_memory') {
+          runtime.tutorContext = { ...baseCtx, overrides: { memoryVariant: 'audio_kana', jpDisplay: 'kana' } };
+          runtime.cfg.memoryPairs = Math.min(6, batch.length);
+          launchMemory(lists);
+        } else if (mode === 'silent_reverse_snap') {
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kana', promptDisplay: 'visual_text', silentPrompt: true } };
+          runtime.cfg.snapMode = 'reverse';
+          launchSnap(lists);
+        } else if (mode === 'silent_memory') {
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kana', promptDisplay: 'visual_text', silentPrompt: true } };
+          runtime.cfg.memoryPairs = Math.min(6, batch.length);
+          launchMemory(lists);
+        } else if (mode === 'silent_bingo') {
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kana', promptDisplay: 'visual_text' } };
+          runtime.cfg.bingoRule = 'classic';
+          runtime.cfg.bingoMode = 'text';
+          runtime.cfg.bingoSize = introducedEntries.length >= 9 ? 3 : 2;
+          launchBingo(lists);
+        } else if (mode === 'visual_snap') {
+          runtime.tutorContext = { ...baseCtx, overrides: { promptDisplay: 'visual_text' } };
+          runtime.cfg.snapMode = 'visual';
+          launchSnap(lists);
+        } else if (mode === 'meteor_calm') {
+          runtime.tutorContext = { ...baseCtx, overrides: { promptDisplay: 'visual_text' } };
+          runtime.cfg.meteorSpeed = 0.78;
+          runtime.cfg.meteorProgression = 'constant';
+          launchMeteor(lists);
+        } else if (mode === 'kanji_catch') {
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: 'visual_text', difficulty: 'hard' } };
+          runtime.cfg.kanjiSpeed = 1;
+          launchKanjiCatch(lists);
+        } else if (mode === 'kanji_memory') {
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: 'visual_text' } };
+          runtime.cfg.memoryPairs = Math.min(6, batch.length);
+          launchMemory(lists);
+        } else if (mode === 'kanji_bingo') {
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: 'visual_text' } };
+          runtime.cfg.bingoRule = 'classic';
+          runtime.cfg.bingoMode = 'text';
+          runtime.cfg.bingoSize = introducedEntries.length >= 9 ? 3 : 2;
+          launchBingo(lists);
+        } else if (mode === 'kanji_catch_fast') {
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'both', promptDisplay: 'visual_text', difficulty: 'hard' } };
+          runtime.cfg.kanjiSpeed = 2;
+          launchKanjiCatch(lists);
+        } else if (mode === 'bingo_blitz') {
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'both', promptDisplay: 'visual_text' } };
+          runtime.cfg.bingoRule = 'timed60';
+          runtime.cfg.bingoMode = 'text';
+          runtime.cfg.bingoSize = introducedEntries.length >= 9 ? 3 : 2;
+          launchBingo(lists);
+        } else {
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'both', promptDisplay: 'visual_text' } };
+          runtime.cfg.meteorSpeed = 1.15;
+          runtime.cfg.meteorProgression = 'accelerating';
+          launchMeteor(lists);
+        }
+      };
+
+      // Kurze 1-Karten-Spieleinführung vor dem Start (Spiel selbst bleibt komplett aufgeräumt!)
+      showTutorGameBrief(mode, startNow);
     }
 
     // ==================== JUST-IN-TIME INTRO (STUFE 1 HÖREN & STUFE 5 KANJI-BAUSTEINE) ====================
@@ -2981,7 +3054,7 @@
 
         const related = getAllEntries().filter(other => {
           if (other.id === e.id || !other.kanji) return false;
-          const known = getWordStageRec(other).stage >= 1 || other.list === e.list;
+          const known = isEntryIntroduced(other);
           if (!known) return false;
           return chars.some(ch => other.kanji.includes(ch));
         }).slice(0, 4);
@@ -3036,7 +3109,7 @@
       });
 
       const srs = store.srsStats || {};
-      if (srs.bestRating > 0 || getDueEntries().length > 0) {
+      if (srs.bestRating > 0) {
         rows.push({
           key: '__SRS__',
           label: '🔁 Repeat-Stapel (2× XP)',
@@ -3049,9 +3122,13 @@
       }
 
       rows.sort((a, b) => b.rating - a.rating);
+      const summaryTag = $('tutorRankSummaryTag');
+      if (summaryTag) {
+        summaryTag.textContent = rows.length > 0 ? `#1 ${rows[0].rating} ★ ▾` : 'Aufklappen ▾';
+      }
 
       if (rows.length === 0) {
-        box.innerHTML = `<div class="text-[11px] text-slate-400 text-center py-2">Spiele deine erste Runde, um Rekorde & Pokale freizuschalten! 🏆</div>`;
+        box.innerHTML = `<div class="text-[11px] text-slate-400 text-center py-1.5">Spiele eine Runde, um Rekorde zu sammeln 🏆</div>`;
         return;
       }
 
@@ -3096,12 +3173,16 @@
       $('tutorXpBadge').textContent = `⚡ ${store.totalXp || 0} XP`;
       $('tutorTrophiesBadge').textContent = `🏆 ${countEarnedTrophies()}`;
 
+      const multiRow = $('tutorMultiListRow');
       const selectAllBtn = $('tutorSelectAllActiveBtn');
+      const hasMultiple = activeLists.length > 1;
+      multiRow.classList.toggle('hidden', !hasMultiple);
+
       const allSelected = activeLists.length > 0 && selected.length === activeLists.length;
-      selectAllBtn.classList.toggle('hidden', activeLists.length <= 1);
-      selectAllBtn.textContent = allSelected ? '✓ Alle' : 'Alle wählen';
-      selectAllBtn.className = `px-2 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${
-        activeLists.length <= 1 ? 'hidden' : (allSelected ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-300' : 'bg-slate-900 border-slate-800 text-slate-300')
+      selectAllBtn.classList.toggle('hidden', !hasMultiple);
+      selectAllBtn.textContent = allSelected ? '✓ Alle' : 'Alle';
+      selectAllBtn.className = `px-2 py-1 rounded-xl border text-[11px] font-bold cursor-pointer ${
+        !hasMultiple ? 'hidden' : (allSelected ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-300' : 'bg-slate-950 border-slate-800 text-slate-300')
       }`;
 
       if (activeLists.length === 0) {
@@ -3109,19 +3190,10 @@
         $('tutorHeroProgressBar').style.width = '0%';
         $('tutorHeroTrophyPill').textContent = '📚';
         $('tutorHeroTrophyPill').className = 'px-2 py-0.5 rounded-full border border-slate-700 bg-slate-900 text-slate-300 text-[11px] font-black';
-        $('tutorHeroTitle').textContent = 'Listen aktivieren';
-        $('tutorHeroSub').textContent = 'Wähle unter 📚 Listen aus, was du spielen möchtest.';
+        $('tutorHeroTitle').textContent = 'Keine Liste aktiv';
+        $('tutorHeroSub').textContent = 'Aktiviere zuerst unter 📚 Listen eine Liste.';
         $('tutorHeroActionBtn').textContent = '📚 Listen öffnen →';
         $('tutorHeroActionBtn').onclick = () => switchTab('decks');
-
-        container.innerHTML = `
-          <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-5 text-center space-y-2.5">
-            <div class="text-2xl">📚</div>
-            <div class="text-xs font-bold text-slate-300">Aktuell sind keine Listen aktiviert.</div>
-            <button type="button" id="tutorEmptyDecksBtn" class="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 text-xs font-black cursor-pointer">Listen auswählen →</button>
-          </div>
-        `;
-        $('tutorEmptyDecksBtn').addEventListener('click', () => switchTab('decks'));
         renderTutorRankings();
         return;
       }
@@ -3144,70 +3216,36 @@
       $('tutorHeroActionBtn').textContent = pct > 0 ? '▶ Weiterspielen' : '▶ Spielen';
       $('tutorHeroActionBtn').onclick = () => startTutorSession(selected, null);
 
-      activeLists.forEach(listName => {
-        const items = getEntriesForList(listName);
-        const listPct = computeMasteryPct(items);
-        const listTrophy = getTrophyForPct(listPct);
-        const listRec = (store.listRecords && store.listRecords[listName]) || null;
-        const isChecked = selected.includes(listName);
+      // Kompakte Listen-Pills NUR wenn 2+ Listen aktiv sind (sonst keine Dopplung!)
+      if (hasMultiple) {
+        activeLists.forEach(listName => {
+          const items = getEntriesForList(listName);
+          const listTrophy = getTrophyForPct(computeMasteryPct(items));
+          const isChecked = selected.includes(listName);
 
-        const card = document.createElement('div');
-        card.className = `w-full rounded-2xl border p-3.5 space-y-2 transition ${
-          isChecked ? 'bg-slate-900/95 border-cyan-500/60 shadow-lg' : 'bg-slate-900/75 border-slate-800 hover:border-slate-600'
-        }`;
-
-        const topRow = document.createElement('div');
-        topRow.className = 'flex items-center justify-between gap-2';
-
-        const toggleBtn = document.createElement('button');
-        toggleBtn.type = 'button';
-        toggleBtn.className = 'flex-1 min-w-0 text-left cursor-pointer';
-        toggleBtn.innerHTML = `
-          <div class="flex items-center gap-1.5 text-sm font-black ${isChecked ? 'text-white' : 'text-slate-300'}">
-            <span class="${isChecked ? 'text-cyan-400' : 'text-slate-500'} shrink-0">${isChecked ? '☑' : '☐'}</span>
-            <span class="shrink-0">${listTrophy.icon}</span>
-            <span class="truncate">${escapeHtml(listName)}</span>
-          </div>
-          <div class="text-[11px] text-slate-400 font-bold truncate mt-0.5">${items.length} Einträge • ${listPct}%${listRec && listRec.bestRating ? ` • 🏆 ${listRec.bestRating} ★` : ''}</div>
-        `;
-        toggleBtn.addEventListener('click', () => {
-          if (activeLists.length === 1) {
-            startTutorSession([listName], null);
-            return;
-          }
-          if (runtime.tutorSelectedLists.includes(listName)) {
-            if (runtime.tutorSelectedLists.length <= 1) {
-              triggerFeedback(false, 'Mindestens 1 Liste wählen');
-              return;
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = `px-2.5 py-1 rounded-xl border text-[11px] font-bold flex items-center gap-1 cursor-pointer transition ${
+            isChecked
+              ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
+              : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-600'
+          }`;
+          pill.innerHTML = `<span>${isChecked ? '☑' : '☐'}</span><span>${listTrophy.icon}</span><span class="truncate max-w-[140px]">${escapeHtml(listName)}</span>`;
+          pill.addEventListener('click', () => {
+            if (runtime.tutorSelectedLists.includes(listName)) {
+              if (runtime.tutorSelectedLists.length <= 1) {
+                triggerFeedback(false, 'Mindestens 1 Liste wählen');
+                return;
+              }
+              runtime.tutorSelectedLists = runtime.tutorSelectedLists.filter(x => x !== listName);
+            } else {
+              runtime.tutorSelectedLists.push(listName);
             }
-            runtime.tutorSelectedLists = runtime.tutorSelectedLists.filter(x => x !== listName);
-          } else {
-            runtime.tutorSelectedLists.push(listName);
-          }
-          renderTutorTab();
+            renderTutorTab();
+          });
+          container.appendChild(pill);
         });
-
-        const startBtn = document.createElement('button');
-        startBtn.type = 'button';
-        startBtn.className = `px-3 py-1.5 rounded-xl text-[11px] font-black shrink-0 cursor-pointer transition ${
-          listPct === 100
-            ? 'bg-amber-400/20 text-amber-200 border border-amber-400/40'
-            : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500 hover:text-slate-950'
-        }`;
-        startBtn.textContent = activeLists.length > 1 ? '▶' : (listPct > 0 ? 'Weiter ▶' : 'Start ▶');
-        startBtn.addEventListener('click', () => startTutorSession([listName], null));
-
-        topRow.appendChild(toggleBtn);
-        topRow.appendChild(startBtn);
-
-        const barWrap = document.createElement('div');
-        barWrap.className = 'w-full h-1.5 bg-slate-950 rounded-full overflow-hidden';
-        barWrap.innerHTML = `<div class="h-full ${listPct === 100 ? 'bg-amber-400' : 'bg-cyan-400'} transition-all" style="width: ${listPct}%"></div>`;
-
-        card.appendChild(topRow);
-        card.appendChild(barWrap);
-        container.appendChild(card);
-      });
+      }
 
       renderTutorRankings();
     }
@@ -3760,10 +3798,10 @@
     function buildNewBingoBoard() {
       let pool = buildSessionPool(runtime.bingoForcedList);
       let size = runtime.cfg.bingoSize || 3;
-      // Im Tutor bei kleinerem Fokus-Batch die restlichen Felder strikt aus denselben gewählten Listen auffüllen
-      if (runtime.tutorContext && pool.length < size * size && runtime.tutorContext.allListEntries.length >= size * size) {
+      // Im Tutor bei kleinerem Fokus-Batch die restlichen Felder STRIKT nur aus bereits eingeführten Wörtern auffüllen!
+      if (runtime.tutorContext && pool.length < size * size && Array.isArray(runtime.tutorContext.introducedEntries)) {
         const poolIds = new Set(pool.map(e => e.id));
-        const extras = runtime.tutorContext.allListEntries.filter(e => !poolIds.has(e.id)).sort(() => Math.random() - 0.5);
+        const extras = runtime.tutorContext.introducedEntries.filter(e => !poolIds.has(e.id)).sort(() => Math.random() - 0.5);
         pool = [...pool, ...extras.slice(0, size * size - pool.length)];
       }
       if (pool.length < size * size) size = pool.length >= 9 ? 3 : 2;
@@ -3986,7 +4024,7 @@
       const snapVar = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.snapVariant) || '';
 
       $('snapStageBadge').classList.add('hidden');
-      $('snapAudioBtn').classList.toggle('hidden', isTutorSilentPrompt() || snapVar === 'kana_to_audio');
+      $('snapAudioBtn').classList.toggle('hidden', isTutorSilentPrompt());
 
       $('snapCard').classList.remove('anim-pop', 'anim-shake');
       void $('snapCard').offsetWidth;
@@ -3998,9 +4036,9 @@
         $('snapReverseDock').classList.add('grid');
 
         $('snapEmoji').textContent = '🔊';
-        $('snapEmoji').className = 'text-6xl mb-2 cursor-pointer';
-        $('snapPromptText').textContent = 'Hör genau hin';
-        $('snapSubText').textContent = 'Tippe auf 🔊 zum Wiederholen';
+        $('snapEmoji').className = 'text-6xl mb-1 cursor-pointer';
+        $('snapPromptText').textContent = '';
+        $('snapSubText').textContent = '';
         sfx.speak(t.kana, false, 'ja-JP');
 
         const distractors = pickDistractors(t, getDistractorPool(), 3, diff);
@@ -4029,58 +4067,43 @@
           });
           dock.appendChild(btn);
         });
-      } else if (snapVar === 'kana_to_audio') {
-        // STUFE 2 (Reverse): Kana sehen → richtiges Audio aus 4 hörbaren Buttons wählen!
+      } else if (snapVar === 'audio_to_kana') {
+        // Schnell & klar: 1× hören → direkt passende Kana-Karte antippen!
         $('snapInputDock').classList.add('hidden');
         $('snapReverseDock').classList.remove('hidden');
         $('snapReverseDock').classList.add('grid');
 
-        $('snapEmoji').textContent = t.kana;
-        $('snapEmoji').className = 'text-3xl sm:text-5xl font-black jp text-cyan-300 mb-1';
-        $('snapPromptText').textContent = 'Welcher Klang passt?';
-        $('snapSubText').textContent = 'Erst 🔊 anhören, dann ✓ wählen';
+        $('snapEmoji').textContent = '🔊';
+        $('snapEmoji').className = 'text-6xl mb-1 cursor-pointer';
+        $('snapPromptText').textContent = '';
+        $('snapSubText').textContent = '';
+        sfx.speak(t.kana, false, 'ja-JP');
 
         const distractors = pickDistractors(t, getDistractorPool(), 3, diff);
         const choices = [t, ...distractors].sort(() => Math.random() - 0.5);
         const dock = $('snapReverseDock');
         dock.innerHTML = '';
 
-        choices.forEach((c, idx) => {
-          const wrap = document.createElement('div');
-          wrap.className = 'p-2 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-1.5';
-
-          const listenBtn = document.createElement('button');
-          listenBtn.type = 'button';
-          listenBtn.className = 'flex-1 py-2.5 px-2 rounded-xl bg-slate-950 border border-slate-700 hover:border-cyan-400 text-xs font-black text-cyan-300 flex items-center justify-center gap-1.5 cursor-pointer';
-          listenBtn.innerHTML = `<span>🔊</span><span>Klang ${idx + 1}</span>`;
-          listenBtn.addEventListener('click', () => {
-            if (runtime.snapLock || runtime.correctionOpen) return;
-            sfx.speak(c.kana, false, 'ja-JP');
-          });
-
-          const pickBtn = document.createElement('button');
-          pickBtn.type = 'button';
-          pickBtn.className = 'px-3 py-2.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 hover:bg-cyan-400 hover:text-slate-950 text-xs font-black text-cyan-200 cursor-pointer';
-          pickBtn.textContent = '✓';
-          pickBtn.addEventListener('click', () => {
+        choices.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'p-3 rounded-2xl bg-slate-900 border border-slate-800 hover:border-cyan-400 text-center flex flex-col items-center justify-center transition cursor-pointer min-h-[60px]';
+          btn.innerHTML = `<span class="jp font-black text-base sm:text-lg text-white">${escapeHtml(c.kana)}</span>`;
+          btn.addEventListener('click', () => {
             if (runtime.snapLock || runtime.correctionOpen) return;
             runtime.snapLock = true;
             clearInterval(runtime.snapTimer);
             if (c.id === t.id) {
-              wrap.classList.add('border-emerald-400', 'bg-emerald-500/20');
-              handleEntrySuccess(t, 20, 3500);
-              sfx.speak(t.kana, false, 'ja-JP');
+              btn.classList.add('border-emerald-400', 'bg-emerald-500/20');
+              handleEntrySuccess(t, 20, 2400);
               if (runtime.tutorContext && runtime.solved >= Math.min(8, Math.max(5, runtime.sessionPool.length))) { setTimeout(() => endSession(true), 450); return; }
               setTimeout(nextSnapRound, 450);
             } else {
-              wrap.classList.add('border-rose-500', 'bg-rose-500/20');
-              failSnapRound(`Gewählt: Klang ${idx + 1} (${c.kana})`);
+              btn.classList.add('border-rose-500', 'bg-rose-500/20');
+              failSnapRound(`Gewählt: ${c.kana} (${c.de})`);
             }
           });
-
-          wrap.appendChild(listenBtn);
-          wrap.appendChild(pickBtn);
-          dock.appendChild(wrap);
+          dock.appendChild(btn);
         });
       } else if (runtime.cfg.snapMode === 'reverse') {
         $('snapInputDock').classList.add('hidden');
@@ -4089,16 +4112,16 @@
 
         if (jpDisp === 'kana') {
           $('snapEmoji').textContent = t.kana;
-          $('snapPromptText').textContent = 'Bedeutung wählen';
+          $('snapPromptText').textContent = '';
         } else if (jpDisp === 'kanji') {
           $('snapEmoji').textContent = t.kanji || t.kana;
-          $('snapPromptText').textContent = 'Bedeutung wählen';
+          $('snapPromptText').textContent = '';
         } else {
           $('snapEmoji').textContent = t.kanji || t.kana;
           $('snapPromptText').textContent = t.kana;
         }
         $('snapEmoji').className = 'text-3xl sm:text-5xl font-black jp text-cyan-300 mb-1';
-        $('snapSubText').textContent = diff === 'hard' && !runtime.tutorContext ? '🔴 Schwer' : '';
+        $('snapSubText').textContent = '';
         if (!isTutorSilentPrompt()) sfx.speak(t.kana, false, 'ja-JP');
 
         const distractors = pickDistractors(t, getDistractorPool(), 3, diff);
@@ -4922,6 +4945,15 @@
       renderTutorIntroCard();
     });
 
+    // Kurze 1-Karten-Spieleinführung
+    $('tBriefCancelBtn').addEventListener('click', () => { runtime.tutorBriefCallback = null; switchTab('tutor'); });
+    $('tBriefStartBtn').addEventListener('click', () => {
+      sfx.unlock();
+      const cb = runtime.tutorBriefCallback;
+      runtime.tutorBriefCallback = null;
+      if (typeof cb === 'function') cb();
+    });
+
     // Memory Done
     $('memDoneTutorNextBtn').addEventListener('click', advanceCurrentTutorSession);
     $('memDoneReplayBtn').addEventListener('click', () => {
@@ -5202,15 +5234,14 @@
       sfx.unlock();
       if (!runtime.snapTarget || isTutorSilentPrompt()) return;
       const snapVar = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.snapVariant) || '';
-      if (snapVar === 'audio_to_meaning') sfx.speak(runtime.snapTarget.kana, true, 'ja-JP');
-      else if (snapVar === 'kana_to_audio') return;
+      if (snapVar === 'audio_to_meaning' || snapVar === 'audio_to_kana') sfx.speak(runtime.snapTarget.kana, true, 'ja-JP');
       else if (runtime.cfg.snapMode === 'reverse') sfx.speak(runtime.snapTarget.kana, true, 'ja-JP');
       else sfx.speakPrompt(runtime.snapTarget, true);
     });
     $('snapEmoji').addEventListener('click', () => {
       sfx.unlock();
       const snapVar = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.snapVariant) || '';
-      if (snapVar === 'audio_to_meaning' && runtime.snapTarget) sfx.speak(runtime.snapTarget.kana, true, 'ja-JP');
+      if ((snapVar === 'audio_to_meaning' || snapVar === 'audio_to_kana') && runtime.snapTarget) sfx.speak(runtime.snapTarget.kana, true, 'ja-JP');
     });
 
     $('meteorInput').addEventListener('compositionstart', () => { runtime.isComposing = true; });
