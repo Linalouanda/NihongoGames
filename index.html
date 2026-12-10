@@ -184,7 +184,17 @@
       overflow-y: auto;
       overflow-x: hidden;
       overscroll-behavior-x: none;
+      touch-action: pan-y;
       -webkit-overflow-scrolling: touch;
+    }
+    #entryEditModal {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: var(--vvt);
+      height: var(--vvh);
+      padding-top: max(10px, env(safe-area-inset-top));
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
     }
     details > summary { list-style: none; }
     details > summary::-webkit-details-marker { display: none; }
@@ -1272,62 +1282,64 @@
   </div>
 
   <!-- ==================== EINTRAG BEARBEITEN MODAL ==================== -->
-  <div id="entryEditModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-40 flex items-center justify-center p-3">
-    <div id="entryEditCard" class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-4 space-y-3 shadow-2xl anim-pop max-h-[90dvh] overflow-y-auto">
-      <div class="flex items-center justify-between gap-2">
+  <div id="entryEditModal" class="hidden bg-black/80 backdrop-blur-sm z-40 flex items-center justify-center px-3">
+    <div id="entryEditCard" class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full max-h-full flex flex-col overflow-hidden shadow-2xl anim-pop">
+      <div class="shrink-0 px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
         <span id="entryEditTitle" class="text-sm font-black text-white">✏️ Eintrag bearbeiten</span>
         <button id="entryEditCloseBtn" type="button" class="w-7 h-7 rounded-lg bg-slate-800 text-xs font-bold text-slate-300 cursor-pointer">✕</button>
       </div>
 
-      <form id="entryEditForm" class="space-y-2.5">
-        <div class="space-y-1">
-          <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Liste</label>
-          <select id="editEntryList" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-cyan-300"></select>
+      <form id="entryEditForm" class="flex-1 min-h-0 flex flex-col overflow-hidden">
+        <div id="entryEditBody" class="flex-1 min-h-0 scroll-area overscroll-contain px-4 py-3 space-y-2.5">
+          <div class="space-y-1">
+            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Liste</label>
+            <select id="editEntryList" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-cyan-300"></select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="space-y-1 min-w-0">
+              <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Kana *</label>
+              <input id="editEntryKana" type="text" required placeholder="たべる" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white focus:outline-none focus:border-cyan-400" />
+            </div>
+            <div class="space-y-1 min-w-0">
+              <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Kanji</label>
+              <input id="editEntryKanji" type="text" placeholder="食べる" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white focus:outline-none focus:border-cyan-400" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="space-y-1 min-w-0">
+              <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Deutsch *</label>
+              <input id="editEntryDe" type="text" required placeholder="essen" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
+            </div>
+            <div class="space-y-1 min-w-0">
+              <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Englisch</label>
+              <input id="editEntryEn" type="text" placeholder="to eat" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="space-y-1 min-w-0">
+              <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Emoji</label>
+              <input id="editEntryEmoji" type="text" placeholder="🍜" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
+            </div>
+            <div class="col-span-2 space-y-1 min-w-0">
+              <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Lesungen (optional)</label>
+              <input id="editEntryReading" type="text" placeholder="z.B. たべる / ショク" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white focus:outline-none focus:border-cyan-400" />
+            </div>
+          </div>
+
+          <div class="space-y-1 pb-2">
+            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Eselsbrücke / Notiz</label>
+            <textarea id="editEntryBridge" rows="3" placeholder="Merkhilfe eingeben..." class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-amber-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400"></textarea>
+          </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <div class="space-y-1 min-w-0">
-            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Kana *</label>
-            <input id="editEntryKana" type="text" required placeholder="たべる" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white focus:outline-none focus:border-cyan-400" />
-          </div>
-          <div class="space-y-1 min-w-0">
-            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Kanji</label>
-            <input id="editEntryKanji" type="text" placeholder="食べる" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white focus:outline-none focus:border-cyan-400" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <div class="space-y-1 min-w-0">
-            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Deutsch *</label>
-            <input id="editEntryDe" type="text" required placeholder="essen" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
-          </div>
-          <div class="space-y-1 min-w-0">
-            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Englisch</label>
-            <input id="editEntryEn" type="text" placeholder="to eat" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2">
-          <div class="space-y-1 min-w-0">
-            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Emoji</label>
-            <input id="editEntryEmoji" type="text" placeholder="🍜" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
-          </div>
-          <div class="col-span-2 space-y-1 min-w-0">
-            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Lesungen (optional)</label>
-            <input id="editEntryReading" type="text" placeholder="z.B. たべる / ショク" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white focus:outline-none focus:border-cyan-400" />
-          </div>
-        </div>
-
-        <div class="space-y-1">
-          <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Eselsbrücke / Notiz</label>
-          <textarea id="editEntryBridge" rows="2" placeholder="Merkhilfe eingeben..." class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-amber-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400"></textarea>
-        </div>
-
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <button id="editEntryDeleteBtn" type="button" class="px-3 py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-300 font-black text-xs shrink-0 cursor-pointer">🗑️ Löschen</button>
+        <div class="shrink-0 px-4 py-2.5 border-t border-slate-800 bg-slate-900 flex items-center justify-between gap-2">
+          <button id="editEntryDeleteBtn" type="button" class="px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-300 font-black text-xs shrink-0 cursor-pointer">🗑️ Löschen</button>
           <div class="flex items-center gap-2 ml-auto">
-            <button id="editEntryCancelBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer">Abbrechen</button>
-            <button type="submit" class="px-4 py-2.5 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs cursor-pointer">Speichern</button>
+            <button id="editEntryCancelBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs cursor-pointer">Abbrechen</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs cursor-pointer">Speichern</button>
           </div>
         </div>
       </form>
@@ -5463,6 +5475,8 @@
       }
 
       $('entryEditModal').classList.remove('hidden');
+      $('entryEditBody').scrollTop = 0;
+      syncVisualViewport();
     }
 
     function closeEntryEditor() {
@@ -6074,6 +6088,14 @@
     $('entryEditCloseBtn').addEventListener('click', closeEntryEditor);
     $('editEntryCancelBtn').addEventListener('click', closeEntryEditor);
     $('entryEditModal').addEventListener('click', e => { if (e.target === $('entryEditModal')) closeEntryEditor(); });
+    $('entryEditBody').addEventListener('focusin', e => {
+      setTimeout(() => {
+        syncVisualViewport();
+        if (e.target && typeof e.target.scrollIntoView === 'function') {
+          e.target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+      }, 180);
+    });
 
     $('entryEditForm').addEventListener('submit', e => {
       e.preventDefault();
