@@ -1580,6 +1580,8 @@
         this.ctx = null;
         this.unlocked = false;
         this.jaVoice = null;
+        this.deVoice = null;
+        this.enVoice = null;
         this.activeUtterance = null;
         this.refreshVoices();
         if ('speechSynthesis' in window && window.speechSynthesis.addEventListener) {
@@ -1590,8 +1592,13 @@
         if (!('speechSynthesis' in window)) return;
         try {
           const voices = window.speechSynthesis.getVoices() || [];
-          const jaVoices = voices.filter(v => v.lang && v.lang.replace('_', '-').toLowerCase().startsWith('ja'));
-          this.jaVoice = jaVoices.find(v => v.localService) || jaVoices[0] || null;
+          const pickVoice = prefix => {
+            const matches = voices.filter(v => v.lang && v.lang.replace('_', '-').toLowerCase().startsWith(prefix));
+            return matches.find(v => v.localService) || matches[0] || null;
+          };
+          this.jaVoice = pickVoice('ja');
+          this.deVoice = pickVoice('de');
+          this.enVoice = pickVoice('en');
           const statusEl = $('audioVoiceStatus');
           if (statusEl) {
             statusEl.textContent = this.jaVoice
@@ -1641,23 +1648,32 @@
       hit(streak = 1) { const b = Math.min(streak * 18, 220); this.beep(520 + b, 860 + b, 0.12, 'triangle', 0.18); }
       bingo() { this.beep(523, 784, 0.14, 'triangle', 0.2); setTimeout(() => this.beep(784, 1046, 0.22, 'triangle', 0.22), 120); }
       miss() { this.beep(190, 110, 0.2, 'sawtooth', 0.16); }
-      speak(text, force = false) {
+      speak(text, force = false, langCode = 'ja-JP') {
         if ((!store.settings.speechEnabled && !force) || !text || !('speechSynthesis' in window)) return;
         try {
           const synth = window.speechSynthesis;
-          if (!this.jaVoice) this.refreshVoices();
+          if (!this.jaVoice && !this.deVoice) this.refreshVoices();
           if (synth.speaking || synth.pending) synth.cancel();
           if (synth.paused) synth.resume();
           const u = new SpeechSynthesisUtterance(String(text));
-          u.lang = 'ja-JP';
-          u.rate = store.settings.speechRate || 0.92;
+          const low = String(langCode || 'ja-JP').toLowerCase();
+          u.lang = langCode || 'ja-JP';
+          u.rate = low.startsWith('ja') ? (store.settings.speechRate || 0.92) : 1.0;
           u.volume = 1.0;
-          if (this.jaVoice) u.voice = this.jaVoice;
+          const chosenVoice = low.startsWith('de') ? this.deVoice : low.startsWith('en') ? this.enVoice : this.jaVoice;
+          if (chosenVoice) u.voice = chosenVoice;
           this.activeUtterance = u;
           u.onend = () => { if (this.activeUtterance === u) this.activeUtterance = null; };
           u.onerror = () => { if (this.activeUtterance === u) this.activeUtterance = null; };
           synth.speak(u);
         } catch (e) {}
+      }
+      speakPrompt(entry, force = false) {
+        if (!entry) return;
+        const pDisp = store.settings.promptDisplay;
+        const useEn = pDisp === 'en' || (pDisp !== 'de' && store.settings.lang === 'en');
+        const txt = useEn ? (entry.en || entry.de) : (entry.de || entry.en);
+        if (txt) this.speak(txt, force, useEn ? 'en-US' : 'de-DE');
       }
     }
     const sfx = new SoundEngine();
@@ -2937,7 +2953,8 @@
       if (!c || c.flipped || c.matched) return;
 
       c.flipped = true;
-      if (c.type === 'jp') sfx.speak(c.entry.kana);
+      if (c.type === 'jp') sfx.speak(c.entry.kana, false, 'ja-JP');
+      else if (store.settings.promptDisplay !== 'visual') sfx.speakPrompt(c.entry);
       runtime.memFlipped.push(c);
       renderMemoryGrid();
 
@@ -3050,12 +3067,13 @@
 
       if (runtime.cfg.bingoMode === 'audio') {
         $('bingoCallerText').textContent = '🔊 Hör genau hin...';
-        sfx.speak(t.kana);
+        sfx.speak(t.kana, false, 'ja-JP');
       } else if (runtime.cfg.bingoMode === 'text') {
         $('bingoCallerText').textContent = promptText;
       } else {
         $('bingoCallerText').textContent = promptText;
-        sfx.speak(t.kana);
+        // Gesuchtes Wort (DE/EN) vorlesen – NIEMALS die japanische Lösung verraten!
+        sfx.speakPrompt(t);
       }
       renderBingoGrid();
     }
@@ -3123,10 +3141,12 @@
               if (runtime.activeGame === 'bingo' && runtime.bingoBlitzSec > 0) { buildNewBingoBoard(); nextBingoCall(); }
             }, 450);
           } else {
+            sfx.speak(cell.entry.kana, false, 'ja-JP');
             setTimeout(() => endSession(true), 750);
           }
           return;
         }
+        if (runtime.cfg.bingoMode === 'text') sfx.speak(cell.entry.kana, false, 'ja-JP');
         nextBingoCall();
       } else {
         const picked = cell.entry;
@@ -4271,7 +4291,11 @@
     }
     $('snapModeToggleBtn').addEventListener('click', () => toggleQuickInputMode($('snapInput')));
     $('meteorModeToggleBtn').addEventListener('click', () => toggleQuickInputMode($('meteorInput')));
-    $('bingoSpeakBtn').addEventListener('click', () => { if (runtime.bingoTarget) sfx.speak(runtime.bingoTarget.kana); });
+    $('bingoSpeakBtn').addEventListener('click', () => {
+      if (!runtime.bingoTarget) return;
+      if (runtime.cfg.bingoMode === 'audio') sfx.speak(runtime.bingoTarget.kana, false, 'ja-JP');
+      else sfx.speakPrompt(runtime.bingoTarget);
+    });
 
     $('snapInput').addEventListener('compositionstart', () => { runtime.isComposing = true; });
     $('snapInput').addEventListener('compositionend', () => { runtime.isComposing = false; checkSnapAnswerNow(false); });
@@ -4279,7 +4303,11 @@
     $('snapInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !runtime.isComposing) { e.preventDefault(); checkSnapAnswerNow(true); } });
     $('snapCheckBtn').addEventListener('click', () => checkSnapAnswerNow(true));
     $('snapSkipBtn').addEventListener('click', () => { if (!runtime.snapLock && !runtime.correctionOpen) failSnapRound('Übersprungen'); });
-    $('snapAudioBtn').addEventListener('click', () => { if (runtime.snapTarget) sfx.speak(runtime.snapTarget.kana); });
+    $('snapAudioBtn').addEventListener('click', () => {
+      if (!runtime.snapTarget) return;
+      if (runtime.cfg.snapMode === 'reverse') sfx.speak(runtime.snapTarget.kana, false, 'ja-JP');
+      else sfx.speakPrompt(runtime.snapTarget);
+    });
 
     $('meteorInput').addEventListener('compositionstart', () => { runtime.isComposing = true; });
     $('meteorInput').addEventListener('compositionend', () => { runtime.isComposing = false; checkMeteorAnswerNow(false); });
