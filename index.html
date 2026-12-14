@@ -1027,7 +1027,7 @@
         </div>
         <button id="restoreDefaultsBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-black text-cyan-300 shrink-0 cursor-pointer" data-i18n="btnRestore">Wiederherstellen</button>
       </div>
-      <div class="text-center text-[10px] font-bold text-slate-600 pb-2">NihongoGames • v22</div>
+      <div class="text-center text-[10px] font-bold text-slate-600 pb-2">NihongoGames • v23</div>
     </section>
 
     <!-- ==================== SPIEL 1: KANJI CATCH (EINHEITLICH AUF LISTEN-EINTRÄGEN!) ==================== -->
@@ -3582,16 +3582,23 @@ Lesson notes:
 
     function getStepsForTutorBlock(blockEntries) {
       const kanjiWords = blockEntries.filter(hasDistinctKanji);
+      // Phase 1: Kana, Klang, Bedeutung & freies Schreiben richtig festigen (KEINE Kanji!)
       const steps = [
         { id: 'p1_intro', phase: 1 },
         { id: 'p1_match', phase: 1 },
-        { id: 'p1_write', phase: 1 }
+        { id: 'p1_read', phase: 1 },
+        { id: 'p1_write_1', phase: 1 },
+        { id: 'p1_bingo', phase: 1 },
+        { id: 'p1_write_2', phase: 1 },
+        { id: 'p1_meteor_kana', phase: 1 }
       ];
+      // Phase 2: Erst wenn Kana & freies Schreiben wirklich sitzen, kommen die Kanji dazu!
       if (kanjiWords.length > 0) {
         steps.push({ id: 'p2_intro', phase: 2 });
         steps.push({ id: 'p2_kana_kanji', phase: 2 });
         steps.push({ id: 'p2_kanji_meaning', phase: 2 });
       }
+      // Phase 3: Tempo-Mix (alles durcheinander unter Zeitdruck)
       steps.push({ id: 'p3_kanji_catch', phase: 3 });
       steps.push({ id: 'p3_meteor', phase: 3 });
       return steps;
@@ -3635,12 +3642,16 @@ Lesson notes:
     }
 
     const TUTOR_GAME_BRIEFS = {
-      p1_match:         { icon: '🃏', de: ['Kana ↔ Bedeutung',     'Verknüpfe jedes Kana-Wort mit seiner Bedeutung.'],            en: ['Kana ↔ Meaning',      'Match each Kana word with its meaning.'] },
-      p1_write:         { icon: '⌨️', de: ['Kana selbst schreiben', 'Tippe die Wörter in Kana – ganz ohne Zeitdruck.'],            en: ['Write Kana',          'Type each word in Kana — untimed.'] },
-      p2_kana_kanji:    { icon: '漢', de: ['Kana ↔ Kanji',         'Verknüpfe deine Kana-Wörter mit ihren Kanji.'],               en: ['Kana ↔ Kanji',        'Match each Kana reading with its Kanji.'] },
-      p2_kanji_meaning: { icon: '🎯', de: ['Kanji ↔ Bedeutung',    'Erkenne die Kanji ohne Kana-Hilfe – ohne Zeitdruck.'],        en: ['Kanji ↔ Meaning',     'Recognize each Kanji without Kana — untimed.'] },
-      p3_kanji_catch:   { icon: '⚡', de: ['Tempo-Mix: Catch',     'Kana, Bedeutung & Kanji gemischt unter Zeitdruck!'],          en: ['Speed Mix: Catch',    'Kana, meaning & Kanji mixed under time pressure!'] },
-      p3_meteor:        { icon: '☄️', de: ['Tempo-Mix: Meteor',    'Kana, Bedeutung & Kanji durcheinander – wehre die Welle ab!'], en: ['Speed Mix: Meteor',   'Kana, meaning & Kanji mixed — defend the wave!'] }
+      p1_match:         { icon: '🃏', de: ['Kana ↔ Bedeutung',         'Verknüpfe jedes Kana-Wort (+ Klang) mit seiner Bedeutung.'],            en: ['Kana ↔ Meaning',          'Match each Kana word (+ sound) with its meaning.'] },
+      p1_read:          { icon: '👀', de: ['Kana lesen',               'Lies jedes Kana-Wort und wähle die passende Bedeutung – ohne Zeitdruck.'], en: ['Read Kana',               'Read each Kana word and pick its meaning — untimed.'] },
+      p1_write_1:       { icon: '⌨️', de: ['Kana schreiben (Runde 1)', 'Tippe jedes Wort mit Bild-Hilfe in Kana – ganz ohne Zeitdruck.'],        en: ['Write Kana (Round 1)',    'Type each word in Kana with visual cue — untimed.'] },
+      p1_bingo:         { icon: '🎰', de: ['Kana-Bingo',               'Finde alle Wörter des Blocks in Kana auf dem Spielfeld – ohne Zeitdruck.'], en: ['Kana Bingo',              'Spot every word in the block in Kana on the board — untimed.'] },
+      p1_write_2:       { icon: '✍️', de: ['Kana frei schreiben',      'Nur nach Bedeutung – ohne Bild-Hilfe. Wörter mit Tipp kommen nochmal!'], en: ['Free Kana Recall',        'From meaning alone — words needing hints repeat until clean!'] },
+      p1_meteor_kana:   { icon: '☄️', de: ['Kana-Meteor (Ruhig)',      'Tippe die Wörter locker im eigenen Fluss – noch ganz ohne Kanji!'],      en: ['Calm Kana Meteor',        'Type your Kana words in a steady flow — still no Kanji!'] },
+      p2_kana_kanji:    { icon: '漢', de: ['Kana ↔ Kanji',             'Jetzt kommen die Kanji! Verknüpfe deine Kana-Wörter mit ihren Kanji.'],  en: ['Kana ↔ Kanji',            'Now Kanji enter! Match each Kana reading with its Kanji.'] },
+      p2_kanji_meaning: { icon: '🎯', de: ['Kanji ↔ Bedeutung',        'Erkenne die Kanji ohne Kana-Hilfe – ohne Zeitdruck.'],                   en: ['Kanji ↔ Meaning',         'Recognize each Kanji without Kana — untimed.'] },
+      p3_kanji_catch:   { icon: '⚡', de: ['Tempo-Mix: Catch',         'Kana, Bedeutung & Kanji gemischt unter Zeitdruck!'],                     en: ['Speed Mix: Catch',        'Kana, meaning & Kanji mixed under time pressure!'] },
+      p3_meteor:        { icon: '☄️', de: ['Tempo-Mix: Meteor',        'Kana, Bedeutung & Kanji durcheinander – wehre die Welle ab!'],           en: ['Speed Mix: Meteor',       'Kana, meaning & Kanji mixed — defend the wave!'] }
     };
 
     function showTutorGameBrief(stepId, blockLabel, onStart) {
@@ -3787,13 +3798,29 @@ Lesson notes:
             }
           };
           launchMemory(lists);
-        } else if (step.id === 'p1_write') {
+        } else if (step.id === 'p1_read') {
+          runtime.tutorContext = {
+            ...baseCtx,
+            poolEntries: blockEntries,
+            introducedEntries: unlockedEntries,
+            overrides: {
+              snapMode: 'reverse',
+              jpDisplay: 'kana',
+              promptDisplay: 'visual_text',
+              noTimer: true,
+              exactQueue: true,
+              quietAudio: true
+            }
+          };
+          launchSnap(lists);
+        } else if (step.id === 'p1_write_1') {
           runtime.tutorContext = {
             ...baseCtx,
             poolEntries: blockEntries,
             introducedEntries: blockEntries,
             overrides: {
               snapMode: 'visual',
+              jpDisplay: 'kana',
               promptDisplay: 'visual_text',
               noTimer: true,
               exactQueue: true,
@@ -3801,6 +3828,52 @@ Lesson notes:
             }
           };
           launchSnap(lists);
+        } else if (step.id === 'p1_bingo') {
+          runtime.tutorContext = {
+            ...baseCtx,
+            poolEntries: blockEntries,
+            introducedEntries: blockEntries,
+            overrides: {
+              bingoFullBoard: true,
+              bingoRule: 'classic',
+              bingoMode: 'text',
+              jpDisplay: 'kana',
+              promptDisplay: 'visual_text',
+              quietAudio: true
+            }
+          };
+          launchBingo(lists);
+        } else if (step.id === 'p1_write_2') {
+          runtime.tutorContext = {
+            ...baseCtx,
+            poolEntries: blockEntries,
+            introducedEntries: blockEntries,
+            overrides: {
+              snapMode: 'visual',
+              jpDisplay: 'kana',
+              promptDisplay: store.settings.lang === 'en' ? 'en' : 'de',
+              noTimer: true,
+              exactQueue: true,
+              requireCleanWrite: true,
+              postAnswerSpeak: true
+            }
+          };
+          launchSnap(lists);
+        } else if (step.id === 'p1_meteor_kana') {
+          runtime.tutorContext = {
+            ...baseCtx,
+            poolEntries: blockEntries,
+            introducedEntries: blockEntries,
+            overrides: {
+              jpDisplay: 'kana',
+              promptDisplay: 'visual_text',
+              meteorSpeed: 0.72,
+              meteorProgression: 'constant',
+              quietAudio: true,
+              goalCount: blockEntries.length
+            }
+          };
+          launchMeteor(lists);
         } else if (step.id === 'p2_kana_kanji') {
           if (kanjiInBlock.length >= 3) {
             runtime.tutorContext = {
@@ -4762,6 +4835,15 @@ Lesson notes:
      */
     function buildNewBingoBoard() {
       let pool = buildSessionPool(runtime.bingoForcedList);
+      const isFullBoard = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.bingoFullBoard);
+      if (isFullBoard) {
+        const chosen = shuffleCopy(pool);
+        runtime.bingoSize = chosen.length <= 4 ? 2 : 3;
+        runtime.bingoLines = 0;
+        runtime.bingoCells = chosen.map(e => ({ entry: e, marked: false }));
+        runtime.bingoQueue = shuffleCopy(chosen);
+        return;
+      }
       let size = activeBingoSize() || 3;
       if (runtime.tutorContext && pool.length < size * size && Array.isArray(runtime.tutorContext.introducedEntries)) {
         const poolIds = new Set(pool.map(e => e.id));
@@ -4828,7 +4910,7 @@ Lesson notes:
       const bMode = activeBingoMode();
 
       $('bingoStatusTag').textContent = t('Gesuchtes Wort', 'Target Word');
-      $('bingoSpeakBtn').classList.toggle('hidden', bMode === 'text' && pDisp === 'visual');
+      $('bingoSpeakBtn').classList.toggle('hidden', bMode === 'text' && (pDisp === 'visual' || isTutorQuietAudio()));
 
       const promptText = pDisp === 'visual'
         ? (target.scene || '🇯🇵')
@@ -4857,10 +4939,11 @@ Lesson notes:
       grid.innerHTML = '';
       const jpDisp = activeJpDisplay();
 
+      const compactCell = runtime.bingoCells.length > 9;
       runtime.bingoCells.forEach((cell, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `h-20 sm:h-24 rounded-2xl border-2 p-1.5 flex flex-col items-center justify-center text-center transition cursor-pointer ${
+        btn.className = `${compactCell ? 'h-16 sm:h-20' : 'h-20 sm:h-24'} rounded-2xl border-2 p-1.5 flex flex-col items-center justify-center text-center transition cursor-pointer ${
           cell.marked
             ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200 shadow-lg'
             : 'bg-slate-900 border-slate-700 hover:border-amber-400 text-white'
@@ -4894,10 +4977,26 @@ Lesson notes:
 
       const tEntry = runtime.bingoTarget;
       const isBlitz = activeBingoRule() === 'timed60';
+      const isFullBoard = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.bingoFullBoard);
       if (cell.entry.id === tEntry.id || normalizeKana(cell.entry.kana) === normalizeKana(tEntry.kana)) {
         cell.marked = true;
         handleEntrySuccess(cell.entry, 25, 3200, `${cell.entry.kana} ✓`);
         if (isBlitz) $('bingoBlitzCountBadge').textContent = `${runtime.solved} ✓`;
+
+        if (isFullBoard) {
+          updateHud();
+          renderBingoGrid();
+          if (runtime.bingoCells.every(c => c.marked)) {
+            runtime.score += 100;
+            sfx.bingo();
+            triggerFeedback(true, '🎉 BINGO! +100');
+            updateHud();
+            setTimeout(() => endSession(true), 600);
+            return;
+          }
+          nextBingoCall();
+          return;
+        }
 
         const lines = checkBingoLines();
         if (lines > runtime.bingoLines) {
@@ -4921,8 +5020,13 @@ Lesson notes:
         nextBingoCall();
       } else {
         const picked = cell.entry;
-        const userChoice = `${picked.kanji || picked.kana} (${picked.kana}) – „${picked.de}“`;
-        const correctMain = `${tEntry.kanji || tEntry.kana}${tEntry.kanji && tEntry.kanji !== tEntry.kana ? ` (${tEntry.kana})` : ''}`;
+        const kanaOnlyMode = activeJpDisplay() === 'kana';
+        const userChoice = kanaOnlyMode
+          ? `${picked.kana} – „${picked.de}“`
+          : `${picked.kanji || picked.kana} (${picked.kana}) – „${picked.de}“`;
+        const correctMain = kanaOnlyMode
+          ? tEntry.kana
+          : `${tEntry.kanji || tEntry.kana}${tEntry.kanji && tEntry.kanji !== tEntry.kana ? ` (${tEntry.kana})` : ''}`;
         const correctSub = `${tEntry.de} • ${tEntry.en} • ${tEntry.romaji}`;
         const reason = `Du hast „${picked.kana}“ (${picked.de}) gewählt. Gesucht war „${tEntry.de}“ = ${tEntry.kana}. ${tEntry.bridge ? 'Eselsbrücke: ' + tEntry.bridge : ''}`;
 
@@ -5148,8 +5252,15 @@ Lesson notes:
         clearInterval(runtime.snapTimer);
         const solvedEntry = runtime.snapTarget;
         const pts = runtime.snapHintsUsed > 0 ? Math.max(5, 25 - runtime.snapHintsUsed * 8) : 25;
-        handleEntrySuccess(solvedEntry, pts, 3400);
-        $('snapPromptText').textContent = `${solvedEntry.kanji || solvedEntry.kana} (${solvedEntry.kana})`;
+        const ov = (runtime.tutorContext && runtime.tutorContext.overrides) || {};
+        const needsCleanRepeat = Boolean(ov.requireCleanWrite && runtime.snapHintsUsed > 0 && runtime.snapQueue.length < 24 && !runtime.snapQueue.includes(solvedEntry));
+        if (needsCleanRepeat) {
+          runtime.snapQueue.push(solvedEntry);
+        }
+        handleEntrySuccess(solvedEntry, pts, 3400, needsCleanRepeat ? t('✨ Gut! Kommt nochmal ohne Tipp', '✨ Good! Repeats once without hints') : '');
+        $('snapPromptText').textContent = activeJpDisplay() === 'kana'
+          ? solvedEntry.kana
+          : (solvedEntry.kanji && solvedEntry.kanji !== solvedEntry.kana ? `${solvedEntry.kanji} (${solvedEntry.kana})` : solvedEntry.kana);
         inp.value = '';
         const advanceSnap = () => {
           if (runtime.activeGame !== 'snap') return;
@@ -5194,11 +5305,19 @@ Lesson notes:
       if (isComplete) {
         runtime.snapLock = true;
         clearInterval(runtime.snapTimer);
-        runtime.solved++;
         const allRevealed = runtime.snapHintsUsed >= totalTokens;
+        const ov = (runtime.tutorContext && runtime.tutorContext.overrides) || {};
+        const shouldRequeue = Boolean(ov.exactQueue && (ov.requireCleanWrite || allRevealed) && runtime.snapQueue.length < 24 && !runtime.snapQueue.includes(t));
+        if (shouldRequeue) {
+          runtime.snapQueue.push(t);
+        } else {
+          runtime.solved++;
+        }
         if (!allRevealed && runtime.tutorContext) recordTutorStageOutcome(t, true, 6500);
         if (allRevealed) recordSrsReview(t.id, false, 8000);
-        $('snapPromptText').textContent = `${t.kanji || t.kana} (${t.kana})`;
+        $('snapPromptText').textContent = activeJpDisplay() === 'kana'
+          ? t.kana
+          : (t.kanji && t.kanji !== t.kana ? `${t.kanji} (${t.kana})` : t.kana);
         inp.value = '';
         updateHud();
         const advanceAfterHint = () => {
@@ -5221,7 +5340,10 @@ Lesson notes:
       if (useExactQueue && t && runtime.snapQueue.length < 24 && !runtime.snapQueue.includes(t)) {
         runtime.snapQueue.push(t);
       }
-      const correctMain = `${t.kanji || t.kana}${t.kanji && t.kanji !== t.kana ? ` (${t.kana})` : ''}`;
+      const kanaOnlyMode = activeJpDisplay() === 'kana';
+      const correctMain = kanaOnlyMode
+        ? t.kana
+        : `${t.kanji || t.kana}${t.kanji && t.kanji !== t.kana ? ` (${t.kana})` : ''}`;
       const correctSub = `${t.de} • ${t.en} • ${t.romaji}`;
       const reason = t.bridge || `${t.kana} (${t.romaji}) bedeutet „${t.de}“.`;
 
@@ -5374,7 +5496,7 @@ Lesson notes:
 
       const badge = document.createElement('div');
       badge.className = 'float-badge text-emerald-300 text-xs jp';
-      badge.textContent = store.settings.jpDisplay === 'kanji' ? (m.entry.kanji || m.entry.kana) : m.entry.kana;
+      badge.textContent = activeJpDisplay() === 'kanji' ? (m.entry.kanji || m.entry.kana) : m.entry.kana;
       badge.style.left = `${tx}px`;
       badge.style.top = `${ty}px`;
       arena.appendChild(badge);
@@ -5521,7 +5643,10 @@ Lesson notes:
             $('meteorBuffer').textContent = '—';
           }
           const userChoice = typedSoFar ? `Meteor eingeschlagen (Eingabe: „${typedSoFar}“)` : 'Meteor nicht rechtzeitig abgeschossen';
-          const correctMain = `${m.entry.kanji || m.entry.kana}${m.entry.kanji && m.entry.kanji !== m.entry.kana ? ` (${m.entry.kana})` : ''}`;
+          const kanaOnlyMode = activeJpDisplay() === 'kana';
+          const correctMain = kanaOnlyMode
+            ? m.entry.kana
+            : `${m.entry.kanji || m.entry.kana}${m.entry.kanji && m.entry.kanji !== m.entry.kana ? ` (${m.entry.kana})` : ''}`;
           const correctSub = `${m.entry.de} • ${m.entry.en} • ${m.entry.romaji}`;
           const reason = m.entry.bridge || `${m.entry.kana} (${m.entry.romaji}) bedeutet „${m.entry.de}“.`;
 
