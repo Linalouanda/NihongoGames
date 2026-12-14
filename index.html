@@ -290,13 +290,14 @@
       </nav>
 
       <!-- Aktives Spiel HUD -->
-      <div id="gameHud" class="hidden flex-1 items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5">
-          <span id="hudHearts" class="text-xs sm:text-sm tracking-tighter">❤️❤️❤️</span>
-          <span class="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-800 text-xs font-black text-cyan-400 tabular-nums" id="hudScore">0</span>
-          <span class="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-800 text-xs font-black text-amber-400 tabular-nums" id="hudStreak">0x</span>
+      <div id="gameHud" class="hidden flex-1 min-w-0 items-center justify-between gap-1">
+        <div class="flex items-center gap-1 min-w-0">
+          <span id="hudHearts" class="text-xs sm:text-sm tracking-tighter shrink-0">❤️❤️❤️</span>
+          <span class="hidden px-1.5 py-0.5 rounded-lg bg-slate-900 border border-emerald-500/40 text-[11px] sm:text-xs font-black text-emerald-300 tabular-nums shrink-0" id="hudProgress">0/8</span>
+          <span class="px-1.5 py-0.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px] sm:text-xs font-black text-cyan-400 tabular-nums shrink-0" id="hudScore">0</span>
+          <span class="px-1.5 py-0.5 rounded-lg bg-slate-900 border border-slate-800 text-[11px] sm:text-xs font-black text-amber-400 tabular-nums shrink-0" id="hudStreak">0x</span>
         </div>
-        <button id="hudQuitBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-xs font-bold text-slate-200 cursor-pointer">✕</button>
+        <button id="hudQuitBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-xs font-bold text-slate-200 shrink-0 cursor-pointer">✕</button>
       </div>
 
       <!-- Rechts genau 3 kleine Icons: Listen, Ton, Settings -->
@@ -1026,6 +1027,7 @@
         </div>
         <button id="restoreDefaultsBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-black text-cyan-300 shrink-0 cursor-pointer" data-i18n="btnRestore">Wiederherstellen</button>
       </div>
+      <div class="text-center text-[10px] font-bold text-slate-600 pb-2">NihongoGames • v22</div>
     </section>
 
     <!-- ==================== SPIEL 1: KANJI CATCH (EINHEITLICH AUF LISTEN-EINTRÄGEN!) ==================== -->
@@ -2444,6 +2446,9 @@
       maxStreak: 0,
       solved: 0,
       lives: 3,
+      sessionGoalTotal: 0,
+      poolBag: [],
+      lastPickedId: null,
       responseTimes: [],
       promptShownAt: 0,
       sessionMistakes: [],
@@ -2935,6 +2940,52 @@ Lesson notes:
         const empty = Math.max(0, 3 - full - half);
         $('hudHearts').textContent = '❤️'.repeat(full) + '💔'.repeat(half) + '🖤'.repeat(empty);
       }
+
+      const progEl = $('hudProgress');
+      if (progEl) {
+        let progText = '';
+        if (runtime.activeGame === 'memory' || (runtime.activeGame === 'bingo' && activeBingoRule() === 'timed60')) {
+          progText = '';
+        } else if (runtime.activeGame === 'bingo') {
+          const marked = runtime.bingoCells.filter(c => c.marked).length;
+          const total = runtime.bingoCells.length || 9;
+          progText = `${marked}/${total}`;
+        } else if (runtime.activeGame === 'snap') {
+          const useExactQueue = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.exactQueue);
+          if (useExactQueue && runtime.sessionGoalTotal > 0) {
+            const remaining = runtime.snapQueue.length + (runtime.snapTarget && !runtime.snapLock ? 1 : 0);
+            const done = Math.max(0, Math.min(runtime.sessionGoalTotal, runtime.sessionGoalTotal - remaining));
+            progText = `${done}/${runtime.sessionGoalTotal}`;
+          } else if (runtime.sessionGoalTotal > 0) {
+            progText = `${Math.min(runtime.solved, runtime.sessionGoalTotal)}/${runtime.sessionGoalTotal}`;
+          } else {
+            const poolLen = runtime.sessionPool.length;
+            progText = poolLen > 0
+              ? (runtime.solved <= poolLen ? `${runtime.solved}/${poolLen}` : `${runtime.solved} ✓`)
+              : `${runtime.solved} ✓`;
+          }
+        } else if (runtime.activeGame === 'meteor') {
+          if (runtime.sessionGoalTotal > 0) {
+            progText = `${Math.min(runtime.meteorBlasted, runtime.sessionGoalTotal)}/${runtime.sessionGoalTotal}`;
+          } else {
+            const poolLen = runtime.sessionPool.length;
+            progText = poolLen > 0
+              ? (runtime.meteorBlasted <= poolLen ? `${runtime.meteorBlasted}/${poolLen}` : `${runtime.meteorBlasted} ✓`)
+              : `${runtime.meteorBlasted} ✓`;
+          }
+        } else if (runtime.activeGame === 'kanji') {
+          if (runtime.sessionGoalTotal > 0) {
+            progText = `${Math.min(runtime.solved, runtime.sessionGoalTotal)}/${runtime.sessionGoalTotal}`;
+          } else {
+            const poolLen = runtime.sessionPool.length;
+            progText = poolLen > 0
+              ? (runtime.solved <= poolLen ? `${runtime.solved}/${poolLen}` : `${runtime.solved} ✓`)
+              : `${runtime.solved} ✓`;
+          }
+        }
+        progEl.textContent = progText;
+        progEl.classList.toggle('hidden', !progText);
+      }
     }
 
     function stopAllTimers() {
@@ -3135,27 +3186,66 @@ Lesson notes:
       return runtime.sessionPool;
     }
 
+    function shuffleCopy(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function refillPoolBag() {
+      const pool = runtime.sessionPool || [];
+      if (pool.length === 0) { runtime.poolBag = []; return; }
+
+      let bag;
+      if (!runtime.tutorContext && runtime.cfg.source === 'srs_mix' && pool.length > 12) {
+        const split = Math.min(12, Math.ceil(pool.length * 0.5));
+        bag = [...shuffleCopy(pool.slice(0, split)), ...shuffleCopy(pool.slice(split))];
+      } else {
+        bag = shuffleCopy(pool);
+      }
+
+      if (bag.length > 1 && runtime.lastPickedId && bag[0].id === runtime.lastPickedId) {
+        const swapIdx = 1 + Math.floor(Math.random() * (bag.length - 1));
+        [bag[0], bag[swapIdx]] = [bag[swapIdx], bag[0]];
+      }
+      runtime.poolBag = bag;
+    }
+
     function nextEntryFromPool(excludeIds = new Set()) {
       const pool = runtime.sessionPool;
       if (!pool || pool.length === 0) return getAllEntries()[0];
 
-      let candidates = pool.filter(e => !runtime.recentIds.includes(e.id) && !excludeIds.has(e.id));
-      if (candidates.length === 0) candidates = pool.filter(e => !excludeIds.has(e.id));
-      if (candidates.length === 0) candidates = pool;
+      const poolIds = new Set(pool.map(e => e.id));
+      runtime.poolBag = (runtime.poolBag || []).filter(e => poolIds.has(e.id));
 
-      if (runtime.activeGame === 'meteor' && store.settings.difficulty === 'hard' && runtime.meteors.length > 0) {
-        const ref = runtime.meteors[0].entry;
-        candidates = [...candidates].sort((a, b) => entrySimilarityScore(ref, b) - entrySimilarityScore(ref, a));
-        const pick = candidates[Math.floor(Math.random() * Math.min(3, candidates.length))];
-        runtime.recentIds.push(pick.id);
-        if (runtime.recentIds.length > Math.min(8, Math.floor(pool.length / 2))) runtime.recentIds.shift();
-        return pick;
+      if (runtime.poolBag.length === 0) refillPoolBag();
+
+      let pickIdx = runtime.poolBag.findIndex(e => !excludeIds.has(e.id));
+      if (pickIdx === -1) {
+        refillPoolBag();
+        pickIdx = runtime.poolBag.findIndex(e => !excludeIds.has(e.id));
+        if (pickIdx === -1) pickIdx = 0;
       }
 
-      const sliceLen = (!runtime.tutorContext && runtime.cfg.source === 'srs_mix') ? Math.max(1, Math.ceil(candidates.length * 0.45)) : candidates.length;
-      const pick = candidates[Math.floor(Math.random() * sliceLen)];
-      runtime.recentIds.push(pick.id);
-      if (runtime.recentIds.length > Math.min(8, Math.floor(pool.length / 2))) runtime.recentIds.shift();
+      if (runtime.activeGame === 'meteor' && activeDifficulty() === 'hard' && runtime.meteors.length > 0 && runtime.poolBag.length > 1) {
+        const ref = runtime.meteors[0].entry;
+        let bestIdx = pickIdx;
+        let bestScore = -1;
+        const limit = Math.min(runtime.poolBag.length, pickIdx + 4);
+        for (let i = pickIdx; i < limit; i++) {
+          const cand = runtime.poolBag[i];
+          if (excludeIds.has(cand.id)) continue;
+          const sc = entrySimilarityScore(ref, cand);
+          if (sc > bestScore) { bestScore = sc; bestIdx = i; }
+        }
+        pickIdx = bestIdx;
+      }
+
+      const [pick] = runtime.poolBag.splice(pickIdx, 1);
+      runtime.lastPickedId = pick.id;
       return pick;
     }
 
@@ -3175,6 +3265,7 @@ Lesson notes:
         if (!store.srsStats) store.srsStats = { bestRating: 0, clearedTotal: 0, clearedRounds: 0, xp: 0 };
         store.srsStats.clearedTotal = (store.srsStats.clearedTotal || 0) + 1;
         runtime.sessionPool = runtime.sessionPool.filter(e => e.id !== entry.id);
+        runtime.poolBag = (runtime.poolBag || []).filter(e => e.id !== entry.id);
       }
       if (runtime.activeGame === 'kanji') store.bestKanji = Math.max(store.bestKanji, runtime.score);
       if (runtime.activeGame === 'memory') store.bestMemory = Math.max(store.bestMemory, runtime.score);
@@ -3692,7 +3783,7 @@ Lesson notes:
               memoryPairs: blockEntries.length,
               jpDisplay: 'kana',
               promptDisplay: 'visual_text',
-              quietAudio: true
+              quietAudio: false
             }
           };
           launchMemory(lists);
@@ -4284,8 +4375,11 @@ Lesson notes:
       runtime.activeGame = 'kanji';
       runtime.setupGame = 'kanji';
       runtime.sessionPool = buildSessionPool(forcedList);
-      const useExactQueue = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.exactQueue);
-      runtime.snapQueue = useExactQueue ? [...runtime.sessionPool].sort(() => Math.random() - 0.5) : [];
+      runtime.poolBag = [];
+      runtime.lastPickedId = null;
+      runtime.sessionGoalTotal = runtime.tutorContext
+        ? ((runtime.tutorContext.overrides && runtime.tutorContext.overrides.goalCount) || Math.min(8, runtime.sessionPool.length))
+        : (runtime.cfg.source === 'due_only' ? runtime.sessionPool.length : 0);
       if (!isTutorQuietAudio()) sfx.prefetchEntries(runtime.sessionPool, false);
       runtime.recentIds = [];
       runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
@@ -4505,7 +4599,8 @@ Lesson notes:
       const pool = buildSessionPool(forcedList);
       const count = Math.min(activeMemoryPairs(), pool.length);
       const chosen = pickClusteredSet(pool, count, activeDifficulty());
-      if (!isTutorQuietAudio()) sfx.prefetchEntries(chosen, activePromptDisplay() !== 'visual');
+      runtime.sessionGoalTotal = 0;
+      if (!isTutorQuietAudio()) sfx.prefetchEntries(chosen, false);
       const memVar = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.memoryVariant) || 'standard';
 
       runtime.memTotalPairs = chosen.length;
@@ -4611,11 +4706,13 @@ Lesson notes:
       if (!c || c.flipped || c.matched) return;
 
       c.flipped = true;
+      // Im Memory NIEMALS deutsche/englische Karten vorlesen – nur japanischen Klang auf Kana-/JP-Karten!
       if (c.type === 'audio') {
         sfx.speak(c.entry.kana, false, 'ja-JP');
       } else if (!isTutorSilentPrompt() && !isTutorQuietAudio()) {
-        if (c.type === 'jp' || c.type === 'kana_only' || c.type === 'kanji_only') sfx.speak(c.entry.kana, false, 'ja-JP');
-        else if (activePromptDisplay() !== 'visual') sfx.speakPrompt(c.entry);
+        if (c.type === 'jp' || c.type === 'kana_only' || c.type === 'kanji_only') {
+          sfx.speak(c.entry.kana, false, 'ja-JP');
+        }
       }
       runtime.memFlipped.push(c);
       renderMemoryGrid();
@@ -4698,6 +4795,7 @@ Lesson notes:
       $('bingoBlitzCountBadge').textContent = '0 ✓';
 
       buildNewBingoBoard();
+      runtime.sessionGoalTotal = isBlitz ? 0 : runtime.bingoCells.length;
       if (activeBingoMode() !== 'text') sfx.prefetchEntries(runtime.bingoCells.map(c => c.entry), activeBingoMode() === 'both');
       showOnlyView('gameBingo');
       updateHud();
@@ -4865,8 +4963,15 @@ Lesson notes:
       runtime.activeGame = 'snap';
       runtime.setupGame = 'snap';
       runtime.sessionPool = buildSessionPool(forcedList);
+      runtime.poolBag = [];
+      runtime.lastPickedId = null;
       const useExactQueue = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.exactQueue);
-      runtime.snapQueue = useExactQueue ? [...runtime.sessionPool].sort(() => Math.random() - 0.5) : [];
+      runtime.snapQueue = useExactQueue ? shuffleCopy(runtime.sessionPool) : [];
+      runtime.sessionGoalTotal = useExactQueue
+        ? runtime.sessionPool.length
+        : (runtime.tutorContext
+          ? Math.min(8, Math.max(5, runtime.sessionPool.length))
+          : (runtime.cfg.source === 'due_only' ? runtime.sessionPool.length : 0));
       if (!isTutorQuietAudio()) sfx.prefetchEntries(runtime.sessionPool, false);
       runtime.recentIds = [];
       runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
@@ -4896,6 +5001,7 @@ Lesson notes:
       runtime.snapHintsUsed = 0;
       runtime.snapTarget = useExactQueue ? runtime.snapQueue.shift() : nextEntryFromPool();
       runtime.promptShownAt = Date.now();
+      updateHud();
       const target = runtime.snapTarget;
       const syls = tokenizeKanaWord(target.kana).length;
       const pDisp = activePromptDisplay();
@@ -4956,7 +5062,6 @@ Lesson notes:
               setTimeout(finishStep, 380);
             } else {
               btn.classList.add('border-rose-500', 'bg-rose-500/20');
-              if (useExactQueue && runtime.snapQueue.length < 24) runtime.snapQueue.push(target);
               failSnapRound(`${t('Gewählt', 'Picked')}: „${store.settings.lang === 'en' ? c.en : c.de}“ (= ${c.kana})`);
             }
           });
@@ -5165,8 +5270,11 @@ Lesson notes:
       runtime.activeGame = 'meteor';
       runtime.setupGame = 'meteor';
       runtime.sessionPool = buildSessionPool(forcedList);
-      const useExactQueue = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.exactQueue);
-      runtime.snapQueue = useExactQueue ? [...runtime.sessionPool].sort(() => Math.random() - 0.5) : [];
+      runtime.poolBag = [];
+      runtime.lastPickedId = null;
+      runtime.sessionGoalTotal = runtime.tutorContext
+        ? ((runtime.tutorContext.overrides && runtime.tutorContext.overrides.goalCount) || Math.min(7, Math.max(5, runtime.sessionPool.length)))
+        : (runtime.cfg.source === 'due_only' ? runtime.sessionPool.length : 0);
       if (!isTutorQuietAudio()) sfx.prefetchEntries(runtime.sessionPool, false);
       runtime.recentIds = [];
       runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
