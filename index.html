@@ -1783,6 +1783,7 @@
             srs: p.srs || {},
             wordStages: p.wordStages || {},
             tutorDone: p.tutorDone || {},
+            tutorProgress: p.tutorProgress || {},
             totalXp: p.totalXp || 0,
             dailyStreak: p.dailyStreak || 0,
             lastPlayDate: p.lastPlayDate || '',
@@ -1840,6 +1841,7 @@
             srs: {},
             wordStages: {},
             tutorDone: {},
+            tutorProgress: {},
             totalXp: 0,
             dailyStreak: 0,
             lastPlayDate: '',
@@ -1864,6 +1866,7 @@
         srs: {},
         wordStages: {},
         tutorDone: {},
+        tutorProgress: {},
         totalXp: 0,
         dailyStreak: 0,
         lastPlayDate: '',
@@ -2467,7 +2470,7 @@
       bingoBlitzSec: 60, bingoBlitzInterval: null, bingoBlitzBingos: 0, bingoForcedList: null,
 
       // Snap
-      snapTarget: null, snapTimer: null, snapTime: 100, snapLock: false, snapHintsUsed: 0,
+      snapTarget: null, snapTimer: null, snapTime: 100, snapLock: false, snapHintsUsed: 0, snapQueue: [],
 
       // Meteor
       meteorOn: false, meteors: [], meteorWave: 1, meteorBlasted: 0, meteorLastTs: 0, meteorSpawnTs: 0, meteorRaf: null,
@@ -2530,7 +2533,7 @@ Lesson notes:
         sys: `
           <p><b>JLPT N5 in 15er-Häppchen:</b> Alle 695 Einträge aus <i>Japanese.app</i> sind in 47 Sets à 15 Wörter aufgeteilt – inkl. Übersetzung, Visual, Kanji-Lesung und editierbarer Eselsbrücke.</p>
           <p><b>Listen öffnen & Wörter bearbeiten:</b> Unter <b>📚 Listen</b> aktivierst du Sets links per <b>☑</b>. Tippst du auf den <b>Listennamen (›)</b>, öffnest du die Liste und kannst jedes Wort manuell bearbeiten, verschieben oder löschen (bei Kanji ist die <b>Lesung Pflicht</b>).</p>
-          <p><b>Tutor & Repeat-Stapel:</b> Im Tutor spielst du ausschließlich Wörter aus deinen aktiven Listen, sammelst XP, Pokale und faire Ranglisten-Punkte (0–1000 ★). Der <b>🔁 Repeat-Stapel</b> fasst alle fälligen Wörter listenunabhängig zusammen und bringt <b>⚡ 2× XP</b>.</p>
+          <p><b>3-Phasen-Tutor in 5–10er Blöcken:</b> Jede Liste wird automatisch in ausgewogene Blöcke (5–10 Wörter, ohne winzige Reste) geteilt – niemals fremde Wörter aus späteren Blöcken! <b>Phase 1:</b> Klang & Kana lernen (mit Audio), Kana ↔ Bedeutung verknüpfen, Kana selbst tippen. <b>Phase 2:</b> Kanji + Bausteine, Kana ↔ Kanji, Kanji ↔ Bedeutung. <b>Phase 3:</b> Alles gemischt unter Zeitdruck (Kanji Catch & Meteor Defense). Der <b>🔁 Repeat-Stapel</b> sammelt fällige Wörter aus allen Listen mit <b>⚡ 2× XP</b>.</p>
         `,
         games: `
           <p><b>漢 Kanji Catch:</b> Fange das gesuchte Wort/Kanji aus deiner Liste vor der Fang-Linie.</p>
@@ -2545,7 +2548,7 @@ Lesson notes:
         sys: `
           <p><b>JLPT N5 in 15-word sets:</b> All 695 entries from <i>Japanese.app</i> are split into 47 bite-sized sets of 15 words — with translations, visuals, Kanji readings, and editable mnemonics.</p>
           <p><b>Open lists & edit words:</b> In <b>📚 Lists</b>, check <b>☑</b> on the left to activate sets. Tap the <b>list name (›)</b> to open the list and manually edit, move, or delete any word (when Kanji is set, <b>Kanji reading is mandatory</b>).</p>
-          <p><b>Tutor & Repeat Stack:</b> Tutor only practices words from your active lists, awarding XP, trophies, and fair normalized rankings (0–1000 ★). The <b>🔁 Repeat Stack</b> collects all due words across every list and awards <b>⚡ 2× XP</b>.</p>
+          <p><b>3-Phase Tutor in 5–10 word blocks:</b> Every list is automatically split into balanced 5–10 word blocks (zero tiny leftovers) with strict pool isolation — future blocks never leak in! <b>Phase 1:</b> Sound & Kana cards (with audio), Kana ↔ Meaning match, write Kana untimed. <b>Phase 2:</b> Kanji & components, Kana ↔ Kanji match, Kanji ↔ Meaning. <b>Phase 3:</b> Everything mixed under time pressure (Kanji Catch & Meteor Defense). The <b>🔁 Repeat Stack</b> collects due words from every list with <b>⚡ 2× XP</b>.</p>
         `,
         games: `
           <p><b>漢 Kanji Catch:</b> Catch the matching word/Kanji from your active lists before it hits the line.</p>
@@ -2837,8 +2840,37 @@ Lesson notes:
     function activeDifficulty() {
       return (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.difficulty) || store.settings.difficulty;
     }
+    function activeSnapMode() {
+      return (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.snapMode) || runtime.cfg.snapMode;
+    }
+    function activeBingoRule() {
+      return (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.bingoRule) || runtime.cfg.bingoRule;
+    }
+    function activeBingoMode() {
+      return (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.bingoMode) || runtime.cfg.bingoMode;
+    }
+    function activeBingoSize() {
+      return (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.bingoSize) || runtime.cfg.bingoSize;
+    }
+    function activeMemoryPairs() {
+      return (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.memoryPairs) || runtime.cfg.memoryPairs;
+    }
+    function activeKanjiSpeed() {
+      const ov = runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.kanjiSpeed;
+      return typeof ov === 'number' ? ov : runtime.cfg.kanjiSpeed;
+    }
+    function activeMeteorSpeed() {
+      const ov = runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.meteorSpeed;
+      return typeof ov === 'number' ? ov : runtime.cfg.meteorSpeed;
+    }
+    function activeMeteorProgression() {
+      return (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.meteorProgression) || runtime.cfg.meteorProgression;
+    }
     function isTutorSilentPrompt() {
       return Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.silentPrompt);
+    }
+    function isTutorQuietAudio() {
+      return Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.quietAudio);
     }
 
     function showOnlyView(viewId) {
@@ -2894,7 +2926,7 @@ Lesson notes:
       $('hudStreak').textContent = `${runtime.streak}x`;
       if (runtime.activeGame === 'memory') {
         $('hudHearts').textContent = `🃏 ${runtime.memMatched}/${runtime.memTotalPairs}`;
-      } else if (runtime.activeGame === 'bingo' && runtime.cfg.bingoRule === 'timed60') {
+      } else if (runtime.activeGame === 'bingo' && activeBingoRule() === 'timed60') {
         $('hudHearts').textContent = `⏱️ ${runtime.bingoBlitzSec}s`;
       } else {
         const alive = Math.max(0, Math.min(3, Math.round(runtime.lives * 2) / 2));
@@ -2941,8 +2973,8 @@ Lesson notes:
 
       const speakBtn = $('corrSpeakBtn');
       speakBtn.classList.toggle('hidden', !speak);
-      speakBtn.onclick = () => { if (speak) sfx.speak(speak); };
-      if (speak) sfx.speak(speak);
+      speakBtn.onclick = () => { sfx.unlock(); if (speak) sfx.speak(speak, true, 'ja-JP'); };
+      if (speak && !isTutorQuietAudio()) sfx.speak(speak, false, 'ja-JP');
 
       const isTimed = store.settings.correctionMode === 'timed';
       const totalMs = (store.settings.correctionSeconds || 4) * 1000;
@@ -2990,7 +3022,7 @@ Lesson notes:
       }).join('');
 
       wrap.querySelectorAll('.mem-corr-speak').forEach(btn => {
-        btn.addEventListener('click', () => sfx.speak(btn.dataset.speak));
+        btn.addEventListener('click', () => { sfx.unlock(); sfx.speak(btn.dataset.speak, true, 'ja-JP'); });
       });
 
       const isTimed = store.settings.correctionMode === 'timed';
@@ -3147,7 +3179,7 @@ Lesson notes:
       if (runtime.activeGame === 'kanji') store.bestKanji = Math.max(store.bestKanji, runtime.score);
       if (runtime.activeGame === 'memory') store.bestMemory = Math.max(store.bestMemory, runtime.score);
       if (runtime.activeGame === 'bingo') {
-        if (runtime.cfg.bingoRule === 'timed60') store.bestBingoBlitz = Math.max(store.bestBingoBlitz, runtime.solved);
+        if (activeBingoRule() === 'timed60') store.bestBingoBlitz = Math.max(store.bestBingoBlitz, runtime.solved);
         store.bestBingo = Math.max(store.bestBingo, runtime.score);
       }
       if (runtime.activeGame === 'snap') store.bestSnap = Math.max(store.bestSnap, runtime.score);
@@ -3192,7 +3224,7 @@ Lesson notes:
 
     function handleEntryFailure(entry, mistakeDetail = null, toastText = '', lifeCost = 1) {
       runtime.streak = 0;
-      const losesLife = runtime.activeGame !== 'memory' && !(runtime.activeGame === 'bingo' && runtime.cfg.bingoRule === 'timed60');
+      const losesLife = runtime.activeGame !== 'memory' && !(runtime.activeGame === 'bingo' && activeBingoRule() === 'timed60');
       if (losesLife && lifeCost > 0) runtime.lives = Math.max(0, Math.round((runtime.lives - lifeCost) * 2) / 2);
       if (entry) {
         recordSrsReview(entry.id, false, 10000);
@@ -3320,12 +3352,13 @@ Lesson notes:
         return;
       }
 
-      const wasBlitz = finishedGame === 'bingo' && runtime.cfg.bingoRule === 'timed60';
+      const wasBlitz = finishedGame === 'bingo' && activeBingoRule() === 'timed60';
       stopAllTimers();
       runtime.activeGame = null;
 
-      if (runtime.tutorContext && runtime.tutorContext.lists.length > 0) {
-        store.lastTutorList = runtime.tutorContext.lists[0];
+      if (runtime.tutorContext) {
+        if (runtime.tutorContext.lists.length > 0) store.lastTutorList = runtime.tutorContext.lists[0];
+        if (completedGoal) completeCurrentTutorStep(runtime.tutorContext);
       }
       const reward = awardRoundGamification(false);
 
@@ -3383,7 +3416,7 @@ Lesson notes:
           ${item.reason ? `<div class="text-[11px] bg-amber-500/10 border border-amber-500/25 text-amber-200 rounded-xl px-2.5 py-1.5 font-semibold leading-snug">💡 ${escapeHtml(item.reason)}</div>` : ''}
         `;
         const btn = row.querySelector('button');
-        if (btn && item.speak) btn.addEventListener('click', () => sfx.speak(item.speak));
+        if (btn && item.speak) btn.addEventListener('click', () => { sfx.unlock(); sfx.speak(item.speak, true, 'ja-JP'); });
         listEl.appendChild(row);
       });
 
@@ -3394,7 +3427,7 @@ Lesson notes:
 
     /**
      * ============================================================================
-     * 12. 6-STUFEN-TUTOR (WORT-TREPPE, OHR VOR AUGE, JUST-IN-TIME KANJI-BAUSTEINE)
+     * 12. 3-PHASEN-TUTOR IN AUSGEWOGENEN 5–10er BLÖCKEN (STRIKTE POOL-ISOLATION)
      * ============================================================================
      */
     function hasDistinctKanji(entry) {
@@ -3418,124 +3451,91 @@ Lesson notes:
       return store.wordStages[entry.id];
     }
 
-    function recordTutorStageOutcome(entry, isCorrect, elapsedMs = 2000) {
+    function recordTutorStageOutcome(entry, isCorrect) {
       if (!entry || !runtime.tutorContext) return '';
       const rec = ensureWordStageRec(entry);
-      const playedStage = runtime.tutorContext.stage || 1;
       if (rec.stage === 0) rec.stage = 1;
-
-      if (!isCorrect) {
-        // Nie auf eine bereits gekonnte Stufe zurückwerfen – genau auf dieser Stufe weiterüben!
-        rec.hits = 0;
+      if (isCorrect) {
+        rec.hits = (rec.hits || 0) + 1;
+        const targetStage = runtime.tutorContext.phase === 3 ? 7 : (runtime.tutorContext.phase === 2 ? 5 : 3);
+        if (rec.stage < targetStage) rec.stage = targetStage;
         persist();
-        return '';
       }
-
-      // Nur aufsteigen, wenn das Wort auf der gespielten (oder niedrigeren) Stufe trainiert wurde
-      if (rec.stage > playedStage && playedStage < 6) {
-        return '';
-      }
-
-      // Stufe 6 (Tempo): verlangt schnelle Erkennung (< 2,4 s)
-      if (rec.stage === 6 && elapsedMs > 2400) {
-        return `✓ Richtig (${(elapsedMs / 1000).toFixed(1)}s – Ziel < 2,4s)`;
-      }
-
-      rec.hits = (rec.hits || 0) + 1;
-      const needed = 2;
-      if (rec.hits >= needed) {
-        rec.hits = 0;
-        let next = rec.stage + 1;
-        if (next === 5 && !hasDistinctKanji(entry)) next = 6;
-        rec.stage = Math.min(7, next);
-        if (!runtime.tutorLeveledUp.some(u => u.entry.id === entry.id)) {
-          runtime.tutorLeveledUp.push({ entry, newStage: rec.stage });
-        }
-        persist();
-        const stLbl = rec.stage >= 7 ? '★ Gemeistert!' : `→ Stufe ${rec.stage}!`;
-        return `${playedStage === 1 ? entry.de : entry.kana} ${stLbl}`;
-      }
-      persist();
       return '';
     }
 
-    function computeStageCounts(entries) {
-      const counts = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
-      entries.forEach(e => {
-        const st = Math.min(7, Math.max(0, getWordStageRec(e).stage || 0));
-        counts[st]++;
-      });
-      return counts;
+    // Automatische, ausgewogene Blöcke zwischen 5 und 10 Wörtern (keine winzigen Rest-Blöcke!)
+    function splitIntoBalancedBlocks(entries) {
+      const n = entries.length;
+      if (n === 0) return [];
+      if (n <= 10) return [entries];
+      const minK = Math.ceil(n / 10);
+      const maxK = Math.max(minK, Math.floor(n / 5));
+      let bestK = minK;
+      let bestDiff = Infinity;
+      for (let k = minK; k <= maxK; k++) {
+        const diff = Math.abs((n / k) - 6.8);
+        if (diff < bestDiff) { bestDiff = diff; bestK = k; }
+      }
+      const base = Math.floor(n / bestK);
+      const rem = n % bestK;
+      const blocks = [];
+      let offset = 0;
+      for (let i = 0; i < bestK; i++) {
+        const size = base + (i < rem ? 1 : 0);
+        blocks.push(entries.slice(offset, offset + size));
+        offset += size;
+      }
+      return blocks;
     }
 
-    function computeMasteryPct(entries) {
-      if (!entries.length) return 0;
+    function getStepsForTutorBlock(blockEntries) {
+      const kanjiWords = blockEntries.filter(hasDistinctKanji);
+      const steps = [
+        { id: 'p1_intro', phase: 1 },
+        { id: 'p1_match', phase: 1 },
+        { id: 'p1_write', phase: 1 }
+      ];
+      if (kanjiWords.length > 0) {
+        steps.push({ id: 'p2_intro', phase: 2 });
+        steps.push({ id: 'p2_kana_kanji', phase: 2 });
+        steps.push({ id: 'p2_kanji_meaning', phase: 2 });
+      }
+      steps.push({ id: 'p3_kanji_catch', phase: 3 });
+      steps.push({ id: 'p3_meteor', phase: 3 });
+      return steps;
+    }
+
+    function getTutorProgressRec(key) {
+      if (!store.tutorProgress) store.tutorProgress = {};
+      if (!store.tutorProgress[key]) {
+        store.tutorProgress[key] = { blockIdx: 0, stepIdx: 0, completedBlocks: 0 };
+      }
+      return store.tutorProgress[key];
+    }
+
+    function computeMasteryPct(entries, listKey = null) {
+      if (!entries || !entries.length) return 0;
+      const blocks = splitIntoBalancedBlocks(entries);
+      if (!blocks.length) return 0;
+      const key = listKey || (entries[0] ? entries[0].list : '');
+      const prog = store.tutorProgress && key ? store.tutorProgress[key] : null;
+      if (prog) {
+        let totalSteps = 0;
+        let doneSteps = 0;
+        blocks.forEach((b, idx) => {
+          const steps = getStepsForTutorBlock(b);
+          totalSteps += steps.length;
+          if (idx < (prog.completedBlocks || 0)) doneSteps += steps.length;
+          else if (idx === (prog.blockIdx || 0) && (prog.completedBlocks || 0) < blocks.length) {
+            doneSteps += Math.min(steps.length, prog.stepIdx || 0);
+          }
+        });
+        if (totalSteps > 0) return Math.min(100, Math.round((doneSteps / totalSteps) * 100));
+      }
+      // Fallback für ältere gespeicherte wordStages
       const total = entries.reduce((sum, e) => sum + Math.min(7, getWordStageRec(e).stage || 0), 0);
       return Math.round((total / (entries.length * 7)) * 100);
-    }
-
-    function pickNextTutorPlan(listNames, forcedStage = null) {
-      const allEntries = getEntriesForLists(listNames);
-      if (allEntries.length === 0) return null;
-
-      const byStage = { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [], 7: [] };
-      const dueByStage = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
-      allEntries.forEach(e => {
-        const st = Math.min(7, Math.max(0, getWordStageRec(e).stage || 0));
-        byStage[st].push(e);
-        if (st >= 1 && st <= 6 && isItemDue(getEntrySrs(e))) dueByStage[st].push(e);
-      });
-
-      let targetStage = forcedStage;
-      let reason = '';
-      let batch = [];
-
-      if (targetStage) {
-        if (targetStage === 1) {
-          batch = [...byStage[1], ...byStage[0].slice(0, Math.max(0, 6 - byStage[1].length))].slice(0, 7);
-          if (batch.length === 0) batch = allEntries.slice(0, 7);
-        } else if (targetStage === 5) {
-          batch = byStage[5].slice(0, 8);
-          if (batch.length === 0) batch = allEntries.filter(hasDistinctKanji).slice(0, 8);
-        } else {
-          batch = byStage[targetStage].slice(0, 8);
-          if (batch.length === 0) batch = allEntries.slice(0, 8);
-        }
-        reason = `Gezieltes Training auf Stufe ${targetStage}`;
-      } else {
-        // 1) Fällige Wörter zuerst (niedrigste Stufe zuerst)
-        const dueStage = [1, 2, 3, 4, 5, 6].find(s => dueByStage[s].length > 0);
-        if (dueStage) {
-          targetStage = dueStage;
-          batch = [...dueByStage[dueStage], ...byStage[dueStage].filter(e => !dueByStage[dueStage].includes(e))].slice(0, 7);
-          reason = `${dueByStage[dueStage].length} fällige Wörter auf Stufe ${dueStage}`;
-        } else {
-          // 2) Laufende Wörter in Stufen 1..6 (bevorzugt niedrigste aktive Stufe mit >= 3 Wörtern, oder überhaupt Wörter)
-          const activeStages = [1, 2, 3, 4, 5, 6].filter(s => byStage[s].length > 0);
-          const needMoreNew = byStage[0].length > 0 && (activeStages.length === 0 || (byStage[1].length + byStage[2].length + byStage[3].length + byStage[4].length + byStage[5].length + byStage[6].length) < 4);
-
-          if (needMoreNew) {
-            targetStage = 1;
-            batch = [...byStage[1], ...byStage[0].slice(0, Math.max(1, 6 - byStage[1].length))].slice(0, 6);
-            reason = `${Math.min(byStage[0].length, 6)} neue Wörter (Ohr vor Auge)`;
-          } else if (activeStages.length > 0) {
-            // Rotiere leicht zwischen aktiven Stufen, damit es abwechslungsreich bleibt
-            const lastStage = runtime.tutorContext ? runtime.tutorContext.stage : 0;
-            const picked = activeStages.find(s => s !== lastStage && byStage[s].length >= 2) || activeStages[0];
-            targetStage = picked;
-            batch = byStage[picked].slice(0, 7);
-            reason = `${batch.length} Wörter bereit für Stufe ${picked}`;
-          } else {
-            // Alle gemeistert -> Tempo-Auffrischung Stufe 6
-            targetStage = 6;
-            batch = [...allEntries].sort(() => Math.random() - 0.5).slice(0, 8);
-            reason = `Alle gemeistert • Tempo-Auffrischung`;
-          }
-        }
-      }
-
-      if (batch.length === 0) return null;
-      return { stage: targetStage, batch, allEntries, reason };
     }
 
     function isEntryIntroduced(entry) {
@@ -3543,198 +3543,260 @@ Lesson notes:
       return (r.stage || 0) >= 1 || Boolean(r.seenStage1);
     }
 
-    function getIntroducedEntriesForLists(listNames) {
-      return getEntriesForLists(listNames).filter(isEntryIntroduced);
-    }
-
     const TUTOR_GAME_BRIEFS = {
-      audio_snap:         { icon: '🔊', de: ['Hör-Snap',        'Hör hin und tippe das passende Bild.'],                en: ['Audio Snap',       'Listen and tap the matching image.'] },
-      audio_memory:       { icon: '🃏', de: ['Audio-Memory',    'Finde die passenden Klang- und Bild-Paare.'],          en: ['Audio Memory',     'Match each spoken word with its picture.'] },
-      klang_bingo:        { icon: '🎰', de: ['Klang-Bingo',     'Hör hin und tippe das passende Feld.'],                en: ['Sound Bingo',      'Listen and tap the matching tile.'] },
-      audio_to_kana:      { icon: '🔊', de: ['Klang-Snap',      'Hör hin und tippe die richtige Kana-Schreibung.'],     en: ['Kana Snap',        'Listen and tap the right Kana spelling.'] },
-      audio_kana_memory:  { icon: '🃏', de: ['Klang-Memory',    'Finde die passenden Klang- und Kana-Paare.'],          en: ['Kana Memory',      'Match each spoken word with its Kana.'] },
-      silent_reverse_snap:{ icon: '⚡', de: ['Wort-Snap',       'Tippe die passende Bedeutung.'],                       en: ['Word Snap',        'Tap the matching meaning.'] },
-      silent_memory:      { icon: '🃏', de: ['Memory',          'Finde alle passenden Wort-Paare.'],                    en: ['Memory',           'Find all matching word pairs.'] },
-      silent_bingo:       { icon: '🎰', de: ['Wort-Bingo',      'Tippe das gesuchte japanische Wort.'],                 en: ['Word Bingo',       'Tap the matching Japanese word.'] },
-      visual_snap:        { icon: '⌨️', de: ['Tipp-Übung',      'Tippe das japanische Wort – ganz ohne Zeitdruck.'],    en: ['Typing Practice',  'Type the Japanese word — no timer pressure.'] },
-      meteor_calm:        { icon: '☄️', de: ['Meteor Defense',  'Tippe die Wörter, bevor sie landen!'],                 en: ['Meteor Defense',   'Type the words before they land!'] },
-      kanji_catch:        { icon: '漢', de: ['Kanji Catch',     'Fange das passende Kanji aus der Luft!'],              en: ['Kanji Catch',      'Catch the matching Kanji before it drops!'] },
-      kanji_memory:       { icon: '🃏', de: ['Kanji-Memory',    'Finde die passenden Kanji-Paare.'],                    en: ['Kanji Memory',     'Match all Kanji pairs.'] },
-      kanji_bingo:        { icon: '🎰', de: ['Kanji-Bingo',     'Tippe das passende Kanji-Feld.'],                      en: ['Kanji Bingo',      'Tap the matching Kanji tile.'] },
-      kanji_catch_fast:   { icon: '⚡', de: ['Turbo Catch',     'Schnell reagieren – fange das richtige Wort!'],        en: ['Turbo Catch',      'React fast — catch the right word!'] },
-      bingo_blitz:        { icon: '⏱️', de: ['1-Min-Blitz',     'So viele Treffer wie möglich in 60 Sekunden!'],        en: ['1-Min Blitz',      'Score as many hits as possible in 60 seconds!'] },
-      meteor_fast:        { icon: '☄️', de: ['Meteor Turbo',    'Welle für Welle – halte die Meteore auf!'],            en: ['Meteor Turbo',     'Wave after wave — stop the meteors!'] }
+      p1_match:         { icon: '🃏', de: ['Kana ↔ Bedeutung',     'Verknüpfe jedes Kana-Wort mit seiner Bedeutung.'],            en: ['Kana ↔ Meaning',      'Match each Kana word with its meaning.'] },
+      p1_write:         { icon: '⌨️', de: ['Kana selbst schreiben', 'Tippe die Wörter in Kana – ganz ohne Zeitdruck.'],            en: ['Write Kana',          'Type each word in Kana — untimed.'] },
+      p2_kana_kanji:    { icon: '漢', de: ['Kana ↔ Kanji',         'Verknüpfe deine Kana-Wörter mit ihren Kanji.'],               en: ['Kana ↔ Kanji',        'Match each Kana reading with its Kanji.'] },
+      p2_kanji_meaning: { icon: '🎯', de: ['Kanji ↔ Bedeutung',    'Erkenne die Kanji ohne Kana-Hilfe – ohne Zeitdruck.'],        en: ['Kanji ↔ Meaning',     'Recognize each Kanji without Kana — untimed.'] },
+      p3_kanji_catch:   { icon: '⚡', de: ['Tempo-Mix: Catch',     'Kana, Bedeutung & Kanji gemischt unter Zeitdruck!'],          en: ['Speed Mix: Catch',    'Kana, meaning & Kanji mixed under time pressure!'] },
+      p3_meteor:        { icon: '☄️', de: ['Tempo-Mix: Meteor',    'Kana, Bedeutung & Kanji durcheinander – wehre die Welle ab!'], en: ['Speed Mix: Meteor',   'Kana, meaning & Kanji mixed — defend the wave!'] }
     };
 
-    function showTutorGameBrief(mode, onStart) {
+    function showTutorGameBrief(stepId, blockLabel, onStart) {
       stopAllTimers();
       runtime.activeGame = null;
-      const b = TUTOR_GAME_BRIEFS[mode];
+      const b = TUTOR_GAME_BRIEFS[stepId];
       const pair = b ? (store.settings.lang === 'en' ? b.en : b.de) : [t('Los geht’s', 'Let’s go'), t('Bereit für die nächste Runde?', 'Ready for the next round?')];
       $('tBriefIcon').textContent = b ? b.icon : '🎮';
       $('tBriefTitle').textContent = pair[0];
-      $('tBriefDesc').textContent = pair[1];
+      $('tBriefDesc').textContent = blockLabel ? `${blockLabel} • ${pair[1]}` : pair[1];
       runtime.tutorBriefCallback = onStart;
       showOnlyView('tutorGameBriefView');
     }
 
-    function pickGameForTutorStage(stage, batchLen, introducedLen) {
-      const rot = runtime.tutorStageRotation[stage] || 0;
-      runtime.tutorStageRotation[stage] = rot + 1;
+    function completeCurrentTutorStep(ctx) {
+      if (!ctx || !ctx.key || ctx.stepCompleted) return;
+      ctx.stepCompleted = true;
+      const prog = getTutorProgressRec(ctx.key);
+      const totalBlocks = ctx.totalBlocks || 1;
+      const totalSteps = ctx.totalSteps || 1;
 
-      const modesByStage = {
-        1: introducedLen >= 3 ? ['audio_snap', 'audio_memory'] : ['audio_snap'],
-        2: introducedLen >= 4 ? ['audio_to_kana', 'klang_bingo', 'audio_kana_memory'] : (introducedLen >= 3 ? ['audio_to_kana', 'audio_kana_memory'] : ['audio_to_kana']),
-        3: introducedLen >= 4 ? ['silent_reverse_snap', 'silent_memory', 'silent_bingo'] : (introducedLen >= 2 ? ['silent_reverse_snap', 'silent_memory'] : ['silent_reverse_snap']),
-        4: ['visual_snap'],
-        5: introducedLen >= 4 ? ['kanji_catch', 'kanji_memory', 'kanji_bingo'] : (introducedLen >= 2 ? ['kanji_catch', 'kanji_memory'] : ['kanji_catch']),
-        6: introducedLen >= 4 ? ['kanji_catch_fast', 'bingo_blitz', 'meteor_fast'] : ['kanji_catch_fast', 'meteor_fast']
-      };
-      const choices = modesByStage[stage] || ['visual_snap'];
-      return choices[rot % choices.length];
-    }
-
-    function startTutorSession(listNames, forcedStage = null) {
-      const lists = (Array.isArray(listNames) ? listNames : [listNames]).filter(Boolean);
-      const plan = pickNextTutorPlan(lists, forcedStage);
-      if (!plan) {
-        triggerFeedback(false, 'Die gewählte Liste ist noch leer');
-        return;
-      }
-      runtime.tutorSelectedLists = [...lists];
-      store.lastTutorList = lists[0];
-      persist();
-
-      // Just-in-time Intro für noch nicht eingeführte Wörter (strikt vor jedem Spiel!)
-      const unseen1 = plan.batch.filter(e => !isEntryIntroduced(e));
-      if (unseen1.length > 0) {
-        showTutorIntro(1, unseen1, () => launchTutorStageGame(lists, plan));
-        return;
+      if (ctx.phase === 3) {
+        (ctx.blockEntries || []).forEach(e => {
+          const r = ensureWordStageRec(e);
+          r.stage = 7;
+          r.seenStage1 = true;
+          r.seenStage5 = true;
+        });
       }
 
-      // Just-in-time Baustein-Tipp für Kanji-Wörter auf Stufe 5
-      if (plan.stage === 5) {
-        const unseen5 = plan.batch.filter(e => hasDistinctKanji(e) && !getWordStageRec(e).seenStage5);
-        if (unseen5.length > 0) {
-          showTutorIntro(5, unseen5, () => launchTutorStageGame(lists, plan));
-          return;
+      // Nur voranschreiten, wenn der gespielte Schritt auch der aktuelle Fortschritt ist
+      if (prog.blockIdx === ctx.blockIdx && prog.stepIdx === ctx.stepIdx) {
+        if (prog.stepIdx + 1 < totalSteps) {
+          prog.stepIdx++;
+        } else {
+          prog.completedBlocks = Math.min(totalBlocks, Math.max(prog.completedBlocks || 0, prog.blockIdx + 1));
+          if (prog.blockIdx + 1 < totalBlocks) {
+            prog.blockIdx++;
+            prog.stepIdx = 0;
+          } else {
+            // Alle Blöcke geschafft → ab jetzt Phase-3-Tempo-Mix-Rotation
+            prog.stepIdx = Math.max(0, totalSteps - 2);
+          }
         }
       }
-
-      launchTutorStageGame(lists, plan);
+      persist();
     }
 
-    function launchTutorStageGame(lists, plan) {
-      const { stage, batch } = plan;
-      // Sicherstellen, dass alle Wörter im Batch als eingeführt markiert sind
-      batch.forEach(e => {
+    function startTutorSession(listNames, forcedStep = null) {
+      const lists = (Array.isArray(listNames) ? listNames : [listNames]).filter(Boolean);
+      const allEntries = getEntriesForLists(lists);
+      if (allEntries.length === 0) {
+        triggerFeedback(false, t('Die gewählte Liste ist noch leer', 'The selected list is empty'));
+        return;
+      }
+
+      runtime.tutorSelectedLists = [...lists];
+      store.lastTutorList = lists[0];
+      const key = tutorKeyForLists(lists);
+      const label = formatListsLabel(lists);
+      const blocks = splitIntoBalancedBlocks(allEntries);
+      const prog = getTutorProgressRec(key);
+
+      if (prog.blockIdx >= blocks.length) { prog.blockIdx = blocks.length - 1; }
+      const blockIdx = forcedStep ? Math.min(blocks.length - 1, forcedStep.blockIdx) : prog.blockIdx;
+      const blockEntries = blocks[blockIdx];
+      const steps = getStepsForTutorBlock(blockEntries);
+      let stepIdx = forcedStep ? Math.min(steps.length - 1, forcedStep.stepIdx) : prog.stepIdx;
+      if (stepIdx >= steps.length) stepIdx = 0;
+
+      // Strikte Pool-Isolation:
+      // Phase 1 & 2: NUR Wörter aus dem aktuellen Block (und Ablenker max. aus Blöcken 0..blockIdx – NIE künftige Blöcke!)
+      // Phase 3: aktueller Block + bereits abgeschlossene Blöcke 0..blockIdx
+      const unlockedEntries = blocks.slice(0, blockIdx + 1).flat();
+      const kanjiInBlock = blockEntries.filter(hasDistinctKanji);
+      const step = steps[stepIdx];
+      const blockLabel = blocks.length > 1
+        ? `${t('Block', 'Block')} ${blockIdx + 1}/${blocks.length}`
+        : `${blockEntries.length} ${t('Wörter', 'words')}`;
+
+      persist();
+
+      // Phase 1 Intro: Kana + Klang + Bedeutung + Eselsbrücke (OHNE Kanji!)
+      if (step.id === 'p1_intro') {
+        const ctx = {
+          lists, key, label, blockIdx, stepIdx,
+          totalBlocks: blocks.length, totalSteps: steps.length,
+          stepId: step.id, phase: 1, blockEntries, unlockedEntries,
+          stepCompleted: false
+        };
+        showTutorIntro(1, blockEntries, () => {
+          completeCurrentTutorStep(ctx);
+          startTutorSession(lists, { blockIdx, stepIdx: stepIdx + 1 });
+        });
+        return;
+      }
+
+      // Phase 2 Intro: Kanji + Lesung + Bausteine (NUR Wörter mit Kanji in diesem Block, ruhig ohne Zwangs-Audio!)
+      if (step.id === 'p2_intro') {
+        const ctx = {
+          lists, key, label, blockIdx, stepIdx,
+          totalBlocks: blocks.length, totalSteps: steps.length,
+          stepId: step.id, phase: 2, blockEntries, unlockedEntries,
+          stepCompleted: false
+        };
+        showTutorIntro(2, kanjiInBlock, () => {
+          completeCurrentTutorStep(ctx);
+          startTutorSession(lists, { blockIdx, stepIdx: stepIdx + 1 });
+        });
+        return;
+      }
+
+      // Wörter im aktuellen Block als gesehen markieren
+      blockEntries.forEach(e => {
         const rec = ensureWordStageRec(e);
         if (rec.stage === 0) rec.stage = 1;
         rec.seenStage1 = true;
       });
       persist();
 
-      // STRIKT NUR bereits eingeführte Wörter aus den gewählten Listen!
-      const introducedEntries = getIntroducedEntriesForLists(lists);
-      const mode = pickGameForTutorStage(stage, batch.length, introducedEntries.length);
-      const key = tutorKeyForLists(lists);
-      const label = formatListsLabel(lists);
-      runtime.tutorLeveledUp = [];
-
       const baseCtx = {
-        lists, key, label, stage, mode,
-        poolEntries: batch,
-        introducedEntries,
+        lists, key, label, blockIdx, stepIdx,
+        totalBlocks: blocks.length, totalSteps: steps.length,
+        stepId: step.id, phase: step.phase,
+        blockEntries,
+        poolEntries: blockEntries,
+        introducedEntries: unlockedEntries,
+        stepCompleted: false,
         overrides: {}
       };
 
       const startNow = () => {
-        if (mode === 'audio_snap') {
-          runtime.tutorContext = { ...baseCtx, overrides: { snapVariant: 'audio_to_meaning', promptDisplay: 'visual_text' } };
-          runtime.cfg.snapMode = 'reverse';
-          launchSnap(lists);
-        } else if (mode === 'audio_memory') {
-          runtime.tutorContext = { ...baseCtx, overrides: { memoryVariant: 'audio_meaning', promptDisplay: 'visual_text' } };
-          runtime.cfg.memoryPairs = Math.min(6, batch.length);
+        if (step.id === 'p1_match') {
+          runtime.tutorContext = {
+            ...baseCtx,
+            poolEntries: blockEntries,
+            introducedEntries: blockEntries,
+            overrides: {
+              memoryVariant: 'standard',
+              memoryPairs: blockEntries.length,
+              jpDisplay: 'kana',
+              promptDisplay: 'visual_text',
+              quietAudio: true
+            }
+          };
           launchMemory(lists);
-        } else if (mode === 'klang_bingo') {
-          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kana' } };
-          runtime.cfg.bingoRule = 'classic';
-          runtime.cfg.bingoMode = 'audio';
-          runtime.cfg.bingoSize = introducedEntries.length >= 9 ? 3 : 2;
-          launchBingo(lists);
-        } else if (mode === 'audio_to_kana') {
-          runtime.tutorContext = { ...baseCtx, overrides: { snapVariant: 'audio_to_kana', jpDisplay: 'kana' } };
-          runtime.cfg.snapMode = 'reverse';
+        } else if (step.id === 'p1_write') {
+          runtime.tutorContext = {
+            ...baseCtx,
+            poolEntries: blockEntries,
+            introducedEntries: blockEntries,
+            overrides: {
+              snapMode: 'visual',
+              promptDisplay: 'visual_text',
+              noTimer: true,
+              exactQueue: true,
+              postAnswerSpeak: true
+            }
+          };
           launchSnap(lists);
-        } else if (mode === 'audio_kana_memory') {
-          runtime.tutorContext = { ...baseCtx, overrides: { memoryVariant: 'audio_kana', jpDisplay: 'kana' } };
-          runtime.cfg.memoryPairs = Math.min(6, batch.length);
-          launchMemory(lists);
-        } else if (mode === 'silent_reverse_snap') {
-          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kana', promptDisplay: 'visual_text', silentPrompt: true } };
-          runtime.cfg.snapMode = 'reverse';
+        } else if (step.id === 'p2_kana_kanji') {
+          if (kanjiInBlock.length >= 3) {
+            runtime.tutorContext = {
+              ...baseCtx,
+              poolEntries: kanjiInBlock,
+              introducedEntries: kanjiInBlock,
+              overrides: {
+                memoryVariant: 'kana_kanji',
+                memoryPairs: kanjiInBlock.length,
+                jpDisplay: 'kanji',
+                quietAudio: true
+              }
+            };
+            launchMemory(lists);
+          } else {
+            runtime.tutorContext = {
+              ...baseCtx,
+              poolEntries: kanjiInBlock,
+              introducedEntries: unlockedEntries.filter(hasDistinctKanji).length >= 3 ? unlockedEntries.filter(hasDistinctKanji) : unlockedEntries,
+              overrides: {
+                jpDisplay: 'kanji',
+                kanjiCatchKanaPrompt: true,
+                kanjiSpeed: 1,
+                quietAudio: true,
+                goalCount: Math.max(4, kanjiInBlock.length * 2)
+              }
+            };
+            launchKanjiCatch(lists);
+          }
+        } else if (step.id === 'p2_kanji_meaning') {
+          runtime.tutorContext = {
+            ...baseCtx,
+            poolEntries: kanjiInBlock,
+            introducedEntries: unlockedEntries,
+            overrides: {
+              snapMode: 'reverse',
+              jpDisplay: 'kanji',
+              promptDisplay: 'visual_text',
+              noTimer: true,
+              exactQueue: true,
+              quietAudio: true
+            }
+          };
           launchSnap(lists);
-        } else if (mode === 'silent_memory') {
-          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kana', promptDisplay: 'visual_text', silentPrompt: true } };
-          runtime.cfg.memoryPairs = Math.min(6, batch.length);
-          launchMemory(lists);
-        } else if (mode === 'silent_bingo') {
-          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kana', promptDisplay: 'visual_text' } };
-          runtime.cfg.bingoRule = 'classic';
-          runtime.cfg.bingoMode = 'text';
-          runtime.cfg.bingoSize = introducedEntries.length >= 9 ? 3 : 2;
-          launchBingo(lists);
-        } else if (mode === 'visual_snap') {
-          runtime.tutorContext = { ...baseCtx, overrides: { promptDisplay: 'visual_text', noTimer: true } };
-          runtime.cfg.snapMode = 'visual';
-          launchSnap(lists);
-        } else if (mode === 'meteor_calm') {
-          runtime.tutorContext = { ...baseCtx, overrides: { promptDisplay: 'visual_text' } };
-          runtime.cfg.meteorSpeed = 0.78;
-          runtime.cfg.meteorProgression = 'constant';
-          launchMeteor(lists);
-        } else if (mode === 'kanji_catch') {
-          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: 'visual_text', difficulty: 'hard' } };
-          runtime.cfg.kanjiSpeed = 1;
+        } else if (step.id === 'p3_kanji_catch') {
+          // Phase 3: Alles durcheinander (Kana, Bedeutung, Kanji) unter Zeitdruck!
+          const mixPool = unlockedEntries.length <= 10 ? unlockedEntries : [...blockEntries, ...unlockedEntries.filter(e => !blockEntries.includes(e)).sort(() => Math.random() - 0.5).slice(0, 4)];
+          runtime.tutorContext = {
+            ...baseCtx,
+            poolEntries: mixPool,
+            introducedEntries: unlockedEntries,
+            overrides: {
+              kanjiCatchMixed: true,
+              kanjiSpeed: 2,
+              difficulty: 'medium',
+              quietAudio: true,
+              goalCount: Math.min(10, Math.max(6, blockEntries.length))
+            }
+          };
           launchKanjiCatch(lists);
-        } else if (mode === 'kanji_memory') {
-          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: 'visual_text' } };
-          runtime.cfg.memoryPairs = Math.min(6, batch.length);
-          launchMemory(lists);
-        } else if (mode === 'kanji_bingo') {
-          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: 'visual_text' } };
-          runtime.cfg.bingoRule = 'classic';
-          runtime.cfg.bingoMode = 'text';
-          runtime.cfg.bingoSize = introducedEntries.length >= 9 ? 3 : 2;
-          launchBingo(lists);
-        } else if (mode === 'kanji_catch_fast') {
-          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'both', promptDisplay: 'visual_text', difficulty: 'hard' } };
-          runtime.cfg.kanjiSpeed = 2;
-          launchKanjiCatch(lists);
-        } else if (mode === 'bingo_blitz') {
-          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'both', promptDisplay: 'visual_text' } };
-          runtime.cfg.bingoRule = 'timed60';
-          runtime.cfg.bingoMode = 'text';
-          runtime.cfg.bingoSize = introducedEntries.length >= 9 ? 3 : 2;
-          launchBingo(lists);
         } else {
-          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'both', promptDisplay: 'visual_text' } };
-          runtime.cfg.meteorSpeed = 1.15;
-          runtime.cfg.meteorProgression = 'accelerating';
+          // p3_meteor: Alles durcheinander unter Zeitdruck, OHNE ablenkendes Audio!
+          const mixPool = unlockedEntries.length <= 10 ? unlockedEntries : [...blockEntries, ...unlockedEntries.filter(e => !blockEntries.includes(e)).sort(() => Math.random() - 0.5).slice(0, 4)];
+          runtime.tutorContext = {
+            ...baseCtx,
+            poolEntries: mixPool,
+            introducedEntries: unlockedEntries,
+            overrides: {
+              meteorMixed: true,
+              meteorSpeed: 1.05,
+              meteorProgression: 'accelerating',
+              quietAudio: true,
+              goalCount: Math.min(10, Math.max(6, blockEntries.length))
+            }
+          };
           launchMeteor(lists);
         }
       };
 
-      // Kurze 1-Karten-Spieleinführung vor dem Start (Spiel selbst bleibt komplett aufgeräumt!)
-      showTutorGameBrief(mode, startNow);
+      showTutorGameBrief(step.id, blockLabel, startNow);
     }
 
-    // ==================== JUST-IN-TIME INTRO (STUFE 1 HÖREN & STUFE 5 KANJI-BAUSTEINE) ====================
-    function showTutorIntro(stageNum, entries, onDone) {
+    // ==================== INTRO-KARTEN (PHASE 1: KANA+AUDIO • PHASE 2: KANJI+BAUSTEINE) ====================
+    function showTutorIntro(phaseNum, entries, onDone) {
       stopAllTimers();
       runtime.activeGame = null;
-      runtime.tutorIntroStage = stageNum;
+      runtime.tutorIntroStage = phaseNum;
       runtime.tutorIntroQueue = [...entries];
       runtime.tutorIntroIdx = 0;
       runtime.tutorIntroAfter = onDone;
@@ -3752,13 +3814,13 @@ Lesson notes:
         return;
       }
 
-      const stage = runtime.tutorIntroStage;
+      const phase = runtime.tutorIntroStage;
       const total = runtime.tutorIntroQueue.length;
       const rec = ensureWordStageRec(e);
-      if (stage === 1) {
+      if (phase === 1) {
         if (rec.stage === 0) rec.stage = 1;
         rec.seenStage1 = true;
-      } else if (stage === 5) {
+      } else {
         rec.seenStage5 = true;
       }
       persist();
@@ -3769,18 +3831,24 @@ Lesson notes:
       $('tIntroEn').textContent = e.en;
       $('tIntroBridge').textContent = e.bridge || `${e.kana} = ${e.de}`;
 
-      if (stage === 1) {
-        $('tIntroStageBadge').textContent = '✨ Neues Wort';
-        $('tIntroScriptWrap').classList.add('hidden');
+      if (phase === 1) {
+        // Phase 1: Kana + Klang + Bedeutung (NOCH KEIN KANJI!)
+        $('tIntroStageBadge').textContent = t('✨ Neues Wort (Kana & Klang)', '✨ New Word (Kana & Sound)');
+        $('tIntroScriptWrap').classList.remove('hidden');
+        $('tIntroKanji').textContent = e.kana;
+        $('tIntroKana').textContent = e.romaji || kanaToApproxRomaji(e.kana);
         $('tIntroKanjiBox').classList.add('hidden');
+        sfx.speak(e.kana, false, 'ja-JP');
       } else {
-        $('tIntroStageBadge').textContent = '漢 Kanji-Tipp';
+        // Phase 2: Kanji + Lesung + Bausteine (ruhig, Audio nur per 🔊-Button)
+        sfx.stop();
+        $('tIntroStageBadge').textContent = t('漢 Kanji kennenlernen', '漢 Meet the Kanji');
         $('tIntroScriptWrap').classList.remove('hidden');
         $('tIntroKanji').textContent = e.kanji || e.kana;
-        $('tIntroKana').textContent = e.kana;
+        const readLine = e.readings && e.readings !== e.kana ? `${e.kana} • ${e.readings}` : e.kana;
+        $('tIntroKana').textContent = readLine;
         $('tIntroKanjiBox').classList.remove('hidden');
 
-        // Bausteine jedes Kanji-Zeichens anzeigen
         const chars = extractKanjiChars(e.kanji);
         const compWrap = $('tIntroComponentsList');
         compWrap.innerHTML = '';
@@ -3796,8 +3864,7 @@ Lesson notes:
 
         const related = getAllEntries().filter(other => {
           if (other.id === e.id || !other.kanji) return false;
-          const known = isEntryIntroduced(other);
-          if (!known) return false;
+          if (!isEntryIntroduced(other)) return false;
           return chars.some(ch => other.kanji.includes(ch));
         }).slice(0, 4);
 
@@ -3814,9 +3881,7 @@ Lesson notes:
       }
 
       $('tIntroPrevBtn').classList.toggle('opacity-40', runtime.tutorIntroIdx === 0);
-      $('tIntroNextBtn').textContent = runtime.tutorIntroIdx + 1 >= total ? 'Los geht’s ▶' : 'Weiter →';
-
-      sfx.speak(e.kana, false, 'ja-JP');
+      $('tIntroNextBtn').textContent = runtime.tutorIntroIdx + 1 >= total ? t('Los geht’s ▶', 'Let’s go ▶') : t('Weiter →', 'Next →');
     }
 
     function advanceCurrentTutorSession() {
@@ -3941,7 +4006,12 @@ Lesson notes:
       }
 
       const selEntries = getEntriesForLists(selected);
-      const pct = computeMasteryPct(selEntries);
+      const tKey = tutorKeyForLists(selected);
+      const blocks = splitIntoBalancedBlocks(selEntries);
+      const prog = store.tutorProgress && store.tutorProgress[tKey] ? store.tutorProgress[tKey] : null;
+      const curBlockIdx = prog ? Math.min(blocks.length - 1, prog.blockIdx || 0) : 0;
+      const curBlockSize = blocks[curBlockIdx] ? blocks[curBlockIdx].length : selEntries.length;
+      const pct = computeMasteryPct(selEntries, tKey);
       const trophy = getTrophyForPct(pct);
       const selLabel = formatListsLabel(selected);
       const recKey = selected.length === 1 ? selected[0] : selLabel;
@@ -3952,9 +4022,12 @@ Lesson notes:
       $('tutorHeroTrophyPill').textContent = `${trophy.icon} ${trophy.name}`;
       $('tutorHeroTrophyPill').className = `px-2 py-0.5 rounded-full border text-[11px] font-black ${trophy.cls}`;
       $('tutorHeroTitle').textContent = selLabel;
+      const blockInfo = blocks.length > 1
+        ? `${t('Block', 'Block')} ${curBlockIdx + 1}/${blocks.length} (${curBlockSize} ${t('Wörter', 'words')})`
+        : `${selEntries.length} ${t('Wörter', 'words')}`;
       $('tutorHeroSub').textContent = rec && rec.bestRating > 0
-        ? `🏆 ${t('Bestwert', 'Best')}: ${rec.bestRating} ★ • ${selEntries.length} ${t('Einträge', 'entries')}`
-        : `${selEntries.length} ${t('Einträge • Nächster Pokal ab 25%', 'entries • Next trophy at 25%')}`;
+        ? `${blockInfo} • 🏆 ${rec.bestRating} ★`
+        : `${blockInfo} • ${t('Nächster Pokal ab 25%', 'Next trophy at 25%')}`;
       $('tutorHeroActionBtn').textContent = pct > 0 ? t('▶ Weiterspielen', '▶ Continue') : t('▶ Spielen', '▶ Play');
       $('tutorHeroActionBtn').onclick = () => startTutorSession(selected, null);
 
@@ -4196,7 +4269,7 @@ Lesson notes:
           </div>
           <button type="button" class="w-8 h-8 rounded-lg bg-slate-800 text-xs shrink-0 cursor-pointer">🔊</button>
         `;
-        row.querySelector('button').addEventListener('click', () => sfx.speak(e.kana));
+        row.querySelector('button').addEventListener('click', () => { sfx.unlock(); sfx.speak(e.kana, true, 'ja-JP'); });
         box.appendChild(row);
       });
     }
@@ -4211,7 +4284,9 @@ Lesson notes:
       runtime.activeGame = 'kanji';
       runtime.setupGame = 'kanji';
       runtime.sessionPool = buildSessionPool(forcedList);
-      sfx.prefetchEntries(runtime.sessionPool, false);
+      const useExactQueue = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.exactQueue);
+      runtime.snapQueue = useExactQueue ? [...runtime.sessionPool].sort(() => Math.random() - 0.5) : [];
+      if (!isTutorQuietAudio()) sfx.prefetchEntries(runtime.sessionPool, false);
       runtime.recentIds = [];
       runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
       runtime.responseTimes = []; runtime.sessionMistakes = [];
@@ -4231,30 +4306,60 @@ Lesson notes:
       if (runtime.sessionPool.length === 0) { endSession(true); return; }
       runtime.kcTarget = nextEntryFromPool();
       runtime.promptShownAt = Date.now();
-      const t = runtime.kcTarget;
+      const tEntry = runtime.kcTarget;
       const diff = activeDifficulty();
-      const diffBadge = diff === 'hard' ? '🔴 Schwer' : diff === 'easy' ? '🟢 Leicht' : '🟡 Mittel';
-      $('kcCatBadge').textContent = `${t.list} • ${diffBadge}`;
-      $('kcExtraHint').textContent = t.scene || '';
+      const diffBadge = diff === 'hard' ? t('🔴 Schwer', '🔴 Hard') : diff === 'easy' ? t('🟢 Leicht', '🟢 Easy') : t('🟡 Mittel', '🟡 Medium');
+      $('kcCatBadge').textContent = `${tEntry.list} • ${diffBadge}`;
+      $('kcExtraHint').textContent = tEntry.scene || '';
 
+      const ov = (runtime.tutorContext && runtime.tutorContext.overrides) || {};
       const pDisp = activePromptDisplay();
       const jpDisp = activeJpDisplay();
-      const meaningText = getMeaningForPrompt(t, pDisp);
+      const meaningText = getMeaningForPrompt(tEntry, pDisp);
 
-      if (pDisp === 'visual') {
-        $('kcMainPrompt').textContent = t.scene || '🇯🇵';
-      } else if (pDisp === 'visual_text') {
-        $('kcMainPrompt').textContent = `${t.scene || ''} ${meaningText}`.trim();
+      runtime.kcWaveTileMode = jpDisp === 'kana' ? 'kana' : 'kanji';
+      if (ov.kanjiCatchKanaPrompt && hasDistinctKanji(tEntry)) {
+        runtime.kcWaveTileMode = 'kanji';
+        $('kcMainPrompt').textContent = tEntry.kana;
+        $('kcSubPrompt').textContent = t('Passendes Kanji fangen', 'Catch the matching Kanji');
+      } else if (ov.kanjiCatchMixed) {
+        const modes = hasDistinctKanji(tEntry)
+          ? ['meaning_to_kanji', 'kana_to_kanji', 'meaning_to_kana', 'kanji_to_kana']
+          : ['meaning_to_kana'];
+        const chosenMode = modes[Math.floor(Math.random() * modes.length)];
+        if (chosenMode === 'meaning_to_kanji') {
+          runtime.kcWaveTileMode = 'kanji';
+          $('kcMainPrompt').textContent = `${tEntry.scene || ''} ${meaningText}`.trim();
+          $('kcSubPrompt').textContent = t('Kanji fangen', 'Catch the Kanji');
+        } else if (chosenMode === 'kana_to_kanji') {
+          runtime.kcWaveTileMode = 'kanji';
+          $('kcMainPrompt').textContent = tEntry.kana;
+          $('kcSubPrompt').textContent = t('Kanji fangen', 'Catch the Kanji');
+        } else if (chosenMode === 'kanji_to_kana') {
+          runtime.kcWaveTileMode = 'kana';
+          $('kcMainPrompt').textContent = tEntry.kanji;
+          $('kcSubPrompt').textContent = t('Kana fangen', 'Catch the Kana');
+        } else {
+          runtime.kcWaveTileMode = 'kana';
+          $('kcMainPrompt').textContent = `${tEntry.scene || ''} ${meaningText}`.trim();
+          $('kcSubPrompt').textContent = t('Kana fangen', 'Catch the Kana');
+        }
       } else {
-        $('kcMainPrompt').textContent = meaningText;
-      }
+        if (pDisp === 'visual') {
+          $('kcMainPrompt').textContent = tEntry.scene || '🇯🇵';
+        } else if (pDisp === 'visual_text') {
+          $('kcMainPrompt').textContent = `${tEntry.scene || ''} ${meaningText}`.trim();
+        } else {
+          $('kcMainPrompt').textContent = meaningText;
+        }
 
-      if (jpDisp === 'kana') {
-        $('kcSubPrompt').textContent = (t.kanji && t.kanji !== t.kana) ? `Kana zu ${t.kanji} fangen` : 'Passendes Kana fangen';
-      } else if (jpDisp === 'kanji') {
-        $('kcSubPrompt').textContent = 'Passendes Kanji fangen';
-      } else {
-        $('kcSubPrompt').textContent = t.readings && t.readings !== t.kana ? t.readings : t.kana;
+        if (jpDisp === 'kana') {
+          $('kcSubPrompt').textContent = (tEntry.kanji && tEntry.kanji !== tEntry.kana) ? `Kana zu ${tEntry.kanji}` : t('Passendes Kana fangen', 'Catch the matching Kana');
+        } else if (jpDisp === 'kanji') {
+          $('kcSubPrompt').textContent = t('Passendes Kanji fangen', 'Catch the matching Kanji');
+        } else {
+          $('kcSubPrompt').textContent = tEntry.readings && tEntry.readings !== tEntry.kana ? tEntry.readings : tEntry.kana;
+        }
       }
     }
 
@@ -4267,13 +4372,13 @@ Lesson notes:
       const distractorPool = getDistractorPool();
       const distractors = pickDistractors(target, distractorPool, 3, activeDifficulty());
       const waveItems = [target, ...distractors].sort(() => Math.random() - 0.5);
-      const jpDisp = activeJpDisplay();
+      const tileMode = runtime.kcWaveTileMode || (activeJpDisplay() === 'kana' ? 'kana' : 'kanji');
       const colW = (w - 12) / waveItems.length;
       const tileW = Math.min(84, Math.max(60, Math.floor(colW - 6)));
-      const baseSpeed = [42, 68, 98, 132][runtime.cfg.kanjiSpeed] || 68;
+      const baseSpeed = [42, 68, 98, 132][activeKanjiSpeed()] || 68;
 
       waveItems.forEach((item, idx) => {
-        const text = jpDisp === 'kana' ? item.kana : (item.kanji || item.kana);
+        const text = tileMode === 'kana' ? item.kana : (item.kanji || item.kana);
         const len = [...text].length;
         const textSize = len <= 1 ? 'text-3xl' : len === 2 ? 'text-xl' : len === 3 ? 'text-base' : 'text-xs';
 
@@ -4301,18 +4406,22 @@ Lesson notes:
         handleEntrySuccess(tileObj.item, 20, 2200, `${tileObj.item.kanji || tileObj.item.kana} ✓`);
 
         tileObj.el.classList.add('border-emerald-400', 'bg-emerald-500/30', 'kanji-burst');
-        runtime.kcTiles.forEach(t => { if (t !== tileObj) t.el.remove(); else setTimeout(() => t.el.remove(), 220); });
+        runtime.kcTiles.forEach(tile => { if (tile !== tileObj) tile.el.remove(); else setTimeout(() => tile.el.remove(), 220); });
         runtime.kcTiles = [];
 
-        if (runtime.tutorContext && runtime.solved >= Math.min(8, runtime.sessionPool.length)) {
-          sfx.speakThen(tileObj.item.kana, () => endSession(true), { minDelayMs: 280, maxWaitMs: 900, maxStartDelayMs: 360 });
-          return;
-        }
-        sfx.speakThen(tileObj.item.kana, () => {
+        const goalCount = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.goalCount) || Math.min(8, runtime.sessionPool.length);
+        const goNext = () => {
+          if (runtime.tutorContext && runtime.solved >= goalCount) { endSession(true); return; }
           if (!runtime.kcOn || runtime.activeGame !== 'kanji') return;
           pickNextKanjiTarget();
           spawnKanjiWave();
-        }, { minDelayMs: 260, maxWaitMs: 950, maxStartDelayMs: 360 });
+        };
+
+        if (isTutorQuietAudio()) {
+          setTimeout(goNext, 260);
+        } else {
+          sfx.speakThen(tileObj.item.kana, goNext, { minDelayMs: 260, maxWaitMs: 950, maxStartDelayMs: 360 });
+        }
       } else {
         tileObj.el.classList.add('border-rose-500', 'bg-rose-500/30', 'anim-shake');
         failCurrentKanji(runtime.kcTarget, tileObj.item);
@@ -4394,9 +4503,9 @@ Lesson notes:
       runtime.responseTimes = []; runtime.sessionMistakes = [];
 
       const pool = buildSessionPool(forcedList);
-      const count = Math.min(runtime.cfg.memoryPairs, pool.length);
+      const count = Math.min(activeMemoryPairs(), pool.length);
       const chosen = pickClusteredSet(pool, count, activeDifficulty());
-      sfx.prefetchEntries(chosen, activePromptDisplay() !== 'visual');
+      if (!isTutorQuietAudio()) sfx.prefetchEntries(chosen, activePromptDisplay() !== 'visual');
       const memVar = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.memoryVariant) || 'standard';
 
       runtime.memTotalPairs = chosen.length;
@@ -4410,7 +4519,10 @@ Lesson notes:
 
       const cards = [];
       chosen.forEach(e => {
-        if (memVar === 'audio_meaning') {
+        if (memVar === 'kana_kanji') {
+          cards.push({ id: `${e.id}_kn`, key: e.id, type: 'kana_only', entry: e, matched: false, flipped: false, wrong: false });
+          cards.push({ id: `${e.id}_kj`, key: e.id, type: 'kanji_only', entry: e, matched: false, flipped: false, wrong: false });
+        } else if (memVar === 'audio_meaning') {
           cards.push({ id: `${e.id}_aud`, key: e.id, type: 'audio', entry: e, matched: false, flipped: false, wrong: false });
           cards.push({ id: `${e.id}_de`, key: e.id, type: 'de', entry: e, matched: false, flipped: false, wrong: false });
         } else if (memVar === 'audio_kana') {
@@ -4458,6 +4570,10 @@ Lesson notes:
 
         if (!show) {
           btn.innerHTML = `<span class="${pairs >= 15 ? 'text-sm' : 'text-xl'} font-black opacity-40">?</span>`;
+        } else if (c.type === 'kana_only') {
+          btn.innerHTML = `<span class="jp font-black ${jpTextCls} text-cyan-300 leading-tight px-1">${escapeHtml(c.entry.kana)}</span>`;
+        } else if (c.type === 'kanji_only') {
+          btn.innerHTML = `<span class="jp font-black text-lg sm:text-xl text-white leading-tight px-1">${escapeHtml(c.entry.kanji || c.entry.kana)}</span>`;
         } else if (c.type === 'audio') {
           btn.innerHTML = c.matched
             ? `<span class="text-lg">🔊</span><span class="text-[10px] font-bold text-emerald-200 truncate max-w-full">${escapeHtml(c.entry.de)}</span>`
@@ -4478,12 +4594,13 @@ Lesson notes:
       let tutorDoneNow = false;
       if (runtime.tutorContext) {
         if (runtime.tutorContext.lists.length > 0) store.lastTutorList = runtime.tutorContext.lists[0];
+        completeCurrentTutorStep(runtime.tutorContext);
         tutorDoneNow = true;
       }
       const reward = awardRoundGamification(true);
-      const recTag = reward.isNewRecord ? '🏆 Neuer Rekord! • ' : '';
+      const recTag = reward.isNewRecord ? t('🏆 Neuer Rekord! • ', '🏆 New Record! • ') : '';
       const srsTag = reward.isSrs ? ' (2× XP)' : '';
-      $('memDoneStats').textContent = `${recTag}⚡ +${reward.xpEarned} XP${srsTag} • ${reward.rating} ★ • ${runtime.memMoves} Züge`;
+      $('memDoneStats').textContent = `${recTag}⚡ +${reward.xpEarned} XP${srsTag} • ${reward.rating} ★ • ${runtime.memMoves} ${t('Züge', 'moves')}`;
       $('memDoneTutorNextBtn').classList.toggle('hidden', !tutorDoneNow);
       $('memoryDoneBar').classList.remove('hidden');
     }
@@ -4496,8 +4613,8 @@ Lesson notes:
       c.flipped = true;
       if (c.type === 'audio') {
         sfx.speak(c.entry.kana, false, 'ja-JP');
-      } else if (!isTutorSilentPrompt()) {
-        if (c.type === 'jp') sfx.speak(c.entry.kana, false, 'ja-JP');
+      } else if (!isTutorSilentPrompt() && !isTutorQuietAudio()) {
+        if (c.type === 'jp' || c.type === 'kana_only' || c.type === 'kanji_only') sfx.speak(c.entry.kana, false, 'ja-JP');
         else if (activePromptDisplay() !== 'visual') sfx.speakPrompt(c.entry);
       }
       runtime.memFlipped.push(c);
@@ -4512,7 +4629,7 @@ Lesson notes:
           runtime.memMatched++;
           runtime.memFlipped = [];
           handleEntrySuccess(a.entry, 30, 5000);
-          if (isTutorSilentPrompt()) sfx.speak(a.entry.kana, false, 'ja-JP');
+          if (isTutorSilentPrompt() && !isTutorQuietAudio()) sfx.speak(a.entry.kana, false, 'ja-JP');
           runtime.promptShownAt = Date.now();
           renderMemoryGrid();
 
@@ -4548,8 +4665,7 @@ Lesson notes:
      */
     function buildNewBingoBoard() {
       let pool = buildSessionPool(runtime.bingoForcedList);
-      let size = runtime.cfg.bingoSize || 3;
-      // Im Tutor bei kleinerem Fokus-Batch die restlichen Felder STRIKT nur aus bereits eingeführten Wörtern auffüllen!
+      let size = activeBingoSize() || 3;
       if (runtime.tutorContext && pool.length < size * size && Array.isArray(runtime.tutorContext.introducedEntries)) {
         const poolIds = new Set(pool.map(e => e.id));
         const extras = runtime.tutorContext.introducedEntries.filter(e => !poolIds.has(e.id)).sort(() => Math.random() - 0.5);
@@ -4575,14 +4691,14 @@ Lesson notes:
       runtime.bingoBlitzBingos = 0;
       runtime.bingoBlitzSec = 60;
 
-      const isBlitz = runtime.cfg.bingoRule === 'timed60';
+      const isBlitz = activeBingoRule() === 'timed60';
       $('bingoBlitzTimerBadge').classList.toggle('hidden', !isBlitz);
       $('bingoBlitzCountBadge').classList.toggle('hidden', !isBlitz);
       $('bingoBlitzTimerBadge').textContent = '⏱️ 60s';
       $('bingoBlitzCountBadge').textContent = '0 ✓';
 
       buildNewBingoBoard();
-      sfx.prefetchEntries(runtime.bingoCells.map(c => c.entry), runtime.cfg.bingoMode === 'both');
+      if (activeBingoMode() !== 'text') sfx.prefetchEntries(runtime.bingoCells.map(c => c.entry), activeBingoMode() === 'both');
       showOnlyView('gameBingo');
       updateHud();
       nextBingoCall();
@@ -4604,32 +4720,34 @@ Lesson notes:
 
     function nextBingoCall() {
       if (runtime.bingoQueue.length === 0) {
-        if (runtime.cfg.bingoRule === 'timed60' && runtime.bingoBlitzSec > 0) buildNewBingoBoard();
+        if (activeBingoRule() === 'timed60' && runtime.bingoBlitzSec > 0) buildNewBingoBoard();
         else { endSession(true); return; }
       }
       runtime.bingoTarget = runtime.bingoQueue.shift();
       runtime.promptShownAt = Date.now();
-      const t = runtime.bingoTarget;
+      const target = runtime.bingoTarget;
       const pDisp = activePromptDisplay();
+      const bMode = activeBingoMode();
 
-      $('bingoStatusTag').textContent = 'Gesuchtes Wort';
+      $('bingoStatusTag').textContent = t('Gesuchtes Wort', 'Target Word');
+      $('bingoSpeakBtn').classList.toggle('hidden', bMode === 'text' && pDisp === 'visual');
 
       const promptText = pDisp === 'visual'
-        ? (t.scene || '🇯🇵')
+        ? (target.scene || '🇯🇵')
         : pDisp === 'visual_text'
-          ? `${t.scene || ''} ${getMeaningForPrompt(t, pDisp)}`
-          : getMeaningForPrompt(t, pDisp);
+          ? `${target.scene || ''} ${getMeaningForPrompt(target, pDisp)}`
+          : getMeaningForPrompt(target, pDisp);
 
-      if (runtime.cfg.bingoMode === 'audio') {
+      if (bMode === 'audio') {
         $('bingoCallerText').textContent = t('🔊 Hör genau hin...', '🔊 Listen closely...');
-        sfx.speak(t.kana, false, 'ja-JP');
-      } else if (runtime.cfg.bingoMode === 'text') {
+        sfx.speak(target.kana, false, 'ja-JP');
+      } else if (bMode === 'text') {
         sfx.stop();
         $('bingoCallerText').textContent = promptText;
       } else {
         $('bingoCallerText').textContent = promptText;
         // Gesuchtes Wort (DE/EN) vorlesen – NIEMALS die japanische Lösung verraten!
-        sfx.speakPrompt(t);
+        sfx.speakPrompt(target);
       }
       renderBingoGrid();
     }
@@ -4676,9 +4794,9 @@ Lesson notes:
       const cell = runtime.bingoCells[idx];
       if (!cell || cell.marked || !runtime.bingoTarget) return;
 
-      const t = runtime.bingoTarget;
-      const isBlitz = runtime.cfg.bingoRule === 'timed60';
-      if (cell.entry.id === t.id || normalizeKana(cell.entry.kana) === normalizeKana(t.kana)) {
+      const tEntry = runtime.bingoTarget;
+      const isBlitz = activeBingoRule() === 'timed60';
+      if (cell.entry.id === tEntry.id || normalizeKana(cell.entry.kana) === normalizeKana(tEntry.kana)) {
         cell.marked = true;
         handleEntrySuccess(cell.entry, 25, 3200, `${cell.entry.kana} ✓`);
         if (isBlitz) $('bingoBlitzCountBadge').textContent = `${runtime.solved} ✓`;
@@ -4698,32 +4816,27 @@ Lesson notes:
               if (runtime.activeGame === 'bingo' && runtime.bingoBlitzSec > 0) { buildNewBingoBoard(); nextBingoCall(); }
             }, 450);
           } else {
-            sfx.speak(cell.entry.kana, false, 'ja-JP');
-            setTimeout(() => endSession(true), 750);
+            setTimeout(() => endSession(true), 650);
           }
           return;
         }
-        if (runtime.cfg.bingoMode === 'text' && !isBlitz) {
-          sfx.speakThen(cell.entry.kana, () => { if (runtime.activeGame === 'bingo') nextBingoCall(); }, { minDelayMs: 220, maxWaitMs: 900, maxStartDelayMs: 350 });
-        } else {
-          nextBingoCall();
-        }
+        nextBingoCall();
       } else {
         const picked = cell.entry;
         const userChoice = `${picked.kanji || picked.kana} (${picked.kana}) – „${picked.de}“`;
-        const correctMain = `${t.kanji || t.kana}${t.kanji && t.kanji !== t.kana ? ` (${t.kana})` : ''}`;
-        const correctSub = `${t.de} • ${t.en} • ${t.romaji}`;
-        const reason = `Du hast „${picked.kana}“ (${picked.de}) gewählt. Gesucht war „${t.de}“ = ${t.kana}. ${t.bridge ? 'Eselsbrücke: ' + t.bridge : ''}`;
+        const correctMain = `${tEntry.kanji || tEntry.kana}${tEntry.kanji && tEntry.kanji !== tEntry.kana ? ` (${tEntry.kana})` : ''}`;
+        const correctSub = `${tEntry.de} • ${tEntry.en} • ${tEntry.romaji}`;
+        const reason = `Du hast „${picked.kana}“ (${picked.de}) gewählt. Gesucht war „${tEntry.de}“ = ${tEntry.kana}. ${tEntry.bridge ? 'Eselsbrücke: ' + tEntry.bridge : ''}`;
 
         const explain = shouldExplainErrors('bingo');
-        handleEntryFailure(t, {
-          icon: t.scene || '🎰',
+        handleEntryFailure(tEntry, {
+          icon: tEntry.scene || '🎰',
           userChoice,
           correctMain,
           correctSub,
           reason,
-          speak: t.kana
-        }, explain ? 'Falsches Feld!' : '');
+          speak: tEntry.kana
+        }, explain ? t('Falsches Feld!', 'Wrong tile!') : '');
 
         if (!explain) {
           if (!isBlitz && runtime.lives <= 0) setTimeout(() => endSession(false), 320);
@@ -4731,12 +4844,12 @@ Lesson notes:
         }
 
         showCorrectionModal({
-          title: '❌ Falsches Bingo-Feld',
+          title: t('❌ Falsches Bingo-Feld', '❌ Wrong Bingo tile'),
           userChoice,
           correctMain,
           correctSub,
           reason,
-          speak: t.kana,
+          speak: tEntry.kana,
           onContinue: () => { if (!isBlitz && runtime.lives <= 0) endSession(false); }
         });
       }
@@ -4752,7 +4865,9 @@ Lesson notes:
       runtime.activeGame = 'snap';
       runtime.setupGame = 'snap';
       runtime.sessionPool = buildSessionPool(forcedList);
-      sfx.prefetchEntries(runtime.sessionPool, false);
+      const useExactQueue = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.exactQueue);
+      runtime.snapQueue = useExactQueue ? [...runtime.sessionPool].sort(() => Math.random() - 0.5) : [];
+      if (!isTutorQuietAudio()) sfx.prefetchEntries(runtime.sessionPool, false);
       runtime.recentIds = [];
       runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
       runtime.responseTimes = []; runtime.sessionMistakes = [];
@@ -4771,120 +4886,52 @@ Lesson notes:
         return;
       }
 
+      const useExactQueue = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.exactQueue);
+      if (useExactQueue && runtime.snapQueue.length === 0) {
+        endSession(true);
+        return;
+      }
+
       runtime.snapLock = false;
       runtime.snapHintsUsed = 0;
-      runtime.snapTarget = nextEntryFromPool();
+      runtime.snapTarget = useExactQueue ? runtime.snapQueue.shift() : nextEntryFromPool();
       runtime.promptShownAt = Date.now();
-      const t = runtime.snapTarget;
-      const syls = tokenizeKanaWord(t.kana).length;
+      const target = runtime.snapTarget;
+      const syls = tokenizeKanaWord(target.kana).length;
       const pDisp = activePromptDisplay();
       const jpDisp = activeJpDisplay();
       const diff = activeDifficulty();
-      const snapVar = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.snapVariant) || '';
+      const sMode = activeSnapMode();
 
       $('snapStageBadge').classList.add('hidden');
-      $('snapAudioBtn').classList.toggle('hidden', isTutorSilentPrompt());
+      const hideSnapAudio = (sMode !== 'reverse' && pDisp === 'visual');
+      $('snapAudioBtn').classList.toggle('hidden', hideSnapAudio);
 
       $('snapCard').classList.remove('anim-pop', 'anim-shake');
       void $('snapCard').offsetWidth;
       $('snapCard').classList.add('anim-pop');
 
-      if (snapVar === 'audio_to_meaning') {
-        $('snapInputDock').classList.add('hidden');
-        $('snapReverseDock').classList.remove('hidden');
-        $('snapReverseDock').classList.add('grid');
-
-        $('snapEmoji').textContent = '🔊';
-        $('snapEmoji').className = 'text-6xl mb-1 cursor-pointer';
-        $('snapPromptText').textContent = '';
-        $('snapSubText').textContent = '';
-        sfx.speak(t.kana, false, 'ja-JP');
-
-        const distractors = pickDistractors(t, getDistractorPool(), 3, diff);
-        const choices = [t, ...distractors].sort(() => Math.random() - 0.5);
-        const dock = $('snapReverseDock');
-        dock.innerHTML = '';
-
-        choices.forEach(c => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'p-2.5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-cyan-400 text-center flex flex-col items-center justify-center transition cursor-pointer min-h-[60px]';
-          btn.innerHTML = renderPromptCardHtml(c, pDisp, false);
-          btn.addEventListener('click', () => {
-            if (runtime.snapLock || runtime.correctionOpen) return;
-            runtime.snapLock = true;
-            clearInterval(runtime.snapTimer);
-            if (c.id === t.id) {
-              btn.classList.add('border-emerald-400', 'bg-emerald-500/20');
-              handleEntrySuccess(t, 20, 2600);
-              if (runtime.tutorContext && runtime.solved >= Math.min(8, Math.max(5, runtime.sessionPool.length))) { setTimeout(() => endSession(true), 450); return; }
-              setTimeout(nextSnapRound, 450);
-            } else {
-              btn.classList.add('border-rose-500', 'bg-rose-500/20');
-              failSnapRound(`Gewählt: „${c.de}“`);
-            }
-          });
-          dock.appendChild(btn);
-        });
-      } else if (snapVar === 'audio_to_kana') {
-        // Schnell & klar: 1× hören → direkt passende Kana-Karte antippen!
-        $('snapInputDock').classList.add('hidden');
-        $('snapReverseDock').classList.remove('hidden');
-        $('snapReverseDock').classList.add('grid');
-
-        $('snapEmoji').textContent = '🔊';
-        $('snapEmoji').className = 'text-6xl mb-1 cursor-pointer';
-        $('snapPromptText').textContent = '';
-        $('snapSubText').textContent = '';
-        sfx.speak(t.kana, false, 'ja-JP');
-
-        const distractors = pickDistractors(t, getDistractorPool(), 3, diff);
-        const choices = [t, ...distractors].sort(() => Math.random() - 0.5);
-        const dock = $('snapReverseDock');
-        dock.innerHTML = '';
-
-        choices.forEach(c => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'p-3 rounded-2xl bg-slate-900 border border-slate-800 hover:border-cyan-400 text-center flex flex-col items-center justify-center transition cursor-pointer min-h-[60px]';
-          btn.innerHTML = `<span class="jp font-black text-base sm:text-lg text-white">${escapeHtml(c.kana)}</span>`;
-          btn.addEventListener('click', () => {
-            if (runtime.snapLock || runtime.correctionOpen) return;
-            runtime.snapLock = true;
-            clearInterval(runtime.snapTimer);
-            if (c.id === t.id) {
-              btn.classList.add('border-emerald-400', 'bg-emerald-500/20');
-              handleEntrySuccess(t, 20, 2400);
-              if (runtime.tutorContext && runtime.solved >= Math.min(8, Math.max(5, runtime.sessionPool.length))) { setTimeout(() => endSession(true), 450); return; }
-              setTimeout(nextSnapRound, 450);
-            } else {
-              btn.classList.add('border-rose-500', 'bg-rose-500/20');
-              failSnapRound(`Gewählt: ${c.kana} (${c.de})`);
-            }
-          });
-          dock.appendChild(btn);
-        });
-      } else if (runtime.cfg.snapMode === 'reverse') {
+      if (sMode === 'reverse') {
         $('snapInputDock').classList.add('hidden');
         $('snapReverseDock').classList.remove('hidden');
         $('snapReverseDock').classList.add('grid');
 
         if (jpDisp === 'kana') {
-          $('snapEmoji').textContent = t.kana;
+          $('snapEmoji').textContent = target.kana;
           $('snapPromptText').textContent = '';
         } else if (jpDisp === 'kanji') {
-          $('snapEmoji').textContent = t.kanji || t.kana;
+          $('snapEmoji').textContent = target.kanji || target.kana;
           $('snapPromptText').textContent = '';
         } else {
-          $('snapEmoji').textContent = t.kanji || t.kana;
-          $('snapPromptText').textContent = t.kana;
+          $('snapEmoji').textContent = target.kanji || target.kana;
+          $('snapPromptText').textContent = target.kana;
         }
         $('snapEmoji').className = 'text-3xl sm:text-5xl font-black jp text-cyan-300 mb-1';
         $('snapSubText').textContent = '';
-        if (!isTutorSilentPrompt()) sfx.speak(t.kana, false, 'ja-JP');
+        if (!isTutorSilentPrompt() && !isTutorQuietAudio()) sfx.speak(target.kana, false, 'ja-JP');
 
-        const distractors = pickDistractors(t, getDistractorPool(), 3, diff);
-        const choices = [t, ...distractors].sort(() => Math.random() - 0.5);
+        const distractors = pickDistractors(target, getDistractorPool(), 3, diff);
+        const choices = [target, ...distractors].sort(() => Math.random() - 0.5);
         const dock = $('snapReverseDock');
         dock.innerHTML = '';
 
@@ -4897,22 +4944,20 @@ Lesson notes:
             if (runtime.snapLock || runtime.correctionOpen) return;
             runtime.snapLock = true;
             clearInterval(runtime.snapTimer);
-            if (c.id === t.id) {
+            if (c.id === target.id) {
               btn.classList.add('border-emerald-400', 'bg-emerald-500/20');
-              handleEntrySuccess(t, 20, 2200);
+              handleEntrySuccess(target, 20, 2200);
               const finishStep = () => {
                 if (runtime.activeGame !== 'snap') return;
+                if (useExactQueue) { nextSnapRound(); return; }
                 if (runtime.tutorContext && runtime.solved >= Math.min(8, Math.max(5, runtime.sessionPool.length))) { endSession(true); return; }
                 nextSnapRound();
               };
-              if (isTutorSilentPrompt()) {
-                sfx.speakThen(t.kana, finishStep, { minDelayMs: 360, maxWaitMs: 1150, maxStartDelayMs: 400 });
-              } else {
-                setTimeout(finishStep, 420);
-              }
+              setTimeout(finishStep, 380);
             } else {
               btn.classList.add('border-rose-500', 'bg-rose-500/20');
-              failSnapRound(`Gewählt: „${c.de}“ (= ${c.kana})`);
+              if (useExactQueue && runtime.snapQueue.length < 24) runtime.snapQueue.push(target);
+              failSnapRound(`${t('Gewählt', 'Picked')}: „${store.settings.lang === 'en' ? c.en : c.de}“ (= ${c.kana})`);
             }
           });
           dock.appendChild(btn);
@@ -4923,25 +4968,25 @@ Lesson notes:
         $('snapInputDock').classList.remove('hidden');
 
         if (pDisp === 'visual') {
-          $('snapEmoji').textContent = t.scene || '🇯🇵';
+          $('snapEmoji').textContent = target.scene || '🇯🇵';
           $('snapEmoji').className = 'text-6xl mb-2';
           $('snapPromptText').textContent = '???';
           $('snapSubText').textContent = `${syls} Kana`;
         } else if (pDisp === 'de') {
           $('snapEmoji').textContent = '🇩🇪';
           $('snapEmoji').className = 'text-3xl mb-1';
-          $('snapPromptText').textContent = t.de;
+          $('snapPromptText').textContent = target.de;
           $('snapSubText').textContent = `${syls} Kana`;
         } else if (pDisp === 'en') {
           $('snapEmoji').textContent = '🇬🇧';
           $('snapEmoji').className = 'text-3xl mb-1';
-          $('snapPromptText').textContent = t.en;
+          $('snapPromptText').textContent = target.en;
           $('snapSubText').textContent = `${syls} Kana`;
         } else {
-          $('snapEmoji').textContent = t.scene || '🇯🇵';
+          $('snapEmoji').textContent = target.scene || '🇯🇵';
           $('snapEmoji').className = 'text-5xl sm:text-6xl mb-2';
-          $('snapPromptText').textContent = store.settings.lang === 'en' ? t.en : t.de;
-          $('snapSubText').textContent = `${store.settings.lang === 'en' ? t.de : t.en} • ${syls} Kana`;
+          $('snapPromptText').textContent = store.settings.lang === 'en' ? target.en : target.de;
+          $('snapSubText').textContent = `${store.settings.lang === 'en' ? target.de : target.en} • ${syls} Kana`;
         }
 
         const inp = $('snapInput');
@@ -4952,8 +4997,8 @@ Lesson notes:
 
       if (runtime.snapTimer) clearInterval(runtime.snapTimer);
       const noTimerOverride = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.noTimer);
-      const isTypingMode = snapVar === '' && runtime.cfg.snapMode !== 'reverse';
-      const useTimer = !noTimerOverride && !(isTypingMode && !runtime.cfg.snapTimerEnabled);
+      const forceTimerOverride = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.forceTimer);
+      const useTimer = !noTimerOverride && (forceTimerOverride || Boolean(runtime.cfg.snapTimerEnabled));
       const bar = $('snapBar');
       if (bar.parentElement) bar.parentElement.classList.toggle('hidden', !useTimer);
 
@@ -5003,6 +5048,8 @@ Lesson notes:
         inp.value = '';
         const advanceSnap = () => {
           if (runtime.activeGame !== 'snap') return;
+          const useExactQueue = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.exactQueue);
+          if (useExactQueue) { nextSnapRound(); if (store.settings.inputMode === 'jp') $('snapInput').focus(); return; }
           if (runtime.tutorContext && runtime.solved >= Math.min(6, runtime.sessionPool.length)) { endSession(true); return; }
           nextSnapRound();
           if (store.settings.inputMode === 'jp') $('snapInput').focus();
@@ -5051,6 +5098,8 @@ Lesson notes:
         updateHud();
         const advanceAfterHint = () => {
           if (runtime.activeGame !== 'snap') return;
+          const useExactQueue = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.exactQueue);
+          if (useExactQueue) { nextSnapRound(); if (store.settings.inputMode === 'jp') $('snapInput').focus(); return; }
           if (runtime.tutorContext && runtime.solved >= Math.min(6, runtime.sessionPool.length)) { endSession(true); return; }
           nextSnapRound();
           if (store.settings.inputMode === 'jp') $('snapInput').focus();
@@ -5063,6 +5112,10 @@ Lesson notes:
       runtime.snapLock = true;
       clearInterval(runtime.snapTimer);
       const t = runtime.snapTarget;
+      const useExactQueue = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.exactQueue);
+      if (useExactQueue && t && runtime.snapQueue.length < 24 && !runtime.snapQueue.includes(t)) {
+        runtime.snapQueue.push(t);
+      }
       const correctMain = `${t.kanji || t.kana}${t.kanji && t.kanji !== t.kana ? ` (${t.kana})` : ''}`;
       const correctSub = `${t.de} • ${t.en} • ${t.romaji}`;
       const reason = t.bridge || `${t.kana} (${t.romaji}) bedeutet „${t.de}“.`;
@@ -5112,7 +5165,9 @@ Lesson notes:
       runtime.activeGame = 'meteor';
       runtime.setupGame = 'meteor';
       runtime.sessionPool = buildSessionPool(forcedList);
-      sfx.prefetchEntries(runtime.sessionPool, false);
+      const useExactQueue = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.exactQueue);
+      runtime.snapQueue = useExactQueue ? [...runtime.sessionPool].sort(() => Math.random() - 0.5) : [];
+      if (!isTutorQuietAudio()) sfx.prefetchEntries(runtime.sessionPool, false);
       runtime.recentIds = [];
       runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
       runtime.responseTimes = []; runtime.sessionMistakes = [];
@@ -5126,7 +5181,7 @@ Lesson notes:
       showOnlyView('gameMeteor');
       updateHud();
 
-      $('meteorWaveLabel').textContent = runtime.cfg.meteorProgression === 'constant' ? t('Konstant', 'Constant') : t('Welle 1', 'Wave 1');
+      $('meteorWaveLabel').textContent = activeMeteorProgression() === 'constant' ? t('Konstant', 'Constant') : t('Welle 1', 'Wave 1');
       $('meteorStatusLabel').textContent = t('Ziel erfassen!', 'Lock target!');
 
       const inp = $('meteorInput');
@@ -5156,21 +5211,35 @@ Lesson notes:
       el.className = 'meteor-item absolute top-0 left-0 rounded-xl bg-slate-900/95 border border-slate-700 px-2 py-1 text-center shadow-lg z-10';
       el.style.width = `${boxW}px`;
 
-      const labelHtml = pDisp === 'visual'
-        ? `<span class="text-lg leading-none">${escapeHtml(entry.scene || '☄️')}</span>`
-        : pDisp === 'de'
-          ? `<span class="text-[11px] font-black text-white truncate">${escapeHtml(entry.de)}</span>`
-          : pDisp === 'en'
-            ? `<span class="text-[11px] font-black text-white truncate">${escapeHtml(entry.en)}</span>`
-            : `<span class="text-sm leading-none">${escapeHtml(entry.scene || '☄️')}</span><span class="text-[11px] font-black text-white truncate">${escapeHtml(store.settings.lang === 'en' ? entry.en : entry.de)}</span>`;
+      const ov = (runtime.tutorContext && runtime.tutorContext.overrides) || {};
+      let labelHtml = '';
+      if (ov.meteorMixed) {
+        const variants = hasDistinctKanji(entry) ? ['meaning', 'kanji', 'visual'] : ['meaning', 'visual'];
+        const picked = variants[Math.floor(Math.random() * variants.length)];
+        if (picked === 'kanji') {
+          labelHtml = `<span class="jp text-base font-black text-amber-200 leading-none">${escapeHtml(entry.kanji)}</span>`;
+        } else if (picked === 'visual') {
+          labelHtml = `<span class="text-lg leading-none">${escapeHtml(entry.scene || '☄️')}</span>`;
+        } else {
+          labelHtml = `<span class="text-sm leading-none">${escapeHtml(entry.scene || '☄️')}</span><span class="text-[11px] font-black text-white truncate">${escapeHtml(store.settings.lang === 'en' ? entry.en : entry.de)}</span>`;
+        }
+      } else {
+        labelHtml = pDisp === 'visual'
+          ? `<span class="text-lg leading-none">${escapeHtml(entry.scene || '☄️')}</span>`
+          : pDisp === 'de'
+            ? `<span class="text-[11px] font-black text-white truncate">${escapeHtml(entry.de)}</span>`
+            : pDisp === 'en'
+              ? `<span class="text-[11px] font-black text-white truncate">${escapeHtml(entry.en)}</span>`
+              : `<span class="text-sm leading-none">${escapeHtml(entry.scene || '☄️')}</span><span class="text-[11px] font-black text-white truncate">${escapeHtml(store.settings.lang === 'en' ? entry.en : entry.de)}</span>`;
+      }
 
       el.innerHTML = `
         <div class="flex items-center justify-center gap-1">${labelHtml}</div>
         <div class="m-prog jp text-[10px] font-black text-cyan-400 leading-tight min-h-[12px]"></div>
       `;
 
-      const mult = runtime.cfg.meteorSpeed || 1.0;
-      const waveBonus = runtime.cfg.meteorProgression === 'constant' ? 0 : Math.min((runtime.meteorWave - 1) * 3.5, 24);
+      const mult = activeMeteorSpeed() || 1.0;
+      const waveBonus = activeMeteorProgression() === 'constant' ? 0 : Math.min((runtime.meteorWave - 1) * 3.5, 24);
       const speed = (20 + waveBonus) * mult * (0.93 + Math.random() * 0.14);
 
       const item = { entry, el, x, y: 2, width: boxW, speed, spawnedAt: Date.now() };
@@ -5245,13 +5314,14 @@ Lesson notes:
             runtime.promptShownAt = m.spawnedAt;
             runtime.meteorBlasted++;
             runtime.meteorWave = 1 + Math.floor(runtime.meteorBlasted / 5);
-            $('meteorWaveLabel').textContent = runtime.cfg.meteorProgression === 'constant'
+            $('meteorWaveLabel').textContent = activeMeteorProgression() === 'constant'
               ? `${t('Konstant', 'Constant')} • ${runtime.meteorBlasted}`
               : `${t('Welle', 'Wave')} ${runtime.meteorWave}`;
             handleEntrySuccess(m.entry, 25, 4200);
-            sfx.speak(m.entry.kana, false, 'ja-JP', null, { maxStartDelayMs: 320 });
+            // Bewusst KEINE Sprachausgabe bei Meteor Defense, damit nichts beim Tippen ablenkt!
 
-            if (runtime.tutorContext && runtime.meteorBlasted >= Math.min(7, Math.max(5, runtime.sessionPool.length))) {
+            const meteorGoal = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.goalCount) || Math.min(7, Math.max(5, runtime.sessionPool.length));
+            if (runtime.tutorContext && runtime.meteorBlasted >= meteorGoal) {
               setTimeout(() => endSession(true), 320);
               return;
             }
@@ -5317,7 +5387,7 @@ Lesson notes:
       const dt = Math.min((ts - runtime.meteorLastTs) / 1000, 0.05);
       runtime.meteorLastTs = ts;
 
-      const isConst = runtime.cfg.meteorProgression === 'constant';
+      const isConst = activeMeteorProgression() === 'constant';
       const interval = isConst ? 3000 : Math.max(1800, 3200 - runtime.meteorWave * 180);
       const maxM = isConst ? 2 : Math.min(3, 2 + Math.floor(runtime.meteorWave / 3));
 
@@ -5484,7 +5554,7 @@ Lesson notes:
           </div>
           <div class="text-[11px] bg-amber-500/10 border border-amber-500/25 text-amber-200 rounded-xl px-2.5 py-1.5 font-semibold">🐴 ${escapeHtml(item.bridge || item.de)}</div>
         `;
-        card.querySelector('button').addEventListener('click', () => sfx.speak(item.kana));
+        card.querySelector('button').addEventListener('click', e => { e.stopPropagation(); sfx.unlock(); sfx.speak(item.kana, true, 'ja-JP'); });
         card.addEventListener('click', ev => {
           if (ev.target.tagName === 'BUTTON') return;
           runtime.learnIndex = idx; setLearnViewMode('card'); renderLearnTab();
@@ -6009,7 +6079,7 @@ Lesson notes:
     // Memory Done
     $('memDoneTutorNextBtn').addEventListener('click', advanceCurrentTutorSession);
     $('memDoneReplayBtn').addEventListener('click', () => {
-      if (runtime.tutorContext) startTutorSession(runtime.tutorContext.lists, runtime.tutorContext.stage);
+      if (runtime.tutorContext) startTutorSession(runtime.tutorContext.lists, { blockIdx: runtime.tutorContext.blockIdx, stepIdx: runtime.tutorContext.stepIdx });
       else launchMemory();
     });
     $('memDoneHomeBtn').addEventListener('click', () => switchTab(runtime.tutorContext ? 'tutor' : 'play'));
@@ -6290,7 +6360,7 @@ Lesson notes:
     $('bingoSpeakBtn').addEventListener('click', () => {
       sfx.unlock();
       if (!runtime.bingoTarget) return;
-      if (runtime.cfg.bingoMode === 'audio') sfx.speak(runtime.bingoTarget.kana, true, 'ja-JP');
+      if (activeBingoMode() === 'audio') sfx.speak(runtime.bingoTarget.kana, true, 'ja-JP');
       else sfx.speakPrompt(runtime.bingoTarget, true);
     });
 
@@ -6310,16 +6380,13 @@ Lesson notes:
     });
     $('snapAudioBtn').addEventListener('click', () => {
       sfx.unlock();
-      if (!runtime.snapTarget || isTutorSilentPrompt()) return;
-      const snapVar = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.snapVariant) || '';
-      if (snapVar === 'audio_to_meaning' || snapVar === 'audio_to_kana') sfx.speak(runtime.snapTarget.kana, true, 'ja-JP');
-      else if (runtime.cfg.snapMode === 'reverse') sfx.speak(runtime.snapTarget.kana, true, 'ja-JP');
+      if (!runtime.snapTarget) return;
+      if (activeSnapMode() === 'reverse') sfx.speak(runtime.snapTarget.kana, true, 'ja-JP');
       else sfx.speakPrompt(runtime.snapTarget, true);
     });
     $('snapEmoji').addEventListener('click', () => {
       sfx.unlock();
-      const snapVar = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.snapVariant) || '';
-      if ((snapVar === 'audio_to_meaning' || snapVar === 'audio_to_kana') && runtime.snapTarget) sfx.speak(runtime.snapTarget.kana, true, 'ja-JP');
+      if (runtime.snapTarget && activeSnapMode() === 'reverse') sfx.speak(runtime.snapTarget.kana, true, 'ja-JP');
     });
 
     $('meteorInput').addEventListener('compositionstart', () => { runtime.isComposing = true; });
@@ -6487,7 +6554,7 @@ Lesson notes:
       launchConfiguredGame();
     });
     $('overReplayBtn').addEventListener('click', () => {
-      if (runtime.tutorContext) startTutorSession(runtime.tutorContext.lists, runtime.tutorContext.stage);
+      if (runtime.tutorContext) startTutorSession(runtime.tutorContext.lists, { blockIdx: runtime.tutorContext.blockIdx, stepIdx: runtime.tutorContext.stepIdx });
       else launchConfiguredGame();
     });
     $('overHomeBtn').addEventListener('click', () => switchTab(runtime.tutorContext ? 'tutor' : 'play'));
