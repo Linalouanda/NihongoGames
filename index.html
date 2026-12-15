@@ -833,10 +833,10 @@
     </section>
 
     <!-- ==================== EINHEITLICHE LISTEN & IMPORT (ÜBER 📚 ICON OBEN RECHTS) ==================== -->
-    <section id="tabDecks" class="hidden flex-1 scroll-area p-3 sm:p-5 max-w-2xl w-full mx-auto space-y-4">
-      <!-- Listen-Übersicht -->
-      <div id="decksOverviewWrap" class="space-y-4">
-        <div class="flex items-center justify-between gap-2">
+    <section id="tabDecks" class="hidden flex-1 scroll-area p-3 sm:p-5 max-w-2xl w-full mx-auto space-y-3">
+      <!-- Listen-Übersicht (geordnet in 4 aufklappbare Dropdowns) -->
+      <div id="decksOverviewWrap" class="space-y-2.5">
+        <div class="flex items-center justify-between gap-2 pb-1">
           <div class="min-w-0">
             <h2 class="text-lg font-black text-white" data-i18n="decksHeaderTitle">📚 Listen & Datenbank</h2>
             <p class="text-xs text-slate-400" data-i18n="decksHeaderSub">Liste antippen zum Bearbeiten • ☑ zum Aktivieren</p>
@@ -844,99 +844,128 @@
           <button id="decksCloseBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 shrink-0 whitespace-nowrap cursor-pointer" data-i18n="btnBack">← Zurück</button>
         </div>
 
-        <!-- Aktive Listen -->
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-xs font-black uppercase tracking-wider text-slate-200"><span data-i18n="decksActiveLabel">Aktive Listen</span> (<span id="decksActiveSummary">0</span>)</h3>
+        <!-- 1. Aktive Listen -->
+        <details id="secDecksActive" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 group" open>
+          <summary class="flex items-center justify-between gap-2 cursor-pointer list-none">
+            <span class="text-xs font-black uppercase tracking-wider text-cyan-300" data-i18n="decksActiveLabel">📚 Aktive Listen</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="decksActiveSummary" class="px-2 py-0.5 rounded-full bg-slate-950 border border-slate-800 text-[10px] font-bold text-slate-300">0</span>
+              <span class="text-slate-400 text-xs">▾</span>
+            </div>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-800/80 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <p class="text-[11px] text-slate-400" data-i18n="decksRowHint">☑ Aktivieren • Name tippen zum Öffnen • 🗑️ Löschen</p>
+              <div class="flex gap-1.5">
+                <button id="selectFirst3ListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-amber-300 cursor-pointer">Top 3</button>
+                <button id="selectAllListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-cyan-300 cursor-pointer" data-i18n="btnAll">Alle</button>
+                <button id="clearAllListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-400 cursor-pointer" data-i18n="btnNone">Keine</button>
+              </div>
             </div>
-            <div class="flex gap-1.5">
-              <button id="selectFirst3ListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-amber-300 cursor-pointer">Top 3</button>
-              <button id="selectAllListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-cyan-300 cursor-pointer" data-i18n="btnAll">Alle</button>
-              <button id="clearAllListsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-400 cursor-pointer" data-i18n="btnNone">Keine</button>
+            <input id="decksSearchInput" type="text" data-i18n-ph="phSearchLists" placeholder="Listen durchsuchen..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" />
+            <div id="decksChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-0.5"></div>
+          </div>
+        </details>
+
+        <!-- 2. KI-Import aus Unterrichtsnotizen (Gemini API mit Auto-Fallback) -->
+        <details id="secDecksAi" class="bg-gradient-to-br from-indigo-500/15 via-slate-900/95 to-slate-900 border border-indigo-400/40 rounded-2xl p-3.5 overflow-hidden group" open>
+          <summary class="flex items-center justify-between gap-2 cursor-pointer list-none">
+            <span class="text-xs font-black uppercase tracking-wider text-indigo-200 min-w-0 truncate" data-i18n="aiImportTitle">✨ KI-Import aus Notizen</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="aiKeyStatusPill" type="button" class="px-2 py-0.5 rounded-full border text-[10px] font-black shrink-0 cursor-pointer">⚙️ Key einrichten</button>
+              <span class="text-slate-400 text-xs">▾</span>
             </div>
-          </div>
-          <input id="decksSearchInput" type="text" data-i18n-ph="phSearchLists" placeholder="Listen durchsuchen..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" />
-          <div id="decksChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-0.5"></div>
-        </div>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-indigo-400/20 space-y-2.5">
+            <p class="text-[11px] text-slate-300 leading-snug" data-i18n="aiImportSub">Füge deine Japanisch-Unterrichtsnotizen ein – die KI erstellt automatisch Kana, Kanji, Lesungen, Übersetzungen, Eselsbrücken & Emojis.</p>
 
-        <!-- KI-Import aus Unterrichtsnotizen (Gemini API direkt in der App) -->
-        <div class="bg-gradient-to-br from-indigo-500/15 via-slate-900/95 to-slate-900 border border-indigo-400/40 rounded-2xl p-4 space-y-2.5 overflow-hidden">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-xs font-black uppercase tracking-wider text-indigo-200 min-w-0 truncate" data-i18n="aiImportTitle">✨ KI-Import aus Notizen</h3>
-            <button id="aiKeyStatusPill" type="button" class="px-2 py-0.5 rounded-full border text-[10px] font-black shrink-0 cursor-pointer">⚙️ Key einrichten</button>
-          </div>
-          <p class="text-[11px] text-slate-300 leading-snug" data-i18n="aiImportSub">Füge deine Japanisch-Unterrichtsnotizen ein – die KI erstellt automatisch Kana, Kanji, Lesungen, Übersetzungen, Eselsbrücken & Emojis.</p>
+            <!-- Eindeutige Ziel-Auswahl: Neue Liste ODER Bestehende Liste -->
+            <div class="space-y-1.5">
+              <div class="grid grid-cols-2 gap-1.5">
+                <button id="aiModeNewBtn" type="button" class="py-1.5 px-2 rounded-xl text-[11px] font-black cursor-pointer" data-i18n="aiTargetNew">➕ Neue Liste</button>
+                <button id="aiModeExistingBtn" type="button" class="py-1.5 px-2 rounded-xl text-[11px] font-black cursor-pointer" data-i18n="aiTargetExisting">📂 Bestehende Liste</button>
+              </div>
+              <input id="aiNewListInput" type="text" data-i18n-ph="phAiNewList" placeholder="Name der neuen Liste (z.B. 1.12.2026)..." class="w-full min-w-0 bg-slate-950 border border-indigo-400/50 rounded-xl px-2.5 py-2 text-xs font-bold text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" />
+              <select id="aiTargetListSelect" class="hidden w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-bold text-cyan-300"></select>
+              <div id="aiResolvedTargetBadge" class="text-[11px] font-bold text-emerald-300 px-1"></div>
+            </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <select id="aiTargetListSelect" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-bold text-cyan-300"></select>
-            <input id="aiNewListInput" type="text" data-i18n-ph="phAiNewList" placeholder="Oder neuer Listenname (z.B. 15.12.2026)..." class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-400" />
-          </div>
+            <textarea id="aiNotesArea" rows="4" data-i18n-ph="phAiNotes" placeholder="Unterrichtsnotizen hier einfügen (z.B. りにゅうしょく baby food, しんちょう height...)..." class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"></textarea>
 
-          <textarea id="aiNotesArea" rows="4" data-i18n-ph="phAiNotes" placeholder="Unterrichtsnotizen hier einfügen (z.B. りにゅうしょく baby food, しんちょう height...)..." class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"></textarea>
-
-          <div class="flex items-center justify-between gap-2">
-            <span id="aiImportFeedback" class="text-[11px] font-bold text-indigo-200 min-w-0 truncate"></span>
-            <button id="runAiNotesImportBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-400 to-cyan-400 text-slate-950 font-black text-xs shrink-0 cursor-pointer" data-i18n="btnAiConvert">✨ Mit KI umwandeln</button>
-          </div>
-
-          <!-- KI-Vorschau vor Übernahme -->
-          <div id="aiPreviewWrap" class="hidden pt-2 border-t border-indigo-400/25 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span id="aiPreviewTitle" class="text-[11px] font-black text-emerald-300">0 Einträge erkannt</span>
-              <button id="aiDiscardPreviewBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-800 text-[10px] font-bold text-slate-300 cursor-pointer" data-i18n="btnDiscard">✕ Verwerfen</button>
+              <span id="aiImportFeedback" class="text-[11px] font-bold text-indigo-200 min-w-0 leading-snug"></span>
+              <button id="runAiNotesImportBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-400 to-cyan-400 text-slate-950 font-black text-xs shrink-0 cursor-pointer" data-i18n="btnAiConvert">✨ Mit KI umwandeln</button>
             </div>
-            <div id="aiPreviewList" class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5"></div>
-            <button id="aiConfirmImportBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer">✓ Ausgewählte importieren</button>
-          </div>
-        </div>
 
-        <!-- Einheitliches Anlegen -->
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <div>
-            <h3 class="text-xs font-black uppercase tracking-wider text-slate-200" data-i18n="decksAddTitle">Liste & Eintrag hinzufügen</h3>
+            <!-- KI-Vorschau vor Übernahme -->
+            <div id="aiPreviewWrap" class="hidden pt-2 border-t border-indigo-400/25 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span id="aiPreviewTitle" class="text-[11px] font-black text-emerald-300">0 Einträge erkannt</span>
+                <button id="aiDiscardPreviewBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-800 text-[10px] font-bold text-slate-300 cursor-pointer" data-i18n="btnDiscard">✕ Verwerfen</button>
+              </div>
+              <div id="aiPreviewList" class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5"></div>
+              <button id="aiConfirmImportBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer">✓ Ausgewählte importieren</button>
+            </div>
+          </div>
+        </details>
+
+        <!-- 3. Liste & Eintrag manuell anlegen -->
+        <details id="secDecksManual" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 group">
+          <summary class="flex items-center justify-between gap-2 cursor-pointer list-none">
+            <span class="text-xs font-black uppercase tracking-wider text-slate-200" data-i18n="decksAddTitle">➕ Liste & Eintrag manuell anlegen</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="px-2 py-0.5 rounded-full bg-slate-950 border border-slate-800 text-[10px] font-bold text-slate-400" data-i18n="badgeManual">Manuell</span>
+              <span class="text-slate-400 text-xs">▾</span>
+            </div>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-800/80 space-y-3">
             <p class="text-[11px] text-slate-400" data-i18n="decksAddSub">Jeder Eintrag funktioniert in allen Spielen • bei Kanji ist die Lesung Pflicht</p>
+
+            <div class="flex gap-2">
+              <input id="newListNameInput" type="text" data-i18n-ph="phNewListName" placeholder="Neuer Listenname..." class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" />
+              <button id="createListBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold text-cyan-300 shrink-0 whitespace-nowrap cursor-pointer" data-i18n="btnAddList">+ Liste</button>
+            </div>
+
+            <form id="unifiedAddForm" class="grid grid-cols-2 gap-2 pt-1 min-w-0">
+              <select id="addTargetListSelect" class="col-span-2 w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-slate-200"></select>
+              <input id="uniKana" type="text" required data-i18n-ph="phKana" placeholder="Kana * (たべる)" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white placeholder:text-slate-500" />
+              <input id="uniKanji" type="text" data-i18n-ph="phKanji" placeholder="Kanji (食べる)" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white placeholder:text-slate-500" />
+              <input id="uniReadings" type="text" data-i18n-ph="phKanjiReadingReq" placeholder="Kanji-Lesung (Pflicht bei Kanji, z.B. たべる / ショク)" class="col-span-2 w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400" />
+              <input id="uniDe" type="text" required data-i18n-ph="phGerman" placeholder="Deutsch *" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
+              <input id="uniEn" type="text" data-i18n-ph="phEnglish" placeholder="Englisch" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
+              <input id="uniBridge" type="text" data-i18n-ph="phMnemonic" placeholder="Eselsbrücke / Notiz..." class="col-span-2 w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
+              <input id="uniEmoji" type="text" data-i18n-ph="phEmoji" placeholder="Emoji (🍜)" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
+              <button type="submit" class="w-full min-w-0 py-2 px-2.5 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs cursor-pointer" data-i18n="btnSave">Speichern</button>
+            </form>
           </div>
+        </details>
 
-          <div class="flex gap-2">
-            <input id="newListNameInput" type="text" data-i18n-ph="phNewListName" placeholder="Neuer Listenname..." class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" />
-            <button id="createListBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-extrabold text-cyan-300 shrink-0 whitespace-nowrap cursor-pointer" data-i18n="btnAddList">+ Liste</button>
-          </div>
-
-          <form id="unifiedAddForm" class="grid grid-cols-2 gap-2 pt-1 min-w-0">
-            <select id="addTargetListSelect" class="col-span-2 w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-slate-200"></select>
-            <input id="uniKana" type="text" required data-i18n-ph="phKana" placeholder="Kana * (たべる)" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white placeholder:text-slate-500" />
-            <input id="uniKanji" type="text" data-i18n-ph="phKanji" placeholder="Kanji (食べる)" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white placeholder:text-slate-500" />
-            <input id="uniReadings" type="text" data-i18n-ph="phKanjiReadingReq" placeholder="Kanji-Lesung (Pflicht bei Kanji, z.B. たべる / ショク)" class="col-span-2 w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400" />
-            <input id="uniDe" type="text" required data-i18n-ph="phGerman" placeholder="Deutsch *" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
-            <input id="uniEn" type="text" data-i18n-ph="phEnglish" placeholder="Englisch" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
-            <input id="uniBridge" type="text" data-i18n-ph="phMnemonic" placeholder="Eselsbrücke / Notiz..." class="col-span-2 w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
-            <input id="uniEmoji" type="text" data-i18n-ph="phEmoji" placeholder="Emoji (🍜)" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500" />
-            <button type="submit" class="w-full min-w-0 py-2 px-2.5 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs cursor-pointer" data-i18n="btnSave">Speichern</button>
-          </form>
-        </div>
-
-        <!-- Einheitlicher Massen-Import / Export -->
-        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5 overflow-hidden">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-xs font-black uppercase tracking-wider text-slate-200 min-w-0 truncate" data-i18n="bulkTitle">Massen-Import / Export</h3>
-            <div class="flex gap-1.5 shrink-0">
-              <button id="loadSampleCsvBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-amber-300 cursor-pointer" data-i18n="btnSample">Beispiel</button>
-              <button id="exportJsonBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-emerald-300 cursor-pointer">Export</button>
+        <!-- 4. Massen-Import / Export -->
+        <details id="secDecksBulk" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 overflow-hidden group">
+          <summary class="flex items-center justify-between gap-2 cursor-pointer list-none">
+            <span class="text-xs font-black uppercase tracking-wider text-amber-300 min-w-0 truncate" data-i18n="bulkTitle">📥 Massen-Import / Export</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="px-2 py-0.5 rounded-full bg-slate-950 border border-slate-800 text-[10px] font-bold text-slate-400">CSV / JSON</span>
+              <span class="text-slate-400 text-xs">▾</span>
+            </div>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-800/80 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-slate-400 shrink-0" data-i18n="bulkTargetLabel">Ziel-Liste:</span>
+              <div class="flex gap-1.5 shrink-0">
+                <button id="loadSampleCsvBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-amber-300 cursor-pointer" data-i18n="btnSample">Beispiel</button>
+                <button id="exportJsonBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-emerald-300 cursor-pointer">Export</button>
+              </div>
+            </div>
+            <select id="bulkTargetListSelect" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-bold text-cyan-300"></select>
+            <p class="text-[11px] text-slate-400 break-words"><span data-i18n="bulkFormatPrefix">Format:</span> <code class="text-cyan-300 break-all">kana;kanji;deutsch;englisch;eselsbrücke;emoji;lesung</code> <span data-i18n="bulkFormatSuffix">(oder JSON)</span></p>
+            <textarea id="bulkImportArea" rows="4" placeholder="kana;kanji;deutsch;englisch;eselsbrücke;emoji;lesung" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs font-mono text-slate-200 placeholder:text-slate-600 focus:outline-none"></textarea>
+            <div class="flex items-center justify-between gap-2">
+              <span id="importFeedback" class="text-[11px] text-emerald-400 font-bold min-w-0 truncate"></span>
+              <button id="runBulkImportBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs shrink-0 cursor-pointer" data-i18n="btnImport">Importieren</button>
             </div>
           </div>
-          <div class="flex items-center gap-2">
-            <span class="text-[11px] font-bold text-slate-400 shrink-0" data-i18n="bulkTargetLabel">Ziel-Liste:</span>
-            <select id="bulkTargetListSelect" class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs font-bold text-cyan-300"></select>
-          </div>
-          <p class="text-[11px] text-slate-400 break-words"><span data-i18n="bulkFormatPrefix">Format:</span> <code class="text-cyan-300 break-all">kana;kanji;deutsch;englisch;eselsbrücke;emoji;lesung</code> <span data-i18n="bulkFormatSuffix">(oder JSON)</span></p>
-          <textarea id="bulkImportArea" rows="4" placeholder="kana;kanji;deutsch;englisch;eselsbrücke;emoji;lesung" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs font-mono text-slate-200 placeholder:text-slate-600 focus:outline-none"></textarea>
-          <div class="flex items-center justify-between gap-2">
-            <span id="importFeedback" class="text-[11px] text-emerald-400 font-bold min-w-0 truncate"></span>
-            <button id="runBulkImportBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs shrink-0 cursor-pointer" data-i18n="btnImport">Importieren</button>
-          </div>
-        </div>
+        </details>
       </div>
 
       <!-- Listen-Detailansicht (Einträge durchsuchen & manuell bearbeiten) -->
@@ -1177,7 +1206,7 @@
         </div>
       </details>
 
-      <div class="text-center text-[10px] font-bold text-slate-600 pb-2">NihongoGames • v27</div>
+      <div class="text-center text-[10px] font-bold text-slate-600 pb-2">NihongoGames • v28</div>
     </section>
 
     <!-- ==================== SPIEL 1: KANJI CATCH (EINHEITLICH AUF LISTEN-EINTRÄGEN!) ==================== -->
@@ -2647,6 +2676,7 @@
       dupOnFinish: null,
       aiPreviewItems: [],
       aiBusy: false,
+      aiTargetMode: 'new',
       confirmCallback: null
     };
 
@@ -2805,6 +2835,7 @@ Lesson notes:
         dupReplace: '✏️ Bestehenden ändern (Überschreiben)', dupAddNew: '➕ Als neuen Eintrag anlegen', dupSkip: '⏭️ Überspringen',
         aiImportTitle: '✨ KI-Import aus Notizen',
         aiImportSub: 'Füge deine Japanisch-Unterrichtsnotizen ein – die KI erstellt automatisch Kana, Kanji, Lesungen, Übersetzungen, Eselsbrücken & Emojis.',
+        aiTargetNew: '➕ Neue Liste', aiTargetExisting: '📂 Bestehende Liste', badgeManual: 'Manuell',
         btnAiConvert: '✨ Mit KI umwandeln', btnDiscard: '✕ Verwerfen',
         settingsAiTitle: '✨ KI-Import (Gemini API)',
         settingsAiSub: 'Wandelt deine Unterrichtsnotizen direkt in der App in fertige Vokabeln um. Dein Key bleibt nur lokal auf diesem Gerät (localStorage).',
@@ -2897,6 +2928,7 @@ Lesson notes:
         dupReplace: '✏️ Update Existing (Overwrite)', dupAddNew: '➕ Save as New Entry', dupSkip: '⏭️ Skip',
         aiImportTitle: '✨ AI Import from Notes',
         aiImportSub: 'Paste your Japanese lesson notes — AI automatically generates Kana, Kanji, mandatory readings, translations, mnemonics & emojis.',
+        aiTargetNew: '➕ New List', aiTargetExisting: '📂 Existing List', badgeManual: 'Manual',
         btnAiConvert: '✨ Convert with AI', btnDiscard: '✕ Discard',
         settingsAiTitle: '✨ AI Import (Gemini API)',
         settingsAiSub: 'Converts your lesson notes directly inside the app. Your API key stays strictly local on this device (localStorage).',
@@ -6416,6 +6448,7 @@ Lesson notes:
         else $('aiTargetListSelect').value = $('addTargetListSelect').value;
       }
       syncAiKeyStatusUi();
+      syncAiTargetModeUi();
 
       if (runtime.inspectedList && lists.includes(runtime.inspectedList)) {
         $('decksOverviewWrap').classList.add('hidden');
@@ -6742,45 +6775,135 @@ Lesson notes:
       }
     }
 
-    async function callGeminiInteractions(inputText, useVocabSchema = true) {
+    function getAiFallbackChain(preferredModel) {
+      const base = preferredModel || 'gemini-4-hydrogen';
+      const all = base === 'gemini-3.5-flash-lite'
+        ? ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen', 'gemini-4-neon']
+        : ['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-neon'];
+      return [...new Set(all)];
+    }
+
+    function isRetryableGeminiError(status, msg) {
+      if (status === 429 || status === 500 || status === 502 || status === 503 || status === 504) return true;
+      const m = String(msg || '').toLowerCase();
+      return m.includes('high demand') || m.includes('overloaded') || m.includes('unavailable') || m.includes('temporarily') || m.includes('try again');
+    }
+
+    async function callGeminiInteractions(inputText, useVocabSchema = true, onStatus = null) {
       const apiKey = (store.settings.geminiApiKey || '').trim();
       if (!apiKey) throw new Error(t('Kein Gemini API Key gespeichert.', 'No Gemini API key saved.'));
-      const model = store.settings.geminiModel || 'gemini-4-hydrogen';
+      const chain = getAiFallbackChain(store.settings.geminiModel || 'gemini-4-hydrogen');
+      let lastErr = null;
 
-      const body = {
-        model,
-        store: false,
-        input: inputText
-      };
-      if (useVocabSchema) {
-        body.response_format = {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: GEMINI_VOCAB_SCHEMA
+      for (let i = 0; i < chain.length; i++) {
+        const model = chain[i];
+        if (i > 0 && typeof onStatus === 'function') {
+          onStatus(t(`⏳ Ausgelastet – wechsle automatisch zu ${model}…`, `⏳ High demand — automatically switching to ${model}…`));
+        }
+
+        const body = {
+          model,
+          store: false,
+          input: inputText
         };
-      }
-
-      const resp = await fetch('https://generativelanguage.googleapis.com/v1/interactions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey
-        },
-        body: JSON.stringify(body)
-      });
-
-      const data = await resp.json().catch(() => ({}));
-      if (!resp.ok) {
-        const apiMsg = (data && data.error && data.error.message) ? data.error.message : `HTTP ${resp.status}`;
-        if (resp.status === 401 || resp.status === 403) {
-          throw new Error(t(`Ungültiger API Key (${apiMsg})`, `Invalid API key (${apiMsg})`));
+        if (useVocabSchema) {
+          body.response_format = {
+            type: 'text',
+            mime_type: 'application/json',
+            schema: GEMINI_VOCAB_SCHEMA
+          };
         }
-        if (resp.status === 429) {
-          throw new Error(t('Limit erreicht – kurz warten oder 3.5 Flash-Lite wählen.', 'Rate limit reached — wait a moment or try 3.5 Flash-Lite.'));
+
+        try {
+          const resp = await fetch('https://generativelanguage.googleapis.com/v1/interactions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey
+            },
+            body: JSON.stringify(body)
+          });
+
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            const apiMsg = (data && data.error && data.error.message) ? data.error.message : `HTTP ${resp.status}`;
+            if (resp.status === 401 || resp.status === 403) {
+              throw new Error(t(`Ungültiger API Key (${apiMsg})`, `Invalid API key (${apiMsg})`));
+            }
+            if (isRetryableGeminiError(resp.status, apiMsg) && i < chain.length - 1) {
+              lastErr = new Error(apiMsg);
+              await new Promise(r => setTimeout(r, 450));
+              continue;
+            }
+            throw new Error(apiMsg);
+          }
+
+          const text = extractTextFromGeminiInteraction(data);
+          if (!text && i < chain.length - 1) {
+            lastErr = new Error(t('Leere Antwort vom Modell', 'Empty response from model'));
+            continue;
+          }
+          return { text, usedModel: model };
+        } catch (err) {
+          lastErr = err;
+          if (String(err && err.message || '').includes('API Key') || String(err && err.message || '').includes('API key')) {
+            throw err;
+          }
+          if (i < chain.length - 1) {
+            await new Promise(r => setTimeout(r, 450));
+            continue;
+          }
+          throw err;
         }
-        throw new Error(apiMsg);
       }
-      return extractTextFromGeminiInteraction(data);
+      throw lastErr || new Error(t('Alle Gemini-Modelle aktuell ausgelastet – bitte gleich nochmal versuchen.', 'All Gemini models are currently busy — please try again shortly.'));
+    }
+
+    function getResolvedAiTargetList() {
+      if (runtime.aiTargetMode === 'new') {
+        return ($('aiNewListInput') ? $('aiNewListInput').value : '').trim();
+      }
+      return ($('aiTargetListSelect') ? $('aiTargetListSelect').value : '') || store.lists[0] || '';
+    }
+
+    function syncAiTargetModeUi() {
+      const isNew = runtime.aiTargetMode === 'new';
+      const newBtn = $('aiModeNewBtn');
+      const exBtn = $('aiModeExistingBtn');
+      const inp = $('aiNewListInput');
+      const sel = $('aiTargetListSelect');
+      const badge = $('aiResolvedTargetBadge');
+      if (newBtn) {
+        newBtn.className = `py-1.5 px-2 rounded-xl text-[11px] font-black cursor-pointer transition ${
+          isNew ? 'bg-indigo-400 text-slate-950' : 'bg-slate-950 border border-slate-800 text-slate-400'
+        }`;
+      }
+      if (exBtn) {
+        exBtn.className = `py-1.5 px-2 rounded-xl text-[11px] font-black cursor-pointer transition ${
+          !isNew ? 'bg-cyan-400 text-slate-950' : 'bg-slate-950 border border-slate-800 text-slate-400'
+        }`;
+      }
+      if (inp) inp.classList.toggle('hidden', !isNew);
+      if (sel) sel.classList.toggle('hidden', isNew);
+      if (badge) {
+        const target = getResolvedAiTargetList();
+        if (isNew) {
+          if (target) {
+            const exists = store.lists.includes(target);
+            badge.className = 'text-[11px] font-bold text-emerald-300 px-1';
+            badge.textContent = exists
+              ? t(`→ Ziel: „${target}“ (existiert bereits – wird ergänzt)`, `→ Target: “${target}” (exists — will append)`)
+              : t(`→ Ziel: „${target}“ (neue Liste wird erstellt)`, `→ Target: “${target}” (new list will be created)`);
+          } else {
+            badge.className = 'text-[11px] font-bold text-amber-300 px-1';
+            badge.textContent = t('→ Bitte Namen für die neue Liste oben eingeben', '→ Enter a name for the new list above');
+          }
+        } else {
+          badge.className = 'text-[11px] font-bold text-cyan-300 px-1';
+          badge.textContent = t(`→ Ziel: „${target}“ (bestehende Liste)`, `→ Target: “${target}” (existing list)`);
+        }
+      }
+      if (runtime.aiPreviewItems && runtime.aiPreviewItems.length > 0) renderAiPreviewList();
     }
 
     function renderAiPreviewList() {
@@ -6794,8 +6917,11 @@ Lesson notes:
       }
       wrap.classList.remove('hidden');
       const checkedCount = items.filter(it => it.selected).length;
+      const tgt = getResolvedAiTargetList();
       $('aiPreviewTitle').textContent = t(`${checkedCount} von ${items.length} Einträgen ausgewählt`, `${checkedCount} of ${items.length} entries selected`);
-      $('aiConfirmImportBtn').textContent = t(`✓ ${checkedCount} Einträge importieren`, `✓ Import ${checkedCount} entries`);
+      $('aiConfirmImportBtn').textContent = tgt
+        ? t(`✓ ${checkedCount} Einträge in „${tgt}“ speichern`, `✓ Save ${checkedCount} entries to “${tgt}”`)
+        : t(`✓ ${checkedCount} Einträge importieren`, `✓ Import ${checkedCount} entries`);
       $('aiConfirmImportBtn').disabled = checkedCount === 0;
       $('aiConfirmImportBtn').classList.toggle('opacity-50', checkedCount === 0);
 
@@ -6873,7 +6999,10 @@ Lesson notes:
 ${rawNotes}`;
 
       try {
-        const text = await callGeminiInteractions(prompt, true);
+        const { text, usedModel } = await callGeminiInteractions(prompt, true, statusMsg => {
+          fb.className = 'text-[11px] font-bold text-amber-300 min-w-0 leading-snug';
+          fb.textContent = statusMsg;
+        });
         const cleanJson = text.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
         const parsed = JSON.parse(cleanJson);
         const rawList = Array.isArray(parsed.entries) ? parsed.entries : (Array.isArray(parsed) ? parsed : []);
@@ -6905,10 +7034,10 @@ ${rawNotes}`;
 
         runtime.aiPreviewItems = normalized;
         renderAiPreviewList();
-        fb.className = 'text-[11px] font-bold text-emerald-300 min-w-0 truncate';
-        fb.textContent = t(`✨ ${normalized.length} Vokabeln bereit – unten prüfen & importieren!`, `✨ ${normalized.length} words ready — review & import below!`);
+        fb.className = 'text-[11px] font-bold text-emerald-300 min-w-0 leading-snug';
+        fb.textContent = t(`✨ ${normalized.length} Vokabeln bereit (${usedModel}) – unten prüfen & speichern!`, `✨ ${normalized.length} words ready (${usedModel}) — review & save below!`);
       } catch (err) {
-        fb.className = 'text-[11px] font-bold text-rose-300 min-w-0';
+        fb.className = 'text-[11px] font-bold text-rose-300 min-w-0 leading-snug';
         fb.textContent = `❌ ${err && err.message ? err.message : t('KI-Anfrage fehlgeschlagen', 'AI request failed')}`;
       } finally {
         runtime.aiBusy = false;
@@ -7300,9 +7429,12 @@ ${rawNotes}`;
       fb.className = 'text-[11px] font-bold text-indigo-300';
       fb.textContent = t('⏳ Verbindung zu Gemini wird geprüft…', '⏳ Testing Gemini connection…');
       try {
-        const reply = await callGeminiInteractions('Reply with only: OK', false);
+        const { text: reply, usedModel } = await callGeminiInteractions('Reply with only: OK', false, statusMsg => {
+          fb.className = 'text-[11px] font-bold text-amber-300';
+          fb.textContent = statusMsg;
+        });
         fb.className = 'text-[11px] font-bold text-emerald-300';
-        fb.textContent = t(`✓ Verbindung erfolgreich (${store.settings.geminiModel || 'gemini-4-hydrogen'}): ${reply.slice(0, 24)}`, `✓ Connection OK (${store.settings.geminiModel || 'gemini-4-hydrogen'}): ${reply.slice(0, 24)}`);
+        fb.textContent = t(`✓ Verbindung erfolgreich (${usedModel}): ${reply.slice(0, 24)}`, `✓ Connection OK (${usedModel}): ${reply.slice(0, 24)}`);
       } catch (err) {
         fb.className = 'text-[11px] font-bold text-rose-300';
         fb.textContent = `❌ ${err && err.message ? err.message : t('Verbindung fehlgeschlagen', 'Connection failed')}`;
@@ -7310,11 +7442,17 @@ ${rawNotes}`;
     });
 
     // KI-Import Events in 📚 Listen
-    $('aiKeyStatusPill').addEventListener('click', () => {
+    $('aiKeyStatusPill').addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
       switchTab('settings');
       if ($('secSettingsAi')) $('secSettingsAi').open = true;
       setTimeout(() => { if ($('settingsGeminiKey')) $('settingsGeminiKey').focus(); }, 180);
     });
+    $('aiModeNewBtn').addEventListener('click', () => { runtime.aiTargetMode = 'new'; syncAiTargetModeUi(); $('aiNewListInput').focus(); });
+    $('aiModeExistingBtn').addEventListener('click', () => { runtime.aiTargetMode = 'existing'; syncAiTargetModeUi(); });
+    $('aiNewListInput').addEventListener('input', syncAiTargetModeUi);
+    $('aiTargetListSelect').addEventListener('change', syncAiTargetModeUi);
 
     // Backup & Auto-Backup Events
     $('downloadFullBackupBtn').addEventListener('click', downloadFullBackupFile);
@@ -7372,22 +7510,26 @@ ${rawNotes}`;
     $('aiConfirmImportBtn').addEventListener('click', () => {
       const chosen = (runtime.aiPreviewItems || []).filter(it => it.selected);
       if (!chosen.length) return;
-      const newName = ($('aiNewListInput').value || '').trim();
-      let targetList = $('aiTargetListSelect').value || store.lists[0];
-      if (newName) {
-        targetList = newName;
-        if (!store.lists.includes(newName)) store.lists.unshift(newName);
-        if (!store.activeLists.includes(newName)) store.activeLists.push(newName);
-        syncSelectedListsWithActive(newName);
+      const targetList = getResolvedAiTargetList();
+      if (!targetList) {
+        triggerFeedback(false, t('Bitte zuerst einen Namen für die neue Liste eingeben!', 'Please enter a name for the new list first!'));
+        if ($('aiNewListInput')) $('aiNewListInput').focus();
+        return;
       }
+      if (!store.lists.includes(targetList)) store.lists.unshift(targetList);
+      if (!store.activeLists.includes(targetList)) store.activeLists.push(targetList);
+      syncSelectedListsWithActive(targetList);
+      persist();
+
       const payload = chosen.map(({ selected, ...rest }) => ({ ...rest, list: targetList }));
       processIncomingEntries(payload, stats => {
         runtime.aiPreviewItems = [];
         renderAiPreviewList();
         $('aiNotesArea').value = '';
-        $('aiNewListInput').value = '';
-        const msg = `+${stats.added} ${t('neu', 'added')}${stats.updated ? ` • ${stats.updated} ${t('geändert', 'updated')}` : ''}${stats.skipped ? ` • ${stats.skipped} ${t('übersprungen', 'skipped')}` : ''} (${targetList})`;
-        $('aiImportFeedback').className = 'text-[11px] font-bold text-emerald-300 min-w-0 truncate';
+        if (runtime.aiTargetMode === 'new') $('aiNewListInput').value = '';
+        syncAiTargetModeUi();
+        const msg = `+${stats.added} ${t('neu', 'added')}${stats.updated ? ` • ${stats.updated} ${t('geändert', 'updated')}` : ''}${stats.skipped ? ` • ${stats.skipped} ${t('übersprungen', 'skipped')}` : ''} → „${targetList}“`;
+        $('aiImportFeedback').className = 'text-[11px] font-bold text-emerald-300 min-w-0 leading-snug';
         $('aiImportFeedback').textContent = msg;
         triggerFeedback(true, msg);
       });
