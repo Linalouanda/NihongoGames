@@ -1107,9 +1107,10 @@
             <button id="toggleGeminiKeyVisBtn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 text-xs cursor-pointer shrink-0" title="Anzeigen / Verbergen">👁️</button>
             <button id="clearGeminiKeyBtn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 text-xs text-rose-300 cursor-pointer shrink-0" title="Key löschen">🗑️</button>
           </div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-gmodel="gemini-4-hydrogen" class="gmodel-pill py-2 px-2 rounded-xl text-[11px] font-extrabold cursor-pointer">⚡ Gemini 4 Hydrogen</button>
-            <button type="button" data-gmodel="gemini-3.5-flash-lite" class="gmodel-pill py-2 px-2 rounded-xl text-[11px] font-extrabold cursor-pointer">🚀 3.5 Flash-Lite</button>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-gmodel="gemini-4-hydrogen" class="gmodel-pill py-2 px-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">⚡ Hydrogen</button>
+            <button type="button" data-gmodel="gemini-4-neon" class="gmodel-pill py-2 px-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">✨ Neon</button>
+            <button type="button" data-gmodel="gemini-3.5-flash-lite" class="gmodel-pill py-2 px-1.5 rounded-xl text-[11px] font-extrabold cursor-pointer">🚀 Flash-Lite</button>
           </div>
           <div class="flex items-center gap-2">
             <button id="saveGeminiKeyBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-indigo-400 text-slate-950 font-black text-xs cursor-pointer" data-i18n="btnSaveKey">Key speichern</button>
@@ -1206,7 +1207,7 @@
         </div>
       </details>
 
-      <div class="text-center text-[10px] font-bold text-slate-600 pb-2">NihongoGames • v28</div>
+      <div class="text-center text-[10px] font-bold text-slate-600 pb-2">NihongoGames • v29</div>
     </section>
 
     <!-- ==================== SPIEL 1: KANJI CATCH (EINHEITLICH AUF LISTEN-EINTRÄGEN!) ==================== -->
@@ -1459,8 +1460,10 @@
       </div>
 
       <div class="flex flex-col gap-1.5 pt-1">
-        <button id="dupReplaceBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs cursor-pointer" data-i18n="dupReplace">✏️ Bestehenden ändern (Überschreiben)</button>
-        <button id="dupAddNewBtn" type="button" class="w-full py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs cursor-pointer" data-i18n="dupAddNew">➕ Als neuen Eintrag anlegen</button>
+        <button id="dupKeepOldMoveBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer">📂 In Ziel-Liste übernehmen (alte Eselsbrücke behalten)</button>
+        <button id="dupKeepAllMoveBtn" type="button" class="hidden w-full py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-black text-xs cursor-pointer">📂 Alle restlichen übernehmen (alte Eselsbrücken)</button>
+        <button id="dupReplaceBtn" type="button" class="w-full py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs cursor-pointer" data-i18n="dupReplace">✏️ Bestehenden ändern (Überschreiben)</button>
+        <button id="dupAddNewBtn" type="button" class="w-full py-2 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs cursor-pointer" data-i18n="dupAddNew">➕ Als neuen Eintrag anlegen</button>
         <button id="dupSkipBtn" type="button" class="w-full py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs cursor-pointer" data-i18n="dupSkip">⏭️ Überspringen</button>
         <button id="dupSkipAllBtn" type="button" class="hidden w-full py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-300 font-bold text-xs cursor-pointer">⏭️ Alle restlichen überspringen</button>
       </div>
@@ -1516,7 +1519,10 @@
           </div>
 
           <div class="space-y-1 pb-2">
-            <label class="text-[10px] font-black uppercase tracking-wider text-slate-400" data-i18n="lblMnemonicNotePlain">Eselsbrücke / Notiz</label>
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-[10px] font-black uppercase tracking-wider text-slate-400" data-i18n="lblMnemonicNotePlain">Eselsbrücke / Notiz</label>
+              <button id="editEntryGenBridgeBtn" type="button" class="px-2 py-0.5 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-[10px] font-black text-indigo-200 cursor-pointer" data-i18n="btnGenBridge">🎲 KI-Eselsbrücke</button>
+            </div>
             <textarea id="editEntryBridge" rows="3" data-i18n-ph="phEnterMnemonic" placeholder="Merkhilfe eingeben..." class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-amber-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400"></textarea>
           </div>
         </div>
@@ -2697,7 +2703,7 @@ Regeln:
 - Verwende für Verben die Grundform (Wörterbuchform), außer die Notizen betonen ausdrücklich eine andere Form.
 - Fülle kana, deutsch und englisch immer aus.
 - Kanji & Lesung: Wenn ein Kanji angegeben ist, MUSS das letzte Feld „lesung“ ausgefüllt sein (z. B. たべる / ショク oder しんちょう). Gibt es kein Kanji, bleiben kanji UND lesung leer: ねこ;;Katze;cat;Eselsbrücke;🐱;
-- Schreibe in „eselsbrücke“ eine kurze, einprägsame Merkhilfe (Deutsch oder Englisch) zu Aussprache oder Bedeutung.
+- Schreibe in „eselsbrücke“ eine knackige KLANG-Eselsbrücke (gerne Deutsch & Englisch gemischt!), die den japanischen Klang spielerisch mit der Bedeutung verknüpft (z. B. „Shigoto – schick Otto endlich zur Arbeit!“, „Yūmei – you may know him, er ist weltberühmt!“, „Nomikomu – no, my comb! Bloß nicht verschlucken!“). VERBOTEN: langweilige Erklärungen wie „X bedeutet Y“ oder „Merke dir…“.
 - Setze in „emoji“ 1–2 passende Emojis.
 - Prüfe vor der Ausgabe jede Zeile: genau 6 Semikolons (= 7 Felder), leere Felder behalten ihre Trennzeichen.
 
@@ -2717,7 +2723,7 @@ Rules:
 - Use the dictionary/base form for verbs unless the notes explicitly highlight another form.
 - Always fill kana, deutsch (German), and englisch (English).
 - Kanji & reading: Whenever kanji is present, the last field "lesung" (reading) is MANDATORY (e.g. たべる / ショク or しんちょう). If there is no kanji, leave BOTH kanji and lesung empty: ねこ;;Katze;cat;Mnemonic;🐱;
-- Write a short, memorable mnemonic (English or German) in "eselsbrücke" linking sound and meaning.
+- Write a punchy phonetic sound-alike mnemonic in "eselsbrücke" (mixing German & English wordplay freely!) linking the Japanese pronunciation directly to the meaning (e.g. "Shigoto – schick Otto endlich zur Arbeit!", "Yūmei – you may know him, he is famous!", "Nomikomu – no, my comb! Don't swallow it!"). FORBIDDEN: boring definitions like "X means Y" or "Remember that...".
 - Put 1–2 fitting emojis in "emoji".
 - Verify every line before output: exactly 6 semicolons (= 7 fields); empty fields keep their semicolons.
 
@@ -2836,7 +2842,7 @@ Lesson notes:
         aiImportTitle: '✨ KI-Import aus Notizen',
         aiImportSub: 'Füge deine Japanisch-Unterrichtsnotizen ein – die KI erstellt automatisch Kana, Kanji, Lesungen, Übersetzungen, Eselsbrücken & Emojis.',
         aiTargetNew: '➕ Neue Liste', aiTargetExisting: '📂 Bestehende Liste', badgeManual: 'Manuell',
-        btnAiConvert: '✨ Mit KI umwandeln', btnDiscard: '✕ Verwerfen',
+        btnAiConvert: '✨ Mit KI umwandeln', btnDiscard: '✕ Verwerfen', btnGenBridge: '🎲 KI-Eselsbrücke',
         settingsAiTitle: '✨ KI-Import (Gemini API)',
         settingsAiSub: 'Wandelt deine Unterrichtsnotizen direkt in der App in fertige Vokabeln um. Dein Key bleibt nur lokal auf diesem Gerät (localStorage).',
         settingsAiGetKey: 'Kostenlosen Key holen ↗', btnSaveKey: 'Key speichern', btnTestKey: 'Testen',
@@ -2929,7 +2935,7 @@ Lesson notes:
         aiImportTitle: '✨ AI Import from Notes',
         aiImportSub: 'Paste your Japanese lesson notes — AI automatically generates Kana, Kanji, mandatory readings, translations, mnemonics & emojis.',
         aiTargetNew: '➕ New List', aiTargetExisting: '📂 Existing List', badgeManual: 'Manual',
-        btnAiConvert: '✨ Convert with AI', btnDiscard: '✕ Discard',
+        btnAiConvert: '✨ Convert with AI', btnDiscard: '✕ Discard', btnGenBridge: '🎲 AI Mnemonic',
         settingsAiTitle: '✨ AI Import (Gemini API)',
         settingsAiSub: 'Converts your lesson notes directly inside the app. Your API key stays strictly local on this device (localStorage).',
         settingsAiGetKey: 'Get free key ↗', btnSaveKey: 'Save Key', btnTestKey: 'Test',
@@ -6670,12 +6676,44 @@ Lesson notes:
       $('dupExistingView').innerHTML = formatEntryCardHtml(cur.existing);
       $('dupIncomingView').innerHTML = formatEntryCardHtml(cur.incoming);
       const remaining = runtime.dupQueue.length - runtime.dupIdx;
+      const keepMoveBtn = $('dupKeepOldMoveBtn');
+      const keepAllBtn = $('dupKeepAllMoveBtn');
+      const sameList = cur.existing.list === cur.incoming.list;
+      if (keepMoveBtn) {
+        keepMoveBtn.classList.toggle('hidden', sameList);
+        keepMoveBtn.textContent = t(
+          `📂 In „${cur.incoming.list}“ übernehmen (alte Eselsbrücke behalten)`,
+          `📂 Move to “${cur.incoming.list}” (keep old mnemonic)`
+        );
+      }
+      if (keepAllBtn) {
+        keepAllBtn.classList.toggle('hidden', remaining <= 1 || sameList);
+        keepAllBtn.textContent = t(
+          `📂 Alle ${remaining} übernehmen (alte Eselsbrücken behalten)`,
+          `📂 Move all ${remaining} (keep old mnemonics)`
+        );
+      }
       const skipAllBtn = $('dupSkipAllBtn');
       if (skipAllBtn) {
         skipAllBtn.classList.toggle('hidden', remaining <= 1);
         skipAllBtn.textContent = t(`⏭️ Alle restlichen überspringen (${remaining})`, `⏭️ Skip all remaining (${remaining})`);
       }
       $('duplicateModal').classList.remove('hidden');
+    }
+
+    function keepOldAndMoveAllRemainingDuplicates() {
+      while (runtime.dupIdx < runtime.dupQueue.length) {
+        const cur = runtime.dupQueue[runtime.dupIdx];
+        if (cur) {
+          cur.existing.list = cur.incoming.list;
+          if (!cur.existing.readings && cur.incoming.readings) cur.existing.readings = cur.incoming.readings;
+          if (!store.lists.includes(cur.incoming.list)) store.lists.unshift(cur.incoming.list);
+          if (!store.activeLists.includes(cur.incoming.list)) { store.activeLists.push(cur.incoming.list); syncSelectedListsWithActive(cur.incoming.list); }
+          runtime.dupStats.updated++;
+        }
+        runtime.dupIdx++;
+      }
+      showNextDuplicateDialog();
     }
 
     function skipAllRemainingDuplicates() {
@@ -6689,7 +6727,13 @@ Lesson notes:
       const cur = runtime.dupQueue[runtime.dupIdx];
       if (!cur) return;
 
-      if (action === 'replace') {
+      if (action === 'keep_old_move') {
+        cur.existing.list = cur.incoming.list;
+        if (!cur.existing.readings && cur.incoming.readings) cur.existing.readings = cur.incoming.readings;
+        if (!store.lists.includes(cur.incoming.list)) store.lists.unshift(cur.incoming.list);
+        if (!store.activeLists.includes(cur.incoming.list)) { store.activeLists.push(cur.incoming.list); syncSelectedListsWithActive(cur.incoming.list); }
+        runtime.dupStats.updated++;
+      } else if (action === 'replace') {
         Object.assign(cur.existing, cur.incoming, { id: cur.existing.id });
         if (!store.lists.includes(cur.incoming.list)) store.lists.unshift(cur.incoming.list);
         if (!store.activeLists.includes(cur.incoming.list)) { store.activeLists.push(cur.incoming.list); syncSelectedListsWithActive(cur.incoming.list); }
@@ -6777,10 +6821,41 @@ Lesson notes:
 
     function getAiFallbackChain(preferredModel) {
       const base = preferredModel || 'gemini-4-hydrogen';
-      const all = base === 'gemini-3.5-flash-lite'
-        ? ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen', 'gemini-4-neon']
-        : ['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-neon'];
+      let all;
+      if (base === 'gemini-3.5-flash-lite') {
+        all = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen', 'gemini-4-neon'];
+      } else if (base === 'gemini-4-neon') {
+        all = ['gemini-4-neon', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+      } else {
+        // Erst beide kreativen Gemini-4-Modelle für starke DE+EN-Wortspiele, danach Flash-Lite!
+        all = ['gemini-4-hydrogen', 'gemini-4-neon', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+      }
       return [...new Set(all)];
+    }
+
+    async function generateSingleMnemonicWithAi(kana, de, en = '', kanji = '', avoidText = '') {
+      const romaji = kanaToApproxRomaji(kana);
+      const avoidLine = avoidText ? `\nDo NOT repeat or closely paraphrase this previous mnemonic: "${avoidText}". Invent a completely different sound pun!` : '';
+      const prompt = `Invent ONE super catchy, vivid phonetic keyword mnemonic (Eselsbrücke) for this Japanese word.
+
+Word: ${kana} (romaji: ${romaji})${kanji && kanji !== kana ? ` • Kanji: ${kanji}` : ''} • German: ${de}${en ? ` • English: ${en}` : ''}
+
+Strict Rules:
+- Break the Japanese pronunciation (${romaji}) into a funny/vivid sound-alike phrase.
+- You may freely mix German and English (Denglisch) whenever that creates a sharper or funnier sound pun!
+- Format: "Romaji – short punchy pun directly tied to the meaning!" (max 14 words, 1 single sentence).
+- FORBIDDEN: boring definitions ("X bedeutet Y"), meta-talk ("Merke dir..."), or repeating the meaning without a phonetic sound-alike pun.${avoidLine}
+
+Gold-standard examples:
+- しごと (Arbeit) -> "Shigoto – schick Otto endlich zur Arbeit!"
+- ゆうめい (berühmt) -> "Yūmei – you may know him, er ist weltberühmt!"
+- きのう (gestern) -> "Kinō – im Kino war ich doch gestern!"
+- たいしかん (Botschaft) -> "Taishikan – der Thai-Schick-Mann arbeitet in der Botschaft!"
+- のみこむ (schlucken) -> "Nomikomu – no, my comb! Bloß nicht verschlucken!"
+
+Output ONLY the single mnemonic line, no quotes, no explanation.`;
+      const { text } = await callGeminiInteractions(prompt, false);
+      return String(text || '').replace(/^["'„“]+|["'„“]+$/g, '').trim();
     }
 
     function isRetryableGeminiError(status, msg) {
@@ -6927,28 +7002,69 @@ Lesson notes:
 
       listEl.innerHTML = '';
       items.forEach((it, idx) => {
-        const row = document.createElement('label');
-        row.className = `flex items-start gap-2 rounded-xl border p-2 cursor-pointer transition ${
+        const row = document.createElement('div');
+        row.className = `flex items-start gap-2 rounded-xl border p-2 transition ${
           it.selected ? 'bg-slate-950/90 border-indigo-400/40' : 'bg-slate-950/40 border-slate-800 opacity-55'
         }`;
         const kanjiPart = (it.kanji && it.kanji !== it.kana) ? `<span class="text-white font-black">${escapeHtml(it.kanji)}</span> ` : '';
         const readPart = it.readings ? `<span class="text-amber-300/90">• ${escapeHtml(it.readings)}</span>` : '';
+        const dupBadge = it.existingList
+          ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/35 text-[9px] font-black text-emerald-300">♻️ ${escapeHtml(it.existingList)}</span>`
+          : '';
+        const toggleBridgeBtn = (it.existingBridge && it.aiBridge && it.existingBridge !== it.aiBridge)
+          ? `<button type="button" class="ai-prev-toggle px-1.5 py-0.5 rounded-md bg-slate-800 text-[9px] font-black text-cyan-300 cursor-pointer shrink-0">${it.usingExistingBridge ? t('✨ KI-Text', '✨ AI text') : t('♻️ Alte', '♻️ Old')}</button>`
+          : '';
         row.innerHTML = `
-          <input type="checkbox" ${it.selected ? 'checked' : ''} class="mt-0.5 accent-emerald-400 shrink-0" />
-          <div class="min-w-0 flex-1 space-y-0.5">
+          <input type="checkbox" ${it.selected ? 'checked' : ''} class="ai-prev-chk mt-1 accent-emerald-400 shrink-0 cursor-pointer" />
+          <div class="min-w-0 flex-1 space-y-1">
             <div class="flex items-center gap-1.5 text-xs jp flex-wrap">
               <span>${escapeHtml(it.scene || '🇯🇵')}</span>
               ${kanjiPart}
               <span class="text-cyan-300 font-bold">${escapeHtml(it.kana)}</span>
               ${readPart}
+              ${dupBadge}
             </div>
             <div class="text-[11px] font-bold text-slate-200 truncate">🇩🇪 ${escapeHtml(it.de)} • 🇬🇧 ${escapeHtml(it.en)}</div>
-            <div class="text-[10px] text-amber-200/85 leading-snug">🐴 ${escapeHtml(it.bridge)}</div>
+            <div class="flex items-center gap-1">
+              <input type="text" value="${escapeHtml(it.bridge)}" class="ai-prev-bridge flex-1 min-w-0 bg-slate-900 border border-slate-800 focus:border-amber-400 rounded-lg px-2 py-1 text-[11px] text-amber-100 focus:outline-none" />
+              ${toggleBridgeBtn}
+              <button type="button" class="ai-prev-dice px-1.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-[11px] cursor-pointer shrink-0" title="${t('Neue Eselsbrücke würfeln', 'Roll new mnemonic')}">🎲</button>
+            </div>
           </div>
         `;
-        row.querySelector('input').addEventListener('change', e => {
+        row.querySelector('.ai-prev-chk').addEventListener('change', e => {
           it.selected = e.target.checked;
           renderAiPreviewList();
+        });
+        row.querySelector('.ai-prev-bridge').addEventListener('input', e => {
+          it.bridge = e.target.value;
+        });
+        const tBtn = row.querySelector('.ai-prev-toggle');
+        if (tBtn) {
+          tBtn.addEventListener('click', () => {
+            it.usingExistingBridge = !it.usingExistingBridge;
+            it.bridge = it.usingExistingBridge ? it.existingBridge : it.aiBridge;
+            renderAiPreviewList();
+          });
+        }
+        const dBtn = row.querySelector('.ai-prev-dice');
+        dBtn.addEventListener('click', async () => {
+          dBtn.disabled = true;
+          dBtn.textContent = '⏳';
+          try {
+            const fresh = await generateSingleMnemonicWithAi(it.kana, it.de, it.en, it.kanji, it.bridge);
+            if (fresh) {
+              it.aiBridge = fresh;
+              it.bridge = fresh;
+              it.usingExistingBridge = false;
+              renderAiPreviewList();
+            }
+          } catch (err) {
+            triggerFeedback(false, err && err.message ? err.message : t('Fehler beim Würfeln', 'Generation failed'));
+          } finally {
+            dBtn.disabled = false;
+            dBtn.textContent = '🎲';
+          }
         });
         listEl.appendChild(row);
       });
@@ -6980,7 +7096,6 @@ Lesson notes:
       fb.className = 'text-[11px] font-bold text-indigo-200 min-w-0 truncate';
       fb.textContent = t('Extrahiere Vokabeln, Kanji, Lesungen & Eselsbrücken…', 'Extracting vocab, Kanji, readings & mnemonics…');
 
-      const langNote = store.settings.lang === 'en' ? 'English' : 'German';
       const prompt = `Extract Japanese vocabulary entries from these lesson notes for a Japanese learning app.
 
 Rules:
@@ -6992,7 +7107,16 @@ Rules:
 - "readings": MANDATORY whenever "kanji" is non-empty (list main Kun/On readings of the Kanji, e.g. "たべる / ショク" or "しんちょう"). Must be "" if "kanji" is empty.
 - "de": Concise German meaning (mandatory).
 - "en": Concise English meaning (mandatory).
-- "bridge": Short, memorable ${langNote} mnemonic connecting the Japanese sound to its meaning.
+- "bridge": A PUNCHY phonetic sound-alike keyword mnemonic (Eselsbrücke) linking the Japanese pronunciation directly to the meaning!
+  • Freely mix German and English (Denglisch) whenever that produces a funnier or closer sound pun!
+  • Format: "Romaji – short vivid sound-alike phrase tied to the meaning!" (max 14 words).
+  • FORBIDDEN: boring definitions ("X bedeutet Y"), meta phrases ("Merke dir..."), or repeating the meaning without a phonetic wordplay pun.
+  • Gold-standard examples:
+    - しごと (Arbeit) -> "Shigoto – schick Otto endlich zur Arbeit!"
+    - ゆうめい (berühmt) -> "Yūmei – you may know him, er ist weltberühmt!"
+    - きのう (gestern) -> "Kinō – im Kino war ich doch gestern!"
+    - たいしかん (Botschaft) -> "Taishikan – der Thai-Schick-Mann arbeitet in der Botschaft!"
+    - のみこむ (schlucken) -> "Nomikomu – no, my comb! Bloß nicht verschlucken!"
 - "scene": 1-2 fitting emojis.
 
 Lesson notes:
@@ -7015,15 +7139,26 @@ ${rawNotes}`;
           const kanjiRaw = String(item.kanji || '').trim();
           const hasKanji = Boolean(kanjiRaw && kanjiRaw !== kana && /[\u4e00-\u9faf]/.test(kanjiRaw));
           const readings = hasKanji ? (String(item.readings || '').trim() || kana) : '';
+          const aiBridge = String(item.bridge || `${kana} = ${de}`).trim();
+          const candidate = {
+            kana,
+            kanji: hasKanji ? kanjiRaw : kana
+          };
+          const existing = findDuplicateEntry(candidate);
+          const hasGoodExistingBridge = Boolean(existing && existing.bridge && existing.bridge.trim() && existing.bridge.trim() !== `${existing.kana} = ${existing.de}`);
           normalized.push({
             selected: true,
             kana,
             kanji: hasKanji ? kanjiRaw : kana,
             de,
             en: String(item.en || de).trim(),
-            bridge: String(item.bridge || `${kana} = ${de}`).trim(),
-            scene: String(item.scene || '🇯🇵').trim() || '🇯🇵',
-            readings,
+            bridge: hasGoodExistingBridge ? existing.bridge.trim() : aiBridge,
+            aiBridge,
+            existingBridge: hasGoodExistingBridge ? existing.bridge.trim() : '',
+            existingList: existing ? existing.list : '',
+            usingExistingBridge: hasGoodExistingBridge,
+            scene: String(item.scene || (existing && existing.scene) || '🇯🇵').trim() || '🇯🇵',
+            readings: readings || (existing && existing.readings) || '',
             romaji: kanaToApproxRomaji(kana)
           });
         });
@@ -7521,7 +7656,7 @@ ${rawNotes}`;
       syncSelectedListsWithActive(targetList);
       persist();
 
-      const payload = chosen.map(({ selected, ...rest }) => ({ ...rest, list: targetList }));
+      const payload = chosen.map(({ selected, aiBridge, existingBridge, existingList, usingExistingBridge, ...rest }) => ({ ...rest, list: targetList }));
       processIncomingEntries(payload, stats => {
         runtime.aiPreviewItems = [];
         renderAiPreviewList();
@@ -7559,6 +7694,8 @@ ${rawNotes}`;
     $('memoryGrid').addEventListener('click', e => {
       if (runtime.activeGame === 'memory' && runtime.correctionOpen) { e.stopPropagation(); e.preventDefault(); closeCorrection(false); }
     }, true);
+    $('dupKeepOldMoveBtn').addEventListener('click', () => resolveCurrentDuplicate('keep_old_move'));
+    $('dupKeepAllMoveBtn').addEventListener('click', keepOldAndMoveAllRemainingDuplicates);
     $('dupReplaceBtn').addEventListener('click', () => resolveCurrentDuplicate('replace'));
     $('dupAddNewBtn').addEventListener('click', () => resolveCurrentDuplicate('add_new'));
     $('dupSkipBtn').addEventListener('click', () => resolveCurrentDuplicate('skip'));
@@ -8013,6 +8150,36 @@ ${rawNotes}`;
 
     $('editEntryKanji').addEventListener('input', syncEditReadingRequired);
     $('editEntryReading').addEventListener('input', syncEditReadingRequired);
+    $('editEntryGenBridgeBtn').addEventListener('click', async () => {
+      const apiKey = (store.settings.geminiApiKey || '').trim();
+      if (!apiKey) {
+        triggerFeedback(false, t('Bitte zuerst Gemini API Key in ⚙️ Einstellungen eingeben', 'Please set Gemini API key in ⚙️ Settings first'));
+        return;
+      }
+      const kana = ($('editEntryKana').value || '').trim();
+      const de = ($('editEntryDe').value || '').trim();
+      const en = ($('editEntryEn').value || '').trim();
+      const kanji = ($('editEntryKanji').value || '').trim();
+      if (!kana || !de) {
+        triggerFeedback(false, t('Bitte erst Kana & Deutsch ausfüllen', 'Please fill Kana & German first'));
+        return;
+      }
+      const btn = $('editEntryGenBridgeBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ …';
+      try {
+        const fresh = await generateSingleMnemonicWithAi(kana, de, en, kanji, $('editEntryBridge').value.trim());
+        if (fresh) {
+          $('editEntryBridge').value = fresh;
+          triggerFeedback(true, t('🎲 Neue Eselsbrücke erstellt ✓', '🎲 New mnemonic created ✓'));
+        }
+      } catch (err) {
+        triggerFeedback(false, err && err.message ? err.message : t('KI-Fehler', 'AI error'));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = t('🎲 KI-Eselsbrücke', '🎲 AI Mnemonic');
+      }
+    });
     $('entryEditForm').addEventListener('submit', e => {
       e.preventDefault();
       const kana = $('editEntryKana').value.trim();
