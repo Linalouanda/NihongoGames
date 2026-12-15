@@ -849,6 +849,37 @@
           <div id="decksChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-0.5"></div>
         </div>
 
+        <!-- KI-Import aus Unterrichtsnotizen (Gemini API direkt in der App) -->
+        <div class="bg-gradient-to-br from-indigo-500/15 via-slate-900/95 to-slate-900 border border-indigo-400/40 rounded-2xl p-4 space-y-2.5 overflow-hidden">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-black uppercase tracking-wider text-indigo-200 min-w-0 truncate" data-i18n="aiImportTitle">✨ KI-Import aus Notizen</h3>
+            <button id="aiKeyStatusPill" type="button" class="px-2 py-0.5 rounded-full border text-[10px] font-black shrink-0 cursor-pointer">⚙️ Key einrichten</button>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-snug" data-i18n="aiImportSub">Füge deine Japanisch-Unterrichtsnotizen ein – die KI erstellt automatisch Kana, Kanji, Lesungen, Übersetzungen, Eselsbrücken & Emojis.</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="aiTargetListSelect" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-bold text-cyan-300"></select>
+            <input id="aiNewListInput" type="text" data-i18n-ph="phAiNewList" placeholder="Oder neuer Listenname (z.B. 15.12.2026)..." class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-indigo-400" />
+          </div>
+
+          <textarea id="aiNotesArea" rows="4" data-i18n-ph="phAiNotes" placeholder="Unterrichtsnotizen hier einfügen (z.B. りにゅうしょく baby food, しんちょう height...)..." class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"></textarea>
+
+          <div class="flex items-center justify-between gap-2">
+            <span id="aiImportFeedback" class="text-[11px] font-bold text-indigo-200 min-w-0 truncate"></span>
+            <button id="runAiNotesImportBtn" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-400 to-cyan-400 text-slate-950 font-black text-xs shrink-0 cursor-pointer" data-i18n="btnAiConvert">✨ Mit KI umwandeln</button>
+          </div>
+
+          <!-- KI-Vorschau vor Übernahme -->
+          <div id="aiPreviewWrap" class="hidden pt-2 border-t border-indigo-400/25 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span id="aiPreviewTitle" class="text-[11px] font-black text-emerald-300">0 Einträge erkannt</span>
+              <button id="aiDiscardPreviewBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-800 text-[10px] font-bold text-slate-300 cursor-pointer" data-i18n="btnDiscard">✕ Verwerfen</button>
+            </div>
+            <div id="aiPreviewList" class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5"></div>
+            <button id="aiConfirmImportBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer">✓ Ausgewählte importieren</button>
+          </div>
+        </div>
+
         <!-- Einheitliches Anlegen -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div>
@@ -1000,6 +1031,32 @@
         </div>
       </div>
 
+      <!-- KI-Import (Gemini API Key – lokal im Browser) -->
+      <div class="bg-slate-900/90 border border-indigo-400/35 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-black uppercase tracking-wider text-indigo-300" data-i18n="settingsAiTitle">✨ KI-Import (Gemini API)</h3>
+          <span id="settingsGeminiStatus" class="px-2 py-0.5 rounded-full text-[10px] font-black border border-slate-700 bg-slate-950 text-slate-400">Nicht aktiv</span>
+        </div>
+        <p class="text-[11px] text-slate-300 leading-relaxed">
+          <span data-i18n="settingsAiSub">Wandelt deine Unterrichtsnotizen direkt in der App in fertige Vokabeln um. Dein Key bleibt nur lokal auf diesem Gerät (localStorage).</span>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-cyan-300 underline font-bold ml-1" data-i18n="settingsAiGetKey">Kostenlosen Key holen ↗</a>
+        </p>
+        <div class="flex items-center gap-1.5">
+          <input id="settingsGeminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza..." class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-white placeholder:text-slate-600 focus:outline-none focus:border-indigo-400" />
+          <button id="toggleGeminiKeyVisBtn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 text-xs cursor-pointer shrink-0" title="Anzeigen / Verbergen">👁️</button>
+          <button id="clearGeminiKeyBtn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 text-xs text-rose-300 cursor-pointer shrink-0" title="Key löschen">🗑️</button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" data-gmodel="gemini-4-hydrogen" class="gmodel-pill py-2 px-2 rounded-xl text-[11px] font-extrabold cursor-pointer">⚡ Gemini 4 Hydrogen</button>
+          <button type="button" data-gmodel="gemini-3.5-flash-lite" class="gmodel-pill py-2 px-2 rounded-xl text-[11px] font-extrabold cursor-pointer">🚀 3.5 Flash-Lite</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="saveGeminiKeyBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-indigo-400 text-slate-950 font-black text-xs cursor-pointer" data-i18n="btnSaveKey">Key speichern</button>
+          <button id="testGeminiKeyBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-cyan-300 font-black text-xs cursor-pointer shrink-0" data-i18n="btnTestKey">Testen</button>
+        </div>
+        <div id="settingsGeminiFeedback" class="hidden text-[11px] font-bold"></div>
+      </div>
+
       <!-- Aktualisierte Anleitung + Kopierbarer Import-Prompt -->
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
         <h3 class="text-xs font-black uppercase tracking-wider text-emerald-300" data-i18n="guideTitle">📖 Anleitung</h3>
@@ -1037,7 +1094,7 @@
         </div>
         <button id="restoreDefaultsBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-black text-cyan-300 shrink-0 cursor-pointer" data-i18n="btnRestore">Wiederherstellen</button>
       </div>
-      <div class="text-center text-[10px] font-bold text-slate-600 pb-2">NihongoGames • v25</div>
+      <div class="text-center text-[10px] font-bold text-slate-600 pb-2">NihongoGames • v26</div>
     </section>
 
     <!-- ==================== SPIEL 1: KANJI CATCH (EINHEITLICH AUF LISTEN-EINTRÄGEN!) ==================== -->
@@ -1293,6 +1350,7 @@
         <button id="dupReplaceBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs cursor-pointer" data-i18n="dupReplace">✏️ Bestehenden ändern (Überschreiben)</button>
         <button id="dupAddNewBtn" type="button" class="w-full py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs cursor-pointer" data-i18n="dupAddNew">➕ Als neuen Eintrag anlegen</button>
         <button id="dupSkipBtn" type="button" class="w-full py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs cursor-pointer" data-i18n="dupSkip">⏭️ Überspringen</button>
+        <button id="dupSkipAllBtn" type="button" class="hidden w-full py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-300 font-bold text-xs cursor-pointer">⏭️ Alle restlichen überspringen</button>
       </div>
     </div>
   </div>
@@ -1764,7 +1822,9 @@
         jpDisplay: 'both',
         promptDisplay: 'visual_text',
         difficulty: 'medium',
-        gameErrorExplain: defaultGameErrorExplain()
+        gameErrorExplain: defaultGameErrorExplain(),
+        geminiApiKey: '',
+        geminiModel: 'gemini-4-hydrogen'
       };
     }
 
@@ -2492,11 +2552,13 @@
       // Meteor
       meteorOn: false, meteors: [], meteorWave: 1, meteorBlasted: 0, meteorLastTs: 0, meteorSpawnTs: 0, meteorRaf: null,
 
-      // Dubletten-Queue
+      // Dubletten-Queue & KI-Vorschau
       dupQueue: [],
       dupIdx: 0,
       dupStats: { added: 0, updated: 0, skipped: 0 },
       dupOnFinish: null,
+      aiPreviewItems: [],
+      aiBusy: false,
       confirmCallback: null
     };
 
@@ -2645,6 +2707,14 @@ Lesson notes:
         corrTapOutside: 'Tippe außerhalb des Fensters zum Schließen',
         dupExisting: 'Bestehender Eintrag', dupIncoming: 'Neuer Eintrag',
         dupReplace: '✏️ Bestehenden ändern (Überschreiben)', dupAddNew: '➕ Als neuen Eintrag anlegen', dupSkip: '⏭️ Überspringen',
+        aiImportTitle: '✨ KI-Import aus Notizen',
+        aiImportSub: 'Füge deine Japanisch-Unterrichtsnotizen ein – die KI erstellt automatisch Kana, Kanji, Lesungen, Übersetzungen, Eselsbrücken & Emojis.',
+        btnAiConvert: '✨ Mit KI umwandeln', btnDiscard: '✕ Verwerfen',
+        settingsAiTitle: '✨ KI-Import (Gemini API)',
+        settingsAiSub: 'Wandelt deine Unterrichtsnotizen direkt in der App in fertige Vokabeln um. Dein Key bleibt nur lokal auf diesem Gerät (localStorage).',
+        settingsAiGetKey: 'Kostenlosen Key holen ↗', btnSaveKey: 'Key speichern', btnTestKey: 'Testen',
+        phAiNewList: 'Oder neuer Listenname (z.B. 15.12.2026)...',
+        phAiNotes: 'Unterrichtsnotizen hier einfügen (z.B. りにゅうしょく baby food, しんちょう height...)...',
         phCustomNote: 'Eigene Eselsbrücke oder Notiz...', phSearchLists: 'Listen durchsuchen...',
         phNewListName: 'Neuer Listenname...', phKana: 'Kana * (たべる)', phKanji: 'Kanji (食べる)',
         phKanjiReadingReq: 'Kanji-Lesung (Pflicht bei Kanji, z.B. たべる / ショク)',
@@ -2717,6 +2787,14 @@ Lesson notes:
         corrTapOutside: 'Tap outside this box to close',
         dupExisting: 'Existing Entry', dupIncoming: 'New Entry',
         dupReplace: '✏️ Update Existing (Overwrite)', dupAddNew: '➕ Save as New Entry', dupSkip: '⏭️ Skip',
+        aiImportTitle: '✨ AI Import from Notes',
+        aiImportSub: 'Paste your Japanese lesson notes — AI automatically generates Kana, Kanji, mandatory readings, translations, mnemonics & emojis.',
+        btnAiConvert: '✨ Convert with AI', btnDiscard: '✕ Discard',
+        settingsAiTitle: '✨ AI Import (Gemini API)',
+        settingsAiSub: 'Converts your lesson notes directly inside the app. Your API key stays strictly local on this device (localStorage).',
+        settingsAiGetKey: 'Get free key ↗', btnSaveKey: 'Save Key', btnTestKey: 'Test',
+        phAiNewList: 'Or new list name (e.g. Lesson 12)...',
+        phAiNotes: 'Paste your lesson notes here (e.g. りにゅうしょく baby food, しんちょう height...)...',
         phCustomNote: 'Your own mnemonic or note...', phSearchLists: 'Search lists...',
         phNewListName: 'New list name...', phKana: 'Kana * (たべる)', phKanji: 'Kanji (食べる)',
         phKanjiReadingReq: 'Kanji reading (mandatory with Kanji, e.g. たべる / ショク)',
@@ -6217,11 +6295,18 @@ Lesson notes:
       const opts = lists.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
       const prevAdd = $('addTargetListSelect').value;
       const prevBulk = $('bulkTargetListSelect').value;
+      const prevAi = $('aiTargetListSelect') ? $('aiTargetListSelect').value : '';
       $('addTargetListSelect').innerHTML = opts;
       $('bulkTargetListSelect').innerHTML = opts;
+      if ($('aiTargetListSelect')) $('aiTargetListSelect').innerHTML = opts;
       if (lists.includes(prevAdd)) $('addTargetListSelect').value = prevAdd;
       if (lists.includes(prevBulk)) $('bulkTargetListSelect').value = prevBulk;
       else $('bulkTargetListSelect').value = $('addTargetListSelect').value;
+      if ($('aiTargetListSelect')) {
+        if (lists.includes(prevAi)) $('aiTargetListSelect').value = prevAi;
+        else $('aiTargetListSelect').value = $('addTargetListSelect').value;
+      }
+      syncAiKeyStatusUi();
 
       if (runtime.inspectedList && lists.includes(runtime.inspectedList)) {
         $('decksOverviewWrap').classList.add('hidden');
@@ -6442,7 +6527,20 @@ Lesson notes:
       );
       $('dupExistingView').innerHTML = formatEntryCardHtml(cur.existing);
       $('dupIncomingView').innerHTML = formatEntryCardHtml(cur.incoming);
+      const remaining = runtime.dupQueue.length - runtime.dupIdx;
+      const skipAllBtn = $('dupSkipAllBtn');
+      if (skipAllBtn) {
+        skipAllBtn.classList.toggle('hidden', remaining <= 1);
+        skipAllBtn.textContent = t(`⏭️ Alle restlichen überspringen (${remaining})`, `⏭️ Skip all remaining (${remaining})`);
+      }
       $('duplicateModal').classList.remove('hidden');
+    }
+
+    function skipAllRemainingDuplicates() {
+      const remaining = Math.max(0, runtime.dupQueue.length - runtime.dupIdx);
+      runtime.dupStats.skipped += remaining;
+      runtime.dupIdx = runtime.dupQueue.length;
+      showNextDuplicateDialog();
     }
 
     function resolveCurrentDuplicate(action) {
@@ -6465,6 +6563,250 @@ Lesson notes:
 
       runtime.dupIdx++;
       showNextDuplicateDialog();
+    }
+
+    /**
+     * ============================================================================
+     * 19b. WEBSITE-INTERNER GEMINI KI-IMPORT (INTERACTIONS API v1, STRUCTURED JSON)
+     * ============================================================================
+     */
+    const GEMINI_VOCAB_SCHEMA = {
+      type: 'object',
+      properties: {
+        entries: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              kana: { type: 'string', description: 'Japanese reading in Hiragana or Katakana (mandatory).' },
+              kanji: { type: 'string', description: 'Standard Kanji writing, or empty string if written only in Kana.' },
+              de: { type: 'string', description: 'Concise German meaning (mandatory).' },
+              en: { type: 'string', description: 'Concise English meaning.' },
+              bridge: { type: 'string', description: 'Short catchy German or English mnemonic connecting sound & meaning.' },
+              scene: { type: 'string', description: '1-2 fitting emojis.' },
+              readings: { type: 'string', description: 'MANDATORY when kanji is non-empty: Kun/On readings of the Kanji (e.g. たべる / ショク). Empty string if kanji is empty.' }
+            },
+            required: ['kana', 'kanji', 'de', 'en', 'bridge', 'scene', 'readings']
+          }
+        }
+      },
+      required: ['entries']
+    };
+
+    function extractTextFromGeminiInteraction(data) {
+      if (!data) return '';
+      if (typeof data.output_text === 'string' && data.output_text.trim()) return data.output_text.trim();
+      const steps = Array.isArray(data.steps) ? data.steps : [];
+      for (let i = steps.length - 1; i >= 0; i--) {
+        const st = steps[i];
+        if (st && st.type === 'model_output' && Array.isArray(st.content)) {
+          const texts = st.content.filter(c => c && c.type === 'text' && typeof c.text === 'string').map(c => c.text);
+          if (texts.length > 0) return texts.join('').trim();
+        }
+      }
+      const outputs = Array.isArray(data.outputs) ? data.outputs : [];
+      for (let i = outputs.length - 1; i >= 0; i--) {
+        if (outputs[i] && typeof outputs[i].text === 'string' && outputs[i].text.trim()) return outputs[i].text.trim();
+      }
+      return '';
+    }
+
+    function syncAiKeyStatusUi() {
+      const hasKey = Boolean((store.settings.geminiApiKey || '').trim());
+      const pill = $('aiKeyStatusPill');
+      if (pill) {
+        pill.textContent = hasKey ? t('⚡ Gemini bereit', '⚡ Gemini ready') : t('⚙️ Key einrichten →', '⚙️ Set up key →');
+        pill.className = `px-2 py-0.5 rounded-full border text-[10px] font-black shrink-0 cursor-pointer ${
+          hasKey
+            ? 'bg-emerald-500/15 border-emerald-400/45 text-emerald-300'
+            : 'bg-amber-400/15 border-amber-400/45 text-amber-300'
+        }`;
+      }
+      const st = $('settingsGeminiStatus');
+      if (st) {
+        st.textContent = hasKey ? t('✓ Aktiv', '✓ Active') : t('Nicht aktiv', 'Not set');
+        st.className = `px-2 py-0.5 rounded-full text-[10px] font-black border ${
+          hasKey
+            ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-300'
+            : 'border-slate-700 bg-slate-950 text-slate-400'
+        }`;
+      }
+    }
+
+    async function callGeminiInteractions(inputText, useVocabSchema = true) {
+      const apiKey = (store.settings.geminiApiKey || '').trim();
+      if (!apiKey) throw new Error(t('Kein Gemini API Key gespeichert.', 'No Gemini API key saved.'));
+      const model = store.settings.geminiModel || 'gemini-4-hydrogen';
+
+      const body = {
+        model,
+        store: false,
+        input: inputText
+      };
+      if (useVocabSchema) {
+        body.response_format = {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: GEMINI_VOCAB_SCHEMA
+        };
+      }
+
+      const resp = await fetch('https://generativelanguage.googleapis.com/v1/interactions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        body: JSON.stringify(body)
+      });
+
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        const apiMsg = (data && data.error && data.error.message) ? data.error.message : `HTTP ${resp.status}`;
+        if (resp.status === 401 || resp.status === 403) {
+          throw new Error(t(`Ungültiger API Key (${apiMsg})`, `Invalid API key (${apiMsg})`));
+        }
+        if (resp.status === 429) {
+          throw new Error(t('Limit erreicht – kurz warten oder 3.5 Flash-Lite wählen.', 'Rate limit reached — wait a moment or try 3.5 Flash-Lite.'));
+        }
+        throw new Error(apiMsg);
+      }
+      return extractTextFromGeminiInteraction(data);
+    }
+
+    function renderAiPreviewList() {
+      const wrap = $('aiPreviewWrap');
+      const listEl = $('aiPreviewList');
+      const items = runtime.aiPreviewItems || [];
+      if (!items.length) {
+        wrap.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      const checkedCount = items.filter(it => it.selected).length;
+      $('aiPreviewTitle').textContent = t(`${checkedCount} von ${items.length} Einträgen ausgewählt`, `${checkedCount} of ${items.length} entries selected`);
+      $('aiConfirmImportBtn').textContent = t(`✓ ${checkedCount} Einträge importieren`, `✓ Import ${checkedCount} entries`);
+      $('aiConfirmImportBtn').disabled = checkedCount === 0;
+      $('aiConfirmImportBtn').classList.toggle('opacity-50', checkedCount === 0);
+
+      listEl.innerHTML = '';
+      items.forEach((it, idx) => {
+        const row = document.createElement('label');
+        row.className = `flex items-start gap-2 rounded-xl border p-2 cursor-pointer transition ${
+          it.selected ? 'bg-slate-950/90 border-indigo-400/40' : 'bg-slate-950/40 border-slate-800 opacity-55'
+        }`;
+        const kanjiPart = (it.kanji && it.kanji !== it.kana) ? `<span class="text-white font-black">${escapeHtml(it.kanji)}</span> ` : '';
+        const readPart = it.readings ? `<span class="text-amber-300/90">• ${escapeHtml(it.readings)}</span>` : '';
+        row.innerHTML = `
+          <input type="checkbox" ${it.selected ? 'checked' : ''} class="mt-0.5 accent-emerald-400 shrink-0" />
+          <div class="min-w-0 flex-1 space-y-0.5">
+            <div class="flex items-center gap-1.5 text-xs jp flex-wrap">
+              <span>${escapeHtml(it.scene || '🇯🇵')}</span>
+              ${kanjiPart}
+              <span class="text-cyan-300 font-bold">${escapeHtml(it.kana)}</span>
+              ${readPart}
+            </div>
+            <div class="text-[11px] font-bold text-slate-200 truncate">🇩🇪 ${escapeHtml(it.de)} • 🇬🇧 ${escapeHtml(it.en)}</div>
+            <div class="text-[10px] text-amber-200/85 leading-snug">🐴 ${escapeHtml(it.bridge)}</div>
+          </div>
+        `;
+        row.querySelector('input').addEventListener('change', e => {
+          it.selected = e.target.checked;
+          renderAiPreviewList();
+        });
+        listEl.appendChild(row);
+      });
+    }
+
+    async function runAiNotesImport() {
+      if (runtime.aiBusy) return;
+      const apiKey = (store.settings.geminiApiKey || '').trim();
+      if (!apiKey) {
+        triggerFeedback(false, t('Bitte erst Gemini API Key in ⚙️ Einstellungen eingeben', 'Please set your Gemini API key in ⚙️ Settings first'));
+        switchTab('settings');
+        setTimeout(() => { if ($('settingsGeminiKey')) $('settingsGeminiKey').focus(); }, 180);
+        return;
+      }
+
+      const rawNotes = ($('aiNotesArea').value || '').trim();
+      if (!rawNotes) {
+        triggerFeedback(false, t('Bitte zuerst Unterrichtsnotizen einfügen', 'Please paste lesson notes first'));
+        $('aiNotesArea').focus();
+        return;
+      }
+
+      const btn = $('runAiNotesImportBtn');
+      const fb = $('aiImportFeedback');
+      runtime.aiBusy = true;
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      btn.textContent = t('⏳ KI arbeitet…', '⏳ Converting…');
+      fb.className = 'text-[11px] font-bold text-indigo-200 min-w-0 truncate';
+      fb.textContent = t('Extrahiere Vokabeln, Kanji, Lesungen & Eselsbrücken…', 'Extracting vocab, Kanji, readings & mnemonics…');
+
+      const langNote = store.settings.lang === 'en' ? 'English' : 'German';
+      const prompt = `Extract Japanese vocabulary entries from these lesson notes for a Japanese learning app.
+
+Rules:
+- Extract individual words and short useful expressions. Ignore full grammar/example sentences.
+- Split paired words (e.g. いす / せき) into separate entries.
+- Use dictionary form for verbs unless the notes specifically teach a different form.
+- "kana": Hiragana or Katakana reading (mandatory, clean, no spaces).
+- "kanji": Standard Kanji form if commonly written with Kanji; otherwise "" (empty string for pure Kana / Katakana loanwords).
+- "readings": MANDATORY whenever "kanji" is non-empty (list main Kun/On readings of the Kanji, e.g. "たべる / ショク" or "しんちょう"). Must be "" if "kanji" is empty.
+- "de": Concise German meaning (mandatory).
+- "en": Concise English meaning (mandatory).
+- "bridge": Short, memorable ${langNote} mnemonic connecting the Japanese sound to its meaning.
+- "scene": 1-2 fitting emojis.
+
+Lesson notes:
+${rawNotes}`;
+
+      try {
+        const text = await callGeminiInteractions(prompt, true);
+        const cleanJson = text.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+        const parsed = JSON.parse(cleanJson);
+        const rawList = Array.isArray(parsed.entries) ? parsed.entries : (Array.isArray(parsed) ? parsed : []);
+
+        const normalized = [];
+        rawList.forEach(item => {
+          const kana = String(item.kana || '').trim();
+          const de = String(item.de || item.en || '').trim();
+          if (!kana || !de) return;
+          const kanjiRaw = String(item.kanji || '').trim();
+          const hasKanji = Boolean(kanjiRaw && kanjiRaw !== kana && /[\u4e00-\u9faf]/.test(kanjiRaw));
+          const readings = hasKanji ? (String(item.readings || '').trim() || kana) : '';
+          normalized.push({
+            selected: true,
+            kana,
+            kanji: hasKanji ? kanjiRaw : kana,
+            de,
+            en: String(item.en || de).trim(),
+            bridge: String(item.bridge || `${kana} = ${de}`).trim(),
+            scene: String(item.scene || '🇯🇵').trim() || '🇯🇵',
+            readings,
+            romaji: kanaToApproxRomaji(kana)
+          });
+        });
+
+        if (normalized.length === 0) {
+          throw new Error(t('Keine Vokabeln in den Notizen gefunden.', 'No vocabulary words found in notes.'));
+        }
+
+        runtime.aiPreviewItems = normalized;
+        renderAiPreviewList();
+        fb.className = 'text-[11px] font-bold text-emerald-300 min-w-0 truncate';
+        fb.textContent = t(`✨ ${normalized.length} Vokabeln bereit – unten prüfen & importieren!`, `✨ ${normalized.length} words ready — review & import below!`);
+      } catch (err) {
+        fb.className = 'text-[11px] font-bold text-rose-300 min-w-0';
+        fb.textContent = `❌ ${err && err.message ? err.message : t('KI-Anfrage fehlgeschlagen', 'AI request failed')}`;
+      } finally {
+        runtime.aiBusy = false;
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+        btn.textContent = t('✨ Mit KI umwandeln', '✨ Convert with AI');
+      }
     }
 
     /**
@@ -6505,6 +6847,12 @@ Lesson notes:
         const on = Math.abs(parseFloat(p.dataset.ttsrate) - s.speechRate) < 0.05;
         p.className = `ttsrate-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
       });
+      if ($('settingsGeminiKey')) $('settingsGeminiKey').value = s.geminiApiKey || '';
+      document.querySelectorAll('.gmodel-pill').forEach(p => {
+        const on = p.dataset.gmodel === (s.geminiModel || 'gemini-4-hydrogen');
+        p.className = `gmodel-pill py-2 px-2 rounded-xl text-[11px] font-extrabold cursor-pointer ${on ? 'bg-indigo-400 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      syncAiKeyStatusUi();
       syncAudioButtons();
     }
 
@@ -6566,6 +6914,89 @@ Lesson notes:
     $('testSfxBtn').addEventListener('click', () => { sfx.unlock(); sfx.bingo(); });
     $('testTtsBtn').addEventListener('click', () => { sfx.unlock(); sfx.speak('こんにちは、がんばりましょう', true); });
 
+    // Gemini API Key Settings
+    $('toggleGeminiKeyVisBtn').addEventListener('click', () => {
+      const inp = $('settingsGeminiKey');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+    $('clearGeminiKeyBtn').addEventListener('click', () => {
+      store.settings.geminiApiKey = '';
+      $('settingsGeminiKey').value = '';
+      $('settingsGeminiFeedback').classList.add('hidden');
+      persist();
+      syncAiKeyStatusUi();
+      triggerFeedback(true, t('API Key entfernt', 'API key removed'));
+    });
+    document.querySelectorAll('.gmodel-pill').forEach(p => p.addEventListener('click', () => {
+      store.settings.geminiModel = p.dataset.gmodel;
+      persist();
+      renderSettingsTab();
+    }));
+    $('saveGeminiKeyBtn').addEventListener('click', () => {
+      const val = ($('settingsGeminiKey').value || '').trim();
+      store.settings.geminiApiKey = val;
+      persist();
+      syncAiKeyStatusUi();
+      const fb = $('settingsGeminiFeedback');
+      fb.classList.remove('hidden');
+      fb.className = 'text-[11px] font-bold text-emerald-300';
+      fb.textContent = val
+        ? t('✓ Key lokal gespeichert – du kannst jetzt unter 📚 Listen direkt Notizen umwandeln!', '✓ Key saved locally — you can now convert notes under 📚 Lists!')
+        : t('Key geleert.', 'Key cleared.');
+      triggerFeedback(true, val ? t('Key gespeichert ✓', 'Key saved ✓') : t('Key geleert', 'Key cleared'));
+    });
+    $('testGeminiKeyBtn').addEventListener('click', async () => {
+      const val = ($('settingsGeminiKey').value || '').trim();
+      if (val) { store.settings.geminiApiKey = val; persist(); syncAiKeyStatusUi(); }
+      const fb = $('settingsGeminiFeedback');
+      fb.classList.remove('hidden');
+      fb.className = 'text-[11px] font-bold text-indigo-300';
+      fb.textContent = t('⏳ Verbindung zu Gemini wird geprüft…', '⏳ Testing Gemini connection…');
+      try {
+        const reply = await callGeminiInteractions('Reply with only: OK', false);
+        fb.className = 'text-[11px] font-bold text-emerald-300';
+        fb.textContent = t(`✓ Verbindung erfolgreich (${store.settings.geminiModel || 'gemini-4-hydrogen'}): ${reply.slice(0, 24)}`, `✓ Connection OK (${store.settings.geminiModel || 'gemini-4-hydrogen'}): ${reply.slice(0, 24)}`);
+      } catch (err) {
+        fb.className = 'text-[11px] font-bold text-rose-300';
+        fb.textContent = `❌ ${err && err.message ? err.message : t('Verbindung fehlgeschlagen', 'Connection failed')}`;
+      }
+    });
+
+    // KI-Import Events in 📚 Listen
+    $('aiKeyStatusPill').addEventListener('click', () => {
+      switchTab('settings');
+      setTimeout(() => { if ($('settingsGeminiKey')) $('settingsGeminiKey').focus(); }, 180);
+    });
+    $('runAiNotesImportBtn').addEventListener('click', runAiNotesImport);
+    $('aiDiscardPreviewBtn').addEventListener('click', () => {
+      runtime.aiPreviewItems = [];
+      renderAiPreviewList();
+      $('aiImportFeedback').textContent = '';
+    });
+    $('aiConfirmImportBtn').addEventListener('click', () => {
+      const chosen = (runtime.aiPreviewItems || []).filter(it => it.selected);
+      if (!chosen.length) return;
+      const newName = ($('aiNewListInput').value || '').trim();
+      let targetList = $('aiTargetListSelect').value || store.lists[0];
+      if (newName) {
+        targetList = newName;
+        if (!store.lists.includes(newName)) store.lists.unshift(newName);
+        if (!store.activeLists.includes(newName)) store.activeLists.push(newName);
+        syncSelectedListsWithActive(newName);
+      }
+      const payload = chosen.map(({ selected, ...rest }) => ({ ...rest, list: targetList }));
+      processIncomingEntries(payload, stats => {
+        runtime.aiPreviewItems = [];
+        renderAiPreviewList();
+        $('aiNotesArea').value = '';
+        $('aiNewListInput').value = '';
+        const msg = `+${stats.added} ${t('neu', 'added')}${stats.updated ? ` • ${stats.updated} ${t('geändert', 'updated')}` : ''}${stats.skipped ? ` • ${stats.skipped} ${t('übersprungen', 'skipped')}` : ''} (${targetList})`;
+        $('aiImportFeedback').className = 'text-[11px] font-bold text-emerald-300 min-w-0 truncate';
+        $('aiImportFeedback').textContent = msg;
+        triggerFeedback(true, msg);
+      });
+    });
+
     $('restoreDefaultsBtn').addEventListener('click', () => {
       showConfirmModal(
         'JLPT-N5-Standardsets wiederherstellen?',
@@ -6593,6 +7024,7 @@ Lesson notes:
     $('dupReplaceBtn').addEventListener('click', () => resolveCurrentDuplicate('replace'));
     $('dupAddNewBtn').addEventListener('click', () => resolveCurrentDuplicate('add_new'));
     $('dupSkipBtn').addEventListener('click', () => resolveCurrentDuplicate('skip'));
+    $('dupSkipAllBtn').addEventListener('click', skipAllRemainingDuplicates);
     $('confirmCancelBtn').addEventListener('click', closeConfirmModal);
     $('confirmModal').addEventListener('click', e => { if (e.target === $('confirmModal')) closeConfirmModal(); });
     $('confirmOkBtn').addEventListener('click', () => { const cb = runtime.confirmCallback; closeConfirmModal(); if (typeof cb === 'function') cb(); });
@@ -6778,8 +7210,18 @@ Lesson notes:
       $('bulkTargetListSelect').value = name;
       triggerFeedback(true, `Liste „${name}“ erstellt`);
     });
-    $('addTargetListSelect').addEventListener('change', e => { $('bulkTargetListSelect').value = e.target.value; });
-    $('bulkTargetListSelect').addEventListener('change', e => { $('addTargetListSelect').value = e.target.value; });
+    $('addTargetListSelect').addEventListener('change', e => {
+      $('bulkTargetListSelect').value = e.target.value;
+      if ($('aiTargetListSelect')) $('aiTargetListSelect').value = e.target.value;
+    });
+    $('bulkTargetListSelect').addEventListener('change', e => {
+      $('addTargetListSelect').value = e.target.value;
+      if ($('aiTargetListSelect')) $('aiTargetListSelect').value = e.target.value;
+    });
+    $('aiTargetListSelect').addEventListener('change', e => {
+      $('addTargetListSelect').value = e.target.value;
+      $('bulkTargetListSelect').value = e.target.value;
+    });
 
     $('uniKanji').addEventListener('input', syncAddReadingRequired);
     $('uniReadings').addEventListener('input', syncAddReadingRequired);
