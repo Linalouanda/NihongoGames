@@ -344,13 +344,25 @@
           </div>
         </div>
 
-        <!-- Kompakte Listen-Auswahl (nur sichtbar, wenn 2+ Listen aktiv sind) -->
-        <div id="tutorMultiListRow" class="hidden flex flex-wrap items-center gap-1.5 pt-0.5">
+        <button id="tutorHeroActionBtn" type="button" class="w-full py-3 px-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-base shadow-md cursor-pointer">▶ Spielen</button>
+
+        <!-- Kompakte Listen-Auswahl unter dem Spielen-Button (scrollbar, falls viele Listen aktiv sind) -->
+        <div id="tutorMultiListRow" class="hidden flex flex-wrap items-center gap-1.5 pt-0.5 max-h-32 overflow-y-auto pr-0.5">
           <div id="tutorLessonsList" class="flex flex-wrap gap-1.5"></div>
           <button id="tutorSelectAllActiveBtn" type="button" class="hidden px-2 py-1 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-bold text-cyan-300 cursor-pointer" data-i18n="btnAll">Alle</button>
         </div>
+      </div>
 
-        <button id="tutorHeroActionBtn" type="button" class="w-full py-3 px-4 rounded-2xl bg-cyan-400 text-slate-950 font-black text-base shadow-md cursor-pointer">▶ Spielen</button>
+      <!-- Dezentes 1-Klick-Banner, wenn ein automatisches Datei-Backup fällig ist -->
+      <div id="autoBackupDueBanner" class="hidden bg-emerald-500/12 border border-emerald-400/40 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-xs font-black text-emerald-200 truncate" data-i18n="autoBackupDueTitle">💾 Automatisches Backup fällig</div>
+          <div id="autoBackupDueSub" class="text-[10px] text-slate-300 truncate" data-i18n="autoBackupDueSub">Fortschritte & Vokabeln jetzt als Datei sichern</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="autoBackupDueSaveBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-400 text-slate-950 text-[11px] font-black cursor-pointer" data-i18n="btnSave">Speichern</button>
+          <button id="autoBackupDueDismissBtn" type="button" class="px-2 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-[11px] font-bold cursor-pointer">✕</button>
+        </div>
       </div>
 
       <!-- 2) Repeat-Stapel Bonus-Challenge (nur wenn fällige Wörter da sind) -->
@@ -623,6 +635,10 @@
           <button id="setupBackBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 cursor-pointer" data-i18n="btnBack">← Zurück</button>
         </div>
 
+        <button id="launchConfiguredGameBtn" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 font-black text-base shadow-lg cursor-pointer" data-i18n="btnStartGame">
+          Spiel starten ▶
+        </button>
+
         <!-- Schwierigkeit -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
           <div class="flex items-center justify-between">
@@ -785,13 +801,9 @@
               <button id="setupJumpListsBtn" type="button" class="text-[11px] font-bold text-cyan-400 cursor-pointer" data-i18n="btnListsArrow">📚 Listen →</button>
             </div>
           </div>
-          <div id="setupActiveListsChips" class="flex flex-wrap gap-1.5"></div>
+          <div id="setupActiveListsChips" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-0.5"></div>
         </div>
       </div>
-
-      <button id="launchConfiguredGameBtn" type="button" class="shrink-0 w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 font-black text-base shadow-lg cursor-pointer" data-i18n="btnStartGame">
-        Spiel starten ▶
-      </button>
     </section>
 
     <!-- ==================== EINHEITLICHER REPEAT-STAPEL (SRS • 2x BONUS-XP) ==================== -->
@@ -949,152 +961,223 @@
       </div>
     </section>
 
-    <!-- ==================== SETTINGS & ANLEITUNG ==================== -->
-    <section id="tabSettings" class="hidden flex-1 scroll-area p-3 sm:p-5 max-w-2xl w-full mx-auto space-y-4">
-      <div class="flex items-center justify-between gap-2">
+    <!-- ==================== SETTINGS & ANLEITUNG (LOGISCH SORTIERT IN DROPDOWNS) ==================== -->
+    <section id="tabSettings" class="hidden flex-1 scroll-area p-3 sm:p-5 max-w-2xl w-full mx-auto space-y-2.5">
+      <div class="flex items-center justify-between gap-2 pb-1">
         <div class="min-w-0">
           <h2 class="text-lg font-black text-white" data-i18n="settingsTitle">⚙️ Einstellungen & Anleitung</h2>
-          <p class="text-xs text-slate-400" data-i18n="settingsSub">Tastatur, Korrekturen, Sprache, Audio & Import-Prompt</p>
+          <p class="text-xs text-slate-400" data-i18n="settingsSub">Audio, Tastatur, KI-Import, Backup & Anleitung</p>
         </div>
         <button id="settingsCloseBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 shrink-0 whitespace-nowrap cursor-pointer" data-i18n="btnBack">← Zurück</button>
       </div>
 
-      <!-- Tastatur & Kana-Tabelle -->
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-black uppercase tracking-wider text-indigo-300" data-i18n="settingsKbdTitle">⌨️ Tastatur & Kana</h3>
-          <button id="settingsOpenKanaBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-black jp text-cyan-300 cursor-pointer" data-i18n="btnKanaChart">あ Kana-Tabelle</button>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" data-sinpmode="romaji" class="sinpmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="inpAppLong">⌨️ App-Tastatur (Romaji)</button>
-          <button type="button" data-sinpmode="jp" class="sinpmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="inpPhoneLong">📱 Handy-Tastatur (JP)</button>
-        </div>
-      </div>
-
-      <!-- Korrektur-Anzeige -->
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <div>
-          <h3 class="text-xs font-black uppercase tracking-wider text-cyan-300" data-i18n="settingsCorrTitle">🔍 Fehler-Erklärungen</h3>
-          <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="settingsCorrSub">Ob Erklärungen erscheinen, wählst du pro Spiel im Setup. Hier stellst du Schließmodus & Dauer ein.</p>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" data-cmode="manual" class="cmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="corrManual">👆 Manuell / Klick außen</button>
-          <button type="button" data-cmode="timed" class="cmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="corrTimed">⏱️ Sekunden-Pause</button>
-        </div>
-        <div id="correctionSecondsWrap" class="space-y-1.5">
-          <div class="text-[11px] font-bold text-slate-300" data-i18n="corrTimerDuration">Anzeigedauer bei Timer:</div>
-          <div class="grid grid-cols-6 gap-1.5">
-            <button type="button" data-csec="2" class="csec-pill py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">2s</button>
-            <button type="button" data-csec="3" class="csec-pill py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">3s</button>
-            <button type="button" data-csec="4" class="csec-pill py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">4s</button>
-            <button type="button" data-csec="5" class="csec-pill py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">5s</button>
-            <button type="button" data-csec="7" class="csec-pill py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">7s</button>
-            <button type="button" data-csec="10" class="csec-pill py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">10s</button>
+      <!-- 1. Sprache & Audio -->
+      <details id="secSettingsAudio" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 group" open>
+        <summary class="flex items-center justify-between gap-2 cursor-pointer list-none">
+          <span class="text-xs font-black uppercase tracking-wider text-amber-300" data-i18n="settingsLangAudio">🌍 Sprache & 🔊 Audio</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="setSumAudio" class="px-2 py-0.5 rounded-full bg-slate-950 border border-slate-800 text-[10px] font-bold text-slate-300">DE • 🔊</span>
+            <span class="text-slate-400 text-xs">▾</span>
           </div>
-        </div>
-      </div>
-
-      <!-- Sprache & Audio -->
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-black uppercase tracking-wider text-amber-300" data-i18n="settingsLangAudio">🌍 Sprache & 🔊 Audio</h3>
-          <span id="audioVoiceStatus" class="text-[10px] font-bold text-slate-400">Stimme prüfen…</span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" data-lang="de" class="lang-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🇩🇪 Deutsch</button>
-          <button type="button" data-lang="en" class="lang-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🇬🇧 English</button>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button id="toggleSfxBtn" type="button" class="py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-between cursor-pointer">
-            <span data-i18n="lblSfx">🔔 Soundeffekte</span><span id="sfxStateLabel">An</span>
-          </button>
-          <button id="toggleTtsBtn" type="button" class="py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-between cursor-pointer">
-            <span data-i18n="lblTts">🗣️ Sprachausgabe</span><span id="ttsStateLabel">An</span>
-          </button>
-        </div>
-
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold text-slate-300" data-i18n="lblSpeechSpeed">Sprechtempo:</span>
-            <div class="flex gap-1.5">
-              <button id="testSfxBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-emerald-300 cursor-pointer" data-i18n="btnTestTone">🔔 Ton</button>
-              <button id="testTtsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-cyan-300 cursor-pointer" data-i18n="btnTestVoice">🗣️ Stimme</button>
+        </summary>
+        <div class="mt-3 pt-3 border-t border-slate-800/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-400" data-i18n="lblUiLang">Sprache der App</span>
+            <span id="audioVoiceStatus" class="text-[10px] font-bold text-slate-400">Stimme prüfen…</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-lang="de" class="lang-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🇩🇪 Deutsch</button>
+            <button type="button" data-lang="en" class="lang-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer">🇬🇧 English</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="toggleSfxBtn" type="button" class="py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-between cursor-pointer">
+              <span data-i18n="lblSfx">🔔 Soundeffekte</span><span id="sfxStateLabel">An</span>
+            </button>
+            <button id="toggleTtsBtn" type="button" class="py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-between cursor-pointer">
+              <span data-i18n="lblTts">🗣️ Sprachausgabe</span><span id="ttsStateLabel">An</span>
+            </button>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-slate-300" data-i18n="lblSpeechSpeed">Sprechtempo:</span>
+              <div class="flex gap-1.5">
+                <button id="testSfxBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-emerald-300 cursor-pointer" data-i18n="btnTestTone">🔔 Ton</button>
+                <button id="testTtsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-cyan-300 cursor-pointer" data-i18n="btnTestVoice">🗣️ Stimme</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-ttsrate="0.72" class="ttsrate-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="speedSlow">Langsam</button>
+              <button type="button" data-ttsrate="0.92" class="ttsrate-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="speedNormal">Normal</button>
+              <button type="button" data-ttsrate="1.12" class="ttsrate-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="speedFast">Schnell</button>
             </div>
           </div>
-          <div class="grid grid-cols-3 gap-1.5">
-            <button type="button" data-ttsrate="0.72" class="ttsrate-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="speedSlow">Langsam</button>
-            <button type="button" data-ttsrate="0.92" class="ttsrate-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="speedNormal">Normal</button>
-            <button type="button" data-ttsrate="1.12" class="ttsrate-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="speedFast">Schnell</button>
+        </div>
+      </details>
+
+      <!-- 2. Tastatur, Kana & Fehler-Erklärungen -->
+      <details id="secSettingsInput" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 group">
+        <summary class="flex items-center justify-between gap-2 cursor-pointer list-none">
+          <span class="text-xs font-black uppercase tracking-wider text-cyan-300" data-i18n="settingsInputCorrTitle">⌨️ Tastatur & Korrekturen</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="setSumInput" class="px-2 py-0.5 rounded-full bg-slate-950 border border-slate-800 text-[10px] font-bold text-slate-300">⌨️ App</span>
+            <span class="text-slate-400 text-xs">▾</span>
+          </div>
+        </summary>
+        <div class="mt-3 pt-3 border-t border-slate-800/80 space-y-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-black uppercase tracking-wider text-indigo-300" data-i18n="settingsKbdTitle">⌨️ Tastatur & Kana</span>
+              <button id="settingsOpenKanaBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-black jp text-cyan-300 cursor-pointer" data-i18n="btnKanaChart">あ Kana-Tabelle</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-sinpmode="romaji" class="sinpmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="inpAppLong">⌨️ App-Tastatur (Romaji)</button>
+              <button type="button" data-sinpmode="jp" class="sinpmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="inpPhoneLong">📱 Handy-Tastatur (JP)</button>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-2 border-t border-slate-800/70">
+            <div>
+              <div class="text-[11px] font-black uppercase tracking-wider text-cyan-300" data-i18n="settingsCorrTitle">🔍 Fehler-Erklärungen</div>
+              <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="settingsCorrSub">Ob Erklärungen erscheinen, wählst du pro Spiel im Setup. Hier stellst du Schließmodus & Dauer ein.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-cmode="manual" class="cmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="corrManual">👆 Manuell / Klick außen</button>
+              <button type="button" data-cmode="timed" class="cmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="corrTimed">⏱️ Sekunden-Pause</button>
+            </div>
+            <div id="correctionSecondsWrap" class="space-y-1.5">
+              <div class="text-[11px] font-bold text-slate-300" data-i18n="corrTimerDuration">Anzeigedauer bei Timer:</div>
+              <div class="grid grid-cols-6 gap-1.5">
+                <button type="button" data-csec="2" class="csec-pill py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">2s</button>
+                <button type="button" data-csec="3" class="csec-pill py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">3s</button>
+                <button type="button" data-csec="4" class="csec-pill py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">4s</button>
+                <button type="button" data-csec="5" class="csec-pill py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">5s</button>
+                <button type="button" data-csec="7" class="csec-pill py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">7s</button>
+                <button type="button" data-csec="10" class="csec-pill py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">10s</button>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </details>
 
-      <!-- KI-Import (Gemini API Key – lokal im Browser) -->
-      <div class="bg-slate-900/90 border border-indigo-400/35 rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-xs font-black uppercase tracking-wider text-indigo-300" data-i18n="settingsAiTitle">✨ KI-Import (Gemini API)</h3>
-          <span id="settingsGeminiStatus" class="px-2 py-0.5 rounded-full text-[10px] font-black border border-slate-700 bg-slate-950 text-slate-400">Nicht aktiv</span>
-        </div>
-        <p class="text-[11px] text-slate-300 leading-relaxed">
-          <span data-i18n="settingsAiSub">Wandelt deine Unterrichtsnotizen direkt in der App in fertige Vokabeln um. Dein Key bleibt nur lokal auf diesem Gerät (localStorage).</span>
-          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-cyan-300 underline font-bold ml-1" data-i18n="settingsAiGetKey">Kostenlosen Key holen ↗</a>
-        </p>
-        <div class="flex items-center gap-1.5">
-          <input id="settingsGeminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza..." class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-white placeholder:text-slate-600 focus:outline-none focus:border-indigo-400" />
-          <button id="toggleGeminiKeyVisBtn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 text-xs cursor-pointer shrink-0" title="Anzeigen / Verbergen">👁️</button>
-          <button id="clearGeminiKeyBtn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 text-xs text-rose-300 cursor-pointer shrink-0" title="Key löschen">🗑️</button>
-        </div>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button type="button" data-gmodel="gemini-4-hydrogen" class="gmodel-pill py-2 px-2 rounded-xl text-[11px] font-extrabold cursor-pointer">⚡ Gemini 4 Hydrogen</button>
-          <button type="button" data-gmodel="gemini-3.5-flash-lite" class="gmodel-pill py-2 px-2 rounded-xl text-[11px] font-extrabold cursor-pointer">🚀 3.5 Flash-Lite</button>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="saveGeminiKeyBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-indigo-400 text-slate-950 font-black text-xs cursor-pointer" data-i18n="btnSaveKey">Key speichern</button>
-          <button id="testGeminiKeyBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-cyan-300 font-black text-xs cursor-pointer shrink-0" data-i18n="btnTestKey">Testen</button>
-        </div>
-        <div id="settingsGeminiFeedback" class="hidden text-[11px] font-bold"></div>
-      </div>
-
-      <!-- Aktualisierte Anleitung + Kopierbarer Import-Prompt -->
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-        <h3 class="text-xs font-black uppercase tracking-wider text-emerald-300" data-i18n="guideTitle">📖 Anleitung</h3>
-
-        <details class="bg-slate-950/90 border border-slate-800 rounded-xl p-3" open>
-          <summary class="text-xs font-black text-white cursor-pointer flex items-center justify-between">
-            <span data-i18n="guideSysTitle">🧭 Tutor, Listen & Wort-Editor</span><span class="text-slate-400">▾</span>
-          </summary>
-          <div id="guideSysBody" class="text-xs text-slate-300 mt-2 space-y-1.5 leading-relaxed"></div>
-        </details>
-
-        <details class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
-          <summary class="text-xs font-black text-white cursor-pointer flex items-center justify-between">
-            <span data-i18n="guideGamesTitle">🎮 Alle 5 Spiele, Tastatur & Hilfen</span><span class="text-slate-400">▾</span>
-          </summary>
-          <div id="guideGamesBody" class="text-xs text-slate-300 mt-2 space-y-1.5 leading-relaxed"></div>
-        </details>
-
-        <details class="bg-slate-950/90 border border-amber-500/35 rounded-xl p-3" open>
-          <summary class="text-xs font-black text-amber-300 cursor-pointer flex items-center justify-between">
-            <span data-i18n="guidePromptTitle">📋 Import-Prompt für Lektionsnotizen</span><span class="text-slate-400">▾</span>
-          </summary>
-          <div class="mt-2.5 space-y-2">
-            <p class="text-[11px] text-slate-300 leading-relaxed" data-i18n="guidePromptIntro">Kopiere diesen Prompt für deine KI, füge deine Unterrichtsnotizen unten ein und importiere das Ergebnis unter 📚 Listen → Massen-Import.</p>
-            <textarea id="settingsImportPromptText" rows="7" readonly class="w-full min-w-0 bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-[11px] font-mono text-slate-200 focus:outline-none leading-relaxed"></textarea>
-            <button id="copyImportPromptBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-amber-400 text-slate-950 font-black text-xs cursor-pointer" data-i18n="btnCopyPrompt">📋 Prompt kopieren</button>
+      <!-- 3. KI-Import (Gemini API Key – lokal im Browser) -->
+      <details id="secSettingsAi" class="bg-slate-900/90 border border-indigo-400/35 rounded-2xl p-3.5 group">
+        <summary class="flex items-center justify-between gap-2 cursor-pointer list-none">
+          <span class="text-xs font-black uppercase tracking-wider text-indigo-300" data-i18n="settingsAiTitle">✨ KI-Import (Gemini API)</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="settingsGeminiStatus" class="px-2 py-0.5 rounded-full text-[10px] font-black border border-slate-700 bg-slate-950 text-slate-400">Nicht aktiv</span>
+            <span class="text-slate-400 text-xs">▾</span>
           </div>
-        </details>
-      </div>
-
-      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between gap-3">
-        <div>
-          <div class="text-xs font-black text-slate-200" data-i18n="restoreTitle">JLPT-N5-Standardsets wiederherstellen</div>
-          <div class="text-[11px] text-slate-400" data-i18n="restoreSub">Stellt gelöschte Standard-Sets wieder her (eigene Listen bleiben erhalten).</div>
+        </summary>
+        <div class="mt-3 pt-3 border-t border-slate-800/80 space-y-3">
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            <span data-i18n="settingsAiSub">Wandelt deine Unterrichtsnotizen direkt in der App in fertige Vokabeln um. Dein Key bleibt nur lokal auf diesem Gerät (localStorage).</span>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-cyan-300 underline font-bold ml-1" data-i18n="settingsAiGetKey">Kostenlosen Key holen ↗</a>
+          </p>
+          <div class="flex items-center gap-1.5">
+            <input id="settingsGeminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza..." class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-white placeholder:text-slate-600 focus:outline-none focus:border-indigo-400" />
+            <button id="toggleGeminiKeyVisBtn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 text-xs cursor-pointer shrink-0" title="Anzeigen / Verbergen">👁️</button>
+            <button id="clearGeminiKeyBtn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 text-xs text-rose-300 cursor-pointer shrink-0" title="Key löschen">🗑️</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-gmodel="gemini-4-hydrogen" class="gmodel-pill py-2 px-2 rounded-xl text-[11px] font-extrabold cursor-pointer">⚡ Gemini 4 Hydrogen</button>
+            <button type="button" data-gmodel="gemini-3.5-flash-lite" class="gmodel-pill py-2 px-2 rounded-xl text-[11px] font-extrabold cursor-pointer">🚀 3.5 Flash-Lite</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="saveGeminiKeyBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-indigo-400 text-slate-950 font-black text-xs cursor-pointer" data-i18n="btnSaveKey">Key speichern</button>
+            <button id="testGeminiKeyBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-cyan-300 font-black text-xs cursor-pointer shrink-0" data-i18n="btnTestKey">Testen</button>
+          </div>
+          <div id="settingsGeminiFeedback" class="hidden text-[11px] font-bold"></div>
         </div>
-        <button id="restoreDefaultsBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-black text-cyan-300 shrink-0 cursor-pointer" data-i18n="btnRestore">Wiederherstellen</button>
-      </div>
-      <div class="text-center text-[10px] font-bold text-slate-600 pb-2">NihongoGames • v26</div>
+      </details>
+
+      <!-- 4. Backup, Automatisches Backup & Wiederherstellen -->
+      <details id="secSettingsBackup" class="bg-slate-900/90 border border-emerald-500/35 rounded-2xl p-3.5 group">
+        <summary class="flex items-center justify-between gap-2 cursor-pointer list-none">
+          <span class="text-xs font-black uppercase tracking-wider text-emerald-300" data-i18n="settingsBackupTitle">💾 Backup & Daten</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="setSumBackup" class="px-2 py-0.5 rounded-full bg-slate-950 border border-slate-800 text-[10px] font-bold text-emerald-300">Auto: Täglich</span>
+            <span class="text-slate-400 text-xs">▾</span>
+          </div>
+        </summary>
+        <div class="mt-3 pt-3 border-t border-slate-800/80 space-y-3.5">
+          <!-- Datei-Backup -->
+          <div class="space-y-2">
+            <div>
+              <div class="text-xs font-black text-white" data-i18n="backupFileHeading">Vollständiges Backup (.json)</div>
+              <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="backupFileSub">Speichert alle Listen, Vokabeln, Kanji, Eselsbrücken, Tutor-Fortschritt, Repeat-Stapel, XP & Rekorde (ohne API-Key).</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="downloadFullBackupBtn" type="button" class="py-2.5 px-3 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer" data-i18n="btnDownloadBackup">📥 Backup speichern</button>
+              <button id="uploadFullBackupBtn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-800 border border-slate-700 text-cyan-300 font-black text-xs cursor-pointer" data-i18n="btnUploadBackup">📤 Backup laden</button>
+            </div>
+            <input id="backupFileInput" type="file" accept=".json,application/json" class="hidden" />
+            <div id="backupLastSavedLabel" class="text-[11px] font-semibold text-slate-400"></div>
+          </div>
+
+          <!-- Automatisches Backup -->
+          <div class="space-y-2 pt-2.5 border-t border-slate-800/70">
+            <div>
+              <div class="text-xs font-black text-white" data-i18n="autoBackupHeading">🔄 Automatisches Backup</div>
+              <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="autoBackupSub">Erstellt automatisch lokale Sicherungspunkte im Browser (max. 5) und erinnert dich mit 1 Klick an die Dateisicherung.</p>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-autobackup="off" class="autobackup-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="autoOff">Aus</button>
+              <button type="button" data-autobackup="daily" class="autobackup-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="autoDaily">Täglich</button>
+              <button type="button" data-autobackup="weekly" class="autobackup-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="autoWeekly">Wöchentlich</button>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] font-bold text-slate-300" data-i18n="autoSnapsTitle">Lokale Sicherungspunkte</span>
+              <button id="createSnapshotNowBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-emerald-300 cursor-pointer" data-i18n="btnCreateSnap">📸 Jetzt sichern</button>
+            </div>
+            <div id="autoBackupList" class="space-y-1.5"></div>
+          </div>
+
+          <!-- JLPT-N5 Standardsets wiederherstellen -->
+          <div class="pt-2.5 border-t border-slate-800/70 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-black text-slate-200" data-i18n="restoreTitle">JLPT-N5-Standardsets wiederherstellen</div>
+              <div class="text-[11px] text-slate-400" data-i18n="restoreSub">Stellt gelöschte Standard-Sets wieder her (eigene Listen bleiben erhalten).</div>
+            </div>
+            <button id="restoreDefaultsBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-black text-cyan-300 shrink-0 cursor-pointer" data-i18n="btnRestore">Wiederherstellen</button>
+          </div>
+        </div>
+      </details>
+
+      <!-- 5. Anleitung & Kopierbarer Import-Prompt -->
+      <details id="secSettingsGuide" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 group">
+        <summary class="flex items-center justify-between gap-2 cursor-pointer list-none">
+          <span class="text-xs font-black uppercase tracking-wider text-slate-200" data-i18n="guideTitle">📖 Anleitung & Import-Prompt</span>
+          <span class="text-slate-400 text-xs">▾</span>
+        </summary>
+        <div class="mt-3 pt-3 border-t border-slate-800/80 space-y-2.5">
+          <details class="bg-slate-950/90 border border-slate-800 rounded-xl p-3" open>
+            <summary class="text-xs font-black text-white cursor-pointer flex items-center justify-between">
+              <span data-i18n="guideSysTitle">🧭 3-Phasen-Tutor, Listen & KI-Import</span><span class="text-slate-400">▾</span>
+            </summary>
+            <div id="guideSysBody" class="text-xs text-slate-300 mt-2 space-y-1.5 leading-relaxed"></div>
+          </details>
+
+          <details class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+            <summary class="text-xs font-black text-white cursor-pointer flex items-center justify-between">
+              <span data-i18n="guideGamesTitle">🎮 Spiele, grüne Kana-Slots & Backup</span><span class="text-slate-400">▾</span>
+            </summary>
+            <div id="guideGamesBody" class="text-xs text-slate-300 mt-2 space-y-1.5 leading-relaxed"></div>
+          </details>
+
+          <details class="bg-slate-950/90 border border-amber-500/35 rounded-xl p-3">
+            <summary class="text-xs font-black text-amber-300 cursor-pointer flex items-center justify-between">
+              <span data-i18n="guidePromptTitle">📋 Externer Import-Prompt (optional)</span><span class="text-slate-400">▾</span>
+            </summary>
+            <div class="mt-2.5 space-y-2">
+              <p class="text-[11px] text-slate-300 leading-relaxed" data-i18n="guidePromptIntro">Falls du deine Notizen lieber extern in ChatGPT/Gemini umwandelst: Prompt kopieren, Notizen einfügen und unter 📚 Listen → Massen-Import einfügen.</p>
+              <textarea id="settingsImportPromptText" rows="7" readonly class="w-full min-w-0 bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-[11px] font-mono text-slate-200 focus:outline-none leading-relaxed"></textarea>
+              <button id="copyImportPromptBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-amber-400 text-slate-950 font-black text-xs cursor-pointer" data-i18n="btnCopyPrompt">📋 Prompt kopieren</button>
+            </div>
+          </details>
+        </div>
+      </details>
+
+      <div class="text-center text-[10px] font-bold text-slate-600 pb-2">NihongoGames • v27</div>
     </section>
 
     <!-- ==================== SPIEL 1: KANJI CATCH (EINHEITLICH AUF LISTEN-EINTRÄGEN!) ==================== -->
@@ -1785,6 +1868,7 @@
      * ============================================================================
      */
     const STORE_KEY = 'n5_arcade_unified_v8';
+    const AUTO_BACKUP_KEY = 'n5_arcade_autobackups_v1';
     const PREV_KEYS = ['n5_arcade_tutor_v7', 'n5_arcade_tutor_v6', 'n5_arcade_tutor_v5', 'n5_arcade_tutor_v4'];
 
     const OLD_DEFAULT_LISTS = new Set([
@@ -1824,7 +1908,11 @@
         difficulty: 'medium',
         gameErrorExplain: defaultGameErrorExplain(),
         geminiApiKey: '',
-        geminiModel: 'gemini-4-hydrogen'
+        geminiModel: 'gemini-4-hydrogen',
+        autoBackupMode: 'daily',
+        lastFileBackupAt: 0,
+        lastAutoSnapAt: 0,
+        backupSnoozeUntil: 0
       };
     }
 
@@ -2610,32 +2698,28 @@ Lesson notes:
     const GUIDE_HTML = {
       de: {
         sys: `
-          <p><b>JLPT N5 in 15er-Häppchen:</b> Alle 695 Einträge aus <i>Japanese.app</i> sind in 47 Sets à 15 Wörter aufgeteilt – inkl. Übersetzung, Visual, Kanji-Lesung und editierbarer Eselsbrücke.</p>
-          <p><b>Listen öffnen & Wörter bearbeiten:</b> Unter <b>📚 Listen</b> aktivierst du Sets links per <b>☑</b>. Tippst du auf den <b>Listennamen (›)</b>, öffnest du die Liste und kannst jedes Wort manuell bearbeiten, verschieben oder löschen (bei Kanji ist die <b>Lesung Pflicht</b>).</p>
-          <p><b>3-Phasen-Tutor in 5–10er Blöcken:</b> Jede Liste wird automatisch in ausgewogene Blöcke (5–10 Wörter, ohne winzige Reste) geteilt – niemals fremde Wörter aus späteren Blöcken! <b>Phase 1:</b> Klang & Kana lernen (mit Audio), Kana ↔ Bedeutung verknüpfen, Kana selbst tippen. <b>Phase 2:</b> Kanji + Bausteine, Kana ↔ Kanji, Kanji ↔ Bedeutung. <b>Phase 3:</b> Alles gemischt unter Zeitdruck (Kanji Catch & Meteor Defense). Der <b>🔁 Repeat-Stapel</b> sammelt fällige Wörter aus allen Listen mit <b>⚡ 2× XP</b>.</p>
+          <p><b>3-Phasen-Tutor (5–10er Blöcke):</b> Jede Liste wird automatisch in ausgewogene Blöcke ohne winzige Reste geteilt (strikte Pool-Isolation — niemals unbekannte Wörter aus späteren Blöcken!). Die Live-Leiste oben zeigt dir jederzeit <b>Block, Schritt & Gesamt-%</b>.</p>
+          <p><b>Phase 1 (7 Kana-Schritte, 0 Kanji):</b> Intro-Karten mit Audio → Memory (nur japanischer Klang auf Kana-Karten) → Kana lesen → Kana schreiben 1 (mit Bild) → Kana-Bingo (Vollfeld) → Kana frei schreiben (ohne Bild; Wörter mit Tipp kommen nochmal) → ruhiger Kana-Meteor.</p>
+          <p><b>Phase 2 & 3:</b> Erst wenn Kana sicher sitzen, kommen <b>Kanji + Bausteine</b> (Intro → Kana↔Kanji → Kanji↔Bedeutung) und danach der <b>Tempo-Mix</b> (Kanji Catch & Meteor Defense gemischt unter Zeitdruck). Der <b>🔁 Repeat-Stapel</b> sammelt fällige Wörter aus allen Listen mit <b>⚡ 2× XP</b>.</p>
+          <p><b>Listen, Editor & ✨ KI-Import:</b> Unter <b>📚 Listen</b> aktivierst du Sets per <b>☑</b> und öffnest sie per Tipp auf den Namen (<b>›</b>) zum manuellen Bearbeiten (bei Kanji ist die <b>Lesung Pflicht</b>). Mit deinem eigenen kostenlosen <b>Gemini API Key</b> (lokal in <b>⚙️ Einstellungen</b>) wandelst du Unterrichtsnotizen direkt in der App um — mit Vorschau & Dublettenschutz.</p>
         `,
         games: `
-          <p><b>漢 Kanji Catch:</b> Fange das gesuchte Wort/Kanji aus deiner Liste vor der Fang-Linie.</p>
-          <p><b>🃏 Memory:</b> Bis zu 18 Paare (6×6), direkt spielbar ohne Abschlussbericht.</p>
-          <p><b>🎰 Wort-Bingo:</b> Klassisch auf 1 Reihe oder als <b>⏱️ 1-Min-Blitz</b> mit sofortigem neuen Brett nach jedem Bingo.</p>
-          <p><b>🖼️ Visual & Reverse Snap:</b> Standardmäßig <b>ohne Zeitdruck</b> mit eingebauter <b>QWERTZ-Romaji-Tastatur</b> (kein Aufspringen der Handytastatur). Mit <b>💡 +1 Kana</b> (−0,5 ❤️, −10 Pkt) bekommst du die nächste Silbe, mit <b>👁️ Lösung</b> (−1 ❤️, −15 Pkt) siehst du direkt das ganze Wort.</p>
-          <p><b>☄️ Meteor Defense:</b> Eingebaute Romaji-Tastatur + kompakter <b>💡</b>-Hilfe-Button für den untersten Meteor. Tempo wahlweise konstant oder steigend.</p>
-          <p><b>Fehler-Erklärungen:</b> In jedem Spiel-Setup separat wählbar (Popup-Erklärung oder nur rotes Licht) – Popups schließen auch per Tipp außerhalb.</p>
+          <p><b>✍️ Schreiben mit grünen Kana-Kästchen:</b> Richtige Kana loggen sich live <b>grün</b> ein und sind vor versehentlichem Löschen mit <b>⌫</b> geschützt; falsche Kana leuchten rot. <b>💡 +1 Kana</b> (−0,5 ❤️, −10 Pkt) hilft exakt an der Stelle, wo du hängst; <b>👁️ Lösung</b> (−1 ❤️, −15 Pkt) zeigt den farbcodierten <b>Eingabe-vs.-Lösung-Vergleich</b>.</p>
+          <p><b>🎮 Alle 5 Spiele & Bag-Shuffle:</b> <b>Kanji Catch</b>, <b>Memory</b> (bis 6×6, ohne Abschlussbericht), <b>Wort-Bingo</b> (Klassisch & 1-Min-Blitz), <b>Visual/Reverse Snap</b> (standardmäßig ohne Zeitdruck) und <b>Meteor Defense</b> (ohne ablenkendes Audio). Dank echtem Kartenstapel kommt jedes Wort erst 1× dran, bevor sich eines wiederholt.</p>
+          <p><b>💾 Backup & Datenschutz:</b> Alle Listen, Fortschritte, Rekorde und dein Gemini API Key bleiben ausschließlich <b>lokal auf deinem Gerät</b>. Unter <b>💾 Backup & Daten</b> kannst du jederzeit eine <b>.json</b>-Sicherung laden/speichern und das <b>automatische Backup</b> (lokale Sicherungspunkte + 1-Klick-Erinnerung) steuern.</p>
         `
       },
       en: {
         sys: `
-          <p><b>JLPT N5 in 15-word sets:</b> All 695 entries from <i>Japanese.app</i> are split into 47 bite-sized sets of 15 words — with translations, visuals, Kanji readings, and editable mnemonics.</p>
-          <p><b>Open lists & edit words:</b> In <b>📚 Lists</b>, check <b>☑</b> on the left to activate sets. Tap the <b>list name (›)</b> to open the list and manually edit, move, or delete any word (when Kanji is set, <b>Kanji reading is mandatory</b>).</p>
-          <p><b>3-Phase Tutor in 5–10 word blocks:</b> Every list is automatically split into balanced 5–10 word blocks (zero tiny leftovers) with strict pool isolation — future blocks never leak in! <b>Phase 1:</b> Sound & Kana cards (with audio), Kana ↔ Meaning match, write Kana untimed. <b>Phase 2:</b> Kanji & components, Kana ↔ Kanji match, Kanji ↔ Meaning. <b>Phase 3:</b> Everything mixed under time pressure (Kanji Catch & Meteor Defense). The <b>🔁 Repeat Stack</b> collects due words from every list with <b>⚡ 2× XP</b>.</p>
+          <p><b>3-Phase Tutor (5–10 word blocks):</b> Every list is split automatically into balanced blocks with strict pool isolation — future blocks never leak in. The live bar under the header always shows your <b>block, step & total %</b>.</p>
+          <p><b>Phase 1 (7 Kana steps, zero Kanji):</b> Intro cards with audio → Memory (Japanese audio on Kana cards only) → Read Kana → Write Kana 1 (with visual) → Full-board Kana Bingo → Free Kana Recall (meaning only; hinted words repeat) → Calm Kana Meteor.</p>
+          <p><b>Phase 2 & 3:</b> Once Kana writing is solid, <b>Kanji + components</b> enter (Intro → Kana↔Kanji → Kanji↔Meaning), followed by <b>Speed Mix</b> (mixed Kanji Catch & Meteor Defense). The <b>🔁 Repeat Stack</b> collects due words from every list for <b>⚡ 2× XP</b>.</p>
+          <p><b>Lists, Editor & ✨ AI Import:</b> In <b>📚 Lists</b>, check <b>☑</b> to activate sets and tap any list name (<b>›</b>) to edit words manually (<b>Kanji reading is mandatory</b> when Kanji is set). Add your own free <b>Gemini API key</b> locally in <b>⚙️ Settings</b> to convert lesson notes right inside the app with preview & duplicate protection.</p>
         `,
         games: `
-          <p><b>漢 Kanji Catch:</b> Catch the matching word/Kanji from your active lists before it hits the line.</p>
-          <p><b>🃏 Memory:</b> Up to 18 pairs (6×6), instant replay without an end report.</p>
-          <p><b>🎰 Word Bingo:</b> Classic 1-line mode or <b>⏱️ 1-Min Blitz</b> with an instant fresh board after every Bingo.</p>
-          <p><b>🖼️ Visual & Reverse Snap:</b> <b>Untimed by default</b> with the built-in <b>QWERTZ Romaji keyboard</b> (no native phone keyboard pop-up). Use <b>💡 +1 Kana</b> (−0.5 ❤️, −10 pts) for the next syllable or <b>👁️ Solution</b> (−1 ❤️, −15 pts) to reveal the full word.</p>
-          <p><b>☄️ Meteor Defense:</b> Built-in Romaji keyboard + compact <b>💡</b> hint button for the lowest meteor. Choose constant or accelerating speed.</p>
-          <p><b>Error explanations:</b> Toggleable per game in Setup (popup explanation vs. red flash only) — tap outside any popup to close it.</p>
+          <p><b>✍️ Writing with locking green Kana slots:</b> Correct Kana lock in <b>green</b> (protected from accidental <b>⌫</b>); wrong Kana glow red. <b>💡 +1 Kana</b> (−0.5 ❤️, −10 pts) reveals the exact stuck Kana; <b>👁️ Solution</b> (−1 ❤️, −15 pts) shows a color-coded <b>Input-vs.-Solution comparison</b>.</p>
+          <p><b>🎮 All 5 Games & Bag-Shuffle:</b> <b>Kanji Catch</b>, <b>Memory</b> (up to 6×6, no end report), <b>Word Bingo</b> (Classic & 1-Min Blitz), <b>Visual/Reverse Snap</b> (untimed by default), and <b>Meteor Defense</b> (no distracting voice-over). Bag-shuffle ensures every word appears once before any repeats.</p>
+          <p><b>💾 Backup & Privacy:</b> All lists, progress, records, and your Gemini API key stay strictly <b>local on your device</b>. In <b>💾 Backup & Data</b> you can export/import a full <b>.json</b> backup and manage <b>Automatic Backups</b> (local snapshots + 1-tap file reminder).</p>
         `
       }
     };
@@ -2687,15 +2771,27 @@ Lesson notes:
         decksAddTitle: 'Liste & Eintrag hinzufügen', decksAddSub: 'Jeder Eintrag funktioniert in allen Spielen • bei Kanji ist die Lesung Pflicht',
         bulkTitle: 'Massen-Import / Export', bulkTargetLabel: 'Ziel-Liste:',
         bulkFormatPrefix: 'Format:', bulkFormatSuffix: '(oder JSON)',
-        settingsTitle: '⚙️ Einstellungen & Anleitung', settingsSub: 'Tastatur, Korrekturen, Sprache, Audio & Import-Prompt',
+        settingsTitle: '⚙️ Einstellungen & Anleitung', settingsSub: 'Audio, Tastatur, KI-Import, Backup & Anleitung',
+        lblUiLang: 'Sprache der App',
+        settingsInputCorrTitle: '⌨️ Tastatur & Korrekturen',
+        settingsBackupTitle: '💾 Backup & Daten',
+        backupFileHeading: 'Vollständiges Backup (.json)',
+        backupFileSub: 'Speichert alle Listen, Vokabeln, Kanji, Eselsbrücken, Tutor-Fortschritt, Repeat-Stapel, XP & Rekorde (ohne API-Key).',
+        btnDownloadBackup: '📥 Backup speichern', btnUploadBackup: '📤 Backup laden',
+        autoBackupHeading: '🔄 Automatisches Backup',
+        autoBackupSub: 'Erstellt automatisch lokale Sicherungspunkte im Browser (max. 5) und erinnert dich mit 1 Klick an die Dateisicherung.',
+        autoOff: 'Aus', autoDaily: 'Täglich', autoWeekly: 'Wöchentlich',
+        autoSnapsTitle: 'Lokale Sicherungspunkte', btnCreateSnap: '📸 Jetzt sichern',
+        autoBackupDueTitle: '💾 Automatisches Backup fällig',
+        autoBackupDueSub: 'Fortschritte & Vokabeln jetzt als Datei sichern',
         settingsKbdTitle: '⌨️ Tastatur & Kana', settingsCorrTitle: '🔍 Fehler-Erklärungen',
         settingsCorrSub: 'Ob Erklärungen erscheinen, wählst du pro Spiel im Setup. Hier stellst du Schließmodus & Dauer ein.',
         corrManual: '👆 Manuell / Klick außen', corrTimed: '⏱️ Sekunden-Pause', corrTimerDuration: 'Anzeigedauer bei Timer:',
         settingsLangAudio: '🌍 Sprache & 🔊 Audio', lblSfx: '🔔 Soundeffekte', lblTts: '🗣️ Sprachausgabe',
-        lblSpeechSpeed: 'Sprechtempo:', guideTitle: '📖 Anleitung',
-        guideSysTitle: '🧭 Tutor, Listen & Wort-Editor', guideGamesTitle: '🎮 Alle 5 Spiele, Tastatur & Hilfen',
-        guidePromptTitle: '📋 Import-Prompt für Lektionsnotizen',
-        guidePromptIntro: 'Kopiere diesen Prompt für deine KI, füge deine Unterrichtsnotizen unten ein und importiere das Ergebnis unter 📚 Listen → Massen-Import.',
+        lblSpeechSpeed: 'Sprechtempo:', guideTitle: '📖 Anleitung & Import-Prompt',
+        guideSysTitle: '🧭 3-Phasen-Tutor, Listen & KI-Import', guideGamesTitle: '🎮 Spiele, grüne Kana-Slots & Backup',
+        guidePromptTitle: '📋 Externer Import-Prompt (optional)',
+        guidePromptIntro: 'Falls du deine Notizen lieber extern in ChatGPT/Gemini umwandelst: Prompt kopieren, Notizen einfügen und unter 📚 Listen → Massen-Import einfügen.',
         restoreTitle: 'JLPT-N5-Standardsets wiederherstellen',
         restoreSub: 'Stellt gelöschte Standard-Sets wieder her (eigene Listen bleiben erhalten).',
         kanjiCatchLine: 'Fang-Linie', memPairsLbl: 'Paare', memMovesLbl: 'Züge',
@@ -2767,15 +2863,27 @@ Lesson notes:
         decksAddTitle: 'Add List & Entry', decksAddSub: 'Every entry works in all games • Kanji reading is mandatory when Kanji is set',
         bulkTitle: 'Bulk Import / Export', bulkTargetLabel: 'Target List:',
         bulkFormatPrefix: 'Format:', bulkFormatSuffix: '(or JSON)',
-        settingsTitle: '⚙️ Settings & Guide', settingsSub: 'Keyboard, corrections, language, audio & import prompt',
+        settingsTitle: '⚙️ Settings & Guide', settingsSub: 'Audio, keyboard, AI import, backup & guide',
+        lblUiLang: 'App Language',
+        settingsInputCorrTitle: '⌨️ Keyboard & Corrections',
+        settingsBackupTitle: '💾 Backup & Data',
+        backupFileHeading: 'Full Backup (.json)',
+        backupFileSub: 'Saves all lists, vocabulary, Kanji, mnemonics, Tutor progress, Repeat stack, XP & records (excludes API key).',
+        btnDownloadBackup: '📥 Save Backup', btnUploadBackup: '📤 Load Backup',
+        autoBackupHeading: '🔄 Automatic Backup',
+        autoBackupSub: 'Automatically creates local browser snapshots (up to 5) and reminds you with a 1-tap file export.',
+        autoOff: 'Off', autoDaily: 'Daily', autoWeekly: 'Weekly',
+        autoSnapsTitle: 'Local Snapshots', btnCreateSnap: '📸 Save Snapshot',
+        autoBackupDueTitle: '💾 Automatic Backup Due',
+        autoBackupDueSub: 'Save your progress & vocabulary as a file now',
         settingsKbdTitle: '⌨️ Keyboard & Kana', settingsCorrTitle: '🔍 Error Explanations',
         settingsCorrSub: 'Choose per game in Setup whether explanations pop up. Configure close mode & duration here.',
         corrManual: '👆 Manual / Tap Outside', corrTimed: '⏱️ Auto Timer', corrTimerDuration: 'Timer duration:',
         settingsLangAudio: '🌍 Language & 🔊 Audio', lblSfx: '🔔 Sound Effects', lblTts: '🗣️ Speech Audio',
-        lblSpeechSpeed: 'Speech speed:', guideTitle: '📖 User Guide',
-        guideSysTitle: '🧭 Tutor, Lists & Word Editor', guideGamesTitle: '🎮 All 5 Games, Keyboard & Hints',
-        guidePromptTitle: '📋 Import Prompt for Lesson Notes',
-        guidePromptIntro: 'Copy this prompt for your AI, paste your lesson notes at the bottom, and import the output under 📚 Lists → Bulk Import.',
+        lblSpeechSpeed: 'Speech speed:', guideTitle: '📖 Guide & Import Prompt',
+        guideSysTitle: '🧭 3-Phase Tutor, Lists & AI Import', guideGamesTitle: '🎮 Games, Green Kana Slots & Backup',
+        guidePromptTitle: '📋 External Import Prompt (optional)',
+        guidePromptIntro: 'If you prefer converting notes externally in ChatGPT/Gemini: copy this prompt, paste notes, and import under 📚 Lists → Bulk Import.',
         restoreTitle: 'Restore JLPT N5 Default Sets',
         restoreSub: 'Restores deleted default sets (your custom lists stay intact).',
         kanjiCatchLine: 'Catch Line', memPairsLbl: 'Pairs', memMovesLbl: 'Moves',
@@ -4496,6 +4604,7 @@ Lesson notes:
 
     function renderTutorTab() {
       updateRepeatBadges();
+      runAutoBackupCheck();
       syncSelectedListsWithActive();
       const activeLists = getActiveListNames();
       const selected = runtime.tutorSelectedLists;
@@ -6811,6 +6920,223 @@ ${rawNotes}`;
 
     /**
      * ============================================================================
+     * 19c. VOLLSTÄNDIGES BACKUP & AUTOMATISCHES BACKUP (DATEI + LOKALE SNAPSHOTS)
+     * ============================================================================
+     */
+    function buildFullBackupObject() {
+      return {
+        app: 'NihongoGames',
+        schemaVersion: 27,
+        exportedAt: new Date().toISOString(),
+        data: {
+          lists: store.lists,
+          entries: store.entries,
+          activeLists: store.activeLists,
+          srs: store.srs,
+          wordStages: store.wordStages,
+          tutorDone: store.tutorDone,
+          tutorProgress: store.tutorProgress,
+          totalXp: store.totalXp,
+          dailyStreak: store.dailyStreak,
+          lastPlayDate: store.lastPlayDate,
+          listRecords: store.listRecords,
+          srsStats: store.srsStats,
+          lastTutorList: store.lastTutorList,
+          bestKanji: store.bestKanji,
+          bestMemory: store.bestMemory,
+          bestBingo: store.bestBingo,
+          bestBingoBlitz: store.bestBingoBlitz,
+          bestSnap: store.bestSnap,
+          bestMeteor: store.bestMeteor,
+          settings: {
+            ...store.settings,
+            geminiApiKey: ''
+          }
+        }
+      };
+    }
+
+    function loadAutoSnapshots() {
+      try {
+        const raw = localStorage.getItem(AUTO_BACKUP_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function saveAutoSnapshots(arr) {
+      let list = arr.slice(0, 5);
+      while (list.length > 0) {
+        try {
+          localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(list));
+          return true;
+        } catch (e) {
+          list = list.slice(0, -1);
+        }
+      }
+      return false;
+    }
+
+    function createLocalSnapshot(label = '') {
+      const snap = {
+        id: uid('bk'),
+        createdAt: Date.now(),
+        label: label || t('Auto-Sicherung', 'Auto Snapshot'),
+        entryCount: (store.entries || []).length,
+        listCount: (store.lists || []).length,
+        xp: store.totalXp || 0,
+        payload: buildFullBackupObject()
+      };
+      const existing = loadAutoSnapshots();
+      existing.unshift(snap);
+      saveAutoSnapshots(existing);
+      store.settings.lastAutoSnapAt = snap.createdAt;
+      persist();
+      return snap;
+    }
+
+    function formatShortDateTime(ts) {
+      if (!ts) return t('Noch nie', 'Never');
+      try {
+        const d = new Date(ts);
+        return d.toLocaleString(store.settings.lang === 'en' ? 'en-GB' : 'de-DE', {
+          day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit'
+        });
+      } catch (e) { return ''; }
+    }
+
+    function getAutoBackupIntervalMs() {
+      const mode = store.settings.autoBackupMode || 'daily';
+      if (mode === 'weekly') return 7 * 24 * 60 * 60 * 1000;
+      if (mode === 'daily') return 24 * 60 * 60 * 1000;
+      return 0;
+    }
+
+    function runAutoBackupCheck() {
+      const mode = store.settings.autoBackupMode || 'daily';
+      const intervalMs = getAutoBackupIntervalMs();
+      const now = Date.now();
+      const hasUserData = (store.totalXp || 0) > 0 || (store.lists || []).some(l => !DEFAULT_LISTS.includes(l)) || Object.keys(store.srs || {}).length > 0;
+
+      if (mode !== 'off' && intervalMs > 0 && hasUserData) {
+        if (!store.settings.lastAutoSnapAt || (now - store.settings.lastAutoSnapAt) >= intervalMs) {
+          createLocalSnapshot(t('Auto-Sicherung', 'Auto Snapshot'));
+        }
+      }
+
+      const banner = $('autoBackupDueBanner');
+      if (banner) {
+        const snoozed = (store.settings.backupSnoozeUntil || 0) > now;
+        const fileDue = mode !== 'off' && intervalMs > 0 && hasUserData && !snoozed &&
+          (!store.settings.lastFileBackupAt || (now - store.settings.lastFileBackupAt) >= intervalMs);
+        banner.classList.toggle('hidden', !fileDue);
+      }
+    }
+
+    function downloadFullBackupFile() {
+      const obj = buildFullBackupObject();
+      const json = JSON.stringify(obj, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const day = new Date().toISOString().slice(0, 10);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `NihongoGames-Backup-${day}.json`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 300);
+
+      store.settings.lastFileBackupAt = Date.now();
+      store.settings.backupSnoozeUntil = 0;
+      persist();
+      runAutoBackupCheck();
+      if (runtime.tab === 'settings') renderSettingsTab();
+      triggerFeedback(true, t('💾 Backup heruntergeladen ✓', '💾 Backup downloaded ✓'));
+    }
+
+    function applyRestoredBackup(rawObj) {
+      const src = (rawObj && rawObj.data && typeof rawObj.data === 'object') ? rawObj.data : rawObj;
+      if (!src || !Array.isArray(src.entries) || src.entries.length === 0) {
+        triggerFeedback(false, t('Ungültige Backup-Datei', 'Invalid backup file'));
+        return;
+      }
+
+      const keepApiKey = store.settings.geminiApiKey || '';
+      const restoredSettings = {
+        ...defaultSettings(),
+        ...(src.settings || {}),
+        gameErrorExplain: { ...defaultGameErrorExplain(), ...((src.settings && src.settings.gameErrorExplain) || {}) }
+      };
+      if (!restoredSettings.geminiApiKey && keepApiKey) restoredSettings.geminiApiKey = keepApiKey;
+
+      store.lists = Array.isArray(src.lists) && src.lists.length ? [...new Set(src.lists)] : [...new Set(src.entries.map(e => e.list).filter(Boolean))];
+      store.entries = src.entries;
+      store.activeLists = Array.isArray(src.activeLists) && src.activeLists.length ? src.activeLists.filter(l => store.lists.includes(l)) : [store.lists[0]];
+      if (store.activeLists.length === 0 && store.lists.length > 0) store.activeLists = [store.lists[0]];
+      store.srs = src.srs && typeof src.srs === 'object' ? src.srs : {};
+      store.wordStages = src.wordStages && typeof src.wordStages === 'object' ? src.wordStages : {};
+      store.tutorDone = src.tutorDone && typeof src.tutorDone === 'object' ? src.tutorDone : {};
+      store.tutorProgress = src.tutorProgress && typeof src.tutorProgress === 'object' ? src.tutorProgress : {};
+      store.totalXp = Number(src.totalXp) || 0;
+      store.dailyStreak = Number(src.dailyStreak) || 0;
+      store.lastPlayDate = src.lastPlayDate || '';
+      store.listRecords = src.listRecords && typeof src.listRecords === 'object' ? src.listRecords : {};
+      store.srsStats = src.srsStats && typeof src.srsStats === 'object' ? src.srsStats : { bestRating: 0, clearedTotal: 0, clearedRounds: 0, xp: 0 };
+      store.lastTutorList = src.lastTutorList || store.activeLists[0] || store.lists[0];
+      store.bestKanji = Number(src.bestKanji) || 0;
+      store.bestMemory = Number(src.bestMemory) || 0;
+      store.bestBingo = Number(src.bestBingo) || 0;
+      store.bestBingoBlitz = Number(src.bestBingoBlitz) || 0;
+      store.bestSnap = Number(src.bestSnap) || 0;
+      store.bestMeteor = Number(src.bestMeteor) || 0;
+      store.settings = restoredSettings;
+
+      syncSelectedListsWithActive();
+      persist();
+      applyLanguageUi();
+      syncAudioButtons();
+      syncInputModeUi();
+      renderSettingsTab();
+      updateRepeatBadges();
+      triggerFeedback(true, t(`💾 Backup wiederhergestellt (${store.entries.length} Wörter) ✓`, `💾 Backup restored (${store.entries.length} words) ✓`));
+    }
+
+    function renderAutoBackupList() {
+      const box = $('autoBackupList');
+      if (!box) return;
+      const snaps = loadAutoSnapshots();
+      box.innerHTML = '';
+      if (snaps.length === 0) {
+        box.innerHTML = `<div class="text-[11px] text-slate-500 py-1">${t('Noch keine lokalen Sicherungspunkte vorhanden.', 'No local snapshots saved yet.')}</div>`;
+        return;
+      }
+      snaps.forEach(sn => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 bg-slate-950/90 border border-slate-800 rounded-xl px-2.5 py-2';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold text-slate-200 truncate">${escapeHtml(formatShortDateTime(sn.createdAt))} • ${escapeHtml(sn.label || 'Auto')}</div>
+            <div class="text-[10px] text-slate-400 tabular-nums">${sn.listCount || 0} ${t('Listen', 'lists')} • ${sn.entryCount || 0} ${t('Wörter', 'words')} • ⚡ ${sn.xp || 0} XP</div>
+          </div>
+          <button type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500/20 text-[10px] font-black text-emerald-300 shrink-0 cursor-pointer">${t('Laden', 'Restore')}</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => {
+          showConfirmModal(
+            t('💾 Sicherungspunkt laden?', '💾 Restore snapshot?'),
+            t(
+              `Sicherung vom ${formatShortDateTime(sn.createdAt)} (${sn.entryCount} Wörter, ${sn.xp} XP) wiederherstellen? Dein aktueller Stand wird ersetzt.`,
+              `Restore snapshot from ${formatShortDateTime(sn.createdAt)} (${sn.entryCount} words, ${sn.xp} XP)? Current state will be replaced.`
+            ),
+            t('Wiederherstellen', 'Restore'),
+            () => applyRestoredBackup(sn.payload)
+          );
+        });
+        box.appendChild(row);
+      });
+    }
+
+    /**
+     * ============================================================================
      * 20. SETTINGS TAB
      * ============================================================================
      */
@@ -6852,6 +7178,27 @@ ${rawNotes}`;
         const on = p.dataset.gmodel === (s.geminiModel || 'gemini-4-hydrogen');
         p.className = `gmodel-pill py-2 px-2 rounded-xl text-[11px] font-extrabold cursor-pointer ${on ? 'bg-indigo-400 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
       });
+      const abMode = s.autoBackupMode || 'daily';
+      document.querySelectorAll('.autobackup-pill').forEach(p => {
+        const on = p.dataset.autobackup === abMode;
+        p.className = `autobackup-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-emerald-400 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      if ($('setSumAudio')) {
+        $('setSumAudio').textContent = `${(s.lang || 'de').toUpperCase()} • ${s.speechEnabled ? '🔊' : '🔇'}`;
+      }
+      if ($('setSumInput')) {
+        const kbdTxt = s.inputMode === 'jp' ? t('📱 JP', '📱 JP') : '⌨️ App';
+        const corrTxt = s.correctionMode === 'timed' ? `⏱️ ${s.correctionSeconds}s` : t('👆 Manuell', '👆 Manual');
+        $('setSumInput').textContent = `${kbdTxt} • ${corrTxt}`;
+      }
+      if ($('setSumBackup')) {
+        const modeTxt = abMode === 'off' ? t('Aus', 'Off') : (abMode === 'weekly' ? t('Wöchentlich', 'Weekly') : t('Täglich', 'Daily'));
+        $('setSumBackup').textContent = `Auto: ${modeTxt}`;
+      }
+      if ($('backupLastSavedLabel')) {
+        $('backupLastSavedLabel').textContent = `${t('Letztes Datei-Backup', 'Last file backup')}: ${formatShortDateTime(s.lastFileBackupAt)}`;
+      }
+      renderAutoBackupList();
       syncAiKeyStatusUi();
       syncAudioButtons();
     }
@@ -6965,7 +7312,56 @@ ${rawNotes}`;
     // KI-Import Events in 📚 Listen
     $('aiKeyStatusPill').addEventListener('click', () => {
       switchTab('settings');
+      if ($('secSettingsAi')) $('secSettingsAi').open = true;
       setTimeout(() => { if ($('settingsGeminiKey')) $('settingsGeminiKey').focus(); }, 180);
+    });
+
+    // Backup & Auto-Backup Events
+    $('downloadFullBackupBtn').addEventListener('click', downloadFullBackupFile);
+    $('autoBackupDueSaveBtn').addEventListener('click', downloadFullBackupFile);
+    $('autoBackupDueDismissBtn').addEventListener('click', () => {
+      store.settings.backupSnoozeUntil = Date.now() + 24 * 60 * 60 * 1000;
+      persist();
+      $('autoBackupDueBanner').classList.add('hidden');
+    });
+    $('uploadFullBackupBtn').addEventListener('click', () => $('backupFileInput').click());
+    $('backupFileInput').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          const src = (parsed && parsed.data) ? parsed.data : parsed;
+          const cnt = Array.isArray(src && src.entries) ? src.entries.length : 0;
+          const xp = Number(src && src.totalXp) || 0;
+          if (!cnt) throw new Error('empty');
+          showConfirmModal(
+            t('📤 Backup wiederherstellen?', '📤 Restore backup?'),
+            t(
+              `Datei „${file.name}“ enthält ${cnt} Wörter und ${xp} XP. Dein aktueller Stand auf diesem Gerät wird ersetzt (dein Gemini API Key bleibt erhalten).`,
+              `File “${file.name}” contains ${cnt} words and ${xp} XP. Your current state on this device will be replaced (your Gemini API key stays intact).`
+            ),
+            t('Wiederherstellen', 'Restore'),
+            () => applyRestoredBackup(parsed)
+          );
+        } catch (err) {
+          triggerFeedback(false, t('Backup-Datei konnte nicht gelesen werden', 'Could not read backup file'));
+        }
+      };
+      reader.readAsText(file);
+    });
+    document.querySelectorAll('.autobackup-pill').forEach(p => p.addEventListener('click', () => {
+      store.settings.autoBackupMode = p.dataset.autobackup;
+      persist();
+      runAutoBackupCheck();
+      renderSettingsTab();
+    }));
+    $('createSnapshotNowBtn').addEventListener('click', () => {
+      createLocalSnapshot(t('Manueller Snapshot', 'Manual Snapshot'));
+      renderSettingsTab();
+      triggerFeedback(true, t('📸 Sicherungspunkt gespeichert ✓', '📸 Snapshot saved ✓'));
     });
     $('runAiNotesImportBtn').addEventListener('click', runAiNotesImport);
     $('aiDiscardPreviewBtn').addEventListener('click', () => {
@@ -7536,12 +7932,13 @@ ${rawNotes}`;
       const targetId = runtime.editingEntryId;
       const entry = targetId ? store.entries.find(x => x.id === targetId) : null;
       if (!entry) return;
-      openConfirmModal(
+      showConfirmModal(
         t('🗑️ Eintrag löschen?', '🗑️ Delete entry?'),
         t(
           `Möchtest du „${entry.kanji || entry.kana} (${entry.de})“ wirklich aus der Liste „${entry.list}“ entfernen?`,
           `Delete “${entry.kanji || entry.kana} (${entry.en || entry.de})” from “${entry.list}”?`
         ),
+        t('Löschen', 'Delete'),
         () => {
           store.entries = store.entries.filter(x => x.id !== targetId);
           delete store.srs[targetId];
