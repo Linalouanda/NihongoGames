@@ -1027,7 +1027,7 @@
         </div>
         <button id="restoreDefaultsBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-black text-cyan-300 shrink-0 cursor-pointer" data-i18n="btnRestore">Wiederherstellen</button>
       </div>
-      <div class="text-center text-[10px] font-bold text-slate-600 pb-2">NihongoGames • v23</div>
+      <div class="text-center text-[10px] font-bold text-slate-600 pb-2">NihongoGames • v24</div>
     </section>
 
     <!-- ==================== SPIEL 1: KANJI CATCH (EINHEITLICH AUF LISTEN-EINTRÄGEN!) ==================== -->
@@ -1111,6 +1111,7 @@
         <div id="snapEmoji" class="text-4xl sm:text-6xl mb-1.5">🗣️💬</div>
         <div id="snapPromptText" class="text-lg sm:text-2xl font-black text-white leading-tight">sagen</div>
         <div id="snapSubText" class="text-xs text-slate-400 mt-1">to say • 2 Kana</div>
+        <div id="snapKanaSlots" class="hidden flex flex-wrap items-center justify-center gap-1.5 mt-2.5 max-w-full"></div>
       </div>
 
       <div id="snapInputDock" class="shrink-0 space-y-1.5">
@@ -1234,14 +1235,14 @@
       </div>
 
       <div class="bg-rose-500/10 border border-rose-500/35 rounded-2xl p-2.5">
-        <div class="text-[10px] font-black uppercase tracking-wider text-rose-300" data-i18n="corrYourChoice">Deine Wahl</div>
-        <div id="corrUserChoice" class="text-xs sm:text-sm font-bold text-rose-100 mt-0.5 jp"></div>
+        <div class="text-[10px] font-black uppercase tracking-wider text-rose-300" data-i18n="corrYourChoice">Deine Eingabe</div>
+        <div id="corrUserChoice" class="text-xs sm:text-sm font-bold text-rose-100 mt-1 jp"></div>
       </div>
 
       <div class="bg-emerald-500/10 border border-emerald-500/40 rounded-2xl p-3">
         <div class="text-[10px] font-black uppercase tracking-wider text-emerald-300" data-i18n="corrCorrect">Richtig</div>
-        <div id="corrCorrectMain" class="text-base sm:text-lg font-black text-white mt-0.5 jp"></div>
-        <div id="corrCorrectSub" class="text-xs font-bold text-emerald-200 mt-0.5"></div>
+        <div id="corrCorrectMain" class="text-base sm:text-lg font-black text-white mt-1 jp"></div>
+        <div id="corrCorrectSub" class="text-xs font-bold text-emerald-200 mt-1"></div>
       </div>
 
       <div id="corrReasonBox" class="bg-amber-500/10 border border-amber-500/35 rounded-2xl p-2.5">
@@ -2476,6 +2477,7 @@
 
       // Snap
       snapTarget: null, snapTimer: null, snapTime: 100, snapLock: false, snapHintsUsed: 0, snapQueue: [],
+      snapTokens: [], snapOrigTokens: [], snapLockedCount: 0,
 
       // Meteor
       meteorOn: false, meteors: [], meteorWave: 1, meteorBlasted: 0, meteorLastTs: 0, meteorSpawnTs: 0, meteorRaf: null,
@@ -2629,7 +2631,7 @@ Lesson notes:
         bingoTargetWord: 'Gesuchtes Wort',
         statPoints: 'Punkte', statSolved: 'Gelöst', statAvgSpeed: 'Ø Tempo',
         overMissedTitle: '🔍 Fehler-Auswertung & Merkhilfen', overRepeatDuePrefix: '🔁 Fällige direkt wiederholen',
-        corrYourChoice: 'Deine Wahl', corrCorrect: 'Richtig', corrWhyMnemonic: '💡 Warum / Eselsbrücke',
+        corrYourChoice: 'Deine Eingabe', corrCorrect: 'Richtig', corrWhyMnemonic: '💡 Warum / Eselsbrücke',
         corrTapOutside: 'Tippe außerhalb des Fensters zum Schließen',
         dupExisting: 'Bestehender Eintrag', dupIncoming: 'Neuer Eintrag',
         dupReplace: '✏️ Bestehenden ändern (Überschreiben)', dupAddNew: '➕ Als neuen Eintrag anlegen', dupSkip: '⏭️ Überspringen',
@@ -2701,7 +2703,7 @@ Lesson notes:
         bingoTargetWord: 'Target Word',
         statPoints: 'Points', statSolved: 'Solved', statAvgSpeed: 'Avg Speed',
         overMissedTitle: '🔍 Mistakes & Mnemonics', overRepeatDuePrefix: '🔁 Review Due Items Now',
-        corrYourChoice: 'Your Answer', corrCorrect: 'Correct', corrWhyMnemonic: '💡 Why / Mnemonic',
+        corrYourChoice: 'Your Input', corrCorrect: 'Correct', corrWhyMnemonic: '💡 Why / Mnemonic',
         corrTapOutside: 'Tap outside this box to close',
         dupExisting: 'Existing Entry', dupIncoming: 'New Entry',
         dupReplace: '✏️ Update Existing (Overwrite)', dupAddNew: '➕ Save as New Entry', dupSkip: '⏭️ Skip',
@@ -2791,8 +2793,13 @@ Lesson notes:
       if (targetGame === 'snap') {
         if (runtime.activeGame !== 'snap' || runtime.snapLock || $('snapInputDock').classList.contains('hidden')) return;
         const inp = $('snapInput');
-        if (key === '⌫') inp.value = inp.value.slice(0, -1);
-        else inp.value += key;
+        if (key === '⌫') {
+          const lockedPrefix = getSnapLockedPrefix();
+          if (inp.value.startsWith(lockedPrefix) && inp.value.length <= lockedPrefix.length) return;
+          inp.value = inp.value.slice(0, -1);
+        } else {
+          inp.value += key;
+        }
         checkSnapAnswerNow(false);
       } else if (targetGame === 'meteor') {
         if (runtime.activeGame !== 'meteor' || !runtime.meteorOn) return;
@@ -3009,15 +3016,90 @@ Lesson notes:
      * 10. LERN-KORREKTUR SYSTEM
      * ============================================================================
      */
-    function showCorrectionModal({ title, userChoice, correctMain, correctSub, reason, speak, onContinue }) {
+    function buildKanaComparisonHtml(userRaw, targetEntry, kanaOnlyMode = false) {
+      const cleaned = String(userRaw || '').trim();
+      const targetNormTokens = tokenizeKanaWord(normalizeKana(targetEntry.kana));
+      const targetOrigTokens = tokenizeKanaWord(String(targetEntry.kana || '').trim());
+
+      // Wenn Nutzer nichts getippt hat
+      if (!cleaned) {
+        const userHtml = `<span class="text-rose-200/80 italic font-sans">${escapeHtml(t('Keine Eingabe', 'No input'))}</span>`;
+        const targetPills = targetOrigTokens.map(tok =>
+          `<span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-lg bg-amber-400/20 border border-amber-400/60 text-amber-200 font-black">${escapeHtml(tok)}</span>`
+        ).join('');
+        const kanjiSuffix = (!kanaOnlyMode && targetEntry.kanji && targetEntry.kanji !== targetEntry.kana)
+          ? `<span class="ml-1.5 text-white font-black">${escapeHtml(targetEntry.kanji)}</span>` : '';
+        return {
+          userHtml,
+          correctHtml: `<div class="flex flex-wrap items-center gap-1">${targetPills}${kanjiSuffix}</div>`
+        };
+      }
+
+      // Tokenisiere Nutzereingabe (evtl. Romaji-Rest sauber erhalten)
+      const normUser = normalizeKanaWithTrailingN(cleaned);
+      const userNormTokens = tokenizeKanaWord(normUser);
+      const userOrigTokens = tokenizeKanaWord(cleaned);
+
+      // LCS-Alignment zwischen userNormTokens und targetNormTokens
+      const m = userNormTokens.length;
+      const n = targetNormTokens.length;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+          if (userNormTokens[i] === targetNormTokens[j]) dp[i][j] = 1 + dp[i + 1][j + 1];
+          else dp[i][j] = Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+      }
+      const userMatch = new Array(m).fill(false);
+      const targetMatch = new Array(n).fill(false);
+      let i = 0, j = 0;
+      while (i < m && j < n) {
+        if (userNormTokens[i] === targetNormTokens[j]) {
+          userMatch[i] = true;
+          targetMatch[j] = true;
+          i++; j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+          i++;
+        } else {
+          j++;
+        }
+      }
+
+      const missingCount = targetMatch.filter(ok => !ok).length;
+      const userPills = userNormTokens.map((tok, idx) => {
+        const disp = userOrigTokens[idx] || tok;
+        return userMatch[idx]
+          ? `<span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-black">${escapeHtml(disp)}</span>`
+          : `<span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-lg bg-rose-500/30 border border-rose-400 text-rose-100 font-black">${escapeHtml(disp)}</span>`;
+      }).join('');
+      const missingNote = missingCount > 0 && m < n
+        ? `<span class="text-[11px] text-rose-300/80 font-sans ml-1">(${t(`${n - m} fehlend`, `${n - m} missing`)})</span>` : '';
+
+      const targetPills = targetOrigTokens.map((tok, idx) => (
+        targetMatch[idx]
+          ? `<span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-black">${escapeHtml(tok)}</span>`
+          : `<span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-lg bg-amber-400/25 border border-amber-400 text-amber-200 font-black">${escapeHtml(tok)}</span>`
+      )).join('');
+      const kanjiSuffix = (!kanaOnlyMode && targetEntry.kanji && targetEntry.kanji !== targetEntry.kana)
+        ? `<span class="ml-1.5 text-white font-black">${escapeHtml(targetEntry.kanji)}</span>` : '';
+
+      return {
+        userHtml: `<div class="flex flex-wrap items-center gap-1">${userPills}${missingNote}</div>`,
+        correctHtml: `<div class="flex flex-wrap items-center gap-1">${targetPills}${kanjiSuffix}</div>`
+      };
+    }
+
+    function showCorrectionModal({ title, userChoice, userChoiceHtml, correctMain, correctMainHtml, correctSub, reason, speak, onContinue }) {
       clearTimeout(runtime.correctionTimer);
       clearInterval(runtime.correctionTick);
       runtime.correctionOpen = true;
       runtime.correctionCallback = onContinue;
 
       $('corrTitle').textContent = title || '❌ Nicht ganz richtig';
-      $('corrUserChoice').textContent = userChoice || '—';
-      $('corrCorrectMain').textContent = correctMain || '—';
+      if (userChoiceHtml) $('corrUserChoice').innerHTML = userChoiceHtml;
+      else $('corrUserChoice').textContent = userChoice || '—';
+      if (correctMainHtml) $('corrCorrectMain').innerHTML = correctMainHtml;
+      else $('corrCorrectMain').textContent = correctMain || '—';
       $('corrCorrectSub').textContent = correctSub || '';
       $('corrReason').textContent = reason || '';
       $('corrReasonBox').classList.toggle('hidden', !reason);
@@ -3293,7 +3375,7 @@ Lesson notes:
       feedbackToastTimer = setTimeout(() => toast.classList.remove('show'), 950);
     }
 
-    function computeNextKanaHint(currentVal, entry) {
+    function computeNextKanaHint(currentVal, entry, minLockedCount = 0) {
       const tokens = tokenizeKanaWord(normalizeKana(entry.kana));
       const clean = normalizeKana(currentVal || '');
       let matchedCount = 0;
@@ -3306,11 +3388,110 @@ Lesson notes:
           break;
         }
       }
-      const nextIdx = Math.min(matchedCount, Math.max(0, tokens.length - 1));
+      const baseCount = Math.max(matchedCount, Math.min(minLockedCount || 0, tokens.length));
+      const nextIdx = Math.min(baseCount, Math.max(0, tokens.length - 1));
       const revealed = tokens.slice(0, nextIdx + 1).join('');
       const addedToken = tokens[nextIdx] || '';
       const isComplete = nextIdx + 1 >= tokens.length;
-      return { revealed, addedToken, isComplete, totalTokens: tokens.length };
+      return { revealed, addedToken, isComplete, totalTokens: tokens.length, newLockedCount: nextIdx + 1 };
+    }
+
+    function getSnapLockedPrefix() {
+      return (runtime.snapTokens || []).slice(0, runtime.snapLockedCount || 0).join('');
+    }
+
+    function updateSnapKanaSlots(rawInput = '', forceAllGreen = false) {
+      const wrap = $('snapKanaSlots');
+      if (!wrap) return;
+      if (!runtime.snapTarget || activeSnapMode() === 'reverse') {
+        wrap.classList.add('hidden');
+        return;
+      }
+
+      const tokens = runtime.snapTokens || [];
+      const origTokens = runtime.snapOrigTokens || tokens;
+      if (tokens.length === 0) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+
+      const normInput = normalizeKana(rawInput || '');
+      let matched = 0;
+      let built = '';
+      for (let i = 0; i < tokens.length; i++) {
+        if (normInput.startsWith(built + tokens[i])) {
+          built += tokens[i];
+          matched = i + 1;
+        } else {
+          break;
+        }
+      }
+
+      const prevLocked = runtime.snapLockedCount || 0;
+      let newlyLockedIdx = -1;
+      if (forceAllGreen) {
+        runtime.snapLockedCount = tokens.length;
+      } else if (store.settings.inputMode === 'jp') {
+        if (matched > prevLocked && matched < tokens.length) {
+          newlyLockedIdx = matched - 1;
+          sfx.beep(700, 920, 0.04, 'sine', 0.05);
+        }
+        runtime.snapLockedCount = matched;
+      } else {
+        if (matched > prevLocked) {
+          runtime.snapLockedCount = matched;
+          if (matched < tokens.length) {
+            newlyLockedIdx = matched - 1;
+            sfx.beep(700, 920, 0.04, 'sine', 0.05);
+          }
+        }
+      }
+
+      const lockedCount = runtime.snapLockedCount || 0;
+      const lockedPrefix = tokens.slice(0, lockedCount).join('');
+      let tailStr = '';
+      if (!forceAllGreen) {
+        if (normInput.startsWith(lockedPrefix)) tailStr = normInput.slice(lockedPrefix.length);
+        else tailStr = normInput;
+      }
+
+      // Trenne im nicht-eingeloggten Rest: fertige falsche Kana vs. laufenden Romaji-Puffer
+      const romajiMatch = tailStr.match(/^([^a-z'-]*)([a-z'-]*)$/i);
+      const wrongKanaPart = romajiMatch ? romajiMatch[1] : tailStr;
+      const pendingRomaji = romajiMatch ? romajiMatch[2] : '';
+      const wrongTokens = wrongKanaPart ? tokenizeKanaWord(wrongKanaPart) : [];
+
+      const compact = tokens.length >= 7;
+      const slotCls = compact
+        ? 'min-w-[26px] h-8 px-1.5 text-sm'
+        : 'min-w-[34px] h-9 px-2 text-lg';
+
+      const parts = [];
+      for (let i = 0; i < tokens.length; i++) {
+        if (i < lockedCount) {
+          const pop = i === newlyLockedIdx ? ' anim-pop' : '';
+          parts.push(`<span class="inline-flex items-center justify-center rounded-xl border-2 bg-emerald-500/20 border-emerald-400 text-emerald-200 jp font-black shadow-sm ${slotCls}${pop}">${escapeHtml(origTokens[i] || tokens[i])}</span>`);
+        } else {
+          const tailIdx = i - lockedCount;
+          if (tailIdx < wrongTokens.length) {
+            parts.push(`<span class="inline-flex items-center justify-center rounded-xl border-2 bg-rose-500/20 border-rose-400 text-rose-200 jp font-black ${slotCls}">${escapeHtml(wrongTokens[tailIdx])}</span>`);
+          } else if (tailIdx === wrongTokens.length && pendingRomaji) {
+            parts.push(`<span class="inline-flex items-center justify-center rounded-xl border-2 bg-cyan-500/15 border-cyan-400 text-amber-300 font-mono font-black ${compact ? 'min-w-[26px] h-8 px-1.5 text-xs' : 'min-w-[34px] h-9 px-2 text-sm'}">${escapeHtml(pendingRomaji)}</span>`);
+          } else if (tailIdx === wrongTokens.length) {
+            parts.push(`<span class="inline-flex items-center justify-center rounded-xl border-2 border-dashed bg-slate-950/90 border-cyan-400/70 text-cyan-400/60 font-black ${slotCls}">·</span>`);
+          } else {
+            parts.push(`<span class="inline-flex items-center justify-center rounded-xl border bg-slate-950/60 border-slate-700/80 text-slate-600 font-black ${slotCls}">·</span>`);
+          }
+        }
+      }
+      // Falls mehr falsche Kana getippt wurden als Slots übrig sind
+      const extraStart = Math.max(0, tokens.length - lockedCount);
+      for (let k = extraStart; k < wrongTokens.length; k++) {
+        parts.push(`<span class="inline-flex items-center justify-center rounded-xl border-2 bg-rose-500/20 border-rose-400 text-rose-200 jp font-black ${slotCls}">${escapeHtml(wrongTokens[k])}</span>`);
+      }
+
+      wrap.innerHTML = parts.join('');
     }
 
     function handleEntryFailure(entry, mistakeDetail = null, toastText = '', lifeCost = 1) {
@@ -5104,6 +5285,9 @@ Lesson notes:
       runtime.snapLock = false;
       runtime.snapHintsUsed = 0;
       runtime.snapTarget = useExactQueue ? runtime.snapQueue.shift() : nextEntryFromPool();
+      runtime.snapTokens = tokenizeKanaWord(normalizeKana(runtime.snapTarget.kana));
+      runtime.snapOrigTokens = tokenizeKanaWord(String(runtime.snapTarget.kana || '').trim());
+      runtime.snapLockedCount = 0;
       runtime.promptShownAt = Date.now();
       updateHud();
       const target = runtime.snapTarget;
@@ -5122,6 +5306,7 @@ Lesson notes:
       $('snapCard').classList.add('anim-pop');
 
       if (sMode === 'reverse') {
+        $('snapKanaSlots').classList.add('hidden');
         $('snapInputDock').classList.add('hidden');
         $('snapReverseDock').classList.remove('hidden');
         $('snapReverseDock').classList.add('grid');
@@ -5201,6 +5386,7 @@ Lesson notes:
         const inp = $('snapInput');
         inp.value = '';
         syncInputModeUi();
+        updateSnapKanaSlots('', false);
         if (store.settings.inputMode === 'jp') inp.focus();
       }
 
@@ -5224,7 +5410,10 @@ Lesson notes:
           if (runtime.snapTime <= 0) {
             clearInterval(runtime.snapTimer);
             const typedVal = $('snapInput').value.trim();
-            failSnapRound(typedVal ? `Zeit abgelaufen (Eingabe: „${typedVal}“)` : 'Zeit abgelaufen (keine Eingabe)');
+            failSnapRound(
+              typedVal ? `${t('Zeit abgelaufen', 'Time up')}: „${typedVal}“` : t('Zeit abgelaufen (keine Eingabe)', 'Time up (no input)'),
+              false, 1, 0, typedVal
+            );
           }
         }, 100);
       }
@@ -5248,6 +5437,7 @@ Lesson notes:
 
       const currentVal = inp.value;
       if (matchesJapaneseAnswer(currentVal, runtime.snapTarget)) {
+        updateSnapKanaSlots(currentVal, true);
         runtime.snapLock = true;
         clearInterval(runtime.snapTimer);
         const solvedEntry = runtime.snapTarget;
@@ -5271,10 +5461,14 @@ Lesson notes:
           if (store.settings.inputMode === 'jp') $('snapInput').focus();
         };
         sfx.speakThen(solvedEntry.kana, advanceSnap, { minDelayMs: 420, maxWaitMs: 1200, afterEndMs: 120, maxStartDelayMs: 420 });
-      } else if (fromSubmit && currentVal.trim()) {
-        $('snapCard').classList.remove('anim-shake');
-        void $('snapCard').offsetWidth;
-        $('snapCard').classList.add('anim-shake');
+      } else {
+        if (!runtime.isComposing) updateSnapKanaSlots(currentVal, false);
+        if (fromSubmit && currentVal.trim()) {
+          $('snapCard').classList.remove('anim-shake');
+          void $('snapCard').offsetWidth;
+          $('snapCard').classList.add('anim-shake');
+          showHintToast(t('Rot markierte Kana korrigieren oder 💡 nutzen', 'Fix red Kana or tap 💡'));
+        }
       }
     }
 
@@ -5283,9 +5477,10 @@ Lesson notes:
       if ($('snapInputDock').classList.contains('hidden')) return;
       sfx.unlock();
 
-      const t = runtime.snapTarget;
+      const targetEntry = runtime.snapTarget;
       const inp = $('snapInput');
-      const { revealed, addedToken, isComplete, totalTokens } = computeNextKanaHint(inp.value, t);
+      const prevTyped = inp.value.trim();
+      const { revealed, addedToken, isComplete, totalTokens, newLockedCount } = computeNextKanaHint(inp.value, targetEntry, runtime.snapLockedCount);
 
       runtime.snapHintsUsed++;
       runtime.lives = Math.max(0, Math.round((runtime.lives - 0.5) * 2) / 2);
@@ -5293,31 +5488,36 @@ Lesson notes:
       updateHud();
       sfx.beep(440, 620, 0.1, 'sine', 0.14);
 
-      inp.value = revealed;
-      $('snapBuffer').textContent = '—';
-      showHintToast(`💡 +${addedToken}  −0,5 ❤️  −10 Pkt`);
-
       if (runtime.lives <= 0) {
-        failSnapRound('Keine Herzen mehr (Tipp)', true, 0, 0);
+        failSnapRound(
+          prevTyped ? `${t('Keine Herzen mehr', 'Out of hearts')}: „${prevTyped}“` : t('Keine Herzen mehr (Tipp)', 'Out of hearts (hint)'),
+          true, 0, 0, prevTyped
+        );
         return;
       }
+
+      runtime.snapLockedCount = newLockedCount;
+      inp.value = revealed;
+      $('snapBuffer').textContent = '—';
+      updateSnapKanaSlots(revealed, isComplete);
+      showHintToast(`💡 +${addedToken}  −0,5 ❤️  −10 Pkt`);
 
       if (isComplete) {
         runtime.snapLock = true;
         clearInterval(runtime.snapTimer);
         const allRevealed = runtime.snapHintsUsed >= totalTokens;
         const ov = (runtime.tutorContext && runtime.tutorContext.overrides) || {};
-        const shouldRequeue = Boolean(ov.exactQueue && (ov.requireCleanWrite || allRevealed) && runtime.snapQueue.length < 24 && !runtime.snapQueue.includes(t));
+        const shouldRequeue = Boolean(ov.exactQueue && (ov.requireCleanWrite || allRevealed) && runtime.snapQueue.length < 24 && !runtime.snapQueue.includes(targetEntry));
         if (shouldRequeue) {
-          runtime.snapQueue.push(t);
+          runtime.snapQueue.push(targetEntry);
         } else {
           runtime.solved++;
         }
-        if (!allRevealed && runtime.tutorContext) recordTutorStageOutcome(t, true, 6500);
-        if (allRevealed) recordSrsReview(t.id, false, 8000);
+        if (!allRevealed && runtime.tutorContext) recordTutorStageOutcome(targetEntry, true, 6500);
+        if (allRevealed) recordSrsReview(targetEntry.id, false, 8000);
         $('snapPromptText').textContent = activeJpDisplay() === 'kana'
-          ? t.kana
-          : (t.kanji && t.kanji !== t.kana ? `${t.kanji} (${t.kana})` : t.kana);
+          ? targetEntry.kana
+          : (targetEntry.kanji && targetEntry.kanji !== targetEntry.kana ? `${targetEntry.kanji} (${targetEntry.kana})` : targetEntry.kana);
         inp.value = '';
         updateHud();
         const advanceAfterHint = () => {
@@ -5328,35 +5528,42 @@ Lesson notes:
           nextSnapRound();
           if (store.settings.inputMode === 'jp') $('snapInput').focus();
         };
-        sfx.speakThen(t.kana, advanceAfterHint, { minDelayMs: 500, maxWaitMs: 1250, afterEndMs: 140, maxStartDelayMs: 420 });
+        sfx.speakThen(targetEntry.kana, advanceAfterHint, { minDelayMs: 500, maxWaitMs: 1250, afterEndMs: 140, maxStartDelayMs: 420 });
       }
     }
 
-    function failSnapRound(userChoiceLabel = 'Lösung angesehen', forceExplain = false, lifeCost = 1, scorePenalty = 0) {
+    function failSnapRound(userChoiceLabel = 'Lösung angesehen', forceExplain = false, lifeCost = 1, scorePenalty = 0, userTyped = null) {
       runtime.snapLock = true;
       clearInterval(runtime.snapTimer);
-      const t = runtime.snapTarget;
+      const targetEntry = runtime.snapTarget;
       const useExactQueue = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.exactQueue);
-      if (useExactQueue && t && runtime.snapQueue.length < 24 && !runtime.snapQueue.includes(t)) {
-        runtime.snapQueue.push(t);
+      if (useExactQueue && targetEntry && runtime.snapQueue.length < 24 && !runtime.snapQueue.includes(targetEntry)) {
+        runtime.snapQueue.push(targetEntry);
       }
       const kanaOnlyMode = activeJpDisplay() === 'kana';
       const correctMain = kanaOnlyMode
-        ? t.kana
-        : `${t.kanji || t.kana}${t.kanji && t.kanji !== t.kana ? ` (${t.kana})` : ''}`;
-      const correctSub = `${t.de} • ${t.en} • ${t.romaji}`;
-      const reason = t.bridge || `${t.kana} (${t.romaji}) bedeutet „${t.de}“.`;
+        ? targetEntry.kana
+        : `${targetEntry.kanji || targetEntry.kana}${targetEntry.kanji && targetEntry.kanji !== targetEntry.kana ? ` (${targetEntry.kana})` : ''}`;
+      const correctSub = `${targetEntry.de} • ${targetEntry.en} • ${targetEntry.romaji}`;
+      const reason = targetEntry.bridge || `${targetEntry.kana} (${targetEntry.romaji}) bedeutet „${targetEntry.de}“.`;
+
+      const isTypingSnap = activeSnapMode() !== 'reverse';
+      const typedStr = userTyped !== null ? String(userTyped) : (isTypingSnap ? $('snapInput').value.trim() : '');
+      const diffHtml = isTypingSnap ? buildKanaComparisonHtml(typedStr, targetEntry, kanaOnlyMode) : null;
+      const plainChoice = isTypingSnap
+        ? (typedStr ? `${t('Eingabe', 'Input')}: „${typedStr}“` : t('Keine Eingabe (Lösung angesehen)', 'No input (solution viewed)'))
+        : userChoiceLabel;
 
       if (scorePenalty > 0) runtime.score = Math.max(0, runtime.score - scorePenalty);
       const explain = forceExplain || shouldExplainErrors('snap');
-      handleEntryFailure(t, {
-        icon: t.scene || '🖼️',
-        userChoice: userChoiceLabel,
+      handleEntryFailure(targetEntry, {
+        icon: targetEntry.scene || '🖼️',
+        userChoice: plainChoice,
         correctMain,
         correctSub,
         reason,
-        speak: t.kana
-      }, explain ? `${t.de} = ${t.kana}` : '', lifeCost);
+        speak: targetEntry.kana
+      }, explain ? `${targetEntry.de} = ${targetEntry.kana}` : '', lifeCost);
 
       $('snapCard').classList.add('anim-shake');
 
@@ -5369,12 +5576,14 @@ Lesson notes:
       }
 
       showCorrectionModal({
-        title: forceExplain ? '👁️ Lösung' : '❌ Lösung ansehen',
-        userChoice: userChoiceLabel,
+        title: forceExplain ? t('👁️ Vergleich & Lösung', '👁️ Compare & Solution') : t('❌ Vergleich & Korrektur', '❌ Compare & Correction'),
+        userChoice: plainChoice,
+        userChoiceHtml: diffHtml ? diffHtml.userHtml : '',
         correctMain,
+        correctMainHtml: diffHtml ? diffHtml.correctHtml : '',
         correctSub,
         reason,
-        speak: t.kana,
+        speak: targetEntry.kana,
         onContinue: () => {
           if (runtime.lives <= 0) endSession(false);
           else if (runtime.activeGame === 'snap') nextSnapRound();
@@ -5667,10 +5876,13 @@ Lesson notes:
             break;
           }
 
+          const meteorDiff = buildKanaComparisonHtml(typedSoFar, m.entry, kanaOnlyMode);
           showCorrectionModal({
-            title: '💥 Meteor eingeschlagen',
+            title: t('💥 Meteor eingeschlagen – Vergleich', '💥 Meteor hit – Compare'),
             userChoice,
+            userChoiceHtml: meteorDiff.userHtml,
             correctMain,
+            correctMainHtml: meteorDiff.correctHtml,
             correctSub,
             reason,
             speak: m.entry.kana,
@@ -6602,14 +6814,22 @@ Lesson notes:
     $('snapInput').addEventListener('input', () => checkSnapAnswerNow(false));
     $('snapInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !runtime.isComposing) { e.preventDefault(); checkSnapAnswerNow(true); } });
     $('snapClearBtn').addEventListener('click', () => {
-      $('snapInput').value = '';
+      const keep = store.settings.inputMode === 'jp' ? '' : getSnapLockedPrefix();
+      $('snapInput').value = keep;
       if (store.settings.inputMode !== 'jp') $('snapBuffer').textContent = '—';
+      updateSnapKanaSlots(keep, false);
       if (store.settings.inputMode === 'jp') $('snapInput').focus();
     });
     $('snapCheckBtn').addEventListener('click', () => checkSnapAnswerNow(true));
     $('snapHintBtn').addEventListener('click', useSnapHint);
     $('snapSkipBtn').addEventListener('click', () => {
-      if (!runtime.snapLock && !runtime.correctionOpen) failSnapRound('Lösung angesehen', true, 1, 15);
+      if (!runtime.snapLock && !runtime.correctionOpen) {
+        const typedNow = $('snapInput').value.trim();
+        failSnapRound(
+          typedNow ? `${t('Eingabe', 'Input')}: „${typedNow}“` : t('Keine Eingabe (Lösung angesehen)', 'No input (solution viewed)'),
+          true, 1, 15, typedNow
+        );
+      }
     });
     $('snapAudioBtn').addEventListener('click', () => {
       sfx.unlock();
@@ -6663,8 +6883,16 @@ Lesson notes:
         else checkMeteorAnswerNow(true);
       } else if (e.key === 'Escape') {
         e.preventDefault();
-        if (targetGame === 'snap') { $('snapInput').value = ''; $('snapBuffer').textContent = '—'; }
-        else { $('meteorInput').value = ''; $('meteorBuffer').textContent = '—'; checkMeteorAnswerNow(false); }
+        if (targetGame === 'snap') {
+          const keep = getSnapLockedPrefix();
+          $('snapInput').value = keep;
+          $('snapBuffer').textContent = '—';
+          updateSnapKanaSlots(keep, false);
+        } else {
+          $('meteorInput').value = '';
+          $('meteorBuffer').textContent = '—';
+          checkMeteorAnswerNow(false);
+        }
       }
     });
 
