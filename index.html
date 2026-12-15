@@ -308,6 +308,15 @@
       </div>
     </header>
 
+    <!-- Kompakte Tutor-Fortschrittsleiste (nur während aktiver Tutor-Runden sichtbar) -->
+    <div id="tutorProgressStrip" class="hidden shrink-0 px-3 sm:px-5 py-1 bg-slate-950/85 border-b border-slate-800/70 flex items-center gap-2 text-[10px] font-black z-20">
+      <span id="tutorStripStep" class="text-cyan-300 tabular-nums shrink-0 whitespace-nowrap">🧭 Block 1/2 · 1/12</span>
+      <div class="flex-1 h-1.5 bg-slate-800/90 rounded-full overflow-hidden min-w-[40px]">
+        <div id="tutorStripBar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-200" style="width: 0%"></div>
+      </div>
+      <span id="tutorStripTotal" class="text-emerald-300 tabular-nums shrink-0 whitespace-nowrap">Gesamt 0%</span>
+    </div>
+
     <!-- ==================== TAB 1: TUTOR (ULTRA-SIMPEL & KLAR) ==================== -->
     <section id="tabTutor" class="flex-1 scroll-area p-3 sm:p-5 max-w-2xl w-full mx-auto space-y-3">
       <!-- 1) EINE klare Hauptkarte zum Weiterspielen -->
@@ -372,6 +381,7 @@
     <!-- ==================== KURZE SPIEL-EINFÜHRUNG (1 KARTE VOR START) ==================== -->
     <section id="tutorGameBriefView" class="hidden flex-1 flex flex-col items-center justify-center p-5 max-w-md w-full mx-auto">
       <div class="w-full bg-slate-900/95 border border-cyan-400/40 rounded-3xl p-6 text-center space-y-4 shadow-2xl anim-pop">
+        <div id="tBriefProgressPill" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/90 border border-cyan-400/35 text-[11px] font-black text-cyan-300 tabular-nums"></div>
         <div id="tBriefIcon" class="text-5xl leading-none">🔊</div>
         <div class="space-y-1">
           <h2 id="tBriefTitle" class="text-xl font-black text-white">Hör-Snap</h2>
@@ -1027,7 +1037,7 @@
         </div>
         <button id="restoreDefaultsBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-black text-cyan-300 shrink-0 cursor-pointer" data-i18n="btnRestore">Wiederherstellen</button>
       </div>
-      <div class="text-center text-[10px] font-bold text-slate-600 pb-2">NihongoGames • v24</div>
+      <div class="text-center text-[10px] font-bold text-slate-600 pb-2">NihongoGames • v25</div>
     </section>
 
     <!-- ==================== SPIEL 1: KANJI CATCH (EINHEITLICH AUF LISTEN-EINTRÄGEN!) ==================== -->
@@ -2892,6 +2902,8 @@ Lesson notes:
       $('gameHud').classList.toggle('hidden', !inGame);
       $('gameHud').classList.toggle('flex', inGame);
       document.body.classList.toggle('meteor-compact', viewId === 'gameMeteor');
+      runtime.activeViewId = viewId;
+      updateTutorProgressStrip();
     }
 
     function switchTab(tabName) {
@@ -2993,6 +3005,7 @@ Lesson notes:
         progEl.textContent = progText;
         progEl.classList.toggle('hidden', !progText);
       }
+      updateTutorProgressStrip();
     }
 
     function stopAllTimers() {
@@ -3835,11 +3848,97 @@ Lesson notes:
       p3_meteor:        { icon: '☄️', de: ['Tempo-Mix: Meteor',        'Kana, Bedeutung & Kanji durcheinander – wehre die Welle ab!'],           en: ['Speed Mix: Meteor',       'Kana, meaning & Kanji mixed — defend the wave!'] }
     };
 
+    function getTutorProgressSnapshot(ctx) {
+      if (!ctx || !ctx.lists || ctx.lists.length === 0) return null;
+      const allEntries = getEntriesForLists(ctx.lists);
+      const blocks = splitIntoBalancedBlocks(allEntries);
+      if (!blocks.length) return null;
+
+      const totalBlocks = blocks.length;
+      const blockIdx = Math.min(totalBlocks - 1, ctx.blockIdx || 0);
+      const stepIdx = ctx.stepIdx || 0;
+      const stepsInCurBlock = getStepsForTutorBlock(blocks[blockIdx]);
+      const totalSteps = ctx.totalSteps || stepsInCurBlock.length;
+
+      let totalAllSteps = 0;
+      let doneBeforeCur = 0;
+      blocks.forEach((b, idx) => {
+        const len = getStepsForTutorBlock(b).length;
+        totalAllSteps += len;
+        if (idx < blockIdx) doneBeforeCur += len;
+        else if (idx === blockIdx) doneBeforeCur += Math.min(len, stepIdx);
+      });
+
+      let inStepFrac = 0;
+      if (ctx.stepCompleted) {
+        inStepFrac = 1;
+      } else if (runtime.activeViewId === 'tutorIntroView' && runtime.tutorIntroQueue.length > 0) {
+        inStepFrac = Math.min(1, runtime.tutorIntroIdx / runtime.tutorIntroQueue.length);
+      } else if (runtime.activeGame === 'memory' && runtime.memTotalPairs > 0) {
+        inStepFrac = Math.min(1, runtime.memMatched / runtime.memTotalPairs);
+      } else if (runtime.activeGame === 'bingo' && runtime.bingoCells.length > 0) {
+        inStepFrac = Math.min(1, runtime.bingoCells.filter(c => c.marked).length / runtime.bingoCells.length);
+      } else if (runtime.activeGame === 'snap' && runtime.sessionGoalTotal > 0) {
+        const useExactQueue = Boolean(ctx.overrides && ctx.overrides.exactQueue);
+        const done = useExactQueue
+          ? Math.max(0, runtime.sessionGoalTotal - (runtime.snapQueue.length + (runtime.snapTarget && !runtime.snapLock ? 1 : 0)))
+          : Math.min(runtime.solved, runtime.sessionGoalTotal);
+        inStepFrac = Math.min(1, done / runtime.sessionGoalTotal);
+      } else if (runtime.activeGame === 'meteor' && runtime.sessionGoalTotal > 0) {
+        inStepFrac = Math.min(1, runtime.meteorBlasted / runtime.sessionGoalTotal);
+      } else if (runtime.activeGame === 'kanji' && runtime.sessionGoalTotal > 0) {
+        inStepFrac = Math.min(1, runtime.solved / runtime.sessionGoalTotal);
+      }
+
+      const prog = store.tutorProgress && ctx.key ? store.tutorProgress[ctx.key] : null;
+      const alreadyMastered = Boolean(prog && (prog.completedBlocks || 0) >= totalBlocks);
+      const overallPct = alreadyMastered
+        ? 100
+        : Math.min(100, Math.round(((doneBeforeCur + inStepFrac) / Math.max(1, totalAllSteps)) * 100));
+
+      const stepLabel = totalBlocks > 1
+        ? `🧭 ${t('Block', 'Block')} ${blockIdx + 1}/${totalBlocks} · ${stepIdx + 1}/${totalSteps}`
+        : `🧭 ${t('Schritt', 'Step')} ${stepIdx + 1}/${totalSteps}`;
+
+      return { blockIdx, totalBlocks, stepIdx, totalSteps, overallPct, stepLabel };
+    }
+
+    function updateTutorProgressStrip() {
+      const strip = $('tutorProgressStrip');
+      if (!strip) return;
+      const tutorViews = new Set(['tutorIntroView', 'tutorGameBriefView', 'gameKanji', 'gameMemory', 'gameBingo', 'gameSnap', 'gameMeteor', 'gameOverScreen']);
+      const show = Boolean(runtime.tutorContext && tutorViews.has(runtime.activeViewId));
+      strip.classList.toggle('hidden', !show);
+      strip.classList.toggle('flex', show);
+      if (!show) return;
+
+      const snap = getTutorProgressSnapshot(runtime.tutorContext);
+      if (!snap) {
+        strip.classList.add('hidden');
+        strip.classList.remove('flex');
+        return;
+      }
+      $('tutorStripStep').textContent = snap.stepLabel;
+      $('tutorStripBar').style.width = `${snap.overallPct}%`;
+      $('tutorStripTotal').textContent = `${t('Gesamt', 'Total')} ${snap.overallPct}%`;
+    }
+
     function showTutorGameBrief(stepId, blockLabel, onStart) {
       stopAllTimers();
       runtime.activeGame = null;
       const b = TUTOR_GAME_BRIEFS[stepId];
       const pair = b ? (store.settings.lang === 'en' ? b.en : b.de) : [t('Los geht’s', 'Let’s go'), t('Bereit für die nächste Runde?', 'Ready for the next round?')];
+      const snap = getTutorProgressSnapshot(runtime.tutorContext);
+      const pill = $('tBriefProgressPill');
+      if (pill) {
+        if (snap) {
+          const blk = snap.totalBlocks > 1 ? `${t('Block', 'Block')} ${snap.blockIdx + 1}/${snap.totalBlocks} · ` : '';
+          pill.textContent = `${blk}${t('Schritt', 'Step')} ${snap.stepIdx + 1}/${snap.totalSteps} · ${t('Gesamt', 'Total')} ${snap.overallPct}%`;
+          pill.classList.remove('hidden');
+        } else {
+          pill.classList.add('hidden');
+        }
+      }
       $('tBriefIcon').textContent = b ? b.icon : '🎮';
       $('tBriefTitle').textContent = pair[0];
       $('tBriefDesc').textContent = blockLabel ? `${blockLabel} • ${pair[1]}` : pair[1];
@@ -3923,6 +4022,7 @@ Lesson notes:
           stepId: step.id, phase: 1, blockEntries, unlockedEntries,
           stepCompleted: false
         };
+        runtime.tutorContext = ctx;
         showTutorIntro(1, blockEntries, () => {
           completeCurrentTutorStep(ctx);
           startTutorSession(lists, { blockIdx, stepIdx: stepIdx + 1 });
@@ -3938,6 +4038,7 @@ Lesson notes:
           stepId: step.id, phase: 2, blockEntries, unlockedEntries,
           stepCompleted: false
         };
+        runtime.tutorContext = ctx;
         showTutorIntro(2, kanjiInBlock, () => {
           completeCurrentTutorStep(ctx);
           startTutorSession(lists, { blockIdx, stepIdx: stepIdx + 1 });
@@ -4134,6 +4235,7 @@ Lesson notes:
         }
       };
 
+      runtime.tutorContext = baseCtx;
       showTutorGameBrief(step.id, blockLabel, startNow);
     }
 
@@ -4227,6 +4329,7 @@ Lesson notes:
 
       $('tIntroPrevBtn').classList.toggle('opacity-40', runtime.tutorIntroIdx === 0);
       $('tIntroNextBtn').textContent = runtime.tutorIntroIdx + 1 >= total ? t('Los geht’s ▶', 'Let’s go ▶') : t('Weiter →', 'Next →');
+      updateTutorProgressStrip();
     }
 
     function advanceCurrentTutorSession() {
@@ -4355,7 +4458,8 @@ Lesson notes:
       const blocks = splitIntoBalancedBlocks(selEntries);
       const prog = store.tutorProgress && store.tutorProgress[tKey] ? store.tutorProgress[tKey] : null;
       const curBlockIdx = prog ? Math.min(blocks.length - 1, prog.blockIdx || 0) : 0;
-      const curBlockSize = blocks[curBlockIdx] ? blocks[curBlockIdx].length : selEntries.length;
+      const curBlockSteps = blocks[curBlockIdx] ? getStepsForTutorBlock(blocks[curBlockIdx]).length : 1;
+      const curStepNum = prog ? Math.min(curBlockSteps, (prog.stepIdx || 0) + 1) : 1;
       const pct = computeMasteryPct(selEntries, tKey);
       const trophy = getTrophyForPct(pct);
       const selLabel = formatListsLabel(selected);
@@ -4368,8 +4472,8 @@ Lesson notes:
       $('tutorHeroTrophyPill').className = `px-2 py-0.5 rounded-full border text-[11px] font-black ${trophy.cls}`;
       $('tutorHeroTitle').textContent = selLabel;
       const blockInfo = blocks.length > 1
-        ? `${t('Block', 'Block')} ${curBlockIdx + 1}/${blocks.length} (${curBlockSize} ${t('Wörter', 'words')})`
-        : `${selEntries.length} ${t('Wörter', 'words')}`;
+        ? `${t('Block', 'Block')} ${curBlockIdx + 1}/${blocks.length} · ${t('Schritt', 'Step')} ${curStepNum}/${curBlockSteps}`
+        : `${t('Schritt', 'Step')} ${curStepNum}/${curBlockSteps} (${selEntries.length} ${t('Wörter', 'words')})`;
       $('tutorHeroSub').textContent = rec && rec.bestRating > 0
         ? `${blockInfo} • 🏆 ${rec.bestRating} ★`
         : `${blockInfo} • ${t('Nächster Pokal ab 25%', 'Next trophy at 25%')}`;
@@ -4945,6 +5049,7 @@ Lesson notes:
         if (runtime.tutorContext.lists.length > 0) store.lastTutorList = runtime.tutorContext.lists[0];
         completeCurrentTutorStep(runtime.tutorContext);
         tutorDoneNow = true;
+        updateTutorProgressStrip();
       }
       const reward = awardRoundGamification(true);
       const recTag = reward.isNewRecord ? t('🏆 Neuer Rekord! • ', '🏆 New Record! • ') : '';
