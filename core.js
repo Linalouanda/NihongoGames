@@ -634,6 +634,12 @@
         this.speakSeq = 0;
         this.prefetched = new Set();
         this.prefetchTimers = [];
+        this.sampleBuffers = new Map();
+        this.sampleLoading = new Map();
+        this.sampleMissing = new Set();
+        this.ambienceKind = null;
+        this.ambienceNodes = null;
+        this.ambienceSeq = 0;
         this.isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         this.audioEl = new Audio();
         this.audioEl.preload = 'auto';
@@ -764,212 +770,194 @@
           src.stop(now + dur + 0.03);
         } catch (e) {}
       }
-      // 1) Bento Box: Holzdeckel öffnen, Essstäbchen auseinanderbrechen (Knack!) & leises Knuspern
-      bentoOpen() {
-        if (!store.settings.soundEffects) return;
-        // Holzdeckel gleitet ab (warmes Holz-Reiben + leichter hohler Holz-Klopf)
-        this.noiseBurst(0.14, 920, 1480, 0.08, 'bandpass', 2.6, 0);
-        this.beep(260, 185, 0.06, 'triangle', 0.12, 0.09);
-        this.noiseBurst(0.035, 1300, 720, 0.09, 'bandpass', 3.4, 0.11);
+      // ==================== ECHTE MP3-SOUNDS (効果音ラボ • sounds/*.mp3) ====================
+      loadSample(name) {
+        if (!name || this.sampleMissing.has(name)) return Promise.resolve(null);
+        if (this.sampleBuffers.has(name)) return Promise.resolve(this.sampleBuffers.get(name));
+        if (this.sampleLoading.has(name)) return this.sampleLoading.get(name);
+        const ctx = this.ensureCtx();
+        if (!ctx) return Promise.resolve(null);
+        const p = fetch(`sounds/${name}.mp3?v=61`)
+          .then(res => {
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.arrayBuffer();
+          })
+          .then(ab => new Promise((resolve, reject) => {
+            const ret = ctx.decodeAudioData(ab, resolve, reject);
+            if (ret && typeof ret.then === 'function') ret.then(resolve, reject);
+          }))
+          .then(buf => {
+            this.sampleBuffers.set(name, buf);
+            this.sampleLoading.delete(name);
+            return buf;
+          })
+          .catch(() => {
+            this.sampleMissing.add(name);
+            this.sampleLoading.delete(name);
+            return null;
+          });
+        this.sampleLoading.set(name, p);
+        return p;
       }
-      bentoEat() {
+      preloadSamples(names = []) {
         if (!store.settings.soundEffects) return;
-        // Waribashi-Essstäbchen auseinanderbrechen (trockenes, knackiges Holz-Knack!)
-        this.noiseBurst(0.024, 2400, 950, 0.18, 'bandpass', 3.0, 0);
-        this.beep(980, 420, 0.032, 'triangle', 0.13, 0);
-        this.noiseBurst(0.022, 2950, 1180, 0.16, 'bandpass', 3.4, 0.028);
-        this.beep(1240, 520, 0.03, 'triangle', 0.11, 0.028);
-        // Leises, frisches Knuspern / Schmatzen danach
-        this.noiseBurst(0.055, 2100, 1350, 0.08, 'bandpass', 2.4, 0.11);
-        this.noiseBurst(0.050, 1850, 1050, 0.07, 'bandpass', 2.6, 0.175);
+        names.forEach(n => { this.loadSample(n); });
       }
-      slurp() { this.bentoEat(); }
-
-      // 2) Getränkeautomat (Jihanki): 100-Yen-Münze (klink-klack), gedämpfter Tastendruck & schweres Dosen-Klong!
-      vendingCoin() {
-        if (!store.settings.soundEffects) return;
-        // Münze fällt in den Schlitz (klink-klack Metall-Obertöne)
-        this.beep(4180, 4120, 0.055, 'sine', 0.075, 0);
-        this.beep(5820, 5740, 0.045, 'sine', 0.05, 0.005);
-        this.beep(3520, 3460, 0.06, 'sine', 0.07, 0.055);
-        this.noiseBurst(0.025, 3200, 1800, 0.05, 'bandpass', 4.0, 0.055);
+      preloadGameSamples(viewId) {
+        const map = {
+          gameKanji: ['sushi_order', 'sushi_plate', 'sushi_welcome', 'sushi_shout1', 'sushi_shout2', 'sushi_shout3', 'ui_miss'],
+          gameShinkansen: ['jr_door_open', 'jr_door_close', 'jr_chime', 'ui_miss'],
+          gameBingo: ['vending_coin', 'vending_can', 'ui_hit', 'ui_miss'],
+          gameSnap: ['bento_open', 'bento_eat', 'bento_munch', 'ui_key', 'ui_miss'],
+          gameBamboo: ['bamboo_clack', 'bamboo_water', 'ui_miss'],
+          gameSumo: ['sumo_hyoshigi', 'sumo_slap', 'sumo_drum', 'sumo_cheer', 'ui_miss'],
+          gameKoi: ['koi_splash', 'ui_miss'],
+          gameMeteor: ['ninja_whoosh', 'ninja_step', 'ui_key', 'ui_miss'],
+          gameMemory: ['hanafuda_flip', 'hanafuda_match', 'ui_miss']
+        };
+        if (map[viewId]) this.preloadSamples(map[viewId]);
       }
-      vendingDispense() {
+      playSample(name, opts = {}, fallbackFn = null) {
         if (!store.settings.soundEffects) return;
-        // 1. Gedämpfter, satter Kunststoff-Tastendruck
-        this.beep(320, 140, 0.035, 'triangle', 0.14, 0);
-        this.noiseBurst(0.03, 950, 420, 0.09, 'lowpass', 1.4, 0);
-        // 2. Münz-Klingeln im Inneren
-        this.beep(3920, 3860, 0.05, 'sine', 0.06, 0.05);
-        this.beep(5280, 5200, 0.045, 'sine', 0.045, 0.095);
-        // 3. Schweres metallisches "KLONG!" wenn die kalte Dose ins Ausgabefach fällt & nachwippt
-        this.beep(152, 64, 0.16, 'triangle', 0.25, 0.16);
-        this.beep(485, 390, 0.10, 'sine', 0.11, 0.16);
-        this.noiseBurst(0.10, 680, 210, 0.20, 'bandpass', 1.8, 0.16);
-        // Zweiter kleiner Nachprall der Dose
-        this.beep(195, 96, 0.09, 'triangle', 0.16, 0.28);
-        this.beep(560, 450, 0.06, 'sine', 0.08, 0.28);
-        this.noiseBurst(0.055, 760, 320, 0.11, 'bandpass', 2.0, 0.28);
-      }
-
-      // 3) Bambuswald & Wasserleitung: hohles Shishi-odoshi Klack! & klares fließendes Wasser
-      bambooClack(step = 0) {
-        if (!store.settings.soundEffects) return;
-        // Hohler Bambusrohr-Klang (charakteristisches Shishi-odoshi-Holz-Spektrum)
-        const scale = [392, 440, 523.25, 587.33, 659.25, 783.99, 880];
-        const f = scale[step % scale.length];
-        this.beep(f * 1.18, f, 0.085, 'triangle', 0.16, 0);
-        this.beep(f * 2.42, f * 2.1, 0.04, 'sine', 0.07, 0);
-        this.noiseBurst(0.032, 1650, 880, 0.09, 'bandpass', 4.5, 0);
-      }
-      bambooWaterFlow() {
-        if (!store.settings.soundEffects) return;
-        // Klares fließendes Wasser + sattes hohles Shishi-odoshi Kipp-Klack auf Stein!
-        this.noiseBurst(0.42, 720, 1980, 0.13, 'bandpass', 2.4, 0);
-        this.noiseBurst(0.32, 1620, 640, 0.095, 'bandpass', 2.9, 0.16);
-        // Hohles Bambusrohr schlägt auf Stein (Shishi-odoshi!)
-        this.beep(310, 205, 0.11, 'triangle', 0.23, 0.25);
-        this.beep(690, 510, 0.055, 'sine', 0.10, 0.25);
-        this.noiseBurst(0.038, 1280, 620, 0.12, 'bandpass', 4.0, 0.25);
-      }
-
-      // 4) Koi-Teich: weiches Blubb / Platsch eines Fisches + sanfte Wassertropfen
-      koiSplash() {
-        if (!store.settings.soundEffects) return;
-        // Typisches Blubb (aufsteigende Wasserblase)
-        this.beep(265, 790, 0.085, 'sine', 0.15, 0);
-        // Sanfter Wasser-Platsch
-        this.noiseBurst(0.22, 1750, 440, 0.13, 'bandpass', 2.1, 0.035);
-        // Nachperlende kleine Tropfen
-        this.beep(540, 1080, 0.065, 'sine', 0.08, 0.11);
-        this.beep(680, 1280, 0.055, 'sine', 0.055, 0.17);
-      }
-
-      // 5) Sushi-Band (Kaitenzushi): Bestell-"Pii!" & echtes Porzellanteller-Klackern
-      sushiOrderPing() {
-        if (!store.settings.soundEffects) return;
-        // Kurzes, typisches Kaitenzushi-Bestell-"Pii!" (Touchpanel-Quittungston)
-        this.beep(1760, 1760, 0.075, 'sine', 0.095, 0);
-        this.beep(2093, 2093, 0.11, 'sine', 0.085, 0.075);
-      }
-      sushiGrab(streak = 1) {
-        if (!store.settings.soundEffects) return;
-        // Authentisches Porzellanteller-Klackern (inharmonische Keramik-Obertöne + kurzes Absetzen)
-        const pitchShift = 1 + Math.min(streak, 8) * 0.02;
-        this.beep(2620 * pitchShift, 2560 * pitchShift, 0.055, 'sine', 0.10, 0);
-        this.beep(3980 * pitchShift, 3890 * pitchShift, 0.045, 'sine', 0.075, 0.004);
-        this.beep(5320 * pitchShift, 5200 * pitchShift, 0.032, 'sine', 0.045, 0.006);
-        this.noiseBurst(0.028, 3400, 1700, 0.09, 'bandpass', 4.5, 0);
-        // Zweites kleines Teller-Aufeinander-Klacken (Stapel)
-        this.beep(2340 * pitchShift, 2290 * pitchShift, 0.045, 'sine', 0.075, 0.065);
-        this.beep(3580 * pitchShift, 3500 * pitchShift, 0.035, 'sine', 0.05, 0.068);
-        this.noiseBurst(0.03, 980, 460, 0.07, 'lowpass', 1.6, 0.065);
-      }
-
-      // 6) Hanafuda: Karten-Schnipp & Koto-Harfen-Akkord!
-      cardFlip() {
-        if (!store.settings.soundEffects) return;
-        this.noiseBurst(0.048, 2200, 1200, 0.09, 'highpass', 1.2, 0);
-        this.beep(480, 320, 0.04, 'triangle', 0.07, 0);
-      }
-      kotoMatch() {
-        if (!store.settings.soundEffects) return;
-        this.beep(523.25, 520, 0.18, 'triangle', 0.14, 0);
-        this.beep(659.25, 655, 0.18, 'triangle', 0.13, 0.07);
-        this.beep(783.99, 780, 0.24, 'triangle', 0.14, 0.14);
-      }
-
-      // 7) Ninja über Dächer: Stoff-Rauschen (Whoosh), schnelles Dachziegel-Klackern & Sprung-Akzent!
-      ninjaRoofStep() {
-        if (!store.settings.soundEffects) return;
-        // Schneller Kawara-Dachziegel-Tritt (leichter Keramik-Schiefer-Klack)
-        this.noiseBurst(0.025, 2250, 980, 0.085, 'bandpass', 3.4, 0);
-        this.beep(680, 390, 0.03, 'triangle', 0.065, 0);
-      }
-      shurikenThrow() {
-        if (!store.settings.soundEffects) return;
-        // 1. Stoff-Umhang rauscht durch die Nachtluft (Whoosh!)
-        this.noiseBurst(0.20, 380, 1950, 0.15, 'bandpass', 1.9, 0);
-        this.noiseBurst(0.14, 1550, 520, 0.10, 'bandpass', 2.2, 0.08);
-        // 2. Kurzer agiler Sprung-Akzent
-        this.beep(360, 880, 0.11, 'sine', 0.11, 0);
-        // 3. Schnelles Dachziegel-Klackern beim Landen auf dem nächsten Kawara-Dach (klack-klack-klack)
-        this.noiseBurst(0.024, 2400, 1050, 0.12, 'bandpass', 3.8, 0.11);
-        this.beep(720, 410, 0.032, 'triangle', 0.09, 0.11);
-        this.noiseBurst(0.022, 2650, 1150, 0.10, 'bandpass', 3.8, 0.165);
-        this.beep(810, 460, 0.028, 'triangle', 0.075, 0.165);
-      }
-
-      // 8) Sumo-Kampf: Hyoshigi-Holzklapper, dumpfes Klatschen (Pachi!), Füße im Sand & schwerer Aufprall!
-      sumoHyoshigi() {
-        if (!store.settings.soundEffects) return;
-        // Authentische japanische Hyoshigi-Hartholzklapper ("Kaan! Kaan!")
-        [0, 0.16].forEach((d, idx) => {
-          const f = idx === 0 ? 1860 : 1940;
-          this.beep(f, f * 0.94, 0.055, 'triangle', 0.12, d);
-          this.beep(f * 1.62, f * 1.54, 0.038, 'sine', 0.07, d);
-          this.noiseBurst(0.025, 2900, 1400, 0.10, 'bandpass', 4.5, d);
-        });
-      }
-      sumoDrum(isWin = false) {
-        if (!store.settings.soundEffects) return;
-        // 1. Dumpfes, sattes Klatschen (Pachi!) beim Zusammenprall
-        this.noiseBurst(0.055, 1150, 420, 0.22, 'bandpass', 1.6, 0);
-        this.beep(220, 95, 0.07, 'triangle', 0.20, 0);
-        // 2. Füße rutschen kräftig durch den Dohyo-Sand
-        this.noiseBurst(0.16, 1700, 680, 0.11, 'bandpass', 1.5, 0.035);
-        // 3. Tiefer schwerer Aufprall / Taiko-Bass
-        this.beep(125, 48, 0.22, 'sine', 0.26, 0.04);
-        if (isWin) {
-          // Sieg: schwerer Ring-Out-Aufprall + Hyoshigi-Holzklapper!
-          this.beep(115, 44, 0.28, 'sine', 0.30, 0.14);
-          this.noiseBurst(0.14, 340, 110, 0.20, 'lowpass', 1.1, 0.14);
-          this.beep(1920, 1820, 0.05, 'triangle', 0.11, 0.24);
-          this.noiseBurst(0.024, 3000, 1500, 0.09, 'bandpass', 4.2, 0.24);
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        const { vol = 0.65, rate = 1.0, delay = 0, maxDur = 0 } = opts;
+        const trigger = (buf) => {
+          if (!buf || !store.settings.soundEffects) {
+            if (typeof fallbackFn === 'function') fallbackFn();
+            return;
+          }
+          try {
+            const now = ctx.currentTime + delay;
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.playbackRate.setValueAtTime(Math.max(0.5, Math.min(2.0, rate)), now);
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(vol, now);
+            src.connect(gain);
+            gain.connect(ctx.destination);
+            src.start(now);
+            if (maxDur > 0 && buf.duration > maxDur) {
+              const fadeStart = now + Math.max(0.05, maxDur - 0.18);
+              gain.gain.setValueAtTime(vol, fadeStart);
+              gain.gain.exponentialRampToValueAtTime(0.0008, now + maxDur);
+              src.stop(now + maxDur + 0.03);
+            }
+          } catch (e) {}
+        };
+        if (this.sampleBuffers.has(name)) {
+          trigger(this.sampleBuffers.get(name));
+        } else if (this.sampleMissing.has(name)) {
+          if (typeof fallbackFn === 'function') fallbackFn();
+        } else {
+          this.loadSample(name).then(buf => {
+            if (buf) trigger(buf);
+            else if (typeof fallbackFn === 'function') fallbackFn();
+          });
         }
       }
 
-      // 9) JR Door Open/Close: Yamanote-Linie Pi-Pi-Pi / Pin-Pon!, Druckluft-Zischen & mechanisches Tür-Klacken!
-      jrBellNote(freq, delay, dur = 0.16, vol = 0.13) {
+      // 1) Bento Box: Holzdeckel öffnen & süßes "Paku!"-Schmatzen / Knuspern!
+      bentoOpen() {
+        this.playSample('bento_open', { vol: 0.55 }, () => this.beep(320, 240, 0.07, 'sine', 0.08));
+      }
+      bentoEat() {
+        this.playSample('bento_eat', { vol: 0.65 }, () => this.beep(520, 680, 0.10, 'sine', 0.10));
+        this.playSample('bento_munch', { vol: 0.58, delay: 0.16, maxDur: 0.68 });
+      }
+      slurp() { this.bentoEat(); }
+
+      // 2) Getränkeautomat (Jihanki): echte Münze & Dosen-Klackern im Fach!
+      vendingCoin() {
+        this.playSample('vending_coin', { vol: 0.55 }, () => this.beep(1200, 1480, 0.07, 'sine', 0.08));
+      }
+      vendingDispense() {
+        this.playSample('vending_can', { vol: 0.62, maxDur: 1.05 }, () => this.beep(260, 180, 0.12, 'triangle', 0.12));
+      }
+
+      // 3) Bambuswald: echtes Shishi-odoshi & klares Wasserplätschern
+      bambooClack(step = 0) {
+        const rates = [0.92, 0.98, 1.04, 1.10, 1.16, 1.22, 1.28];
+        this.playSample('bamboo_clack', { vol: 0.60, rate: rates[step % rates.length], maxDur: 0.65 }, () => this.beep(480, 420, 0.08, 'triangle', 0.10));
+      }
+      bambooWaterFlow() {
+        this.playSample('bamboo_water', { vol: 0.55, maxDur: 1.35 });
+        this.playSample('bamboo_clack', { vol: 0.55, delay: 0.25, maxDur: 0.75 });
+      }
+
+      // 4) Koi-Teich: echtes weiches Wasser-Platsch / Blubb (ポチャン)
+      koiSplash() {
+        this.playSample('koi_splash', { vol: 0.68 }, () => this.beep(420, 680, 0.10, 'sine', 0.10));
+      }
+
+      // 5) Sushi-Band (Kaitenzushi): Restaurant-Rufe ("いらっしゃいませ！", "毎度ありがとうございます！"), Bestell-"Pin!" & Porzellanteller!
+      sushiWelcome() {
+        this.playSample('sushi_welcome', { vol: 0.62 });
+      }
+      sushiOrderPing() {
+        this.playSample('sushi_order', { vol: 0.42 }, () => this.beep(1046, 1318, 0.09, 'sine', 0.07));
+      }
+      sushiGrab(streak = 1) {
+        const rate = 1.0 + Math.min(streak, 6) * 0.025;
+        this.playSample('sushi_plate', { vol: 0.72, rate }, () => this.beep(660, 880, 0.09, 'sine', 0.10));
+        if (streak > 0 && streak % 3 === 0) {
+          const shouts = ['sushi_shout1', 'sushi_shout3', 'sushi_shout2'];
+          const pick = shouts[Math.floor(streak / 3 - 1) % shouts.length];
+          this.playSample(pick, { vol: 0.58, delay: 0.18 });
+        }
+      }
+
+      // 6) Hanafuda: echtes Karten-Umblättern & echte japanische Koto-Harfe!
+      cardFlip() {
+        this.playSample('hanafuda_flip', { vol: 0.58 });
+      }
+      kotoMatch() {
+        this.playSample('hanafuda_match', { vol: 0.62 }, () => this.beep(523, 784, 0.16, 'triangle', 0.10));
+      }
+
+      // 7) Ninja über Dächer: echtes Wind-Rauschen (Jump) & präzises Dach-Aufkommen!
+      ninjaRoofStep() {
+        this.playSample('ninja_step', { vol: 0.45 });
+      }
+      shurikenThrow() {
+        this.playSample('ninja_whoosh', { vol: 0.62 });
+        this.playSample('ninja_step', { vol: 0.50, delay: 0.18 });
+      }
+
+      // 8) Sumo-Kampf: echte Hyoshigi-Holzklapper, echtes Klatschen (Pachi!), echte Taiko-Trommel & Jubel!
+      sumoHyoshigi() {
+        this.playSample('sumo_hyoshigi', { vol: 0.58 });
+      }
+      sumoDrum(isWin = false) {
+        this.playSample('sumo_slap', { vol: 0.65 });
+        this.playSample('sumo_drum', { vol: isWin ? 0.72 : 0.55, delay: 0.06, maxDur: isWin ? 1.5 : 0.95 });
+      }
+
+      // 9) JR Shinkansen Tür: Yamanote Pin-Pon-Gong + echtes Zugtür-Öffnen / Druckluft-Zischen!
+      jrBellNote(freq, delay, dur = 0.15, vol = 0.10) {
         this.beep(freq, freq, dur, 'sine', vol, delay);
-        this.beep(freq * 2, freq * 2, dur * 0.55, 'sine', vol * 0.28, delay);
+        this.beep(freq * 2, freq * 2, dur * 0.5, 'sine', vol * 0.22, delay);
       }
       trainDoorOpen() {
         if (!store.settings.soundEffects) return;
-        // Klassischer JR East Yamanote 3-Takt-Türgong (G5 -> E5, 3x "Pin-Pon!")
         const beats = [0, 0.24, 0.48];
         beats.forEach(t0 => {
-          this.jrBellNote(783.99, t0, 0.105, 0.13);       // G5 (Sol)
-          this.jrBellNote(659.25, t0 + 0.10, 0.13, 0.11); // E5 (Mi)
+          this.jrBellNote(783.99, t0, 0.10, 0.095);
+          this.jrBellNote(659.25, t0 + 0.10, 0.12, 0.085);
         });
-        // Mechanisches Entriegeln + deutliches Druckluft-Zischen + sanftes Türgleiten
-        this.noiseBurst(0.03, 1800, 900, 0.11, 'bandpass', 3.2, 0.10);
-        this.noiseBurst(0.18, 3400, 1250, 0.085, 'highpass', 1.2, 0.14);
-        this.noiseBurst(0.32, 820, 440, 0.065, 'bandpass', 1.9, 0.24);
+        this.playSample('jr_door_open', { vol: 0.52, delay: 0.12, maxDur: 1.5 });
       }
       trainDoorClose() {
         if (!store.settings.soundEffects) return;
-        // Zügiges JR Türschließ-Signal (3x "Pi-Pi-Pi / Pin-Pon!") + Druckluft-Zischen + sattes mechanisches Tür-Klacken!
         const beats = [0, 0.20, 0.40];
         beats.forEach(t0 => {
-          this.jrBellNote(880.00, t0, 0.085, 0.13);       // A5
-          this.jrBellNote(659.25, t0 + 0.085, 0.11, 0.11); // E5
+          this.jrBellNote(880.00, t0, 0.085, 0.095);
+          this.jrBellNote(659.25, t0 + 0.085, 0.11, 0.085);
         });
-        // Druckluft-Zischen & Türschienen-Gleiten
-        this.noiseBurst(0.16, 3000, 1100, 0.075, 'highpass', 1.2, 0.28);
-        this.noiseBurst(0.26, 900, 420, 0.07, 'bandpass', 1.8, 0.34);
-        // Sattes mechanisches Tür-Klacken & Gummi-Schluss
-        this.noiseBurst(0.035, 1650, 620, 0.16, 'bandpass', 2.8, 0.58);
-        this.beep(145, 58, 0.09, 'triangle', 0.22, 0.58);
-        this.noiseBurst(0.06, 280, 110, 0.16, 'lowpass', 1.1, 0.60);
+        this.playSample('jr_door_close', { vol: 0.50, delay: 0.26, maxDur: 1.2 });
       }
       shinkansenChime() {
-        if (!store.settings.soundEffects) return;
-        // Warme japanische JR-Abfahrts-/Ankunftsmelodie (Aussteigen geschafft!)
-        this.jrBellNote(659.25, 0, 0.11, 0.13);
-        this.jrBellNote(830.61, 0.09, 0.11, 0.13);
-        this.jrBellNote(987.77, 0.18, 0.16, 0.14);
-        this.noiseBurst(0.14, 1500, 520, 0.055, 'bandpass', 1.8, 0.04);
+        this.playSample('jr_chime', { vol: 0.58 }, () => this.beep(659, 987, 0.14, 'sine', 0.10));
       }
       gameHit(game, streak = 1) {
         if (game === 'snap') { this.bentoEat(); return; }
@@ -983,204 +971,75 @@
         if (game === 'shinkansen') { this.shinkansenChime(); return; }
         this.hit(streak);
       }
-      // Dezente, authentische japanische Web-Audio-Atmosphäre für alle Spielwelten (leise unter der Sprache!)
+
+      // Echte, sanfte Hintergrund-Atmosphäre aus echten MP3-Aufnahmen (Bambus, Koi, Nachtwind & Sushi-Restaurant!)
       startAmbience(kind) {
-        if (!store.settings.soundEffects || !kind) { this.stopAmbience(); return; }
+        const fileMap = { bamboo: 'amb_bamboo', koi: 'amb_koi', ninja: 'amb_ninja', sushi: 'amb_sushi' };
+        const volMap  = { bamboo: 0.15,         koi: 0.14,      ninja: 0.12,        sushi: 0.19 };
+        const sampleName = fileMap[kind];
+        if (!store.settings.soundEffects || !sampleName) { this.stopAmbience(); return; }
         if (this.ambienceKind === kind && this.ambienceNodes) return;
         this.stopAmbience();
-        const ctx = this.ensureCtx();
-        if (!ctx) return;
-        try {
-          const sec = 3;
-          const len = ctx.sampleRate * sec;
-          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-          const ch = buf.getChannelData(0);
-          let b0 = 0, b1 = 0, b2 = 0;
-          for (let i = 0; i < len; i++) {
-            const white = Math.random() * 2 - 1;
-            b0 = 0.997 * b0 + white * 0.029;
-            b1 = 0.985 * b1 + white * 0.032;
-            b2 = 0.950 * b2 + white * 0.048;
-            ch[i] = (b0 + b1 + b2 + white * 0.04) * 0.55;
-          }
-          const src = ctx.createBufferSource();
-          src.buffer = buf;
-          src.loop = true;
-
-          const flt = ctx.createBiquadFilter();
-          const lfo = ctx.createOscillator();
-          const lfoGain = ctx.createGain();
-          const master = ctx.createGain();
-          let humOsc = null;
-          let humGain = null;
-          const now = ctx.currentTime;
-
-          if (kind === 'bamboo') {
-            // Wind in Bambusblättern + leises Rieseln
-            flt.type = 'bandpass';
-            flt.frequency.setValueAtTime(760, now);
-            flt.Q.setValueAtTime(1.5, now);
-            lfo.frequency.setValueAtTime(0.16, now);
-            lfoGain.gain.setValueAtTime(320, now);
+        const mySeq = ++this.ambienceSeq;
+        this.ambienceKind = kind;
+        this.loadSample(sampleName).then(buf => {
+          if (!buf || mySeq !== this.ambienceSeq || this.ambienceKind !== kind || !store.settings.soundEffects) return;
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          try {
+            const now = ctx.currentTime;
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            src.loop = true;
+            const master = ctx.createGain();
             master.gain.setValueAtTime(0.0001, now);
-            master.gain.linearRampToValueAtTime(0.030, now + 0.8);
-          } else if (kind === 'koi') {
-            // Sanftes Teich-Plätschern
-            flt.type = 'bandpass';
-            flt.frequency.setValueAtTime(520, now);
-            flt.Q.setValueAtTime(1.9, now);
-            lfo.frequency.setValueAtTime(0.26, now);
-            lfoGain.gain.setValueAtTime(190, now);
-            master.gain.setValueAtTime(0.0001, now);
-            master.gain.linearRampToValueAtTime(0.024, now + 0.8);
-          } else if (kind === 'sushi') {
-            // Sanftes Summen des Kaitenzushi-Fließbands
-            flt.type = 'lowpass';
-            flt.frequency.setValueAtTime(240, now);
-            flt.Q.setValueAtTime(1.1, now);
-            lfo.frequency.setValueAtTime(0.45, now);
-            lfoGain.gain.setValueAtTime(35, now);
-            master.gain.setValueAtTime(0.0001, now);
-            master.gain.linearRampToValueAtTime(0.016, now + 0.7);
-            humOsc = ctx.createOscillator();
-            humGain = ctx.createGain();
-            humOsc.type = 'sine';
-            humOsc.frequency.setValueAtTime(98, now);
-            humGain.gain.setValueAtTime(0.012, now);
-            humOsc.connect(humGain);
-            humGain.connect(ctx.destination);
-            humOsc.start(now);
-          } else if (kind === 'vending') {
-            // Dezentes Straßen-Jihanki-Kühlbrummen
-            flt.type = 'lowpass';
-            flt.frequency.setValueAtTime(180, now);
-            flt.Q.setValueAtTime(1.0, now);
-            lfo.frequency.setValueAtTime(0.3, now);
-            lfoGain.gain.setValueAtTime(18, now);
-            master.gain.setValueAtTime(0.0001, now);
-            master.gain.linearRampToValueAtTime(0.011, now + 0.7);
-            humOsc = ctx.createOscillator();
-            humGain = ctx.createGain();
-            humOsc.type = 'sine';
-            humOsc.frequency.setValueAtTime(100, now);
-            humGain.gain.setValueAtTime(0.009, now);
-            humOsc.connect(humGain);
-            humGain.connect(ctx.destination);
-            humOsc.start(now);
-          } else if (kind === 'sumo') {
-            // Leises Raunen der Menge in der Kokugikan-Sumo-Arena
-            flt.type = 'bandpass';
-            flt.frequency.setValueAtTime(390, now);
-            flt.Q.setValueAtTime(1.1, now);
-            lfo.frequency.setValueAtTime(0.22, now);
-            lfoGain.gain.setValueAtTime(95, now);
-            master.gain.setValueAtTime(0.0001, now);
-            master.gain.linearRampToValueAtTime(0.022, now + 0.9);
-          } else if (kind === 'ninja') {
-            // Kühle Nachtwind-Brise über den Dächern
-            flt.type = 'bandpass';
-            flt.frequency.setValueAtTime(360, now);
-            flt.Q.setValueAtTime(2.6, now);
-            lfo.frequency.setValueAtTime(0.14, now);
-            lfoGain.gain.setValueAtTime(210, now);
-            master.gain.setValueAtTime(0.0001, now);
-            master.gain.linearRampToValueAtTime(0.026, now + 0.9);
-          } else {
-            // Shinkansen-Innenraum: ruhiges Zug-Rauschen
-            flt.type = 'lowpass';
-            flt.frequency.setValueAtTime(250, now);
-            flt.Q.setValueAtTime(0.9, now);
-            lfo.frequency.setValueAtTime(0.8, now);
-            lfoGain.gain.setValueAtTime(40, now);
-            master.gain.setValueAtTime(0.0001, now);
-            master.gain.linearRampToValueAtTime(0.016, now + 0.7);
-          }
-
-          lfo.connect(lfoGain);
-          lfoGain.connect(flt.frequency);
-          src.connect(flt);
-          flt.connect(master);
-          master.connect(ctx.destination);
-          src.start(now);
-          lfo.start(now);
-          this.ambienceKind = kind;
-          this.ambienceNodes = { src, lfo, master, humOsc, humGain };
-
-          // Gelegentliche, lebendige Natur-Details (Koi-Blubb & Zirpen / fernes Shishi-odoshi)
-          const scheduleDetail = () => {
-            if (this.ambienceKind !== kind || !store.settings.soundEffects) return;
-            const waitMs = kind === 'koi' ? (3200 + Math.random() * 3400) : (5200 + Math.random() * 4800);
-            this.ambienceTimer = setTimeout(() => {
-              if (this.ambienceKind !== kind || !store.settings.soundEffects) return;
-              if (kind === 'koi') {
-                if (Math.random() < 0.55) {
-                  // Leises Fisch-Blubb im Teich
-                  this.beep(290, 680, 0.065, 'sine', 0.04, 0);
-                } else {
-                  // Ganz leises japanisches Abend-Zirpen (Suzumushi)
-                  [0, 0.07, 0.14].forEach(d => this.beep(4280, 4120, 0.032, 'sine', 0.014, d));
-                }
-              } else if (kind === 'bamboo') {
-                // Fernes, sanftes Shishi-odoshi-Holzklack
-                this.beep(310, 225, 0.08, 'triangle', 0.055, 0);
-                this.noiseBurst(0.025, 1200, 680, 0.035, 'bandpass', 4.0, 0);
-              }
-              scheduleDetail();
-            }, waitMs);
-          };
-          if (kind === 'koi' || kind === 'bamboo') scheduleDetail();
-        } catch (e) {}
+            master.gain.linearRampToValueAtTime(volMap[kind] || 0.14, now + 0.9);
+            src.connect(master);
+            master.connect(ctx.destination);
+            src.start(now);
+            this.ambienceNodes = { src, master };
+          } catch (e) {}
+        });
       }
       stopAmbience() {
-        if (this.ambienceTimer) { clearTimeout(this.ambienceTimer); this.ambienceTimer = null; }
+        this.ambienceSeq++;
         if (!this.ambienceNodes) { this.ambienceKind = null; return; }
-        const { src, lfo, master, humOsc, humGain } = this.ambienceNodes;
+        const { src, master } = this.ambienceNodes;
         this.ambienceNodes = null;
         this.ambienceKind = null;
         try {
-          if (this.ctx) {
+          if (this.ctx && master) {
             const now = this.ctx.currentTime;
-            if (master) {
-              master.gain.cancelScheduledValues(now);
-              master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
-              master.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-            }
-            if (humGain) {
-              humGain.gain.cancelScheduledValues(now);
-              humGain.gain.setValueAtTime(Math.max(0.0001, humGain.gain.value), now);
-              humGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-            }
+            master.gain.cancelScheduledValues(now);
+            master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+            master.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
           }
         } catch (e) {}
-        setTimeout(() => {
-          try { src.stop(); } catch (e) {}
-          try { lfo.stop(); } catch (e) {}
-          try { if (humOsc) humOsc.stop(); } catch (e) {}
-        }, 210);
+        setTimeout(() => { try { src.stop(); } catch (e) {} }, 250);
       }
-      // 10) Sumo-Publikum: echtes Raunen, Klatschen & Jubel in der Arena!
+
+      // 10) Sumo-Publikum: echter Applaus & Jubel!
       crowdApplause() {
-        if (!store.settings.soundEffects) return;
-        for (let i = 0; i < 14; i++) {
-          const d = i * 0.058 + Math.random() * 0.03;
-          this.noiseBurst(0.05, 1150 + Math.random() * 950, 720, 0.085, 'bandpass', 1.8, d);
-        }
-        this.noiseBurst(1.05, 780, 1480, 0.095, 'bandpass', 1.0, 0.04);
-        this.beep(523.25, 783.99, 0.14, 'triangle', 0.10, 0.12);
-        this.beep(783.99, 1046.5, 0.22, 'triangle', 0.11, 0.26);
+        this.playSample('sumo_cheer', { vol: 0.55, maxDur: 2.2 });
       }
-      // 11) Dach-Ninja: Absturz-Pfeifen + dumpfer Aufprall
+      // 11) Dach-Ninja: sanfter Fall-Ton
       ninjaFall() {
-        this.beep(680, 160, 0.34, 'sine', 0.14, 0);
-        this.noiseBurst(0.14, 340, 110, 0.18, 'lowpass', 1.2, 0.28);
+        this.playSample('ui_miss', { vol: 0.55, rate: 0.85 }, () => this.beep(320, 140, 0.22, 'sine', 0.10));
       }
-      // 12) Sanfter Tastenklick für hohe Treffsicherheit
+      // 12) Sanfter Tastenklick
       keyTick() {
-        this.beep(920, 620, 0.025, 'sine', 0.04, 0);
+        this.playSample('ui_key', { vol: 0.28 }, () => this.beep(780, 620, 0.02, 'sine', 0.03));
       }
-      hit(streak = 1) { const b = Math.min(streak * 18, 220); this.beep(520 + b, 860 + b, 0.12, 'triangle', 0.18); }
-      bingo() { this.beep(523, 784, 0.14, 'triangle', 0.2); setTimeout(() => this.beep(784, 1046, 0.22, 'triangle', 0.22), 120); }
-      miss() { this.beep(190, 110, 0.2, 'sawtooth', 0.16); }
+      hit(streak = 1) {
+        const rate = 1.0 + Math.min(streak, 8) * 0.02;
+        this.playSample('ui_hit', { vol: 0.58, rate }, () => this.beep(520, 780, 0.11, 'sine', 0.10));
+      }
+      bingo() {
+        this.playSample('jr_chime', { vol: 0.60 }, () => this.beep(523, 784, 0.14, 'sine', 0.12));
+      }
+      miss() {
+        this.playSample('ui_miss', { vol: 0.52 }, () => this.beep(220, 150, 0.15, 'sine', 0.10));
+      }
       cleanTtsText(text) {
         return String(text || '').replace(/[（(][^）)]*[）)]/g, '').trim() || String(text || '').trim();
       }
@@ -2223,13 +2082,11 @@ Lesson notes:
       }
       document.body.classList.toggle('meteor-compact', viewId === 'gameMeteor');
       runtime.activeViewId = viewId;
+      sfx.preloadGameSamples(viewId);
       if (viewId === 'gameBamboo') sfx.startAmbience('bamboo');
       else if (viewId === 'gameKoi') sfx.startAmbience('koi');
-      else if (viewId === 'gameKanji') sfx.startAmbience('sushi');
-      else if (viewId === 'gameBingo') sfx.startAmbience('vending');
-      else if (viewId === 'gameSumo') sfx.startAmbience('sumo');
       else if (viewId === 'gameMeteor') sfx.startAmbience('ninja');
-      else if (viewId === 'gameShinkansen') sfx.startAmbience('shinkansen');
+      else if (viewId === 'gameKanji') sfx.startAmbience('sushi');
       else sfx.stopAmbience();
       updateTutorProgressStrip();
     }

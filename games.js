@@ -353,6 +353,7 @@
 
       $('kanjiArena').querySelectorAll('.kc-tile').forEach(el => el.remove());
       showOnlyView('gameKanji');
+      sfx.sushiWelcome();
       syncKanjiOrientationAndBelt();
       renderSushiPlateStack();
       updateHud();
