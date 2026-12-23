@@ -345,7 +345,7 @@
       runtime.sessionGoalTotal = runtime.tutorContext
         ? ((runtime.tutorContext.overrides && runtime.tutorContext.overrides.goalCount) || Math.min(8, runtime.sessionPool.length))
         : (runtime.cfg.source === 'due_only' ? runtime.sessionPool.length : 0);
-      sfx.prefetchEntries(runtime.sessionPool, false);
+      sfx.prefetchEntries(runtime.sessionPool, true);
       runtime.recentIds = [];
       runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
       runtime.responseTimes = []; runtime.sessionMistakes = [];
@@ -404,9 +404,14 @@
           : t('🍣 Deine Bestellung • ご注文', '🍣 Your Order • ご注文');
       }
 
+      const isJpOrder = Boolean((ov.kanjiCatchKanaPrompt && hasDistinctKanji(tEntry)) || orderMode === 'audio');
       const audioBtn = $('kcAudioBtn');
       if (audioBtn) {
-        audioBtn.onclick = () => { sfx.unlock(); sfx.speak(tEntry.kana, true, 'ja-JP'); };
+        audioBtn.onclick = () => {
+          sfx.unlock();
+          if (isJpOrder) sfx.speak(tEntry.kana, true, 'ja-JP');
+          else sfx.speakPrompt(tEntry, true);
+        };
       }
 
       let calloutText = '';
@@ -440,7 +445,8 @@
       showKanjiOrderCallout(calloutText, isFirst);
 
       if (speakNow && orderMode !== 'read') {
-        sfx.speak(tEntry.kana, false, 'ja-JP');
+        if (isJpOrder) sfx.speak(tEntry.kana, false, 'ja-JP');
+        else if (pDisp !== 'visual') sfx.speakPrompt(tEntry);
       }
     }
 
@@ -1521,6 +1527,7 @@
         syncInputModeUi();
         updateSnapKanaSlots('', false);
         if (store.settings.inputMode === 'jp') inp.focus();
+        if (pDisp !== 'visual') sfx.speakPrompt(target);
       }
 
       if (runtime.snapTimer) clearInterval(runtime.snapTimer);
@@ -2651,7 +2658,7 @@
       $('bamEmoji').classList.toggle('hidden', !$('bamEmoji').textContent);
       setFittedBoardText($('bamPromptText'), pDisp === 'visual' ? '' : getMeaningForPrompt(e, pDisp), false);
       $('bamSubText').textContent = `${runtime.bamTokens.length} ${t('Bambusrinnen fürs Reisfeld legen', 'bamboo troughs to water the rice paddy')}`;
-      $('bamAudioBtn').onclick = () => { sfx.unlock(); sfx.speak(e.kana, true, 'ja-JP'); };
+      $('bamAudioBtn').onclick = () => { sfx.unlock(); sfx.speakPrompt(e, true); };
       const bamCard = $('bamPromptCard');
       if (bamCard) {
         bamCard.classList.remove('anim-pop');
@@ -2957,7 +2964,11 @@
       const pDisp = activePromptDisplay();
       const showJpPrompt = jpDisp === 'kanji' || (runtime.tutorContext && runtime.tutorContext.phase === 2);
 
-      $('sumoAudioBtn').onclick = () => { sfx.unlock(); sfx.speak(e.kana, true, 'ja-JP'); };
+      $('sumoAudioBtn').onclick = () => {
+        sfx.unlock();
+        if (showJpPrompt) sfx.speak(e.kana, true, 'ja-JP');
+        else sfx.speakPrompt(e, true);
+      };
       const sumoBoard = document.querySelector('#sumoPromptCard .sumo-scoreboard');
       if (sumoBoard) {
         sumoBoard.classList.remove('anim-pop');
@@ -2972,6 +2983,7 @@
         const subHint = (jpDisp === 'both' && e.kanji && e.kanji !== e.kana) ? e.kana : '';
         sumoSub.textContent = subHint;
         sumoSub.classList.toggle('hidden', !subHint);
+        if (!isTutorSilentPrompt() && !isTutorQuietAudio()) sfx.speak(e.kana, false, 'ja-JP');
       } else {
         const showSc = pDisp !== 'de' && pDisp !== 'en' && Boolean(e.scene);
         $('sumoEmoji').textContent = showSc ? e.scene : '';
@@ -3157,7 +3169,7 @@
       $('koiEmoji').classList.toggle('hidden', !showKoiSc);
       setFittedBoardText($('koiPromptText'), pDisp === 'visual' ? (e.scene || '') : getMeaningForPrompt(e, pDisp), false);
       $('koiPromptSub').textContent = pDisp === 'visual' ? t('Tippe den passenden schwimmenden Koi!', 'Tap the matching swimming Koi!') : (store.settings.lang === 'de' && e.en ? e.en : '');
-      $('koiAudioBtn').onclick = () => { sfx.unlock(); sfx.speak(e.kana, true, 'ja-JP'); };
+      $('koiAudioBtn').onclick = () => { sfx.unlock(); sfx.speakPrompt(e, true); };
       const koiBoard = $('koiPromptCard');
       if (koiBoard) {
         koiBoard.classList.remove('anim-pop');
