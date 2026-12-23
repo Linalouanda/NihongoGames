@@ -830,7 +830,7 @@
         if (this.sampleLoading.has(name)) return this.sampleLoading.get(name);
         const ctx = this.ensureCtx();
         if (!ctx) return Promise.resolve(null);
-        const p = fetch(`sounds/${name}.mp3?v=80`)
+        const p = fetch(`sounds/${name}.mp3?v=81`)
           .then(res => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.arrayBuffer();
@@ -3205,6 +3205,15 @@ Lesson notes:
       if (!entry || !runtime.tutorContext) return '';
       const rec = ensureWordStageRec(entry);
       if (rec.stage === 0) rec.stage = 1;
+      // Im Onsen-Auto-Modus stärken wir das Wort auf seinem echten Lernstand,
+      // springen aber NICHT heimlich auf Kanji-Stufe, bevor der Tutor das Kanji vorgestellt hat!
+      if (runtime.tutorContext.isOnsenAuto) {
+        if (isCorrect && !usedHints) {
+          rec.hits = (rec.hits || 0) + 1;
+          persist();
+        }
+        return '';
+      }
       if (isCorrect && !usedHints) {
         rec.hits = (rec.hits || 0) + 1;
         const targetStage = runtime.tutorContext.phase === 3 ? 7 : (runtime.tutorContext.phase === 2 ? 5 : 3);
@@ -4008,18 +4017,27 @@ Lesson notes:
       const srs = getEntrySrs(entry) || { streak: 0, wrongCount: 0, avgMs: 0 };
       const stage = st.stage || 0;
       const hasKanji = hasDistinctKanji(entry);
-      // 1) Grundlagen noch unsicher -> Kana-Training (noch kein Kanji!)
-      if (stage <= 2) return 'kana';
-      // 2) Kana sitzt, aber Kanji-Stufe (3..5) oder Kanji wackelt -> Kanji-Festigung
-      if (hasKanji && (stage <= 5 || (srs.streak === 0 && (srs.wrongCount || 0) >= 2))) return 'kanji';
-      // 3) Wort sitzt im Kern -> Tempo- & Reflex-Mix!
+      const kanjiIntroduced = Boolean(st.seenStage5) || stage >= 5;
+
+      if (hasKanji) {
+        // 1) Kanji noch nie im Tutor vorgestellt -> strikt NUR Kana!
+        if (!kanjiIntroduced) return 'kana';
+        // 2) Kanji bereits gelernt, aber noch in Phase 2 (stage < 7) oder gerade im Kanji gewackelt -> Kanji-Festigung!
+        if (stage < 7 || (srs.streak === 0 && (srs.wrongCount || 0) >= 1)) return 'kanji';
+        // 3) Phase 3 erreicht & im Kern sicher -> Mix (Kanji + Kana + Bedeutung auf Tempo)!
+        return 'speed';
+      }
+
+      // Wörter OHNE eigenes Kanji (reine Kana-Wörter):
+      // Solange noch frisch/unsicher -> ruhiges Kana-Training; ab Phase 2/3 oder Serie >= 2 -> Mix!
+      if (stage < 5 && (srs.streak || 0) < 2) return 'kana';
       return 'speed';
     }
 
     function getOnsenBucketMeta(bucket) {
       if (bucket === 'kana') return { icon: '🌱', de: 'Kana', en: 'Kana', cls: 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300' };
       if (bucket === 'kanji') return { icon: '漢', de: 'Kanji', en: 'Kanji', cls: 'bg-indigo-500/15 border-indigo-400/40 text-indigo-300' };
-      return { icon: '⚡', de: 'Tempo', en: 'Speed', cls: 'bg-amber-500/15 border-amber-400/40 text-amber-300' };
+      return { icon: '⚡', de: 'Mix', en: 'Mix', cls: 'bg-amber-500/15 border-amber-400/40 text-amber-300' };
     }
 
     function buildOnsenAutoQueue(dueEntries) {
