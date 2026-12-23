@@ -27,11 +27,11 @@ window.JAPAN_REGIONS.push({
       pct: s => Math.min(100, Math.round((s.tutorSteps / 1) * 100))
     },
     {
-      id: 'tk_ueno', kanji: '上野', hanko: '桜園', souvenir: '🌸',
-      souvenirDe: 'Ueno-Sakura', souvenirEn: 'Ueno Sakura',
-      placeDe: 'Ueno-Park • Kirschblüte', placeEn: 'Ueno Park • Sakura',
-      factDe: 'Im Frühling säumen über 1.000 Kirschbäume die Allee im Ueno-Park.',
-      factEn: 'Over 1,000 cherry trees line Ueno Park’s pathways every spring.',
+      id: 'tk_ueno', kanji: '観覧', hanko: '東京', souvenir: '🎡',
+      souvenirDe: 'Tokio-Riesenrad', souvenirEn: 'Tokyo Ferris Wheel',
+      placeDe: 'Tokio • Big-O Riesenrad', placeEn: 'Tokyo • Big O Ferris Wheel',
+      factDe: 'Das berühmte „Big O“-Riesenrad in Tokio hat keine Speichen – mitten durch das Zentrum fährt eine Achterbahn!',
+      factEn: 'Tokyo’s famous “Big O” Ferris wheel is hubless — a roller coaster speeds right through its center!',
       reqDe: '2 Tutor-Etappen & 5 Onsen-Wiederholungen', reqEn: '2 Tutor steps & 5 Onsen reviews',
       check: s => s.tutorSteps >= 2 && s.onsenCleared >= 5,
       progress: s => `🧭 ${Math.min(2, s.tutorSteps)}/2 · ♨️ ${Math.min(5, s.onsenCleared)}/5`,
@@ -320,16 +320,50 @@ window.JAPAN_REGIONS.push({
           </g>
         ` : ''}
 
-        <!-- 2) Ueno-Sakura-Baum mit wehenden Kirschblüten -->
+        <!-- 2) Tokio-Riesenrad (Big O – langsam drehend mit leuchtenden Gondeln, passt zu allen 4 Jahreszeiten!) -->
         ${has('tk_ueno') ? `
-          <g>
-            <path d="M396 226 Q388 186 368 158 Q352 142 332 138" stroke="#451a03" stroke-width="6.5" fill="none" stroke-linecap="round"/>
-            <circle cx="338" cy="134" r="22" fill="#fbcfe8" opacity="0.93"/>
-            <circle cx="368" cy="126" r="26" fill="#f9a8d4" opacity="0.93"/>
-            <circle cx="398" cy="138" r="22" fill="#fbcfe8" opacity="0.9"/>
-            <ellipse class="dojo-petal" cx="352" cy="144" rx="3.4" ry="1.9" fill="#fbcfe8"/>
-            <ellipse class="dojo-petal" style="animation-delay:-1.6s;" cx="318" cy="126" rx="3" ry="1.8" fill="#f9a8d4"/>
-            <ellipse class="dojo-petal" style="animation-delay:-3.2s;" cx="378" cy="136" rx="3.2" ry="1.8" fill="#fce7f3"/>
+          <g transform="translate(362, 134)">
+            <!-- Stützbeine -->
+            <line x1="-18" y1="42" x2="-4" y2="2" stroke="#94a3b8" stroke-width="2.6"/>
+            <line x1="18" y1="42" x2="4" y2="2" stroke="#94a3b8" stroke-width="2.6"/>
+            <!-- Langsam drehendes leuchtendes Riesenrad -->
+            <g class="pc-wheel">
+              <circle cx="0" cy="0" r="26" fill="none" stroke="#f8fafc" stroke-width="2.2" opacity="0.92"/>
+              <circle cx="0" cy="0" r="21" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.8"/>
+              <g stroke="#cbd5e1" stroke-width="0.9" opacity="0.65">
+                <line x1="0" y1="-26" x2="0" y2="26"/><line x1="-26" y1="0" x2="26" y2="0"/>
+                <line x1="-18" y1="-18" x2="18" y2="18"/><line x1="18" y1="-18" x2="-18" y2="18"/>
+              </g>
+              <circle cx="0" cy="-26" r="3" fill="#f43f5e"/><circle cx="26" cy="0" r="3" fill="#fde047"/>
+              <circle cx="0" cy="26" r="3" fill="#38bdf8"/><circle cx="-26" cy="0" r="3" fill="#a855f7"/>
+              <circle cx="18" cy="-18" r="2.7" fill="#22c55e"/><circle cx="18" cy="18" r="2.7" fill="#fb923c"/>
+              <circle cx="-18" cy="18" r="2.7" fill="#f472b6"/><circle cx="-18" cy="-18" r="2.7" fill="#facc15"/>
+            </g>
+            <circle cx="0" cy="0" r="4" fill="#1e293b" stroke="#f8fafc" stroke-width="1.5"/>
+          </g>
+        ` : ''}
+
+        <!-- 3b) HACHIKŌ-STATUE (treuer Akita-Hund auf seinem Steinsockel im Vordergrund!) -->
+        ${has('tk_shibuya') ? `
+          <g transform="translate(114, 198)">
+            <!-- Steinsockel mit kleiner Plakette -->
+            <rect x="2" y="28" width="32" height="16" rx="2" fill="#475569" stroke="#94a3b8" stroke-width="1"/>
+            <rect x="0" y="26" width="36" height="4" rx="1" fill="#64748b"/>
+            <rect x="10" y="33" width="16" height="5" rx="1" fill="#fde68a" opacity="0.85"/>
+            <!-- Sitzender Akita-Hund Hachikō (Bronze mit warmem Schimmer) -->
+            <!-- Gerollter flauschiger Akita-Schwanz -->
+            <path d="M9 24 C3 22 3 13 9 14" stroke="#b45309" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <!-- Sitzender Körper & aufrechte Vorderpfoten -->
+            <ellipse cx="16" cy="20" rx="7.5" ry="7" fill="#92400e" stroke="#f59e0b" stroke-width="0.9"/>
+            <rect x="19" y="18" width="3.5" height="9" rx="1.5" fill="#b45309"/>
+            <rect x="15" y="19" width="3.2" height="8" rx="1.5" fill="#92400e"/>
+            <!-- Kopf, Schnauze & spitze Akita-Ohren -->
+            <circle cx="21" cy="11" r="6" fill="#b45309" stroke="#fbbf24" stroke-width="0.8"/>
+            <polygon points="16.5,7 18,1 21,6" fill="#92400e" stroke="#fbbf24" stroke-width="0.6"/>
+            <polygon points="21,6 24,1.5 25.5,7.5" fill="#b45309" stroke="#fbbf24" stroke-width="0.6"/>
+            <ellipse cx="26" cy="12" rx="3" ry="2.2" fill="#d97706"/>
+            <circle cx="28.5" cy="11.5" r="1.1" fill="#0f172a"/>
+            <circle cx="23.2" cy="10" r="1" fill="#0f172a"/>
           </g>
         ` : ''}
 

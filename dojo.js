@@ -140,10 +140,16 @@ function syncGoshuinProgress() {
 
 function buildPostcardExtrasSvg(activeExtras = []) {
   let out = '';
-  // Frühling (春): zarter Rosa-Glanz + wehende Kirschblütenblätter
+  // Frühling (春): zarter Rosa-Glanz + blühender Sakura-Zweig + wehende Kirschblütenblätter!
   if (activeExtras.includes('spring')) {
-    out += `<rect width="420" height="260" fill="#f472b6" opacity="0.14"/>`;
-    const petals = [[54, 48, 0], [128, 32, -1.3], [210, 56, -2.5], [296, 28, -0.8], [362, 46, -2.1], [164, 88, -3.4]];
+    out += `<rect width="420" height="260" fill="#f472b6" opacity="0.12"/>
+      <g>
+        <path d="M420 52 Q388 64 362 56 Q344 50 328 58" stroke="#451a03" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="398" cy="54" r="18" fill="#fbcfe8" opacity="0.92"/>
+        <circle cx="370" cy="56" r="15" fill="#f9a8d4" opacity="0.9"/>
+        <circle cx="344" cy="54" r="12" fill="#fce7f3" opacity="0.88"/>
+      </g>`;
+    const petals = [[54, 48, 0], [128, 32, -1.3], [210, 56, -2.5], [296, 28, -0.8], [362, 58, -2.1], [164, 88, -3.4]];
     out += '<g>' + petals.map(([x, y, d]) =>
       `<ellipse class="dojo-petal" style="animation-delay:${d}s;" cx="${x}" cy="${y}" rx="3.8" ry="2.1" fill="#fbcfe8"/>`
     ).join('') + '</g>';
@@ -156,10 +162,16 @@ function buildPostcardExtrasSvg(activeExtras = []) {
       `<circle class="pc-firefly" style="animation-delay:${d}s;" cx="${x}" cy="${y}" r="2.7" fill="#FEF08A"/>`
     ).join('') + '</g>';
   }
-  // Herbst (秋): warmes Abendrot + wehende rote Momiji-Ahornblätter
+  // Herbst (秋): warmes Abendrot + roter Momiji-Ahornzweig + wehende Ahornblätter!
   if (activeExtras.includes('autumn')) {
-    out += `<rect width="420" height="260" fill="#ea580c" opacity="0.18"/>`;
-    const leaves = [[62, 42, 0], [146, 26, -1.5], [234, 52, -2.7], [312, 34, -0.9], [378, 48, -2.2]];
+    out += `<rect width="420" height="260" fill="#ea580c" opacity="0.16"/>
+      <g>
+        <path d="M420 52 Q388 64 362 56 Q344 50 328 58" stroke="#451a03" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="398" cy="54" r="18" fill="#dc2626" opacity="0.9"/>
+        <circle cx="370" cy="56" r="15" fill="#ea580c" opacity="0.88"/>
+        <circle cx="344" cy="54" r="12" fill="#f59e0b" opacity="0.88"/>
+      </g>`;
+    const leaves = [[62, 42, 0], [146, 26, -1.5], [234, 52, -2.7], [312, 34, -0.9], [378, 56, -2.2]];
     out += '<g>' + leaves.map(([x, y, d]) =>
       `<ellipse class="dojo-petal" style="animation-delay:${d}s;" cx="${x}" cy="${y}" rx="4" ry="2.3" fill="#ef4444"/>`
     ).join('') + '</g>';

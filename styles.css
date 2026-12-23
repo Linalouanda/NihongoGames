@@ -1600,6 +1600,8 @@
     /* Lebendige Japan-Postkarten Animationen (Laterne, Yamanote-Zug, Boot, Feuerwerk, Dampf, Glühwürmchen, Schnee) */
     @keyframes pcSway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
     .pc-sway { animation: pcSway 3.6s ease-in-out infinite; }
+    @keyframes pcWheel { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .pc-wheel { animation: pcWheel 26s linear infinite; transform-box: fill-box; transform-origin: center; }
     @keyframes pcTrain { 0% { transform: translateX(-64px); } 100% { transform: translateX(440px); } }
     .pc-train { animation: pcTrain 11s linear infinite; }
     @keyframes pcBoat { 0%, 100% { transform: translate(224px, 210px) rotate(-1.5deg); } 50% { transform: translate(234px, 208px) rotate(1.8deg); } }
