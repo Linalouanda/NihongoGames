@@ -20,10 +20,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Kyoto • Fushimi Inari', placeEn: 'Kyoto • Fushimi Inari',
       factDe: 'Über 10.000 zinnoberrote Torii-Tore winden sich den Berg Inari hinauf.',
       factEn: 'Over 10,000 vermilion torii gates wind up sacred Mount Inari.',
-      reqDe: '45 Spielrunden abschließen', reqEn: 'Finish 45 game rounds',
-      check: s => s.plays >= 45,
-      progress: s => `${Math.min(45, s.plays)}/45`,
-      pct: s => Math.min(100, Math.round((s.plays / 45) * 100))
+      reqDe: '6 Onsen-Wiederholungen in Kansai', reqEn: '6 Onsen reviews in Kansai',
+      check: s => s.onsenCleared >= 6,
+      progress: s => `♨️ ${Math.min(6, s.onsenCleared)}/6`,
+      pct: s => Math.min(100, Math.round((s.onsenCleared / 6) * 100))
     },
     {
       id: 'ks_arashiyama', kanji: '嵐山', hanko: '竹林', souvenir: '🎍',
@@ -31,10 +31,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Arashiyama • Bambuswald', placeEn: 'Arashiyama Bamboo Grove',
       factDe: 'Das Rascheln der hohen Bambushalme zählt zu Japans offiziellen Klanglandschaften.',
       factEn: 'The rustling bamboo stalks are listed among Japan’s 100 Soundscapes.',
-      reqDe: '150 Wörter im Langzeit-Gedächtnis', reqEn: '150 words in long-term memory',
-      check: s => s.srsMastered >= 150,
-      progress: s => `${Math.min(150, s.srsMastered)}/150`,
-      pct: s => Math.min(100, Math.round((s.srsMastered / 150) * 100))
+      reqDe: '2 Tutor-Etappen in Kansai abschließen', reqEn: 'Complete 2 Tutor steps in Kansai',
+      check: s => s.tutorSteps >= 2,
+      progress: s => `🧭 ${Math.min(2, s.tutorSteps)}/2`,
+      pct: s => Math.min(100, Math.round((s.tutorSteps / 2) * 100))
     },
     {
       id: 'ks_nara', kanji: '奈良', hanko: '鹿苑', souvenir: '🦌',
@@ -42,10 +42,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Nara • Tempelpark', placeEn: 'Nara • Deer Park',
       factDe: 'Die frei lebenden Hirsche verbeugen sich höflich für Shika-Senbei-Kekse.',
       factEn: 'Friendly wild deer bow politely here for traditional deer crackers.',
-      reqDe: '90 Wörter im Onsen wiederholen', reqEn: 'Review 90 words in Onsen',
-      check: s => s.onsenCleared >= 90,
-      progress: s => `♨️ ${Math.min(90, s.onsenCleared)}/90`,
-      pct: s => Math.min(100, Math.round((s.onsenCleared / 90) * 100))
+      reqDe: '5 Spielrunden in Kansai spielen', reqEn: 'Play 5 rounds in Kansai',
+      check: s => s.plays >= 5,
+      progress: s => `🎮 ${Math.min(5, s.plays)}/5`,
+      pct: s => Math.min(100, Math.round((s.plays / 5) * 100))
     },
     {
       id: 'ks_kiyomizu', kanji: '清水', hanko: '紅葉', souvenir: '🍁',
@@ -53,10 +53,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Kiyomizu-dera • Holzterrasse', placeEn: 'Kiyomizu-dera Temple',
       factDe: 'Die berühmte Holzterrasse hält seit Jahrhunderten ganz ohne einen einzigen Nagel.',
       factEn: 'Its soaring wooden stage was built without using a single nail.',
-      reqDe: '3 komplette Listen auf 100 %', reqEn: 'Master 3 full lists to 100%',
-      check: s => s.masteredLists >= 3,
-      progress: s => `${Math.min(3, s.masteredLists)}/3 👹`,
-      pct: s => Math.min(100, Math.round((s.masteredLists / 3) * 100))
+      reqDe: '250 neue Koban in Kansai verdienen', reqEn: 'Earn 250 new Koban in Kansai',
+      check: s => s.totalKoban >= 250,
+      progress: s => `${Math.min(250, s.totalKoban)}/250 🪙`,
+      pct: s => Math.min(100, Math.round((s.totalKoban / 250) * 100))
     },
     {
       id: 'ks_gion', kanji: '祇園', hanko: '花街', souvenir: '🪭',
@@ -64,10 +64,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Gion • Laternen-Gasse', placeEn: 'Gion • Lantern District',
       factDe: 'Abends erleuchten rote Papierlaternen die alten Teehäuser in Gion.',
       factEn: 'At dusk, warm paper lanterns glow along Gion’s wooden teahouses.',
-      reqDe: '10 Tage Streak oder 60 Runden', reqEn: '10-day streak or 60 rounds',
-      check: s => s.streak >= 10 || s.plays >= 60,
-      progress: s => s.streak >= 10 ? '10/10 🔥' : `${Math.min(60, s.plays)}/60`,
-      pct: s => Math.min(100, Math.max(Math.round((s.streak / 10) * 100), Math.round((s.plays / 60) * 100)))
+      reqDe: '5 Tutor-Etappen & 15 Onsen in Kansai', reqEn: '5 Tutor steps & 15 Onsen in Kansai',
+      check: s => s.tutorSteps >= 5 && s.onsenCleared >= 15,
+      progress: s => `🧭 ${Math.min(5, s.tutorSteps)}/5 · ♨️ ${Math.min(15, s.onsenCleared)}/15`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.tutorSteps / 5) + Math.min(1, s.onsenCleared / 15)) / 2) * 100))
     },
     {
       id: 'ks_dotonbori', kanji: '道頓', hanko: '大阪', souvenir: '🐙',
@@ -75,10 +75,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Osaka • Dōtonbori', placeEn: 'Osaka • Dōtonbori',
       factDe: '„Kuidaore“ – Osaka ist berühmt als die lebensfrohe Küche Japans.',
       factEn: 'Osaka is affectionately known as Japan’s vibrant street-food kitchen.',
-      reqDe: '3.000 Koban verdienen', reqEn: 'Earn 3,000 Koban',
-      check: s => s.totalKoban >= 3000,
-      progress: s => `${Math.min(3000, s.totalKoban)}/3000 🪙`,
-      pct: s => Math.min(100, Math.round((s.totalKoban / 3000) * 100))
+      reqDe: '15 neue Langzeit-Wörter festigen', reqEn: 'Master 15 new long-term words',
+      check: s => s.srsMastered >= 15,
+      progress: s => `${Math.min(15, s.srsMastered)}/15`,
+      pct: s => Math.min(100, Math.round((s.srsMastered / 15) * 100))
     },
     {
       id: 'ks_osaka', kanji: '大坂', hanko: '名城', souvenir: '🏯',
@@ -86,10 +86,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Burg Osaka', placeEn: 'Osaka Castle',
       factDe: 'Mit goldenen Shachihoko-Dachfiguren wacht die Burg über den Park.',
       factEn: 'Crowned with golden roof ornaments watching over the castle moat.',
-      reqDe: '200 Wörter im Langzeit-Gedächtnis', reqEn: '200 words in long-term memory',
-      check: s => s.srsMastered >= 200,
-      progress: s => `${Math.min(200, s.srsMastered)}/200`,
-      pct: s => Math.min(100, Math.round((s.srsMastered / 200) * 100))
+      reqDe: '10 Spielrunden & 25 Onsen in Kansai', reqEn: '10 rounds & 25 Onsen in Kansai',
+      check: s => s.plays >= 10 && s.onsenCleared >= 25,
+      progress: s => `🎮 ${Math.min(10, s.plays)}/10 · ♨️ ${Math.min(25, s.onsenCleared)}/25`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.plays / 10) + Math.min(1, s.onsenCleared / 25)) / 2) * 100))
     },
     {
       id: 'ks_kinkaku', kanji: '金閣', hanko: '鹿苑', souvenir: '✨',
@@ -97,10 +97,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Kinkaku-ji • Goldener Pavillon', placeEn: 'Kinkaku-ji Golden Pavilion',
       factDe: 'Die oberen beiden Stockwerke sind vollständig mit echtem Blattgold überzogen.',
       factEn: 'Its upper two floors are completely covered in shimmering gold leaf.',
-      reqDe: '4 komplette Listen auf 100 %', reqEn: 'Master 4 full lists to 100%',
-      check: s => s.masteredLists >= 4,
-      progress: s => `${Math.min(4, s.masteredLists)}/4 👹`,
-      pct: s => Math.min(100, Math.round((s.masteredLists / 4) * 100))
+      reqDe: '7 Tutor-Etappen & 450 Koban in Kansai', reqEn: '7 Tutor steps & 450 Koban in Kansai',
+      check: s => s.tutorSteps >= 7 && s.totalKoban >= 450,
+      progress: s => `🧭 ${Math.min(7, s.tutorSteps)}/7 · ${Math.min(450, s.totalKoban)}/450 🪙`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.tutorSteps / 7) + Math.min(1, s.totalKoban / 450)) / 2) * 100))
     },
     {
       id: 'ks_himeji', kanji: '姫路', hanko: '白鷺', souvenir: '🦢',
@@ -108,10 +108,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Burg Himeji', placeEn: 'Himeji Castle',
       factDe: 'Wegen ihrer strahlend weißen Mauern heißt sie „Burg des weißen Reihers“.',
       factEn: 'Called “White Heron Castle” for its bright white wing-like roofs.',
-      reqDe: '140 Wörter im Onsen wiederholen', reqEn: 'Review 140 words in Onsen',
-      check: s => s.onsenCleared >= 140,
-      progress: s => `♨️ ${Math.min(140, s.onsenCleared)}/140`,
-      pct: s => Math.min(100, Math.round((s.onsenCleared / 140) * 100))
+      reqDe: '35 Onsen & 15 Runden in Kansai', reqEn: '35 Onsen & 15 rounds in Kansai',
+      check: s => s.onsenCleared >= 35 && s.plays >= 15,
+      progress: s => `♨️ ${Math.min(35, s.onsenCleared)}/35 · 🎮 ${Math.min(15, s.plays)}/15`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.onsenCleared / 35) + Math.min(1, s.plays / 15)) / 2) * 100))
     },
     {
       id: 'ks_moon', kanji: '京都', hanko: '満月', souvenir: '🌕',
@@ -119,10 +119,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Kyoto • Großmeister-Nacht', placeEn: 'Kyoto • Grandmaster Night',
       factDe: 'Tsukimi – im Herbst feiert ganz Japan das ruhige Betrachten des Vollmonds.',
       factEn: 'Tsukimi is Japan’s beloved autumn tradition of admiring the harvest moon.',
-      reqDe: '5 Listen auf 100 % & 260 Langzeit', reqEn: '5 lists at 100% & 260 long-term',
-      check: s => s.masteredLists >= 5 && s.srsMastered >= 260,
-      progress: s => `${Math.min(5, s.masteredLists)}/5 👹`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 5) + Math.min(1, s.srsMastered / 260)) / 2) * 100))
+      reqDe: '1 neue Liste 100 % oder 10 Tutor & 650 Koban', reqEn: '1 new 100% list or 10 Tutor & 650 Koban',
+      check: s => s.masteredLists >= 1 || (s.tutorSteps >= 10 && s.totalKoban >= 650),
+      progress: s => s.masteredLists >= 1 ? '1/1 👹' : `🧭 ${Math.min(10, s.tutorSteps)}/10 · ${Math.min(650, s.totalKoban)}/650 🪙`,
+      pct: s => Math.min(100, Math.max(Math.round((s.masteredLists / 1) * 100), Math.round(((Math.min(1, s.tutorSteps / 10) + Math.min(1, s.totalKoban / 650)) / 2) * 100)))
     }
   ],
   renderPostcard(unlockedSet, extrasHtml = '') {

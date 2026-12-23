@@ -830,7 +830,7 @@
         if (this.sampleLoading.has(name)) return this.sampleLoading.get(name);
         const ctx = this.ensureCtx();
         if (!ctx) return Promise.resolve(null);
-        const p = fetch(`sounds/${name}.mp3?v=78`)
+        const p = fetch(`sounds/${name}.mp3?v=79`)
           .then(res => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.arrayBuffer();
@@ -3452,6 +3452,7 @@ Lesson notes:
         persist();
         return;
       }
+      store.tutorStepsCompleted = (store.tutorStepsCompleted || 0) + 1;
       const prog = getTutorProgressRec(ctx.key);
 
       if (ctx.isGrandFinale) {

@@ -32,7 +32,7 @@ function getJapanRegions() {
 
 function ensureDojoMeta() {
   if (typeof store === 'undefined' || !store) {
-    return { unlockedRegions: ['tokyo'], activeRegionId: 'tokyo', spentKoban: 0, ownedExtras: [], activeExtras: [], maxStreak: 0 };
+    return { unlockedRegions: ['tokyo'], activeRegionId: 'tokyo', spentKoban: 0, ownedExtras: [], activeExtras: [], maxStreak: 0, regionBaselines: {} };
   }
   if (!store.dojoMeta || typeof store.dojoMeta !== 'object') store.dojoMeta = {};
   const m = store.dojoMeta;
@@ -44,6 +44,7 @@ function ensureDojoMeta() {
   if (typeof m.spentKoban !== 'number' || m.spentKoban < 0) m.spentKoban = 0;
   if (!Array.isArray(m.ownedExtras)) m.ownedExtras = [];
   if (!Array.isArray(m.activeExtras)) m.activeExtras = [];
+  if (!m.regionBaselines || typeof m.regionBaselines !== 'object') m.regionBaselines = {};
   if (typeof m.maxStreak !== 'number') m.maxStreak = 0;
   const curStreak = (store.dailyStreak || 0);
   if (curStreak > m.maxStreak) m.maxStreak = curStreak;
@@ -73,7 +74,10 @@ function getGoshuinStatsSnapshot() {
   const plays = Object.values((store && store.listRecords) || {}).reduce((sum, r) => sum + (r && r.plays ? r.plays : 0), 0);
   const srsMastered = Object.values((store && store.srs) || {}).filter(r => r && r.streak >= 2).length;
   const onsenCleared = (store && store.srsStats && store.srsStats.clearedTotal) || 0;
-  const tutorSteps = Object.keys((store && store.tutorDone) || {}).length;
+  const tutorSteps = Math.max(
+    Object.keys((store && store.tutorDone) || {}).length,
+    (store && store.tutorStepsCompleted) || 0
+  );
   const totalKoban = (store && store.totalXp) || 0;
   const masteredLists = typeof countMasteredLists === 'function' ? countMasteredLists() : 0;
   const streak = Math.max((store && store.dailyStreak) || 0, meta.maxStreak || 0);
@@ -97,6 +101,38 @@ function isExtraUnlocked(ex, stats) {
   return meta.ownedExtras.includes(ex.id) || (ex.streakReq > 0 && stats.streak >= ex.streakReq);
 }
 
+function makeRegionBaseline(stats) {
+  return {
+    xp: stats.xp || 0,
+    totalKoban: stats.totalKoban || 0,
+    masteredLists: stats.masteredLists || 0,
+    lists50: stats.lists50 || 0,
+    tutorSteps: stats.tutorSteps || 0,
+    plays: stats.plays || 0,
+    srsMastered: stats.srsMastered || 0,
+    onsenCleared: stats.onsenCleared || 0
+  };
+}
+
+function getStatsForRegion(reg, rawStats) {
+  if (!reg || reg.id === 'tokyo' || (reg.order || 0) <= 1) return rawStats;
+  const meta = ensureDojoMeta();
+  const base = meta.regionBaselines && meta.regionBaselines[reg.id];
+  if (!base) return rawStats;
+  const delta = k => Math.max(0, (rawStats[k] || 0) - (base[k] || 0));
+  return {
+    ...rawStats,
+    xp: delta('xp'),
+    totalKoban: delta('totalKoban'),
+    masteredLists: delta('masteredLists'),
+    lists50: delta('lists50'),
+    tutorSteps: delta('tutorSteps'),
+    plays: delta('plays'),
+    srsMastered: delta('srsMastered'),
+    onsenCleared: delta('onsenCleared')
+  };
+}
+
 function syncGoshuinProgress() {
   try {
     if (!store.goshuinDates || typeof store.goshuinDates !== 'object') store.goshuinDates = {};
@@ -109,6 +145,20 @@ function syncGoshuinProgress() {
     let totalUnlocked = 0;
     let dirty = false;
 
+    // Einmalige Migration: Falls eine Region ab Region 2 bereits vor v79 freigeschaltet wurde,
+    // aber noch keine Baseline hatte, setzen wir den Startpunkt auf jetzt und räumen versehentlich
+    // voraus-freigeschaltete Stempel dieser Region auf 0/10 zurück (Tokio bleibt unberührt!).
+    regions.forEach(reg => {
+      if (reg.id === 'tokyo' || (reg.order || 0) <= 1) return;
+      if (meta.unlockedRegions.includes(reg.id) && !meta.regionBaselines[reg.id]) {
+        meta.regionBaselines[reg.id] = makeRegionBaseline(stats);
+        reg.stamps.forEach(st => {
+          if (store.goshuinDates[st.id]) delete store.goshuinDates[st.id];
+        });
+        dirty = true;
+      }
+    });
+
     // Jahreszeiten / Extras durch Streak dauerhaft freischalten!
     POSTCARD_EXTRAS.forEach(ex => {
       if (ex.streakReq > 0 && stats.streak >= ex.streakReq && !meta.ownedExtras.includes(ex.id)) {
@@ -119,10 +169,11 @@ function syncGoshuinProgress() {
 
     regions.forEach(reg => {
       const regOpen = meta.unlockedRegions.includes(reg.id);
+      const regStats = getStatsForRegion(reg, stats);
       reg.stamps.forEach(st => {
         totalStamps++;
         const already = Boolean(store.goshuinDates[st.id]);
-        if (regOpen && !already && st.check(stats)) {
+        if (regOpen && !already && st.check(regStats)) {
           store.goshuinDates[st.id] = today;
           newlyUnlocked.push({ ...st, cityDe: st.placeDe, cityEn: st.placeEn });
           dirty = true;
@@ -286,6 +337,7 @@ function buyRegionTicket(regionId) {
   }
   meta.spentKoban = (meta.spentKoban || 0) + reg.ticketCost;
   meta.unlockedRegions.push(reg.id);
+  meta.regionBaselines[reg.id] = makeRegionBaseline(getGoshuinStatsSnapshot());
   meta.activeRegionId = reg.id;
   if (typeof persist === 'function') persist();
   if (typeof sfx !== 'undefined' && sfx && typeof sfx.shinkansenChime === 'function') sfx.shinkansenChime();
@@ -573,10 +625,11 @@ function renderGoshuinModal() {
     const grid = $('goshuinStampGrid');
     if (grid) {
       grid.innerHTML = '';
+      const regStats = getStatsForRegion(reg, sync.stats);
       reg.stamps.forEach(st => {
         const dateStr = store.goshuinDates && store.goshuinDates[st.id];
         const unlocked = Boolean(dateStr);
-        const pct = unlocked ? 100 : (typeof st.pct === 'function' ? st.pct(sync.stats) : 0);
+        const pct = unlocked ? 100 : (typeof st.pct === 'function' ? st.pct(regStats) : 0);
         const card = document.createElement('div');
         if (unlocked) {
           const dispDate = dateStr ? dateStr.split('-').reverse().join('.') : '';
@@ -616,7 +669,7 @@ function renderGoshuinModal() {
               <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
                 <div class="h-full bg-emerald-400 rounded-full" style="width:${regState.isOpen ? pct : 0}%"></div>
               </div>
-              <div class="text-[10px] font-black text-cyan-400/90 tabular-nums">${regState.isOpen ? escapeHtml(st.progress(sync.stats)) : escapeHtml(t('Region noch gesperrt', 'Region locked'))}</div>
+              <div class="text-[10px] font-black text-cyan-400/90 tabular-nums">${regState.isOpen ? escapeHtml(st.progress(regStats)) : escapeHtml(t('Region noch gesperrt', 'Region locked'))}</div>
             </div>
           `;
         }

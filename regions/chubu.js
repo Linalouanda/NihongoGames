@@ -20,10 +20,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Hakone • Vulkan-Quellen', placeEn: 'Hakone • Hot Springs',
       factDe: 'Dampfende Onsen-Quellen mit klarem Blick auf den Mount Fuji.',
       factEn: 'Steaming volcanic hot springs overlooking Mount Fuji.',
-      reqDe: '20 Spielrunden abschließen', reqEn: 'Finish 20 game rounds',
-      check: s => s.plays >= 20,
-      progress: s => `${Math.min(20, s.plays)}/20`,
-      pct: s => Math.min(100, Math.round((s.plays / 20) * 100))
+      reqDe: '5 Onsen-Wiederholungen in Chūbu', reqEn: '5 Onsen reviews in Chūbu',
+      check: s => s.onsenCleared >= 5,
+      progress: s => `♨️ ${Math.min(5, s.onsenCleared)}/5`,
+      pct: s => Math.min(100, Math.round((s.onsenCleared / 5) * 100))
     },
     {
       id: 'cb_shizuoka', kanji: '静岡', hanko: '緑茶', souvenir: '🍵',
@@ -31,10 +31,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Shizuoka • Teefelder', placeEn: 'Shizuoka • Tea Fields',
       factDe: 'Rund 40 % des japanischen Grüntees wachsen auf Shizuokas sonnigen Hügeln.',
       factEn: 'Around 40% of Japan’s green tea grows on Shizuoka’s sunny hills.',
-      reqDe: '65 Wörter im Langzeit-Gedächtnis', reqEn: '65 words in long-term memory',
-      check: s => s.srsMastered >= 65,
-      progress: s => `${Math.min(65, s.srsMastered)}/65`,
-      pct: s => Math.min(100, Math.round((s.srsMastered / 65) * 100))
+      reqDe: '2 Tutor-Etappen in Chūbu abschließen', reqEn: 'Complete 2 Tutor steps in Chūbu',
+      check: s => s.tutorSteps >= 2,
+      progress: s => `🧭 ${Math.min(2, s.tutorSteps)}/2`,
+      pct: s => Math.min(100, Math.round((s.tutorSteps / 2) * 100))
     },
     {
       id: 'cb_kawaguchi', kanji: '河口', hanko: '逆富士', souvenir: '🌊',
@@ -42,10 +42,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Kawaguchiko • Spiegel-Fuji', placeEn: 'Lake Kawaguchi',
       factDe: 'Bei Windstille spiegelt sich der Fuji kopfüber im See – „Sakasa-Fuji“.',
       factEn: 'On calm mornings, Mount Fuji mirrors upside-down across the water.',
-      reqDe: '35 Wörter im Onsen wiederholen', reqEn: 'Review 35 words in Onsen',
-      check: s => s.onsenCleared >= 35,
-      progress: s => `♨️ ${Math.min(35, s.onsenCleared)}/35`,
-      pct: s => Math.min(100, Math.round((s.onsenCleared / 35) * 100))
+      reqDe: '4 Spielrunden in Chūbu spielen', reqEn: 'Play 4 rounds in Chūbu',
+      check: s => s.plays >= 4,
+      progress: s => `🎮 ${Math.min(4, s.plays)}/4`,
+      pct: s => Math.min(100, Math.round((s.plays / 4) * 100))
     },
     {
       id: 'cb_fuji', kanji: '富士', hanko: '霊峰', souvenir: '🗻',
@@ -53,10 +53,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Mount Fuji • 3.776 m', placeEn: 'Mount Fuji • 3,776 m',
       factDe: 'Japans heiliger Gipfel ist seit Jahrhunderten Symbol für Ausdauer.',
       factEn: 'Japan’s sacred 3,776 m peak has symbolized perseverance for centuries.',
-      reqDe: '1.200 Koban verdienen', reqEn: 'Earn 1,200 Koban',
-      check: s => s.totalKoban >= 1200,
-      progress: s => `${Math.min(1200, s.totalKoban)}/1200 🪙`,
-      pct: s => Math.min(100, Math.round((s.totalKoban / 1200) * 100))
+      reqDe: '200 neue Koban in Chūbu verdienen', reqEn: 'Earn 200 new Koban in Chūbu',
+      check: s => s.totalKoban >= 200,
+      progress: s => `${Math.min(200, s.totalKoban)}/200 🪙`,
+      pct: s => Math.min(100, Math.round((s.totalKoban / 200) * 100))
     },
     {
       id: 'cb_chureito', kanji: '忠霊', hanko: '五重', souvenir: '🏯',
@@ -64,10 +64,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Chureito-Pagode', placeEn: 'Chureito Pagoda',
       factDe: '398 Stufen führen hinauf zur berühmten roten 5-stöckigen Pagode vor dem Fuji.',
       factEn: '398 steps climb up to the iconic red 5-story pagoda facing Mt. Fuji.',
-      reqDe: '2 Listen mind. 50 % (Daruma)', reqEn: '2 lists at 50%+',
-      check: s => s.lists50 >= 2,
-      progress: s => `${Math.min(2, s.lists50)}/2 👹`,
-      pct: s => Math.min(100, Math.round((s.lists50 / 2) * 100))
+      reqDe: '4 Tutor-Etappen & 12 Onsen in Chūbu', reqEn: '4 Tutor steps & 12 Onsen in Chūbu',
+      check: s => s.tutorSteps >= 4 && s.onsenCleared >= 12,
+      progress: s => `🧭 ${Math.min(4, s.tutorSteps)}/4 · ♨️ ${Math.min(12, s.onsenCleared)}/12`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.tutorSteps / 4) + Math.min(1, s.onsenCleared / 12)) / 2) * 100))
     },
     {
       id: 'cb_matsumoto', kanji: '松本', hanko: '烏城', souvenir: '⚔️',
@@ -75,10 +75,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Burg Matsumoto', placeEn: 'Matsumoto Castle',
       factDe: 'Wegen ihrer tiefschwarzen Holzfassade heißt sie liebevoll „Krähenburg“.',
       factEn: 'Nicknamed “Crow Castle” for its dramatic black wooden exterior.',
-      reqDe: '85 Wörter im Langzeit-Gedächtnis', reqEn: '85 words in long-term memory',
-      check: s => s.srsMastered >= 85,
-      progress: s => `${Math.min(85, s.srsMastered)}/85`,
-      pct: s => Math.min(100, Math.round((s.srsMastered / 85) * 100))
+      reqDe: '12 neue Langzeit-Wörter festigen', reqEn: 'Master 12 new long-term words',
+      check: s => s.srsMastered >= 12,
+      progress: s => `${Math.min(12, s.srsMastered)}/12`,
+      pct: s => Math.min(100, Math.round((s.srsMastered / 12) * 100))
     },
     {
       id: 'cb_shirakawa', kanji: '白川', hanko: '合掌', souvenir: '🏡',
@@ -86,10 +86,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Shirakawa-gō • Alpendorf', placeEn: 'Shirakawa-gō Village',
       factDe: 'Die steilen Strohdächer erinnern an zum Gebet gefaltete Hände (Gasshō).',
       factEn: 'Steep thatched roofs resemble hands folded in prayer against heavy snow.',
-      reqDe: '7 Tage Streak oder 35 Runden', reqEn: '7-day streak or 35 rounds',
-      check: s => s.streak >= 7 || s.plays >= 35,
-      progress: s => s.streak >= 7 ? '7/7 🔥' : `${Math.min(35, s.plays)}/35`,
-      pct: s => Math.min(100, Math.max(Math.round((s.streak / 7) * 100), Math.round((s.plays / 35) * 100)))
+      reqDe: '8 Spielrunden & 20 Onsen in Chūbu', reqEn: '8 rounds & 20 Onsen in Chūbu',
+      check: s => s.plays >= 8 && s.onsenCleared >= 20,
+      progress: s => `🎮 ${Math.min(8, s.plays)}/8 · ♨️ ${Math.min(20, s.onsenCleared)}/20`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.plays / 8) + Math.min(1, s.onsenCleared / 20)) / 2) * 100))
     },
     {
       id: 'cb_takayama', kanji: '高山', hanko: '飛騨', souvenir: '🎎',
@@ -97,10 +97,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Takayama • Altstadt', placeEn: 'Takayama • Old Town',
       factDe: 'Traditionelle Holz-Handwerkskunst & rote Sarubobo-Puppen aus Hida.',
       factEn: 'Famous for Edo-period carpentry and red Sarubobo lucky charms.',
-      reqDe: '60 Wörter im Onsen wiederholen', reqEn: 'Review 60 words in Onsen',
-      check: s => s.onsenCleared >= 60,
-      progress: s => `♨️ ${Math.min(60, s.onsenCleared)}/60`,
-      pct: s => Math.min(100, Math.round((s.onsenCleared / 60) * 100))
+      reqDe: '6 Tutor-Etappen & 350 Koban in Chūbu', reqEn: '6 Tutor steps & 350 Koban in Chūbu',
+      check: s => s.tutorSteps >= 6 && s.totalKoban >= 350,
+      progress: s => `🧭 ${Math.min(6, s.tutorSteps)}/6 · ${Math.min(350, s.totalKoban)}/350 🪙`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.tutorSteps / 6) + Math.min(1, s.totalKoban / 350)) / 2) * 100))
     },
     {
       id: 'cb_nagano', kanji: '長野', hanko: '雪猿', souvenir: '🐒',
@@ -108,10 +108,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Nagano • Jigokudani', placeEn: 'Nagano • Snow Monkeys',
       factDe: 'Im Winter baden hier wilde Japanmakaken entspannt in heißen Quellen.',
       factEn: 'Wild Japanese macaques soak warmly in natural alpine hot springs.',
-      reqDe: '2 komplette Listen auf 100 %', reqEn: 'Master 2 full lists to 100%',
-      check: s => s.masteredLists >= 2,
-      progress: s => `${Math.min(2, s.masteredLists)}/2 👹`,
-      pct: s => Math.min(100, Math.round((s.masteredLists / 2) * 100))
+      reqDe: '30 Onsen & 12 Runden in Chūbu', reqEn: '30 Onsen & 12 rounds in Chūbu',
+      check: s => s.onsenCleared >= 30 && s.plays >= 12,
+      progress: s => `♨️ ${Math.min(30, s.onsenCleared)}/30 · 🎮 ${Math.min(12, s.plays)}/12`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.onsenCleared / 30) + Math.min(1, s.plays / 12)) / 2) * 100))
     },
     {
       id: 'cb_kanazawa', kanji: '金沢', hanko: '兼六', souvenir: '🎏',
@@ -119,10 +119,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Kanazawa • Kenroku-en', placeEn: 'Kanazawa • Kenroku-en',
       factDe: 'Einer der drei schönsten Landschaftsgärten Japans – berühmt für Blattgold.',
       factEn: 'One of Japan’s three finest gardens, famed for gold leaf & stone lanterns.',
-      reqDe: '120 Wörter Langzeit & 2.000 Koban', reqEn: '120 long-term words & 2,000 Koban',
-      check: s => s.srsMastered >= 120 && s.totalKoban >= 2000,
-      progress: s => `${Math.min(120, s.srsMastered)}/120`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.srsMastered / 120) + Math.min(1, s.totalKoban / 2000)) / 2) * 100))
+      reqDe: '1 neue Liste 100 % oder 8 Tutor & 500 Koban', reqEn: '1 new 100% list or 8 Tutor & 500 Koban',
+      check: s => s.masteredLists >= 1 || (s.tutorSteps >= 8 && s.totalKoban >= 500),
+      progress: s => s.masteredLists >= 1 ? '1/1 👹' : `🧭 ${Math.min(8, s.tutorSteps)}/8 · ${Math.min(500, s.totalKoban)}/500 🪙`,
+      pct: s => Math.min(100, Math.max(Math.round((s.masteredLists / 1) * 100), Math.round(((Math.min(1, s.tutorSteps / 8) + Math.min(1, s.totalKoban / 500)) / 2) * 100)))
     }
   ],
   renderPostcard(unlockedSet, extrasHtml = '') {
