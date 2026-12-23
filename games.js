@@ -211,22 +211,52 @@
         ? `🏆 ${t('Rekord', 'Best')}: ${srs.bestRating} ★ • ${srs.clearedTotal || 0} ${t('gerettet • Auf 0 = +100 Bonus-XP', 'cleared • Clear to 0 = +100 Bonus XP')}`
         : t('Alle fälligen Einträge • Auf 0 räumen = +100 Bonus-XP', 'All due entries • Clear to 0 = +100 Bonus XP');
 
+      const startBtn = $('onsenAutoStartBtn');
+      const startLbl = $('onsenAutoStartLabel');
+      const planBox = $('onsenPlanPreview');
+      if (startLbl) startLbl.textContent = t('Onsen-Training starten ▶', 'Start Onsen Training ▶');
+      if (startBtn) {
+        startBtn.disabled = due.length === 0;
+        startBtn.classList.toggle('opacity-45', due.length === 0);
+      }
+
       const box = $('repeatListContainer');
       box.innerHTML = '';
       if (due.length === 0) {
+        if (planBox) planBox.innerHTML = '';
         box.innerHTML = `<div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-8 text-center space-y-1"><div class="text-3xl">✨</div><div class="text-sm font-black text-emerald-300">${t('Keine Einträge fällig', 'No entries due')}</div></div>`;
         return;
       }
+
+      // Zeige kompakte Auto-Mix-Vorschau nach Lernstand (Kana / Kanji / Tempo)
+      if (planBox) {
+        const counts = { kana: 0, kanji: 0, speed: 0 };
+        due.forEach(e => { counts[classifyOnsenBucket(e)]++; });
+        const pills = [];
+        ['kana', 'kanji', 'speed'].forEach(b => {
+          if (!counts[b]) return;
+          const m = getOnsenBucketMeta(b);
+          pills.push(`<span class="px-2 py-0.5 rounded-full border ${m.cls} text-[10px] font-black">${counts[b]}× ${m.icon} ${store.settings.lang === 'en' ? m.en : m.de}</span>`);
+        });
+        planBox.innerHTML = `<span class="text-[10px] text-slate-400 font-bold">${t('Auto-Mix:', 'Auto-mix:')}</span>${pills.join('')}`;
+      }
+
       due.forEach(e => {
         const rec = getEntrySrs(e) || { streak: 0, avgMs: 0, intervalMin: 0 };
         const sec = rec.avgMs ? `${(rec.avgMs / 1000).toFixed(1)}s` : '—';
+        const bucket = classifyOnsenBucket(e);
+        const bMeta = getOnsenBucketMeta(bucket);
         const row = document.createElement('div');
         row.className = 'bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2';
         row.innerHTML = `
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="text-2xl">${escapeHtml(e.scene || '🇯🇵')}</span>
             <div class="min-w-0">
-              <div class="jp font-black text-sm text-white">${escapeHtml(e.kanji || e.kana)} <span class="text-cyan-300 font-bold">(${escapeHtml(e.kana)})</span></div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="jp font-black text-sm text-white">${escapeHtml(bucket === 'kana' ? e.kana : (e.kanji || e.kana))}</span>
+                ${bucket !== 'kana' && e.kanji && e.kanji !== e.kana ? `<span class="jp text-xs text-cyan-300 font-bold">(${escapeHtml(e.kana)})</span>` : ''}
+                <span class="px-1.5 py-0.5 rounded-full border ${bMeta.cls} text-[9px] font-black">${bMeta.icon} ${store.settings.lang === 'en' ? bMeta.en : bMeta.de}</span>
+              </div>
               <div class="text-xs text-slate-300 truncate">${escapeHtml(e.de)} • ${escapeHtml(e.en)}</div>
               <div class="text-[10px] text-amber-300/90 font-bold mt-0.5">${escapeHtml(e.list)} • Serie ${rec.streak}x • Ø ${sec} • ${formatIntervalDe(rec.intervalMin)}</div>
             </div>
@@ -868,6 +898,12 @@
         mEl.classList.toggle('hidden', !memCombined);
       }
       $('memDoneTutorNextBtn').classList.toggle('hidden', !tutorDoneNow);
+      if (tutorDoneNow) {
+        const inOnsen = Boolean(runtime.tutorContext && runtime.tutorContext.isOnsenAuto);
+        $('memDoneTutorNextBtn').textContent = inOnsen
+          ? (getDueEntries().length === 0 ? t('✨ Zurück zum Dojo', '✨ Back to Dojo') : t('Weiter im Onsen →', 'Next in Onsen →'))
+          : t('Weiter im Tutor →', 'Continue Tutor →');
+      }
       $('memoryDoneBar').classList.remove('hidden');
     }
 
@@ -5428,11 +5464,7 @@ ${rawNotes}`;
     }
     $('hubRepeatBtn').addEventListener('click', () => switchTab('repeat'));
     $('tutorRepeatQuickBtn').addEventListener('click', () => switchTab('repeat'));
-    $('repeatStartKanjiBtn').addEventListener('click', () => launchRepeatGame('kanji'));
-    $('repeatStartMemoryBtn').addEventListener('click', () => launchRepeatGame('memory'));
-    $('repeatStartBingoBtn').addEventListener('click', () => launchRepeatGame('bingo'));
-    $('repeatStartSnapBtn').addEventListener('click', () => launchRepeatGame('snap'));
-    $('repeatStartMeteorBtn').addEventListener('click', () => launchRepeatGame('meteor'));
+    if ($('onsenAutoStartBtn')) $('onsenAutoStartBtn').addEventListener('click', () => startOnsenAutoSession());
 
     // Header Controls
     $('hudQuitBtn').addEventListener('click', () => endSession(false));
@@ -5907,12 +5939,11 @@ ${rawNotes}`;
     // Game Over Buttons
     $('overTutorNextBtn').addEventListener('click', advanceCurrentTutorSession);
     $('overRepeatDueBtn').addEventListener('click', () => {
-      runtime.tutorContext = null;
-      runtime.cfg.source = 'due_only';
-      launchConfiguredGame();
+      startOnsenAutoSession();
     });
     $('overReplayBtn').addEventListener('click', () => {
-      if (runtime.tutorContext) startTutorSession(runtime.tutorContext.lists, { blockIdx: runtime.tutorContext.blockIdx, stepIdx: runtime.tutorContext.stepIdx });
+      if (runtime.tutorContext && runtime.tutorContext.isOnsenAuto) launchOnsenAutoStep(runtime.tutorContext.stepIdx || 0);
+      else if (runtime.tutorContext) startTutorSession(runtime.tutorContext.lists, { blockIdx: runtime.tutorContext.blockIdx, stepIdx: runtime.tutorContext.stepIdx });
       else launchConfiguredGame();
     });
     $('overHomeBtn').addEventListener('click', () => switchTab(runtime.tutorContext ? 'tutor' : 'play'));

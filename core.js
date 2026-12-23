@@ -830,7 +830,7 @@
         if (this.sampleLoading.has(name)) return this.sampleLoading.get(name);
         const ctx = this.ensureCtx();
         if (!ctx) return Promise.resolve(null);
-        const p = fetch(`sounds/${name}.mp3?v=77`)
+        const p = fetch(`sounds/${name}.mp3?v=78`)
           .then(res => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.arrayBuffer();
@@ -1490,6 +1490,8 @@
       tutorSelectedLists: [],
       gameSelectedLists: [],
       tutorStageRotation: {},
+      onsenQueue: [],
+      onsenGameRot: { kana: 0, kanji: 0, speed: 0 },
       tutorLeveledUp: [],
       tutorIntroQueue: [],
       tutorIntroIdx: 0,
@@ -2934,8 +2936,9 @@ Lesson notes:
       if (runtime.solved <= 0) return { rating: 0, xpEarned: 0, isNewRecord: false, isSrs: false, clearedSrs: false, label: '' };
 
       updateDailyStreakNow();
-      const isTutor = Boolean(runtime.tutorContext);
-      const isSrs = !isTutor && runtime.cfg.source === 'due_only';
+      const isOnsenAuto = Boolean(runtime.tutorContext && runtime.tutorContext.isOnsenAuto);
+      const isTutor = Boolean(runtime.tutorContext) && !isOnsenAuto;
+      const isSrs = isOnsenAuto || (!isTutor && runtime.cfg.source === 'due_only');
       const baseXp = runtime.solved * 8 + Math.round(rating / 25);
       // Tutor = volle Koban, Onsen = 1,8× Bonus, freie Extra-Spiele = bewusst nur ganz wenige Koban (~25%)!
       let xpEarned = isSrs
@@ -3075,8 +3078,14 @@ Lesson notes:
       });
 
       const dueCount = getDueEntries().length;
-      $('overRepeatDueBtn').classList.toggle('hidden', dueCount === 0);
+      const inOnsen = Boolean(runtime.tutorContext && runtime.tutorContext.isOnsenAuto);
+      $('overRepeatDueBtn').classList.toggle('hidden', dueCount === 0 || inOnsen);
       $('overRepeatNum').textContent = dueCount;
+      if ($('overTutorNextBtn')) {
+        $('overTutorNextBtn').textContent = inOnsen
+          ? (dueCount === 0 ? t('✨ Zurück zum Dojo', '✨ Back to Dojo') : t('Weiter im Onsen →', 'Next in Onsen →'))
+          : t('Weiter im Tutor →', 'Continue Tutor →');
+      }
     }
 
     /**
@@ -3136,6 +3145,26 @@ Lesson notes:
 
     function buildTutorMasteryStatusLine(ctx, completedGoal = true) {
       if (!ctx || !ctx.key) return '';
+      if (ctx.isOnsenAuto) {
+        if (!completedGoal) {
+          return t('♨️ Runde pausiert — bereits gelöste Wörter wurden im Onsen gutgeschrieben.', '♨️ Round paused — solved words were already saved in Onsen.');
+        }
+        const remainingDue = getDueEntries().length;
+        const hasMorePlanned = Array.isArray(runtime.onsenQueue) && (ctx.stepIdx + 1) < runtime.onsenQueue.length;
+        if (remainingDue === 0) {
+          return t('✨ Onsen komplett auf 0! Alle Wörter sitzen wieder warm & sicher.', '✨ Onsen completely cleared! Every word is warm & solid again.');
+        }
+        if (hasMorePlanned) {
+          return t(
+            `♨️ Etappe ${ctx.stepIdx + 1}/${ctx.totalSteps} geschafft! Weiter für die nächste Onsen-Etappe (${remainingDue} fällig).`,
+            `♨️ Stage ${ctx.stepIdx + 1}/${ctx.totalSteps} done! Tap Next for the next Onsen stage (${remainingDue} due).`
+          );
+        }
+        return t(
+          `♨️ Weiter für die restlichen ${remainingDue} fälligen Wörter im Onsen!`,
+          `♨️ Tap Next for the remaining ${remainingDue} due words in Onsen!`
+        );
+      }
       const prog = getTutorProgressRec(ctx.key);
       const weakInBlock = getTutorWeakEntriesForBlock(ctx.key, ctx.blockEntries || []);
       const formatNames = list => list.slice(0, 3).map(e => (ctx.phase >= 2 && e.kanji ? e.kanji : e.kana)).join(', ') + (list.length > 3 ? ` +${list.length - 3}` : '');
@@ -3294,7 +3323,21 @@ Lesson notes:
     };
 
     function getTutorProgressSnapshot(ctx) {
-      if (!ctx || !ctx.lists || ctx.lists.length === 0) return null;
+      if (!ctx) return null;
+      if (ctx.isOnsenAuto) {
+        const totalSteps = Math.max(1, ctx.totalSteps || 1);
+        const stepIdx = Math.min(totalSteps - 1, ctx.stepIdx || 0);
+        const totalPct = Math.min(100, Math.round(((stepIdx + (ctx.stepCompleted ? 1 : 0.35)) / totalSteps) * 100));
+        return {
+          totalBlocks: 1,
+          blockIdx: 0,
+          stepIdx,
+          totalSteps,
+          totalPct,
+          stepLabel: `♨️ Onsen ${stepIdx + 1}/${totalSteps}`
+        };
+      }
+      if (!ctx.lists || ctx.lists.length === 0) return null;
       const allEntries = getEntriesForLists(ctx.lists);
       const blocks = splitIntoBalancedBlocks(allEntries);
       if (!blocks.length) return null;
@@ -3405,6 +3448,10 @@ Lesson notes:
     function completeCurrentTutorStep(ctx) {
       if (!ctx || !ctx.key) return;
       ctx.stepCompleted = true;
+      if (ctx.isOnsenAuto) {
+        persist();
+        return;
+      }
       const prog = getTutorProgressRec(ctx.key);
 
       if (ctx.isGrandFinale) {
@@ -3954,7 +4001,173 @@ Lesson notes:
       updateTutorProgressStrip();
     }
 
+    // ==================== ADAPTIVE ONSEN-AUTOMATIK (BÜNDELT NACH STAND & MIXT SPIELE) ====================
+    function classifyOnsenBucket(entry) {
+      const st = getWordStageRec(entry);
+      const srs = getEntrySrs(entry) || { streak: 0, wrongCount: 0, avgMs: 0 };
+      const stage = st.stage || 0;
+      const hasKanji = hasDistinctKanji(entry);
+      // 1) Grundlagen noch unsicher -> Kana-Training (noch kein Kanji!)
+      if (stage <= 2) return 'kana';
+      // 2) Kana sitzt, aber Kanji-Stufe (3..5) oder Kanji wackelt -> Kanji-Festigung
+      if (hasKanji && (stage <= 5 || (srs.streak === 0 && (srs.wrongCount || 0) >= 2))) return 'kanji';
+      // 3) Wort sitzt im Kern -> Tempo- & Reflex-Mix!
+      return 'speed';
+    }
+
+    function getOnsenBucketMeta(bucket) {
+      if (bucket === 'kana') return { icon: '🌱', de: 'Kana', en: 'Kana', cls: 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300' };
+      if (bucket === 'kanji') return { icon: '漢', de: 'Kanji', en: 'Kanji', cls: 'bg-indigo-500/15 border-indigo-400/40 text-indigo-300' };
+      return { icon: '⚡', de: 'Tempo', en: 'Speed', cls: 'bg-amber-500/15 border-amber-400/40 text-amber-300' };
+    }
+
+    function buildOnsenAutoQueue(dueEntries) {
+      const grouped = { kana: [], kanji: [], speed: [] };
+      const ranked = [...(dueEntries || [])].sort((a, b) => {
+        const sa = getEntrySrs(a) || { streak: 0, wrongCount: 0, dueAt: 0 };
+        const sb = getEntrySrs(b) || { streak: 0, wrongCount: 0, dueAt: 0 };
+        const scoreA = (sa.streak === 0 ? 100 : 0) + (sa.wrongCount || 0) * 15;
+        const scoreB = (sb.streak === 0 ? 100 : 0) + (sb.wrongCount || 0) * 15;
+        if (scoreB !== scoreA) return scoreB - scoreA;
+        return (sa.dueAt || 0) - (sb.dueAt || 0);
+      });
+      ranked.forEach(e => grouped[classifyOnsenBucket(e)].push(e));
+
+      const queue = [];
+      const order = ['kana', 'kanji', 'speed'];
+      order.forEach(bucket => {
+        const list = grouped[bucket];
+        if (!list.length) return;
+        const batch = list.slice(0, 8);
+        const rot = runtime.onsenGameRot[bucket] || 0;
+        let choices;
+        if (bucket === 'kana') {
+          choices = batch.length >= 3
+            ? ['p1_koi', 'p1_bamboo', 'p1_match', 'p1_bingo', 'p1_write_2']
+            : ['p1_bamboo', 'p1_write_2', 'p1_meteor_kana'];
+        } else if (bucket === 'kanji') {
+          choices = batch.length >= 3
+            ? ['p2_sumo', 'p2_kana_kanji', 'p2_kanji_meaning']
+            : ['p2_sumo', 'p2_kanji_meaning'];
+        } else {
+          choices = batch.length >= 3
+            ? ['p3_shinkansen', 'p3_kanji_catch', 'p3_meteor']
+            : ['p3_meteor', 'p3_shinkansen'];
+        }
+        const stepId = choices[rot % choices.length];
+        runtime.onsenGameRot[bucket] = rot + 1;
+        const phase = bucket === 'kana' ? 1 : (bucket === 'kanji' ? 2 : 3);
+        queue.push({ bucket, stepId, phase, entries: batch });
+      });
+      return queue;
+    }
+
+    function launchOnsenAutoStep(stepIdx) {
+      const queue = runtime.onsenQueue || [];
+      if (!queue.length || stepIdx >= queue.length) {
+        const rest = getDueEntries();
+        if (rest.length > 0) {
+          startOnsenAutoSession();
+          return;
+        }
+        runtime.tutorContext = null;
+        switchTab('tutor');
+        triggerFeedback(true, t('✨ Onsen komplett geleert!', '✨ Onsen completely cleared!'));
+        return;
+      }
+
+      const item = queue[stepIdx];
+      // Filtere Wörter heraus, die evtl. gerade schon abgehakt wurden, falls man eine Runde wiederholt
+      const dueIds = new Set(getDueEntries().map(e => e.id));
+      const freshEntries = item.entries.filter(e => dueIds.has(e.id));
+      const pool = freshEntries.length > 0 ? freshEntries : item.entries;
+      const allIntro = getAllEntries();
+      const langPrompt = store.settings.lang === 'en' ? 'en' : 'de';
+      const meta = getOnsenBucketMeta(item.bucket);
+      const lists = [...new Set(pool.map(e => e.list).filter(Boolean))];
+      runtime.cfg.source = 'due_only';
+
+      const baseCtx = {
+        isOnsenAuto: true,
+        lists,
+        key: '__ONSEN__',
+        label: `♨️ Onsen (${meta.icon} ${store.settings.lang === 'en' ? meta.en : meta.de})`,
+        blockIdx: 0,
+        totalBlocks: 1,
+        stepIdx,
+        totalSteps: queue.length,
+        stepId: item.stepId,
+        phase: item.phase,
+        stage: item.phase === 3 ? 7 : (item.phase === 2 ? 5 : 1),
+        isGrandFinale: false,
+        blockEntries: pool,
+        poolEntries: pool,
+        introducedEntries: allIntro,
+        stepCompleted: false,
+        overrides: {}
+      };
+
+      const startNow = () => {
+        const sid = item.stepId;
+        if (sid === 'p1_match') {
+          runtime.tutorContext = { ...baseCtx, overrides: { memoryVariant: 'kana_meaning', memoryPairs: Math.min(8, pool.length), jpDisplay: 'kana', promptDisplay: langPrompt } };
+          launchMemory(lists);
+        } else if (sid === 'p1_koi') {
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kana', promptDisplay: langPrompt, difficulty: 'easy' } };
+          launchKoi(lists);
+        } else if (sid === 'p1_bamboo') {
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kana', promptDisplay: langPrompt, difficulty: 'easy' } };
+          launchBamboo(lists);
+        } else if (sid === 'p1_bingo') {
+          runtime.tutorContext = { ...baseCtx, overrides: { bingoFullBoard: true, bingoRule: 'classic', bingoMode: 'both', jpDisplay: 'kana', promptDisplay: langPrompt } };
+          launchBingo(lists);
+        } else if (sid === 'p1_write_2') {
+          runtime.tutorContext = { ...baseCtx, overrides: { snapMode: 'visual', jpDisplay: 'kana', promptDisplay: langPrompt, noTimer: true, exactQueue: true, requireCleanWrite: true } };
+          launchSnap(lists);
+        } else if (sid === 'p1_meteor_kana') {
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kana', promptDisplay: langPrompt, meteorSpeed: 0.78, meteorProgression: 'constant', difficulty: 'easy', goalCount: Math.min(8, pool.length) } };
+          launchMeteor(lists);
+        } else if (sid === 'p2_kana_kanji') {
+          runtime.tutorContext = { ...baseCtx, overrides: { memoryVariant: 'kana_kanji', memoryPairs: Math.min(8, pool.length), jpDisplay: 'both', quietAudio: true } };
+          launchMemory(lists);
+        } else if (sid === 'p2_sumo') {
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: langPrompt, quietAudio: true } };
+          launchSumo(lists);
+        } else if (sid === 'p2_kanji_meaning') {
+          runtime.tutorContext = { ...baseCtx, overrides: { snapMode: 'reverse', jpDisplay: 'kanji', promptDisplay: langPrompt, noTimer: true, exactQueue: true, quietAudio: true } };
+          launchSnap(lists);
+        } else if (sid === 'p3_shinkansen') {
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'both', promptDisplay: langPrompt, shinTimer: true, difficulty: 'medium', quietAudio: true } };
+          launchShinkansen(lists);
+        } else if (sid === 'p3_kanji_catch') {
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'both', promptDisplay: langPrompt, kanjiSpeed: 0, difficulty: 'medium', goalCount: Math.min(8, pool.length) } };
+          launchKanjiCatch(lists);
+        } else {
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'both', promptDisplay: langPrompt, meteorMixed: true, meteorSpeed: 0.92, meteorProgression: 'accelerating', difficulty: 'medium', quietAudio: true, goalCount: Math.min(8, pool.length) } };
+          launchMeteor(lists);
+        }
+      };
+
+      runtime.tutorContext = baseCtx;
+      const briefSub = `${meta.icon} ${pool.length} ${t(pool.length === 1 ? 'Wort' : 'Wörter', pool.length === 1 ? 'word' : 'words')} · 2× Koban`;
+      showTutorGameBrief(item.stepId, briefSub, startNow);
+    }
+
+    function startOnsenAutoSession() {
+      const due = getDueEntries();
+      if (due.length === 0) {
+        triggerFeedback(true, t('✨ Keine Wörter im Onsen fällig!', '✨ No words due in Onsen!'));
+        return;
+      }
+      runtime.onsenQueue = buildOnsenAutoQueue(due);
+      launchOnsenAutoStep(0);
+    }
+
     function advanceCurrentTutorSession() {
+      if (runtime.tutorContext && runtime.tutorContext.isOnsenAuto) {
+        launchOnsenAutoStep((runtime.tutorContext.stepIdx || 0) + 1);
+        return;
+      }
       if (!runtime.tutorContext || !runtime.tutorContext.lists || runtime.tutorContext.lists.length === 0) {
         switchTab('tutor');
         return;
