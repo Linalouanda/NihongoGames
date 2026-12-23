@@ -1,0 +1,235 @@
+/* ============================================================================
+ * 頑張RUN — Region 2: 中部 (Chūbu · Mount Fuji & Kanazawa)
+ * 10 echte Chūbu-Orte, 10 Souvenirs & 10-Schichten animierte Fuji-Postkarte
+ * ============================================================================ */
+window.JAPAN_REGIONS = window.JAPAN_REGIONS || [];
+
+window.JAPAN_REGIONS.push({
+  id: 'chubu',
+  order: 2,
+  jp: '中部',
+  de: 'Chūbu · Mount Fuji',
+  en: 'Chūbu · Mt. Fuji',
+  icon: '🗻',
+  ticketCost: 400, // Shinkansen-Ticket nach Abschluss von Tokio!
+  accent: '#0ea5e9',
+  stamps: [
+    {
+      id: 'cb_hakone', kanji: '箱根', hanko: '温泉', souvenir: '♨️',
+      souvenirDe: 'Hakone-Onsen', souvenirEn: 'Hakone Onsen',
+      placeDe: 'Hakone • Vulkan-Quellen', placeEn: 'Hakone • Hot Springs',
+      factDe: 'Dampfende Onsen-Quellen mit klarem Blick auf den Mount Fuji.',
+      factEn: 'Steaming volcanic hot springs overlooking Mount Fuji.',
+      reqDe: '20 Spielrunden abschließen', reqEn: 'Finish 20 game rounds',
+      check: s => s.plays >= 20,
+      progress: s => `${Math.min(20, s.plays)}/20`,
+      pct: s => Math.min(100, Math.round((s.plays / 20) * 100))
+    },
+    {
+      id: 'cb_shizuoka', kanji: '静岡', hanko: '緑茶', souvenir: '🍵',
+      souvenirDe: 'Matcha-Schale', souvenirEn: 'Matcha Bowl',
+      placeDe: 'Shizuoka • Teefelder', placeEn: 'Shizuoka • Tea Fields',
+      factDe: 'Rund 40 % des japanischen Grüntees wachsen auf Shizuokas sonnigen Hügeln.',
+      factEn: 'Around 40% of Japan’s green tea grows on Shizuoka’s sunny hills.',
+      reqDe: '65 Wörter im Langzeit-Gedächtnis', reqEn: '65 words in long-term memory',
+      check: s => s.srsMastered >= 65,
+      progress: s => `${Math.min(65, s.srsMastered)}/65`,
+      pct: s => Math.min(100, Math.round((s.srsMastered / 65) * 100))
+    },
+    {
+      id: 'cb_kawaguchi', kanji: '河口', hanko: '逆富士', souvenir: '🌊',
+      souvenirDe: 'Spiegel-See', souvenirEn: 'Mirror Lake',
+      placeDe: 'Kawaguchiko • Spiegel-Fuji', placeEn: 'Lake Kawaguchi',
+      factDe: 'Bei Windstille spiegelt sich der Fuji kopfüber im See – „Sakasa-Fuji“.',
+      factEn: 'On calm mornings, Mount Fuji mirrors upside-down across the water.',
+      reqDe: '35 Wörter im Onsen wiederholen', reqEn: 'Review 35 words in Onsen',
+      check: s => s.onsenCleared >= 35,
+      progress: s => `♨️ ${Math.min(35, s.onsenCleared)}/35`,
+      pct: s => Math.min(100, Math.round((s.onsenCleared / 35) * 100))
+    },
+    {
+      id: 'cb_fuji', kanji: '富士', hanko: '霊峰', souvenir: '🗻',
+      souvenirDe: 'Fuji-Bonsai', souvenirEn: 'Fuji Bonsai',
+      placeDe: 'Mount Fuji • 3.776 m', placeEn: 'Mount Fuji • 3,776 m',
+      factDe: 'Japans heiliger Gipfel ist seit Jahrhunderten Symbol für Ausdauer.',
+      factEn: 'Japan’s sacred 3,776 m peak has symbolized perseverance for centuries.',
+      reqDe: '1.200 Koban verdienen', reqEn: 'Earn 1,200 Koban',
+      check: s => s.totalKoban >= 1200,
+      progress: s => `${Math.min(1200, s.totalKoban)}/1200 🪙`,
+      pct: s => Math.min(100, Math.round((s.totalKoban / 1200) * 100))
+    },
+    {
+      id: 'cb_chureito', kanji: '忠霊', hanko: '五重', souvenir: '🏯',
+      souvenirDe: 'Rote Pagode', souvenirEn: 'Red Pagoda',
+      placeDe: 'Chureito-Pagode', placeEn: 'Chureito Pagoda',
+      factDe: '398 Stufen führen hinauf zur berühmten roten 5-stöckigen Pagode vor dem Fuji.',
+      factEn: '398 steps climb up to the iconic red 5-story pagoda facing Mt. Fuji.',
+      reqDe: '2 Listen mind. 50 % (Daruma)', reqEn: '2 lists at 50%+',
+      check: s => s.lists50 >= 2,
+      progress: s => `${Math.min(2, s.lists50)}/2 👹`,
+      pct: s => Math.min(100, Math.round((s.lists50 / 2) * 100))
+    },
+    {
+      id: 'cb_matsumoto', kanji: '松本', hanko: '烏城', souvenir: '⚔️',
+      souvenirDe: 'Krähenburg-Siegel', souvenirEn: 'Crow Castle Seal',
+      placeDe: 'Burg Matsumoto', placeEn: 'Matsumoto Castle',
+      factDe: 'Wegen ihrer tiefschwarzen Holzfassade heißt sie liebevoll „Krähenburg“.',
+      factEn: 'Nicknamed “Crow Castle” for its dramatic black wooden exterior.',
+      reqDe: '85 Wörter im Langzeit-Gedächtnis', reqEn: '85 words in long-term memory',
+      check: s => s.srsMastered >= 85,
+      progress: s => `${Math.min(85, s.srsMastered)}/85`,
+      pct: s => Math.min(100, Math.round((s.srsMastered / 85) * 100))
+    },
+    {
+      id: 'cb_shirakawa', kanji: '白川', hanko: '合掌', souvenir: '🏡',
+      souvenirDe: 'Gasshō-Häuschen', souvenirEn: 'Gasshō Cottage',
+      placeDe: 'Shirakawa-gō • Alpendorf', placeEn: 'Shirakawa-gō Village',
+      factDe: 'Die steilen Strohdächer erinnern an zum Gebet gefaltete Hände (Gasshō).',
+      factEn: 'Steep thatched roofs resemble hands folded in prayer against heavy snow.',
+      reqDe: '7 Tage Streak oder 35 Runden', reqEn: '7-day streak or 35 rounds',
+      check: s => s.streak >= 7 || s.plays >= 35,
+      progress: s => s.streak >= 7 ? '7/7 🔥' : `${Math.min(35, s.plays)}/35`,
+      pct: s => Math.min(100, Math.max(Math.round((s.streak / 7) * 100), Math.round((s.plays / 35) * 100)))
+    },
+    {
+      id: 'cb_takayama', kanji: '高山', hanko: '飛騨', souvenir: '🎎',
+      souvenirDe: 'Sarubobo-Glücksbringer', souvenirEn: 'Sarubobo Charm',
+      placeDe: 'Takayama • Altstadt', placeEn: 'Takayama • Old Town',
+      factDe: 'Traditionelle Holz-Handwerkskunst & rote Sarubobo-Puppen aus Hida.',
+      factEn: 'Famous for Edo-period carpentry and red Sarubobo lucky charms.',
+      reqDe: '60 Wörter im Onsen wiederholen', reqEn: 'Review 60 words in Onsen',
+      check: s => s.onsenCleared >= 60,
+      progress: s => `♨️ ${Math.min(60, s.onsenCleared)}/60`,
+      pct: s => Math.min(100, Math.round((s.onsenCleared / 60) * 100))
+    },
+    {
+      id: 'cb_nagano', kanji: '長野', hanko: '雪猿', souvenir: '🐒',
+      souvenirDe: 'Onsen-Schneeaffe', souvenirEn: 'Snow Monkey',
+      placeDe: 'Nagano • Jigokudani', placeEn: 'Nagano • Snow Monkeys',
+      factDe: 'Im Winter baden hier wilde Japanmakaken entspannt in heißen Quellen.',
+      factEn: 'Wild Japanese macaques soak warmly in natural alpine hot springs.',
+      reqDe: '2 komplette Listen auf 100 %', reqEn: 'Master 2 full lists to 100%',
+      check: s => s.masteredLists >= 2,
+      progress: s => `${Math.min(2, s.masteredLists)}/2 👹`,
+      pct: s => Math.min(100, Math.round((s.masteredLists / 2) * 100))
+    },
+    {
+      id: 'cb_kanazawa', kanji: '金沢', hanko: '兼六', souvenir: '🎏',
+      souvenirDe: 'Kenroku-en Koi', souvenirEn: 'Kenroku-en Koi',
+      placeDe: 'Kanazawa • Kenroku-en', placeEn: 'Kanazawa • Kenroku-en',
+      factDe: 'Einer der drei schönsten Landschaftsgärten Japans – berühmt für Blattgold.',
+      factEn: 'One of Japan’s three finest gardens, famed for gold leaf & stone lanterns.',
+      reqDe: '120 Wörter Langzeit & 2.000 Koban', reqEn: '120 long-term words & 2,000 Koban',
+      check: s => s.srsMastered >= 120 && s.totalKoban >= 2000,
+      progress: s => `${Math.min(120, s.srsMastered)}/120`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.srsMastered / 120) + Math.min(1, s.totalKoban / 2000)) / 2) * 100))
+    }
+  ],
+  renderPostcard(unlockedSet, extrasHtml = '') {
+    const has = id => unlockedSet.has(id);
+    const count = this.stamps.filter(st => has(st.id)).length;
+    return `
+      <svg class="w-full h-full block" viewBox="0 0 420 260" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="cbSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${count >= 7 ? '#1e1b4b' : '#0284c7'}"/>
+            <stop offset="56%" stop-color="${count >= 7 ? '#6d28d9' : '#7dd3fc'}"/>
+            <stop offset="100%" stop-color="#fde68a"/>
+          </linearGradient>
+          <linearGradient id="cbLake" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0369a1"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+        </defs>
+        <rect width="420" height="260" fill="url(#cbSky)"/>
+        <circle cx="318" cy="72" r="24" fill="#FFFBEB" opacity="0.92"/>
+        <g class="pc-cloud" fill="#FFFFFF" opacity="0.34">
+          <ellipse cx="90" cy="72" rx="46" ry="11"/><ellipse cx="330" cy="100" rx="42" ry="10"/>
+        </g>
+
+        <!-- 4) Majestätischer Mount Fuji -->
+        ${has('cb_fuji') ? `
+          <g>
+            <path d="M98 188 Q166 142 198 66 L226 66 Q258 142 326 188 Z" fill="#1e3a5f"/>
+            <path d="M198 66 L226 66 L246 106 L232 98 L212 110 L194 98 L178 106 Z" fill="#FFFFFF" opacity="0.97"/>
+          </g>
+        ` : `
+          <path d="M98 188 Q166 148 198 84 L226 84 Q258 148 326 188 Z" fill="#334155" opacity="0.32"/>
+        `}
+
+        <!-- 6) Burg Matsumoto rechts am Horizont -->
+        ${has('cb_matsumoto') ? `
+          <g fill="#0f172a">
+            <rect x="332" y="142" width="44" height="30"/><path d="M324 144 L354 132 L384 144 Z"/>
+            <rect x="340" y="122" width="28" height="16"/><path d="M332 124 L354 112 L376 124 Z"/>
+            <rect x="346" y="106" width="16" height="10"/><path d="M340 108 L354 98 L368 108 Z"/>
+            <rect x="349" y="148" width="10" height="8" fill="#FEF08A" opacity="0.85"/>
+          </g>
+        ` : ''}
+
+        <!-- 3) Kawaguchiko-See (mit Fuji-Spiegelung!) -->
+        ${has('cb_kawaguchi') ? `
+          <rect x="0" y="182" width="420" height="78" fill="url(#cbLake)"/>
+          ${has('cb_fuji') ? `<path d="M148 186 L212 224 L276 186 Z" fill="#93c5fd" opacity="0.22"/>` : ''}
+        ` : `
+          <rect x="0" y="182" width="420" height="78" fill="#14532d"/>
+        `}
+
+        <!-- 2) Grüne Shizuoka-Teefeld-Hügel -->
+        ${has('cb_shizuoka') ? `
+          <path d="M0 176 Q96 154 196 178 Q304 156 420 178 L420 206 L0 206 Z" fill="#16a34a"/>
+          <path d="M0 190 Q114 174 224 192 Q328 178 420 192 L420 214 L0 214 Z" fill="#15803d"/>
+        ` : ''}
+
+        <!-- 7) Shirakawa-gō Strohdach-Häuschen -->
+        ${has('cb_shirakawa') ? `
+          <g transform="translate(278, 174)">
+            <polygon points="0,24 22,0 44,24" fill="#b45309" stroke="#78350f" stroke-width="1.5"/>
+            <rect x="7" y="24" width="30" height="14" fill="#fef3c7"/>
+            <rect x="16" y="27" width="10" height="8" fill="#fde047"/>
+          </g>
+        ` : ''}
+
+        <!-- 5) Rote 5-stöckige Chureito-Pagode links -->
+        ${has('cb_chureito') ? `
+          <g>
+            <rect x="57" y="68" width="2.4" height="14" fill="#facc15"/>
+            <path d="M44 86 L58 78 L72 86 Z" fill="#1e293b"/><rect x="50" y="86" width="16" height="8" fill="#dc2626"/>
+            <path d="M40 100 L58 92 L76 100 Z" fill="#1e293b"/><rect x="48" y="100" width="20" height="9" fill="#dc2626"/>
+            <path d="M37 115 L58 106 L79 115 Z" fill="#1e293b"/><rect x="46" y="115" width="24" height="10" fill="#dc2626"/>
+            <path d="M33 131 L58 121 L83 131 Z" fill="#1e293b"/><rect x="44" y="131" width="28" height="12" fill="#dc2626"/>
+            <path d="M29 149 L58 138 L87 149 Z" fill="#1e293b"/><rect x="42" y="149" width="32" height="36" fill="#dc2626"/>
+          </g>
+        ` : ''}
+
+        <!-- 1) Hakone-Onsen mit sanft aufsteigendem Dampf -->
+        ${has('cb_hakone') ? `
+          <g transform="translate(16, 210)">
+            <ellipse cx="48" cy="24" rx="42" ry="14" fill="#38bdf8" stroke="#64748b" stroke-width="4"/>
+            <path class="pc-steam" d="M32 14 Q28 4 34 -4" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.65"/>
+            <path class="pc-steam" style="animation-delay:-1.2s;" d="M52 12 Q56 2 50 -8" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.65"/>
+            <path class="pc-steam" style="animation-delay:-2.3s;" d="M68 15 Q64 5 70 -3" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.6"/>
+            ${has('cb_nagano') ? `<circle cx="48" cy="18" r="6" fill="#92400e"/><circle cx="48" cy="17" r="4" fill="#fca5a5"/>` : ''}
+          </g>
+        ` : ''}
+
+        <!-- 8) Takayama-Laterne & 10) Kanazawa Kenroku-en Kotoji-Laterne & Gold-Kois -->
+        ${has('cb_takayama') ? `
+          <g class="pc-sway" style="transform-origin: 118px 168px;">
+            <rect x="114" y="168" width="8" height="14" rx="3" fill="#ef4444"/><rect x="115" y="172" width="6" height="6" fill="#FEF08A"/>
+          </g>
+        ` : ''}
+        ${has('cb_kanazawa') ? `
+          <g>
+            <ellipse cx="290" cy="226" rx="8" ry="3" fill="#fb923c"/><ellipse cx="332" cy="232" rx="7" ry="2.6" fill="#fde047"/>
+            <rect x="358" y="196" width="8" height="24" fill="#94a3b8"/>
+            <path d="M348 196 L362 186 L376 196 Z" fill="#64748b"/>
+            <rect x="359" y="198" width="6" height="6" fill="#FEF08A" class="dojo-lamp-glow"/>
+          </g>
+        ` : ''}
+
+        ${extrasHtml}
+      </svg>
+    `;
+  }
+});

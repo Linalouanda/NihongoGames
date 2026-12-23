@@ -830,7 +830,7 @@
         if (this.sampleLoading.has(name)) return this.sampleLoading.get(name);
         const ctx = this.ensureCtx();
         if (!ctx) return Promise.resolve(null);
-        const p = fetch(`sounds/${name}.mp3?v=64`)
+        const p = fetch(`sounds/${name}.mp3?v=65`)
           .then(res => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.arrayBuffer();
@@ -4035,8 +4035,8 @@ Lesson notes:
       container.innerHTML = '';
 
       $('tutorStreakBadge').textContent = `🔥 ${store.dailyStreak || 0}`;
-      $('tutorXpBadge').textContent = `⚡ ${store.totalXp || 0}`;
-      $('tutorTrophiesBadge').textContent = `🏆 ${countEarnedTrophies()}`;
+      $('tutorXpBadge').textContent = `🪙 ${typeof getKobanBalance === 'function' ? getKobanBalance() : (store.totalXp || 0)}`;
+      $('tutorTrophiesBadge').textContent = `👹 ${countMasteredLists()}`;
 
       const multiRow = $('tutorMultiListRow');
       const selectAllBtn = $('tutorSelectAllActiveBtn');
