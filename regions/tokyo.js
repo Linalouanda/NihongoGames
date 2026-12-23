@@ -21,10 +21,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Asakusa • Kaminarimon', placeEn: 'Asakusa • Kaminarimon',
       factDe: 'Die rote Riesen-Laterne am Donnertor wiegt rund 700 kg.',
       factEn: 'The giant red lantern at Kaminarimon weighs around 700 kg.',
-      reqDe: '1 Tutor-Etappe abschließen', reqEn: 'Complete 1 Tutor step',
-      check: s => s.tutorSteps >= 1,
-      progress: s => `${Math.min(1, s.tutorSteps)}/1 🧭`,
-      pct: s => Math.min(100, Math.round((s.tutorSteps / 1) * 100))
+      reqDe: '1 komplette Liste (100 %) im Tutor meistern', reqEn: 'Master 1 full list (100%) in Tutor',
+      check: s => s.masteredLists >= 1,
+      progress: s => `${Math.min(1, s.masteredLists)}/1 (100%)`,
+      pct: s => Math.min(100, Math.round((s.masteredLists / 1) * 100))
     },
     {
       id: 'tk_ueno', kanji: '観覧', hanko: '東京', souvenir: '🎡',
@@ -32,10 +32,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Tokio • Big-O Riesenrad', placeEn: 'Tokyo • Big O Ferris Wheel',
       factDe: 'Das berühmte „Big O“-Riesenrad in Tokio hat keine Speichen – mitten durch das Zentrum fährt eine Achterbahn!',
       factEn: 'Tokyo’s famous “Big O” Ferris wheel is hubless — a roller coaster speeds right through its center!',
-      reqDe: '2 Tutor-Etappen & 5 Onsen-Wiederholungen', reqEn: '2 Tutor steps & 5 Onsen reviews',
-      check: s => s.tutorSteps >= 2 && s.onsenCleared >= 5,
-      progress: s => `🧭 ${Math.min(2, s.tutorSteps)}/2 · ♨️ ${Math.min(5, s.onsenCleared)}/5`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.tutorSteps / 2) + Math.min(1, s.onsenCleared / 5)) / 2) * 100))
+      reqDe: '2 komplette Listen (100 %) & 15 Onsen', reqEn: '2 full lists (100%) & 15 Onsen',
+      check: s => s.masteredLists >= 2 && s.onsenCleared >= 15,
+      progress: s => `👹 ${Math.min(2, s.masteredLists)}/2 · ♨️ ${Math.min(15, s.onsenCleared)}/15`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 2) + Math.min(1, s.onsenCleared / 15)) / 2) * 100))
     },
     {
       id: 'tk_shibuya', kanji: '渋谷', hanko: '忠犬', souvenir: '🐕',
@@ -43,10 +43,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Shibuya • Hachikō', placeEn: 'Shibuya • Hachikō',
       factDe: 'Der treue Akita-Hund Hachikō wartete neun Jahre lang am Bahnhof Shibuya.',
       factEn: 'Loyal Akita dog Hachikō waited at Shibuya Station for nine years.',
-      reqDe: '1 Liste ≥ 50 % & 10 Langzeit-Wörter', reqEn: '1 list ≥ 50% & 10 long-term words',
-      check: s => s.lists50 >= 1 && s.srsMastered >= 10,
-      progress: s => `${Math.min(10, s.srsMastered)}/10 · ${Math.min(1, s.lists50)}/1`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.lists50) + Math.min(1, s.srsMastered / 10)) / 2) * 100))
+      reqDe: '3 komplette Listen (100 %) & 3 Tage Streak', reqEn: '3 full lists (100%) & 3-day streak',
+      check: s => s.masteredLists >= 3 && s.streak >= 3,
+      progress: s => `👹 ${Math.min(3, s.masteredLists)}/3 · 🔥 ${Math.min(3, s.streak)}/3`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 3) + Math.min(1, s.streak / 3)) / 2) * 100))
     },
     {
       id: 'tk_tower', kanji: '芝塔', hanko: '東京', souvenir: '🗼',
@@ -54,10 +54,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Tokyo Tower • Minato', placeEn: 'Tokyo Tower • Minato',
       factDe: 'Mit 333 Metern leuchtet der rot-weiße Turm seit 1958 über Tokio.',
       factEn: 'Standing 333 m tall, the red-and-white tower has lit Tokyo since 1958.',
-      reqDe: '4 Tutor-Etappen & 15 Onsen-Wiederholungen', reqEn: '4 Tutor steps & 15 Onsen reviews',
-      check: s => s.tutorSteps >= 4 && s.onsenCleared >= 15,
-      progress: s => `🧭 ${Math.min(4, s.tutorSteps)}/4 · ♨️ ${Math.min(15, s.onsenCleared)}/15`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.tutorSteps / 4) + Math.min(1, s.onsenCleared / 15)) / 2) * 100))
+      reqDe: '4 komplette Listen (100 %) & 35 Onsen', reqEn: '4 full lists (100%) & 35 Onsen',
+      check: s => s.masteredLists >= 4 && s.onsenCleared >= 35,
+      progress: s => `👹 ${Math.min(4, s.masteredLists)}/4 · ♨️ ${Math.min(35, s.onsenCleared)}/35`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 4) + Math.min(1, s.onsenCleared / 35)) / 2) * 100))
     },
     {
       id: 'tk_rainbow', kanji: '虹橋', hanko: '台場', souvenir: '🌉',
@@ -65,10 +65,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Odaiba • Rainbow Bridge', placeEn: 'Odaiba • Rainbow Bridge',
       factDe: 'Die 798 m lange Hängebrücke über der Tokio-Bucht leuchtet abends in bunten Farben.',
       factEn: 'This 798 m suspension bridge across Tokyo Bay glows with colorful lights at night.',
-      reqDe: '1 komplette Liste auf 100 % meistern', reqEn: 'Master 1 full list to 100%',
-      check: s => s.masteredLists >= 1,
-      progress: s => `${Math.min(1, s.masteredLists)}/1 (100%)`,
-      pct: s => Math.min(100, Math.round((s.masteredLists / 1) * 100))
+      reqDe: '5 komplette Listen (100 %) & 5 Tage Streak', reqEn: '5 full lists (100%) & 5-day streak',
+      check: s => s.masteredLists >= 5 && s.streak >= 5,
+      progress: s => `👹 ${Math.min(5, s.masteredLists)}/5 · 🔥 ${Math.min(5, s.streak)}/5`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 5) + Math.min(1, s.streak / 5)) / 2) * 100))
     },
     {
       id: 'tk_sumida', kanji: '隅田', hanko: '屋形', souvenir: '⛵',
@@ -76,10 +76,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Sumida-Fluss • Yakatabune', placeEn: 'Sumida River • Yakatabune',
       factDe: 'Traditionelle Yakatabune-Boote schmücken den Sumida-Fluss abends mit Laternen.',
       factEn: 'Traditional Yakatabune boats glow with paper lanterns along the Sumida.',
-      reqDe: '3 Tage Streak & 25 Langzeit-Wörter', reqEn: '3-day streak & 25 long-term words',
-      check: s => s.streak >= 3 && s.srsMastered >= 25,
-      progress: s => `🔥 ${Math.min(3, s.streak)}/3 · ${Math.min(25, s.srsMastered)}/25`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.streak / 3) + Math.min(1, s.srsMastered / 25)) / 2) * 100))
+      reqDe: '6 komplette Listen (100 %) & 60 Onsen', reqEn: '6 full lists (100%) & 60 Onsen',
+      check: s => s.masteredLists >= 6 && s.onsenCleared >= 60,
+      progress: s => `👹 ${Math.min(6, s.masteredLists)}/6 · ♨️ ${Math.min(60, s.onsenCleared)}/60`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 6) + Math.min(1, s.onsenCleared / 60)) / 2) * 100))
     },
     {
       id: 'tk_tsukiji', kanji: '築地', hanko: '魚河岸', souvenir: '🐟',
@@ -87,10 +87,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Tsukiji • Fischmarkt', placeEn: 'Tsukiji • Fish Market',
       factDe: 'Schon um 5 Uhr morgens werden auf Tokios legendärem Fischmarkt riesige Thunfische versteigert.',
       factEn: 'At 5 a.m. every morning, giant bluefin tuna are auctioned at Tokyo’s legendary fish market.',
-      reqDe: '2 Listen ≥ 50 % & 30 Onsen-Wiederholungen', reqEn: '2 lists ≥ 50% & 30 Onsen reviews',
-      check: s => s.lists50 >= 2 && s.onsenCleared >= 30,
-      progress: s => `${Math.min(2, s.lists50)}/2 · ♨️ ${Math.min(30, s.onsenCleared)}/30`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.lists50 / 2) + Math.min(1, s.onsenCleared / 30)) / 2) * 100))
+      reqDe: '7 komplette Listen (100 %) & 80 Langzeit-Wörter', reqEn: '7 full lists (100%) & 80 long-term words',
+      check: s => s.masteredLists >= 7 && s.srsMastered >= 80,
+      progress: s => `👹 ${Math.min(7, s.masteredLists)}/7 · ${Math.min(80, s.srsMastered)}/80`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 7) + Math.min(1, s.srsMastered / 80)) / 2) * 100))
     },
     {
       id: 'tk_meiji', kanji: '明治', hanko: '神宮', souvenir: '🎐',
@@ -98,10 +98,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Meiji-Schrein • Harajuku', placeEn: 'Meiji Shrine • Harajuku',
       factDe: 'Mitten in der Megastadt umgibt ein ruhiger Wald aus 100.000 Bäumen den Schrein.',
       factEn: 'A tranquil forest of 100,000 trees surrounds the shrine right inside Tokyo.',
-      reqDe: '2 komplette Listen auf 100 % meistern', reqEn: 'Master 2 full lists to 100%',
-      check: s => s.masteredLists >= 2,
-      progress: s => `${Math.min(2, s.masteredLists)}/2 (100%)`,
-      pct: s => Math.min(100, Math.round((s.masteredLists / 2) * 100))
+      reqDe: '8 komplette Listen (100 %) & 7 Tage Streak', reqEn: '8 full lists (100%) & 7-day streak',
+      check: s => s.masteredLists >= 8 && s.streak >= 7,
+      progress: s => `👹 ${Math.min(8, s.masteredLists)}/8 · 🔥 ${Math.min(7, s.streak)}/7`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 8) + Math.min(1, s.streak / 7)) / 2) * 100))
     },
     {
       id: 'tk_skytree', kanji: '押上', hanko: '晴空', souvenir: '✨',
@@ -109,10 +109,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Tokyo Skytree • 634 m', placeEn: 'Tokyo Skytree • 634 m',
       factDe: '6-3-4 klingt auf Japanisch wie „Mu-sa-shi“, der historische Name der Region Tokio.',
       factEn: '6-3-4 reads as “Mu-sa-shi” in Japanese — the historic name of Tokyo’s province.',
-      reqDe: '5 Tage Streak & 50 Langzeit-Wörter', reqEn: '5-day streak & 50 long-term words',
-      check: s => s.streak >= 5 && s.srsMastered >= 50,
-      progress: s => `🔥 ${Math.min(5, s.streak)}/5 · ${Math.min(50, s.srsMastered)}/50`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.streak / 5) + Math.min(1, s.srsMastered / 50)) / 2) * 100))
+      reqDe: '9 komplette Listen (100 %) & 100 Onsen', reqEn: '9 full lists (100%) & 100 Onsen',
+      check: s => s.masteredLists >= 9 && s.onsenCleared >= 100,
+      progress: s => `👹 ${Math.min(9, s.masteredLists)}/9 · ♨️ ${Math.min(100, s.onsenCleared)}/100`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 9) + Math.min(1, s.onsenCleared / 100)) / 2) * 100))
     },
     {
       id: 'tk_kamakura', kanji: '皇居', hanko: '江戸', souvenir: '🏯',
@@ -120,10 +120,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Kaiserpalast • Nijūbashi', placeEn: 'Imperial Palace • Nijūbashi',
       factDe: 'Der Kaiserpalast ruht auf den gewaltigen Steinmauern der alten Edo-Burg – eine ruhige grüne Oase mitten in Tokio.',
       factEn: 'The Imperial Palace rests on the massive stone walls of Edo Castle — a tranquil oasis right in central Tokyo.',
-      reqDe: '3 Listen auf 100 % & 50 Onsen-Wiederholungen', reqEn: '3 lists at 100% & 50 Onsen reviews',
-      check: s => s.masteredLists >= 3 && s.onsenCleared >= 50,
-      progress: s => `${Math.min(3, s.masteredLists)}/3 · ♨️ ${Math.min(50, s.onsenCleared)}/50`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 3) + Math.min(1, s.onsenCleared / 50)) / 2) * 100))
+      reqDe: '10 komplette Listen (100 %) & 10 Tage Streak', reqEn: '10 full lists (100%) & 10-day streak',
+      check: s => s.masteredLists >= 10 && s.streak >= 10,
+      progress: s => `👹 ${Math.min(10, s.masteredLists)}/10 · 🔥 ${Math.min(10, s.streak)}/10`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 10) + Math.min(1, s.streak / 10)) / 2) * 100))
     }
   ],
   renderPostcard(unlockedSet, extrasHtml = '') {

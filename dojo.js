@@ -55,6 +55,7 @@ function ensureDojoMeta() {
   if (!Array.isArray(m.regionOwnedExtras[firstId])) m.regionOwnedExtras[firstId] = [];
   if (!Array.isArray(m.regionActiveExtras[firstId])) m.regionActiveExtras[firstId] = [];
   if (!m.regionBaselines || typeof m.regionBaselines !== 'object') m.regionBaselines = {};
+  if (!m.regionStreaks || typeof m.regionStreaks !== 'object') m.regionStreaks = {};
   if (typeof m.maxStreak !== 'number') m.maxStreak = 0;
   const curStreak = (store.dailyStreak || 0);
   if (curStreak > m.maxStreak) m.maxStreak = curStreak;
@@ -118,9 +119,22 @@ function getGoshuinStatsSnapshot() {
   };
 }
 
-function isExtraUnlocked(ex, regStats, regionId) {
-  const owned = getRegionOwnedExtras(regionId || ensureDojoMeta().activeRegionId);
-  return owned.includes(ex.id) || (ex.streakReq > 0 && (regStats.streak || 0) >= ex.streakReq);
+function getScaledExtraForRegion(ex, reg) {
+  const order = (reg && reg.order) ? reg.order : 1;
+  const mult = 1 + Math.max(0, order - 1) * 0.5; // Tokio 1×, Chūbu 1.5×, Kansai 2×, danach +0.5× je Region
+  return {
+    ...ex,
+    streakReq: Math.round(ex.streakReq * mult),
+    cost: Math.round((ex.cost * mult) / 25) * 25
+  };
+}
+
+function isExtraUnlocked(ex, regStats, regionId, regObj = null) {
+  const regions = getJapanRegions();
+  const reg = regObj || regions.find(r => r.id === (regionId || ensureDojoMeta().activeRegionId)) || regions[0];
+  const scaled = getScaledExtraForRegion(ex, reg);
+  const owned = getRegionOwnedExtras(reg ? reg.id : (regionId || 'tokyo'));
+  return owned.includes(ex.id) || (scaled.streakReq > 0 && (regStats.streak || 0) >= scaled.streakReq);
 }
 
 function makeRegionBaseline(stats) {
@@ -137,12 +151,32 @@ function makeRegionBaseline(stats) {
   };
 }
 
+function updateRegionStreakIfPlayed(meta, regId, rawStats, today) {
+  const base = meta.regionBaselines && meta.regionBaselines[regId];
+  const hasPlayedInRegion = !base || (rawStats.plays > (base.plays || 0)) || (rawStats.onsenCleared > (base.onsenCleared || 0)) || (rawStats.tutorSteps > (base.tutorSteps || 0)) || (rawStats.totalKoban > (base.totalKoban || 0));
+  if (!meta.regionStreaks[regId]) {
+    meta.regionStreaks[regId] = { count: 0, maxCount: 0, lastDate: '' };
+  }
+  const rs = meta.regionStreaks[regId];
+  const playedToday = store && store.lastPlayDate === today;
+  if (playedToday && hasPlayedInRegion && rs.lastDate !== today) {
+    const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    rs.count = rs.lastDate === yest ? (rs.count || 0) + 1 : 1;
+    rs.lastDate = today;
+    if (rs.count > (rs.maxCount || 0)) rs.maxCount = rs.count;
+    return true;
+  }
+  return false;
+}
+
 function getStatsForRegion(reg, rawStats) {
   if (!reg || reg.id === 'tokyo' || (reg.order || 0) <= 1) return rawStats;
   const meta = ensureDojoMeta();
   const base = meta.regionBaselines && meta.regionBaselines[reg.id];
   if (!base) return rawStats;
   const delta = k => Math.max(0, (rawStats[k] || 0) - (base[k] || 0));
+  const rs = meta.regionStreaks && meta.regionStreaks[reg.id];
+  const regStreak = rs ? Math.max(rs.count || 0, rs.maxCount || 0) : 0;
   return {
     ...rawStats,
     xp: delta('xp'),
@@ -150,7 +184,7 @@ function getStatsForRegion(reg, rawStats) {
     masteredLists: delta('masteredLists'),
     lists50: delta('lists50'),
     tutorSteps: delta('tutorSteps'),
-    streak: delta('streak'),
+    streak: regStreak,
     plays: delta('plays'),
     srsMastered: delta('srsMastered'),
     onsenCleared: delta('onsenCleared')
@@ -168,6 +202,32 @@ function syncGoshuinProgress() {
     let totalStamps = 0;
     let totalUnlocked = 0;
     let dirty = false;
+
+    // Einmalige Rekalibrierung v82 (10 Listen Tokio -> 15 Chūbu -> 20 Kansai):
+    // Prüft Tokio ehrlich gegen die neuen 10-Listen-Regeln und erstattet ggf. ein verfrühtes Chūbu-Ticket!
+    if ((meta.balanceVersion || 0) < 2) {
+      meta.balanceVersion = 2;
+      const tokyoReg = regions.find(r => r.id === 'tokyo');
+      if (tokyoReg) {
+        tokyoReg.stamps.forEach(st => {
+          if (store.goshuinDates[st.id] && !st.check(stats)) {
+            delete store.goshuinDates[st.id];
+          }
+        });
+        const tkCount = tokyoReg.stamps.filter(st => Boolean(store.goshuinDates[st.id])).length;
+        if (tkCount < tokyoReg.stamps.length && meta.unlockedRegions.includes('chubu')) {
+          meta.unlockedRegions = ['tokyo'];
+          meta.activeRegionId = 'tokyo';
+          meta.spentKoban = Math.max(0, (meta.spentKoban || 0) - 400);
+          delete meta.regionBaselines.chubu;
+          delete meta.regionStreaks.chubu;
+          regions.filter(r => r.id !== 'tokyo').forEach(r => {
+            r.stamps.forEach(st => { if (store.goshuinDates[st.id]) delete store.goshuinDates[st.id]; });
+          });
+        }
+      }
+      dirty = true;
+    }
 
     // Einmalige Migration: Falls eine Region ab Region 2 bereits freigeschaltet wurde,
     // aber noch keine (oder eine alte ohne streak) Baseline hatte -> sauber bei 0 starten!
@@ -193,12 +253,16 @@ function syncGoshuinProgress() {
 
     regions.forEach(reg => {
       const regOpen = meta.unlockedRegions.includes(reg.id);
+      if (regOpen && reg.id !== 'tokyo' && (reg.order || 0) > 1) {
+        if (updateRegionStreakIfPlayed(meta, reg.id, stats, today)) dirty = true;
+      }
       const regStats = getStatsForRegion(reg, stats);
       // Wetter-Jutsu pro Region durch Regions-Streak dauerhaft freischalten (nicht automatisch aktivieren!)
       if (regOpen) {
         const owned = getRegionOwnedExtras(reg.id);
         POSTCARD_EXTRAS.forEach(ex => {
-          if (ex.streakReq > 0 && regStats.streak >= ex.streakReq && !owned.includes(ex.id)) {
+          const scaled = getScaledExtraForRegion(ex, reg);
+          if (scaled.streakReq > 0 && regStats.streak >= scaled.streakReq && !owned.includes(ex.id)) {
             owned.push(ex.id);
             dirty = true;
           }
@@ -372,6 +436,7 @@ function buyRegionTicket(regionId) {
   meta.spentKoban = (meta.spentKoban || 0) + reg.ticketCost;
   meta.unlockedRegions.push(reg.id);
   meta.regionBaselines[reg.id] = makeRegionBaseline(getGoshuinStatsSnapshot());
+  meta.regionStreaks[reg.id] = { count: 0, maxCount: 0, lastDate: '' };
   meta.regionOwnedExtras[reg.id] = [];
   meta.regionActiveExtras[reg.id] = [];
   meta.activeRegionId = reg.id;
@@ -395,19 +460,20 @@ function togglePostcardExtra(extraId, targetRegionId = null) {
   }
   const regions = getJapanRegions();
   const reg = regions.find(r => r.id === regionId) || regions[0];
+  const scaled = getScaledExtraForRegion(ex, reg);
   const regStats = getStatsForRegion(reg, getGoshuinStatsSnapshot());
   const owned = getRegionOwnedExtras(regionId);
-  const unlocked = isExtraUnlocked(ex, regStats, regionId);
+  const unlocked = isExtraUnlocked(ex, regStats, regionId, reg);
 
   if (!unlocked) {
     const bal = getKobanBalance();
-    if (bal < ex.cost) {
+    if (bal < scaled.cost) {
       if (typeof triggerFeedback === 'function') {
-        triggerFeedback(false, t(`🔥 ${ex.streakReq} Tage Streak oder ${ex.cost} 🪙 nötig`, `Need 🔥 ${ex.streakReq}-day streak or ${ex.cost} 🪙`));
+        triggerFeedback(false, t(`🔥 ${scaled.streakReq} Tage Regions-Streak oder ${scaled.cost} 🪙 nötig`, `Need 🔥 ${scaled.streakReq}-day region streak or ${scaled.cost} 🪙`));
       }
       return;
     }
-    meta.spentKoban = (meta.spentKoban || 0) + ex.cost;
+    meta.spentKoban = (meta.spentKoban || 0) + scaled.cost;
     owned.push(extraId);
     if (typeof sfx !== 'undefined' && sfx && typeof sfx.hit === 'function') sfx.hit(3);
     if (typeof triggerFeedback === 'function') triggerFeedback(true, `${ex.icon} ${t(ex.de, ex.en)} ${t('gemeistert ✓', 'mastered ✓')}`);
@@ -646,7 +712,8 @@ function renderGoshuinModal() {
     if (extrasGrid) {
       extrasGrid.innerHTML = '';
       POSTCARD_EXTRAS.forEach(ex => {
-        const unlocked = regState.isOpen && isExtraUnlocked(ex, regStatsForModal, reg.id);
+        const scaled = getScaledExtraForRegion(ex, reg);
+        const unlocked = regState.isOpen && isExtraUnlocked(ex, regStatsForModal, reg.id, reg);
         const active = regState.isOpen && regActiveExtras.includes(ex.id);
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -663,7 +730,7 @@ function renderGoshuinModal() {
             <span class="text-[11px] font-black truncate">${escapeHtml(isEn ? ex.en : ex.de)}</span>
           </span>
           <span class="text-[10px] font-black shrink-0 tabular-nums ${active ? 'text-emerald-300' : (unlocked ? 'text-slate-400' : 'text-amber-300')}">${
-            unlocked ? (active ? 'AN ✓' : 'AUS') : (regState.isOpen ? `🔥${ex.streakReq} / ${ex.cost}🪙` : '🔒')
+            unlocked ? (active ? 'AN ✓' : 'AUS') : (regState.isOpen ? `🔥${scaled.streakReq} / ${scaled.cost}🪙` : '🔒')
           }</span>
         `;
         btn.addEventListener('click', () => togglePostcardExtra(ex.id, reg.id));
