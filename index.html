@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=47" />
+  <link rel="stylesheet" href="styles.css?v=48" />
 </head>
 <body class="arcade-bg select-none">
 
@@ -1309,8 +1309,8 @@
         <div class="absolute top-1.5 left-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/70 backdrop-blur-[2px] border border-slate-400/25 text-[10px] font-black uppercase tracking-wider text-slate-200 z-20" id="meteorWaveLabel">Dach 1</div>
         <div class="absolute top-1.5 right-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/70 backdrop-blur-[2px] border border-slate-400/25 text-[10px] font-bold text-cyan-300 truncate max-w-[175px] z-20" id="meteorStatusLabel">Tippe zum Springen!</div>
 
-        <!-- Realistische Schatten-Silhouette: Athletischer Shinobi mit Mondlicht-Rimlight, Katana auf dem Rücken & wehendem rotem Schal -->
-        <div id="ninjaRunner" class="ninja-running absolute bottom-[21%] z-20 pointer-events-none" style="left: 6%;">
+        <!-- Realistische Schatten-Silhouette: Athletischer Shinobi fliegt durch die Mondnacht (gesteuert durch jedes grüne Kana!) -->
+        <div id="ninjaRunner" class="ninja-airborne absolute z-20 pointer-events-none" style="left: 20%; top: 55%; transform: translate(-50%, -50%);">
           <svg class="w-[74px] h-[74px] sm:w-[82px] sm:h-[82px] drop-shadow-[0_8px_14px_rgba(0,0,0,0.85)] overflow-visible" viewBox="0 0 92 88" fill="none">
             <defs>
               <linearGradient id="shinobiSuit" x1="0" y1="0" x2="1" y2="1">
@@ -1509,83 +1509,91 @@
       </div>
     </section>
 
-    <!-- ==================== SPIEL 7: SUMO-KAMPF (WORT OBEN + 2 SVG-SUMOS AUF PODEST + PUBLIKUM!) ==================== -->
+    <!-- ==================== SPIEL 7: SUMO-KAMPF (INTEGRIERTE ARENA-ANZEIGETAFEL + 2 SVG-SUMOS AUF PODEST!) ==================== -->
     <section id="gameSumo" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-2.5 gap-2">
-      <!-- Gesuchtes Wort ganz oben (verdeckt nichts auf dem Podest!) -->
-      <div class="shrink-0 bg-slate-900/95 border-2 border-amber-500/55 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-sm">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span id="sumoEmoji" class="text-3xl leading-none shrink-0"></span>
-          <div class="min-w-0">
-            <div id="sumoPromptMain" class="jp text-2xl sm:text-3xl font-black text-white leading-tight break-words">日本</div>
-            <div id="sumoPromptSub" class="hidden text-xs font-bold text-amber-200/90 mt-0.5 leading-snug"></div>
-          </div>
-        </div>
-        <button id="sumoAudioBtn" type="button" class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/45 text-amber-300 flex items-center justify-center shrink-0 cursor-pointer" title="Anhören">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-        </button>
-      </div>
-
-      <!-- Sumo-Arena mit Zuschauern, Tempel-Dach & erhöhtem Dohyo-Podest mit 2 SVG-Sumoringern -->
-      <div id="sumoPromptCard" class="flex-1 min-h-0 rounded-3xl bg-gradient-to-b from-[#2b1a12] via-[#3c2419] to-[#1e120d] border-3 border-amber-700/80 p-3 flex flex-col justify-between relative overflow-hidden shadow-lg">
-        <!-- Tempel-Dach + 4 Himmelsrichtungs-Quasten -->
-        <div class="absolute top-0 inset-x-0 h-3 bg-gradient-to-r from-amber-950 via-amber-700 to-amber-950 z-10"></div>
+      <!-- Sumo-Arena mit Tempel-Dach, großer hängender Anzeigetafel, Publikum & erhöhtem Dohyo-Podest -->
+      <div id="sumoPromptCard" class="flex-1 min-h-0 rounded-3xl bg-gradient-to-b from-[#26160f] via-[#382116] to-[#1a0f0a] border-3 border-amber-700/80 p-3 flex flex-col justify-between relative overflow-hidden shadow-lg">
+        <!-- Tempel-Dach (Tsuriyane) + 4 Himmelsrichtungs-Quasten -->
+        <div class="absolute top-0 inset-x-0 h-3 bg-gradient-to-r from-amber-950 via-amber-600 to-amber-950 z-10"></div>
         <div class="absolute top-2.5 left-4 flex gap-1.5 pointer-events-none z-10"><span class="w-2.5 h-5 rounded-b-full bg-emerald-500 border border-black/30"></span><span class="w-2.5 h-5 rounded-b-full bg-rose-500 border border-black/30"></span></div>
         <div class="absolute top-2.5 right-4 flex gap-1.5 pointer-events-none z-10"><span class="w-2.5 h-5 rounded-b-full bg-slate-100 border border-black/30"></span><span class="w-2.5 h-5 rounded-b-full bg-slate-900 border border-white/30"></span></div>
 
-        <!-- Status-Leiste + Zuschauer-Tribüne im Hintergrund -->
+        <!-- Status-Leiste ganz oben in der Arena -->
         <div class="relative z-10 flex items-center justify-between gap-2 mt-1">
-          <span class="px-2.5 py-0.5 rounded-full bg-black/45 text-amber-200 text-[11px] font-black" id="sumoStatusLabel">土俵 • Hakkeyoi!</span>
-          <span class="px-2.5 py-0.5 rounded-full bg-black/45 text-amber-100 text-[11px] font-black tabular-nums" id="sumoRoundLabel">0</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-black/55 border border-amber-500/30 text-amber-200 text-[11px] font-black truncate" id="sumoStatusLabel">土俵 • Hakkeyoi!</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-black/55 border border-amber-500/30 text-amber-100 text-[11px] font-black tabular-nums shrink-0" id="sumoRoundLabel">0</span>
         </div>
 
-        <!-- Zuschauer-Silhouetten im Stadion -->
-        <div id="sumoAudience" class="relative z-0 flex items-end justify-around px-2 opacity-55 pointer-events-none transition-transform duration-200">
-          <svg class="w-full h-11" viewBox="0 0 320 44" fill="none">
-            <g fill="#78350F">
-              <circle cx="24" cy="18" r="6"/><path d="M13 38C13 27 35 27 35 38Z"/>
-              <circle cx="58" cy="15" r="6"/><path d="M47 36C47 25 69 25 69 36Z"/>
-              <circle cx="94" cy="19" r="6"/><path d="M83 39C83 28 105 28 105 39Z"/>
-              <circle cx="132" cy="16" r="6"/><path d="M121 36C121 25 143 25 143 36Z"/>
-              <circle cx="170" cy="18" r="6"/><path d="M159 38C159 27 181 27 181 38Z"/>
-              <circle cx="208" cy="15" r="6"/><path d="M197 36C197 25 219 25 219 36Z"/>
-              <circle cx="246" cy="19" r="6"/><path d="M235 39C235 28 257 28 257 39Z"/>
-              <circle cx="286" cy="16" r="6"/><path d="M275 37C275 26 297 26 297 37Z"/>
-            </g>
-          </svg>
+        <!-- GROSSE INTEGRIERTE ARENA-ANZEIGETAFEL (hängt direkt unter dem Tempel-Dach im Blickfeld!) -->
+        <div class="relative z-20 mx-auto w-[92%] max-w-sm my-auto">
+          <!-- Aufhänge-Ketten zum Tempel-Dach -->
+          <div class="flex justify-between px-10 -mb-0.5 pointer-events-none">
+            <span class="w-1 h-3 bg-amber-500/70 rounded-full"></span>
+            <span class="w-1 h-3 bg-amber-500/70 rounded-full"></span>
+          </div>
+          <div class="sumo-scoreboard rounded-2xl bg-slate-950/92 border-2 border-amber-400/75 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_10px_28px_rgba(0,0,0,0.65)]">
+            <div class="flex-1 min-w-0 flex flex-col items-center text-center">
+              <div class="flex items-center justify-center gap-2 min-w-0 max-w-full">
+                <span id="sumoEmoji" class="text-3xl leading-none shrink-0"></span>
+                <div id="sumoPromptMain" class="jp text-3xl sm:text-4xl font-black text-amber-50 leading-tight break-words tracking-wide">日本</div>
+              </div>
+              <div id="sumoPromptSub" class="hidden text-xs sm:text-sm font-bold text-amber-300/95 mt-1 leading-snug"></div>
+            </div>
+            <button id="sumoAudioBtn" type="button" class="w-11 h-11 rounded-xl bg-amber-500/20 border-2 border-amber-400/50 text-amber-300 flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition" title="Anhören">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            </button>
+          </div>
         </div>
 
-        <!-- Erhöhtes Dohyo-Podest mit 2 echten SVG-Sumoringern -->
-        <div id="sumoPushTrack" class="relative z-10 w-full h-28 flex flex-col justify-end">
-          <!-- Die beiden Sumo-Ringer (Blau = Du, Rot = Gegner) -->
-          <div id="sumoWrestlers" class="absolute bottom-9 flex items-end justify-center gap-0 transition-all duration-300" style="left: 50%; transform: translateX(-50%);">
-            <!-- Spieler-Sumo (Blauer Mawashi) -->
-            <svg id="sumoPlayerSvg" class="w-16 h-16 drop-shadow-md" viewBox="0 0 64 64" fill="none">
-              <circle cx="30" cy="11" r="4" fill="#1E293B"/>
-              <circle cx="31" cy="18" r="8" fill="#FDBA74" stroke="#7C2D12" stroke-width="1.6"/>
-              <path d="M35 17H38" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
-              <ellipse cx="29" cy="37" rx="16" ry="15" fill="#FDBA74" stroke="#7C2D12" stroke-width="1.8"/>
-              <path d="M15 38H43L40 48H18L15 38Z" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="1.5"/>
-              <path d="M41 29L54 27" stroke="#FDBA74" stroke-width="7" stroke-linecap="round"/>
-              <path d="M21 50L18 59M36 50L40 59" stroke="#FDBA74" stroke-width="6.5" stroke-linecap="round"/>
-            </svg>
-            <!-- Gegner-Sumo (Roter Mawashi – fällt bei Sieg vom Podest!) -->
-            <svg id="sumoRivalSvg" class="w-16 h-16 drop-shadow-md -ml-3" viewBox="0 0 64 64" fill="none">
-              <circle cx="34" cy="11" r="4" fill="#1E293B"/>
-              <circle cx="33" cy="18" r="8" fill="#FDBA74" stroke="#7C2D12" stroke-width="1.6"/>
-              <path d="M26 17H29" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
-              <ellipse cx="35" cy="37" rx="16" ry="15" fill="#FDBA74" stroke="#7C2D12" stroke-width="1.8"/>
-              <path d="M21 38H49L46 48H24L21 38Z" fill="#DC2626" stroke="#991B1B" stroke-width="1.5"/>
-              <path d="M23 29L10 27" stroke="#FDBA74" stroke-width="7" stroke-linecap="round"/>
-              <path d="M28 50L24 59M43 50L46 59" stroke="#FDBA74" stroke-width="6.5" stroke-linecap="round"/>
+        <!-- Zuschauer-Silhouetten + Erhöhtes Dohyo-Podest mit 2 echten SVG-Sumoringern -->
+        <div class="relative z-10 w-full">
+          <div id="sumoAudience" class="relative z-0 flex items-end justify-around px-2 -mb-3 opacity-45 pointer-events-none transition-transform duration-200">
+            <svg class="w-full h-9" viewBox="0 0 320 44" fill="none">
+              <g fill="#78350F">
+                <circle cx="24" cy="18" r="6"/><path d="M13 38C13 27 35 27 35 38Z"/>
+                <circle cx="58" cy="15" r="6"/><path d="M47 36C47 25 69 25 69 36Z"/>
+                <circle cx="94" cy="19" r="6"/><path d="M83 39C83 28 105 28 105 39Z"/>
+                <circle cx="132" cy="16" r="6"/><path d="M121 36C121 25 143 25 143 36Z"/>
+                <circle cx="170" cy="18" r="6"/><path d="M159 38C159 27 181 27 181 38Z"/>
+                <circle cx="208" cy="15" r="6"/><path d="M197 36C197 25 219 25 219 36Z"/>
+                <circle cx="246" cy="19" r="6"/><path d="M235 39C235 28 257 28 257 39Z"/>
+                <circle cx="286" cy="16" r="6"/><path d="M275 37C275 26 297 26 297 37Z"/>
+              </g>
             </svg>
           </div>
 
-          <!-- Erhöhte Dohyo-Lehm-Plattform mit Stroh-Ring (Tawara) & Shikirisen-Linien -->
-          <div class="w-[82%] mx-auto h-11 rounded-t-2xl bg-gradient-to-b from-[#f3d9a4] to-[#c79a53] border-t-4 border-x-4 border-amber-700 shadow-xl relative">
-            <div class="absolute left-[46%] top-2 bottom-2 w-1 bg-white/85 rounded-full"></div>
-            <div class="absolute left-[54%] top-2 bottom-2 w-1 bg-white/85 rounded-full"></div>
-            <span class="absolute left-2 bottom-1 text-[9px] font-black text-rose-900/80 uppercase">OUT</span>
-            <span class="absolute right-2 bottom-1 text-[9px] font-black text-emerald-900/80 uppercase">RING OUT</span>
+          <div id="sumoPushTrack" class="relative z-10 w-full h-24 flex flex-col justify-end">
+            <!-- Die beiden Sumo-Ringer (Blau = Du, Rot = Gegner) -->
+            <div id="sumoWrestlers" class="absolute bottom-9 flex items-end justify-center gap-0 transition-all duration-300" style="left: 50%; transform: translateX(-50%);">
+              <!-- Spieler-Sumo (Blauer Mawashi) -->
+              <svg id="sumoPlayerSvg" class="w-16 h-16 drop-shadow-md" viewBox="0 0 64 64" fill="none">
+                <circle cx="30" cy="11" r="4" fill="#1E293B"/>
+                <circle cx="31" cy="18" r="8" fill="#FDBA74" stroke="#7C2D12" stroke-width="1.6"/>
+                <path d="M35 17H38" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+                <ellipse cx="29" cy="37" rx="16" ry="15" fill="#FDBA74" stroke="#7C2D12" stroke-width="1.8"/>
+                <path d="M15 38H43L40 48H18L15 38Z" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="1.5"/>
+                <path d="M41 29L54 27" stroke="#FDBA74" stroke-width="7" stroke-linecap="round"/>
+                <path d="M21 50L18 59M36 50L40 59" stroke="#FDBA74" stroke-width="6.5" stroke-linecap="round"/>
+              </svg>
+              <!-- Gegner-Sumo (Roter Mawashi – fällt bei Sieg vom Podest!) -->
+              <svg id="sumoRivalSvg" class="w-16 h-16 drop-shadow-md -ml-3" viewBox="0 0 64 64" fill="none">
+                <circle cx="34" cy="11" r="4" fill="#1E293B"/>
+                <circle cx="33" cy="18" r="8" fill="#FDBA74" stroke="#7C2D12" stroke-width="1.6"/>
+                <path d="M26 17H29" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+                <ellipse cx="35" cy="37" rx="16" ry="15" fill="#FDBA74" stroke="#7C2D12" stroke-width="1.8"/>
+                <path d="M21 38H49L46 48H24L21 38Z" fill="#DC2626" stroke="#991B1B" stroke-width="1.5"/>
+                <path d="M23 29L10 27" stroke="#FDBA74" stroke-width="7" stroke-linecap="round"/>
+                <path d="M28 50L24 59M43 50L46 59" stroke="#FDBA74" stroke-width="6.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <!-- Erhöhte Dohyo-Lehm-Plattform mit Stroh-Ring (Tawara) & Shikirisen-Linien -->
+            <div class="w-[84%] mx-auto h-11 rounded-t-2xl bg-gradient-to-b from-[#f3d9a4] to-[#c79a53] border-t-4 border-x-4 border-amber-700 shadow-xl relative">
+              <div class="absolute left-[46%] top-2 bottom-2 w-1 bg-white/85 rounded-full"></div>
+              <div class="absolute left-[54%] top-2 bottom-2 w-1 bg-white/85 rounded-full"></div>
+              <span class="absolute left-2 bottom-1 text-[9px] font-black text-rose-900/80 uppercase">OUT</span>
+              <span class="absolute right-2 bottom-1 text-[9px] font-black text-emerald-900/80 uppercase">RING OUT</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1984,7 +1992,7 @@
     </div>
   </div>
 
-  <script src="core.js?v=47"></script>
-  <script src="games.js?v=47"></script>
+  <script src="core.js?v=48"></script>
+  <script src="games.js?v=48"></script>
 </body>
 </html>

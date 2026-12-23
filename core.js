@@ -3996,7 +3996,7 @@ Lesson notes:
             overrides: {
               jpDisplay: 'both',
               promptDisplay: store.settings.lang === 'en' ? 'en' : 'de',
-              kanjiSpeed: 1,
+              kanjiSpeed: 0,
               difficulty: 'medium',
               goalCount: Math.min(8, mixPool.length)
             }

@@ -251,13 +251,18 @@
       const arena = $('kanjiArena');
       const w = (arena && arena.clientWidth) || 360;
       const h = (arena && arena.clientHeight) || 340;
-      const lanes = h >= 310 ? 3 : 2;
-      const padY = 14;
+      // 2 ruhige, übersichtliche Spuren mit viel Luft – kein überladenes Kanji-Gewusel!
+      const lanes = 2;
+      const padY = Math.max(16, Math.floor(h * 0.08));
       const laneH = (h - padY * 2) / lanes;
-      const tileH = Math.min(84, Math.max(54, Math.floor(laneH - 14)));
-      const tileW = Math.min(148, Math.max(106, Math.floor(Math.min(w * 0.36, tileH * 1.85))));
-      const slotSpacing = tileW + Math.max(36, Math.floor(w * 0.12));
-      const baseSpeed = [44, 68, 94, 124][activeKanjiSpeed()] || 68;
+      const tileH = Math.min(86, Math.max(58, Math.floor(laneH - 18)));
+      const tileW = Math.min(152, Math.max(112, Math.floor(Math.min(w * 0.38, tileH * 1.9))));
+      const slotSpacing = tileW + Math.max(72, Math.floor(w * 0.24));
+      const speedTable = [28, 42, 62, 86];
+      const rawSpeed = speedTable[activeKanjiSpeed()] || 42;
+      // Sanfter Einstieg bei den ersten 2 Tellern der Runde
+      const warmup = (runtime.solved || 0) === 0 ? 0.84 : ((runtime.solved || 0) === 1 ? 0.92 : 1.0);
+      const baseSpeed = rawSpeed * warmup;
       return { w, h, lanes, padY, laneH, tileH, tileW, slotSpacing, baseSpeed };
     }
 
@@ -328,6 +333,7 @@
       runtime.poolBag = [];
       runtime.lastPickedId = null;
       runtime.kcPlateSeq = 0;
+      runtime.kcOrderSeq = 0;
       runtime.kcNeedTargetSpawn = false;
       runtime.kcNextOrderTimer = null;
       runtime.sessionGoalTotal = runtime.tutorContext
@@ -409,7 +415,7 @@
       }
     }
 
-    function createSushiPlateTile(item, laneIdx, xPos, m, dir) {
+    function createSushiPlateTile(item, laneIdx, xPos, m, dir, assignedOrderSeq = 0) {
       const tileMode = runtime.kcWaveTileMode || (activeJpDisplay() === 'kana' ? 'kana' : 'kanji');
       const text = tileMode === 'kana' ? item.kana : (item.kanji || item.kana);
       const len = [...text].length;
@@ -444,6 +450,7 @@
         h: m.tileH,
         speed: m.baseSpeed,
         dir,
+        forOrderSeq: assignedOrderSeq,
         isTarget: Boolean(runtime.kcTarget && item.id === runtime.kcTarget.id)
       };
       el.addEventListener('pointerdown', e => { e.preventDefault(); handleKanjiTap(tileObj); });
@@ -476,7 +483,7 @@
       const usedIds = new Set([target.id]);
 
       for (let lane = 0; lane < m.lanes; lane++) {
-        const laneOffset = (lane * Math.floor(m.slotSpacing * 0.42)) % m.slotSpacing;
+        const laneOffset = lane === targetLane ? 0 : Math.floor(m.slotSpacing * 0.48);
         for (let s = 0; s < slotsPerLane; s++) {
           const distFromEntry = laneOffset + s * m.slotSpacing + 12;
           const x = dir === 'rtl' ? (m.w - distFromEntry) : (distFromEntry - m.tileW);
@@ -486,7 +493,7 @@
             entry = pickBeltDistractor(usedIds);
             if (entry) usedIds.add(entry.id);
           }
-          if (entry) createSushiPlateTile(entry, lane, x, m, dir);
+          if (entry) createSushiPlateTile(entry, lane, x, m, dir, isTargetSlot ? runtime.kcOrderSeq : 0);
         }
       }
       runtime.kcNeedTargetSpawn = false;
@@ -494,22 +501,29 @@
 
     function pickNextKanjiTarget(isInitial = false) {
       if (runtime.sessionPool.length === 0) { endSession(true); return; }
+      runtime.kcOrderSeq = (runtime.kcOrderSeq || 0) + 1;
       runtime.kcTarget = nextEntryFromPool();
       runtime.promptShownAt = Date.now();
       renderKanjiOrderCard(true);
 
+      // FAIRNESS: Nur ein Teller, der gerade erst frisch am Band-Eingang ist (<= 22% zurückgelegt), zählt für diese Bestellung!
+      // Bereits halb vorbeigefahrene alte Ablenker-Teller werden NIE als unfairer Timeout gewertet!
       const m = getKanjiBeltMetrics();
       const dir = getSushiDirection();
-      let foundReadable = false;
+      let foundFreshFairTarget = false;
       runtime.kcTiles.forEach(t => {
         const isMatch = Boolean(runtime.kcTarget && t.item.id === runtime.kcTarget.id);
         t.isTarget = isMatch;
-        if (isMatch) {
+        t.forOrderSeq = 0;
+        if (isMatch && !foundFreshFairTarget) {
           const progress = dir === 'rtl' ? (m.w - t.x) / (m.w + t.w) : (t.x + t.w) / (m.w + t.w);
-          if (progress <= 0.62) foundReadable = true;
+          if (progress <= 0.22) {
+            t.forOrderSeq = runtime.kcOrderSeq;
+            foundFreshFairTarget = true;
+          }
         }
       });
-      runtime.kcNeedTargetSpawn = !isInitial && !foundReadable;
+      runtime.kcNeedTargetSpawn = !isInitial && !foundFreshFairTarget;
     }
 
     function spawnKanjiWave() {
@@ -616,10 +630,10 @@
           tile.x -= tile.speed * dt;
           tile.el.style.transform = `translate(${tile.x}px, ${tile.y}px)`;
           if (tile.x + tile.w < 10) {
-            const wasTarget = runtime.kcTarget && tile.item.id === runtime.kcTarget.id;
+            const wasAssignedTarget = Boolean(runtime.kcTarget && tile.forOrderSeq === runtime.kcOrderSeq && tile.item.id === runtime.kcTarget.id);
             tile.el.remove();
             runtime.kcTiles.splice(i, 1);
-            if (wasTarget && !runtime.kcTiles.some(other => other.item.id === runtime.kcTarget.id)) {
+            if (wasAssignedTarget && !runtime.kcTiles.some(other => other.forOrderSeq === runtime.kcOrderSeq)) {
               missedTarget = tile.item;
             }
           }
@@ -627,10 +641,10 @@
           tile.x += tile.speed * dt;
           tile.el.style.transform = `translate(${tile.x}px, ${tile.y}px)`;
           if (tile.x > m.w - 10) {
-            const wasTarget = runtime.kcTarget && tile.item.id === runtime.kcTarget.id;
+            const wasAssignedTarget = Boolean(runtime.kcTarget && tile.forOrderSeq === runtime.kcOrderSeq && tile.item.id === runtime.kcTarget.id);
             tile.el.remove();
             runtime.kcTiles.splice(i, 1);
-            if (wasTarget && !runtime.kcTiles.some(other => other.item.id === runtime.kcTarget.id)) {
+            if (wasAssignedTarget && !runtime.kcTiles.some(other => other.forOrderSeq === runtime.kcOrderSeq)) {
               missedTarget = tile.item;
             }
           }
@@ -644,8 +658,8 @@
       }
 
       const activeIds = new Set(runtime.kcTiles.map(t => t.item.id));
-      const hasAnyTarget = Boolean(runtime.kcTarget && runtime.kcTiles.some(t => t.item.id === runtime.kcTarget.id));
-      const needTarget = Boolean(runtime.kcTarget && (runtime.kcNeedTargetSpawn || !hasAnyTarget));
+      const hasAssignedTarget = Boolean(runtime.kcTarget && runtime.kcTiles.some(t => t.forOrderSeq === runtime.kcOrderSeq));
+      const needTarget = Boolean(runtime.kcTarget && (runtime.kcNeedTargetSpawn || !hasAssignedTarget));
 
       for (let lane = 0; lane < m.lanes; lane++) {
         const laneTiles = runtime.kcTiles.filter(t => t.laneIdx === lane);
@@ -670,15 +684,17 @@
 
         if (canSpawn) {
           let nextEntry = null;
-          if (needTarget && !runtime.kcTiles.some(t => t.item.id === runtime.kcTarget.id)) {
+          let assignedSeq = 0;
+          if (needTarget && !runtime.kcTiles.some(t => t.forOrderSeq === runtime.kcOrderSeq)) {
             nextEntry = runtime.kcTarget;
+            assignedSeq = runtime.kcOrderSeq;
             runtime.kcNeedTargetSpawn = false;
           } else {
             nextEntry = pickBeltDistractor(activeIds);
           }
           if (nextEntry) {
             activeIds.add(nextEntry.id);
-            createSushiPlateTile(nextEntry, lane, spawnX, m, dir);
+            createSushiPlateTile(nextEntry, lane, spawnX, m, dir, assignedSeq);
           }
         }
       }
@@ -1878,20 +1894,66 @@
         [0.08, 0.28, 0.17, 0.02], [0.38, 0.24, 0.15, 0], [0.64, 0.32, 0.19, -0.03]
       ]);
 
-      const chasmMist = ctx.createRadialGradient(W * 0.51, H * 0.88, 6, W * 0.51, H * 0.88, W * 0.18);
-      chasmMist.addColorStop(0, 'rgba(165, 200, 232, 0.24)');
-      chasmMist.addColorStop(0.6, 'rgba(86, 122, 158, 0.10)');
+      const chasmMist = ctx.createRadialGradient(W * 0.50, H * 0.90, 12, W * 0.50, H * 0.90, W * 0.34);
+      chasmMist.addColorStop(0, 'rgba(165, 200, 232, 0.28)');
+      chasmMist.addColorStop(0.58, 'rgba(86, 122, 158, 0.12)');
       chasmMist.addColorStop(1, 'rgba(6, 12, 22, 0)');
       ctx.fillStyle = chasmMist;
-      ctx.fillRect(W * 0.34, H * 0.64, W * 0.34, H * 0.36);
+      ctx.fillRect(W * 0.16, H * 0.58, W * 0.68, H * 0.42);
+
+      // Leuchtende Parabel-Flugbahn über den weiten Abgrund (wächst mit jedem grünen Kana!)
+      const activeM = runtime.meteors && runtime.meteors[0];
+      const arcProg = runtime.ninjaLandingAnim
+        ? runtime.ninjaLandingAnim.arc
+        : (activeM ? (activeM.arcProgress || 0.10) : 0);
+
+      const arcPt = (p) => ({
+        x: (0.19 + 0.64 * p) * W,
+        y: (0.72 - 0.42 * 4 * p * (1 - p)) * H
+      });
+
+      ctx.save();
+      // Gestrichelte silberne Wunsch-Flugbahn bis zum Zieldach
+      ctx.setLineDash([4, 6]);
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.32)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let s = 0; s <= 24; s++) {
+        const pt = arcPt(s / 24);
+        if (s === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      // Grüner/Türkiser Leucht-Schweif für bereits richtig getippte Kana
+      if (arcProg > 0.02) {
+        ctx.setLineDash([]);
+        const trailGrad = ctx.createLinearGradient(W * 0.19, 0, W * 0.83, 0);
+        trailGrad.addColorStop(0, 'rgba(52, 211, 153, 0.18)');
+        trailGrad.addColorStop(0.65, 'rgba(52, 211, 153, 0.78)');
+        trailGrad.addColorStop(1, 'rgba(103, 232, 249, 0.96)');
+        ctx.strokeStyle = trailGrad;
+        ctx.lineWidth = 3.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        const steps = Math.max(4, Math.round(arcProg * 28));
+        for (let s = 0; s <= steps; s++) {
+          const pt = arcPt((s / steps) * Math.min(1, arcProg));
+          if (s === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
 
       const drawKawaraRoof = (isLeft) => {
-        const edgeX = isLeft ? W * 0.44 : W * 0.58;
+        // Dächer weit auseinander (0..21% links, 79..100% rechts -> 58% dramatischer Flug-Abgrund unter dem Vollmond!)
+        const edgeX = isLeft ? W * 0.21 : W * 0.79;
         const farX = isLeft ? -8 : W + 8;
-        const ridgeYFar = isLeft ? H * 0.775 : H * 0.745;
-        const ridgeYEdge = isLeft ? H * 0.765 : H * 0.755;
+        const ridgeYFar = isLeft ? H * 0.79 : H * 0.77;
+        const ridgeYEdge = isLeft ? H * 0.775 : H * 0.775;
         const eaveTipX = isLeft ? edgeX + 10 : edgeX - 10;
-        const eaveTipY = ridgeYEdge - 7;
+        const eaveTipY = ridgeYEdge - 8;
 
         ctx.save();
         ctx.beginPath();
@@ -1900,14 +1962,14 @@
           ctx.lineTo(edgeX - 4, ridgeYEdge);
           ctx.quadraticCurveTo(edgeX + 4, ridgeYEdge, eaveTipX, eaveTipY);
           ctx.lineTo(edgeX + 3, ridgeYEdge + 12);
-          ctx.lineTo(edgeX - 12, H + 4);
+          ctx.lineTo(edgeX - 10, H + 4);
           ctx.lineTo(farX, H + 4);
         } else {
           ctx.moveTo(farX, ridgeYFar);
           ctx.lineTo(edgeX + 4, ridgeYEdge);
           ctx.quadraticCurveTo(edgeX - 4, ridgeYEdge, eaveTipX, eaveTipY);
           ctx.lineTo(edgeX - 3, ridgeYEdge + 12);
-          ctx.lineTo(edgeX + 12, H + 4);
+          ctx.lineTo(edgeX + 10, H + 4);
           ctx.lineTo(farX, H + 4);
         }
         ctx.closePath();
@@ -1921,12 +1983,12 @@
         ctx.fill();
         ctx.clip();
 
-        const cols = 13;
+        const cols = 7;
         const span = Math.abs(edgeX - farX);
         const step = span / cols;
         for (let c = 0; c <= cols; c++) {
           const topX = isLeft ? farX + c * step : farX - c * step;
-          const botX = isLeft ? topX - 18 : topX + 18;
+          const botX = isLeft ? topX - 14 : topX + 14;
 
           ctx.strokeStyle = 'rgba(2, 5, 10, 0.92)';
           ctx.lineWidth = Math.max(2.6, step * 0.24);
@@ -1935,10 +1997,10 @@
           ctx.lineTo(botX, H + 4);
           ctx.stroke();
 
-          const proximity = Math.max(0.25, 1 - Math.abs(topX - moonX) / (W * 0.72));
+          const proximity = Math.max(0.28, 1 - Math.abs(topX - moonX) / (W * 0.72));
           const tileHighlight = ctx.createLinearGradient(topX, ridgeYEdge, botX, H);
-          tileHighlight.addColorStop(0, `rgba(226, 240, 255, ${(0.58 * proximity).toFixed(2)})`);
-          tileHighlight.addColorStop(0.45, `rgba(148, 178, 208, ${(0.28 * proximity).toFixed(2)})`);
+          tileHighlight.addColorStop(0, `rgba(226, 240, 255, ${(0.60 * proximity).toFixed(2)})`);
+          tileHighlight.addColorStop(0.45, `rgba(148, 178, 208, ${(0.30 * proximity).toFixed(2)})`);
           tileHighlight.addColorStop(1, 'rgba(30, 45, 65, 0.08)');
           ctx.strokeStyle = tileHighlight;
           ctx.lineWidth = Math.max(1.5, step * 0.14);
@@ -1948,7 +2010,7 @@
           ctx.stroke();
         }
 
-        const rows = 5;
+        const rows = 4;
         for (let r = 1; r <= rows; r++) {
           const ry = ridgeYEdge + (H - ridgeYEdge) * (r / (rows + 0.4));
           ctx.strokeStyle = 'rgba(2, 5, 10, 0.65)';
@@ -1972,8 +2034,8 @@
 
         const rimGrad = ctx.createLinearGradient(farX, 0, eaveTipX, 0);
         rimGrad.addColorStop(0, 'rgba(148, 178, 208, 0.35)');
-        rimGrad.addColorStop(0.65, 'rgba(218, 234, 250, 0.78)');
-        rimGrad.addColorStop(1, 'rgba(248, 252, 255, 0.95)');
+        rimGrad.addColorStop(0.65, 'rgba(218, 234, 250, 0.80)');
+        rimGrad.addColorStop(1, 'rgba(248, 252, 255, 0.96)');
         ctx.strokeStyle = rimGrad;
         ctx.lineWidth = 2.2;
         ctx.lineCap = 'round';
@@ -1984,10 +2046,10 @@
         ctx.stroke();
 
         ctx.fillStyle = '#080e18';
-        ctx.strokeStyle = 'rgba(226, 240, 255, 0.78)';
+        ctx.strokeStyle = 'rgba(226, 240, 255, 0.82)';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.arc(eaveTipX, eaveTipY + 1, 3.6, 0, Math.PI * 2);
+        ctx.arc(eaveTipX, eaveTipY + 1, 3.8, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       };
@@ -1995,6 +2057,39 @@
       drawKawaraRoof(true);
       drawKawaraRoof(false);
       ctx.restore();
+    }
+
+    function positionAirborneNinja(arcProgress, fallRatio) {
+      const ninja = $('ninjaRunner');
+      const arena = $('meteorArena');
+      if (!ninja || !arena) return;
+      const W = arena.clientWidth || 360;
+      const H = arena.clientHeight || 220;
+      const p = Math.max(0, Math.min(1, arcProgress));
+      const xPct = 19 + 64 * p;
+      const idealYPct = 72 - 42 * 4 * p * (1 - p);
+      // Schwerkraft zieht den Ninja bei Zeitablauf langsam nach unten in den Nebel-Abgrund!
+      const dropPct = Math.max(0, fallRatio) * 44;
+      const yPct = Math.min(96, idealYPct + dropPct);
+      // Neigung folgt natürlich der Flugparabel + leichtes Absinken bei Gefahr
+      const slopeDeg = (p - 0.5) * 34 + Math.max(0, fallRatio) * 24;
+      ninja.style.left = `${xPct.toFixed(1)}%`;
+      ninja.style.top = `${yPct.toFixed(1)}%`;
+      ninja.style.transform = `translate(-50%, -58%) rotate(${slopeDeg.toFixed(1)}deg)`;
+    }
+
+    function spawnNinjaBoostFx(arcProgress, fallRatio) {
+      const arena = $('meteorArena');
+      if (!arena) return;
+      const p = Math.max(0, Math.min(1, arcProgress));
+      const xPct = 19 + 64 * p;
+      const yPct = Math.min(92, (72 - 42 * 4 * p * (1 - p)) + Math.max(0, fallRatio) * 44);
+      const ring = document.createElement('div');
+      ring.className = 'ninja-boost-fx';
+      ring.style.left = `${xPct.toFixed(1)}%`;
+      ring.style.top = `${yPct.toFixed(1)}%`;
+      arena.appendChild(ring);
+      setTimeout(() => ring.remove(), 440);
     }
 
     function launchMeteor(forcedList = null) {
@@ -2017,6 +2112,7 @@
       runtime.meteorLastSpawnX = null;
       runtime.ninjaBgScroll = 0;
       runtime.ninjaBgScrollTarget = 0;
+      runtime.ninjaLandingAnim = null;
       runtime.sessionGoalTotal = runtime.tutorContext
         ? ((runtime.tutorContext.overrides && runtime.tutorContext.overrides.goalCount) || Math.min(7, Math.max(5, runtime.sessionPool.length)))
         : (runtime.cfg.source === 'due_only' ? runtime.sessionPool.length : 0);
@@ -2036,12 +2132,12 @@
 
       const ninja = $('ninjaRunner');
       if (ninja) {
-        ninja.classList.remove('ninja-jumping', 'ninja-falling');
-        ninja.classList.add('ninja-running');
+        ninja.classList.remove('ninja-jumping', 'ninja-falling', 'ninja-running');
+        ninja.classList.add('ninja-airborne');
       }
       renderNinjaMoonlitScene(performance.now());
       $('meteorWaveLabel').textContent = activeMeteorProgression() === 'constant' ? t('Konstant', 'Constant') : t('Dach 1', 'Roof 1');
-      $('meteorStatusLabel').textContent = t('Tippe zum Springen!', 'Type to jump!');
+      $('meteorStatusLabel').textContent = t('Tippe zum Fliegen!', 'Type to soar!');
 
       const inp = $('meteorInput');
       inp.value = '';
@@ -2062,12 +2158,14 @@
       const arena = $('meteorArena');
       arena.querySelectorAll('.meteor-item').forEach(el => el.remove());
       runtime.meteors = [];
+      runtime.ninjaLandingAnim = null;
       const w = arena.clientWidth || 320;
       const entry = nextEntryFromPool(new Set());
       const pDisp = activePromptDisplay();
 
+      // Ziel-Schild schwebt dezent oben rechts, damit Mond, Dächer & gesamte Flugbahn frei bleiben!
       const el = document.createElement('div');
-      el.className = 'meteor-item absolute right-2.5 bottom-[27%] rounded-2xl bg-slate-950/85 backdrop-blur-sm border border-slate-300/35 px-3 py-2 text-center shadow-[0_8px_24px_rgba(0,0,0,0.75)] z-20 max-w-[48%]';
+      el.className = 'meteor-item absolute right-2.5 top-8 rounded-2xl bg-slate-950/85 backdrop-blur-sm border border-slate-300/35 px-3 py-2 text-center shadow-[0_8px_24px_rgba(0,0,0,0.75)] z-20 max-w-[46%]';
 
       const ov = (runtime.tutorContext && runtime.tutorContext.overrides) || {};
       let labelHtml = '';
@@ -2091,35 +2189,48 @@
 
       el.innerHTML = `
         <div class="flex items-center justify-center gap-1.5 flex-wrap">${labelHtml}</div>
-        <div class="m-prog jp text-xs font-black text-cyan-300 leading-tight min-h-[16px] mt-0.5"></div>
+        <div class="m-prog jp text-xs font-black text-emerald-300 leading-tight min-h-[16px] mt-0.5"></div>
       `;
 
+      // Fall-Tempo in der Luft (längere Wörter geben spürbar mehr Zeit + jedes grüne Kana hebt den Ninja wieder hoch!)
       const mult = activeMeteorSpeed() || 1.0;
-      const tokLen = tokenizeKanaWord(normalizeKana(entry.kana)).length;
-      const lenFactor = tokLen <= 3 ? 1.0 : (tokLen <= 5 ? 0.72 : (tokLen <= 7 ? 0.54 : 0.40));
-      const warmupFactor = runtime.meteorBlasted < 2 ? 0.78 : (runtime.meteorBlasted < 4 ? 0.90 : 1.0);
-      const waveBonus = activeMeteorProgression() === 'constant' ? 0 : Math.min((runtime.meteorWave - 1) * 0.65, 4.5);
-      const speedPct = Math.max(2.2, (4.8 + waveBonus) * mult * lenFactor * warmupFactor);
+      const tokLen = Math.max(1, tokenizeKanaWord(normalizeKana(entry.kana)).length);
+      const lenFactor = tokLen <= 3 ? 1.0 : (tokLen <= 5 ? 0.72 : (tokLen <= 7 ? 0.54 : 0.42));
+      const warmupFactor = runtime.meteorBlasted < 2 ? 0.76 : (runtime.meteorBlasted < 4 ? 0.88 : 1.0);
+      const waveBonus = activeMeteorProgression() === 'constant' ? 0 : Math.min((runtime.meteorWave - 1) * 0.018, 0.10);
+      // fallSpeed: Anteil pro Sekunde bis zum Absturz (z.B. 0.12 -> ~8.3s Basiszeit, zzgl. Auftrieb pro grünem Kana!)
+      const fallSpeed = Math.max(0.065, (0.125 + waveBonus) * mult * lenFactor * warmupFactor);
 
       const ninja = $('ninjaRunner');
       if (ninja) {
-        ninja.classList.remove('ninja-jumping', 'ninja-falling');
-        ninja.classList.add('ninja-running');
-        ninja.style.left = '4%';
+        ninja.classList.remove('ninja-jumping', 'ninja-falling', 'ninja-running');
+        ninja.classList.add('ninja-airborne');
       }
 
-      const item = { entry, el, ninjaPct: 4, speed: speedPct, x: w * 0.68, y: 40, width: 120, spawnedAt: Date.now(), usedHint: false };
+      const item = {
+        entry,
+        el,
+        totalTokens: tokLen,
+        maxMatchedTokens: 0,
+        arcProgress: 0.06,
+        targetArc: 0.12,
+        fallRatio: 0,
+        fallSpeed,
+        x: w * 0.68,
+        y: 40,
+        width: 120,
+        spawnedAt: Date.now(),
+        usedHint: false
+      };
+      positionAirborneNinja(item.arcProgress, 0);
       arena.appendChild(el);
       runtime.meteors.push(item);
     }
 
     function blastMeteor(m) {
       const arena = $('meteorArena');
-      const arenaW = arena ? (arena.clientWidth || 360) : 360;
-      const arenaH = arena ? (arena.clientHeight || 220) : 220;
-      runtime.ninjaBgScrollTarget = (runtime.ninjaBgScrollTarget || 0) + 95;
+      runtime.ninjaBgScrollTarget = (runtime.ninjaBgScrollTarget || 0) + 110;
 
-      const ninja = $('ninjaRunner');
       const speedSvg = $('meteorSvg');
       if (speedSvg) {
         speedSvg.classList.remove('hidden', 'ninja-speed-fx');
@@ -2127,34 +2238,30 @@
         speedSvg.classList.add('ninja-speed-fx');
         setTimeout(() => { speedSvg.classList.add('hidden'); speedSvg.classList.remove('ninja-speed-fx'); }, 480);
       }
-      if (ninja) {
-        const curPct = m && typeof m.ninjaPct === 'number' ? m.ninjaPct : 18;
-        const jumpDx = Math.max(96, Math.round(((62 - curPct) / 100) * arenaW));
-        const jumpDy = -Math.max(58, Math.round(arenaH * 0.36));
-        ninja.style.setProperty('--jump-dx', `${jumpDx}px`);
-        ninja.style.setProperty('--jump-dy', `${jumpDy}px`);
 
+      // Sanfter Ziel-Landeflug auf das rechte Kawara-Ziegeldach (arc -> 1.0, fallRatio -> 0)!
+      runtime.ninjaLandingAnim = {
+        startArc: m ? (m.arcProgress || 0.72) : 0.72,
+        startFall: m ? (m.fallRatio || 0) : 0,
+        arc: m ? (m.arcProgress || 0.72) : 0.72,
+        startedAt: performance.now(),
+        duration: 420
+      };
+      spawnNinjaBoostFx(0.88, 0);
+
+      setTimeout(() => {
+        if (!arena) return;
         const dust = document.createElement('div');
-        dust.className = 'ninja-dust-fx absolute bottom-[22%] w-10 h-3.5 rounded-full bg-slate-200/60 blur-[2px] pointer-events-none z-20';
-        dust.style.left = ninja.style.left || '20%';
+        dust.className = 'ninja-dust-fx absolute bottom-[21%] right-[12%] w-10 h-3.5 rounded-full bg-slate-200/70 blur-[2px] pointer-events-none z-20';
         arena.appendChild(dust);
-        setTimeout(() => dust.remove(), 480);
-
-        ninja.classList.remove('ninja-jumping', 'ninja-falling', 'ninja-running');
-        void ninja.offsetWidth;
-        ninja.classList.add('ninja-jumping');
-        setTimeout(() => {
-          ninja.classList.remove('ninja-jumping');
-          ninja.classList.add('ninja-running');
-          ninja.style.left = '4%';
-        }, 510);
-      }
+        setTimeout(() => dust.remove(), 460);
+      }, 300);
 
       const badge = document.createElement('div');
       badge.className = 'float-badge text-emerald-300 text-sm jp';
       badge.textContent = activeJpDisplay() === 'kanji' ? (m.entry.kanji || m.entry.kana) : m.entry.kana;
-      badge.style.left = '66%';
-      badge.style.top = '28%';
+      badge.style.left = '76%';
+      badge.style.top = '52%';
       arena.appendChild(badge);
       setTimeout(() => badge.remove(), 550);
     }
@@ -2184,10 +2291,20 @@
 
         if (rawVal.length > 0 && matchesJapanesePrefix(rawVal, m.entry)) {
           locked = m;
-          m.el.classList.add('is-locked', 'border-cyan-400', 'bg-cyan-950/80');
+          m.el.classList.add('is-locked', 'border-emerald-400', 'bg-emerald-950/75');
           const targetStr = (m.entry.kanji && m.entry.kanji.startsWith(rawVal)) ? m.entry.kanji : normalizeKana(m.entry.kana);
           const curLen = normalizeKana(rawVal).length;
           prog.textContent = rawVal + '・'.repeat(Math.max(0, targetStr.length - curLen));
+
+          // Jedes richtig getippte grüne Kana steuert den Ninja weiter auf der idealen Flugbahn über den Mond!
+          const matchedToks = Math.min(m.totalTokens || 1, tokenizeKanaWord(normalizeKana(rawVal)).length);
+          const frac = matchedToks / Math.max(1, m.totalTokens || 1);
+          m.targetArc = 0.12 + frac * 0.76;
+          if (matchedToks > (m.maxMatchedTokens || 0)) {
+            m.maxMatchedTokens = matchedToks;
+            m.fallRatio = Math.max(0, (m.fallRatio || 0) - 0.16);
+            spawnNinjaBoostFx(m.arcProgress || m.targetArc, m.fallRatio);
+          }
 
           if (matchesJapaneseAnswer(rawVal, m.entry)) {
             blastMeteor(m);
@@ -2223,13 +2340,20 @@
             return;
           }
         } else {
-          m.el.classList.remove('is-locked', 'border-cyan-400', 'bg-cyan-950/80');
+          m.el.classList.remove('is-locked', 'border-emerald-400', 'bg-emerald-950/75');
           prog.textContent = '';
+          // Bei falschem Zeichen verliert der Ninja etwas Höhe!
+          if (rawVal.length > 0 && !/[a-zA-Z]$/.test(rawVal)) {
+            m.fallRatio = Math.min(0.96, (m.fallRatio || 0) + 0.08);
+          }
         }
       }
 
-      // Automatisch leeren, wenn abgeschlossene Eingabe (Enter oder JP-IME-Bestätigung) zu keinem Meteor passt!
+      // Automatisch leeren, wenn abgeschlossene Eingabe (Enter oder JP-IME-Bestätigung) zu keinem Ziel passt!
       if (!locked && rawVal.length > 0 && (fromSubmit || fromCompositionEnd)) {
+        if (runtime.meteors[0]) {
+          runtime.meteors[0].fallRatio = Math.min(0.98, (runtime.meteors[0].fallRatio || 0) + 0.14);
+        }
         const snapshot = inp.value;
         $('meteorStatusLabel').textContent = 'Passt nicht – neu tippen';
         setTimeout(() => {
@@ -2284,25 +2408,39 @@
       runtime.meteorLastTs = ts;
 
       const ninja = $('ninjaRunner');
+      // Lande-Animation nach vollständigem Wort: Ninja gleitet elegant auf das rechte Ziegeldach!
+      if (runtime.ninjaLandingAnim) {
+        const la = runtime.ninjaLandingAnim;
+        const p = Math.min(1, (ts - la.startedAt) / la.duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        la.arc = la.startArc + (1.0 - la.startArc) * eased;
+        const curFall = la.startFall * (1 - eased);
+        positionAirborneNinja(la.arc, curFall);
+        if (p >= 1) runtime.ninjaLandingAnim = null;
+      }
+
       for (let i = runtime.meteors.length - 1; i >= 0; i--) {
         const m = runtime.meteors[i];
-        m.ninjaPct = (m.ninjaPct || 4) + m.speed * dt;
-        if (ninja && !ninja.classList.contains('ninja-jumping') && !ninja.classList.contains('ninja-falling')) {
-          ninja.style.left = `${Math.min(36, m.ninjaPct).toFixed(1)}%`;
+        // Weiches Gleiten auf die durch grüne Kana vorgegebene Flugposition + Schwerkraft über dem Abgrund
+        m.arcProgress = (m.arcProgress || 0.06) + ((m.targetArc || 0.12) - (m.arcProgress || 0.06)) * Math.min(1, dt * 8.5);
+        m.fallRatio = (m.fallRatio || 0) + (m.fallSpeed || 0.11) * dt;
+        if (ninja && !ninja.classList.contains('ninja-falling')) {
+          positionAirborneNinja(m.arcProgress, m.fallRatio);
         }
 
-        if (m.ninjaPct >= 36) {
+        // Zeit abgelaufen -> Ninja stürzt in den Nebel-Abgrund!
+        if (m.fallRatio >= 1.0) {
           m.el.remove();
           runtime.meteors.splice(i, 1);
 
           if (ninja) {
-            ninja.classList.remove('ninja-jumping', 'ninja-falling', 'ninja-running');
+            ninja.classList.remove('ninja-jumping', 'ninja-falling', 'ninja-running', 'ninja-airborne');
             void ninja.offsetWidth;
             ninja.classList.add('ninja-falling');
             setTimeout(() => {
               ninja.classList.remove('ninja-falling');
-              ninja.classList.add('ninja-running');
-              ninja.style.left = '4%';
+              ninja.classList.add('ninja-airborne');
+              positionAirborneNinja(0.08, 0);
             }, 640);
           }
           sfx.ninjaFall();
