@@ -830,7 +830,7 @@
         if (this.sampleLoading.has(name)) return this.sampleLoading.get(name);
         const ctx = this.ensureCtx();
         if (!ctx) return Promise.resolve(null);
-        const p = fetch(`sounds/${name}.mp3?v=65`)
+        const p = fetch(`sounds/${name}.mp3?v=66`)
           .then(res => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.arrayBuffer();
@@ -2923,9 +2923,13 @@ Lesson notes:
       if (runtime.solved <= 0) return { rating: 0, xpEarned: 0, isNewRecord: false, isSrs: false, clearedSrs: false, label: '' };
 
       updateDailyStreakNow();
-      const isSrs = !runtime.tutorContext && runtime.cfg.source === 'due_only';
-      const baseXp = runtime.solved * 10 + Math.round(rating / 20);
-      let xpEarned = isSrs ? baseXp * 2 : baseXp;
+      const isTutor = Boolean(runtime.tutorContext);
+      const isSrs = !isTutor && runtime.cfg.source === 'due_only';
+      const baseXp = runtime.solved * 8 + Math.round(rating / 25);
+      // Tutor = volle Koban, Onsen = 1,8× Bonus, freie Extra-Spiele = bewusst nur ganz wenige Koban (~25%)!
+      let xpEarned = isSrs
+        ? Math.round(baseXp * 1.8)
+        : (isTutor ? baseXp : Math.max(4, Math.round(baseXp * 0.25)));
       let clearedSrs = false;
       let isNewRecord = false;
       let label = '';
@@ -2998,7 +3002,7 @@ Lesson notes:
       const showReward = reward.xpEarned > 0 || Boolean(combinedLine);
       $('overTutorBanner').classList.toggle('hidden', !showReward);
       if (showReward) {
-        const headlineParts = reward.xpEarned > 0 ? [`⚡ +${reward.xpEarned} XP`] : [completedGoal ? t('✓ Runde abgeschlossen', '✓ Round completed') : t('Runde beendet', 'Round finished')];
+        const headlineParts = reward.xpEarned > 0 ? [`🪙 +${reward.xpEarned} Koban`] : [completedGoal ? t('✓ Runde abgeschlossen', '✓ Round completed') : t('Runde beendet', 'Round finished')];
         if (reward.isSrs) headlineParts.push('2× SRS-Bonus');
         if (reward.isNewRecord) headlineParts.unshift('🏆 NEUER REKORD!');
         $('overTutorMsg').textContent = headlineParts.join(' • ');

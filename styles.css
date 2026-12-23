@@ -1590,6 +1590,12 @@
     html:not(.theme-dark) #dojoPanoramaWrap .bg-slate-950\/75 { background-color: rgba(15, 23, 42, 0.72) !important; }
     html:not(.theme-dark) #dojoPanoramaWrap #openGoshuinBtn,
     html:not(.theme-dark) #dojoPanoramaWrap #openGoshuinBtn * { color: #ffffff !important; }
+    html:not(.theme-dark) #dojoStationHeader {
+      background-color: #ffffff !important;
+      border-bottom-color: var(--border-main) !important;
+    }
+    html:not(.theme-dark) #dojoStationHeader #dojoStageCounter { color: #0f172a !important; }
+    html:not(.theme-dark) #dojoStationHeader #dojoNextUnlockLabel { color: #475569 !important; }
 
     /* Lebendige Japan-Postkarten Animationen (Laterne, Yamanote-Zug, Boot, Feuerwerk, Dampf, Glühwürmchen, Schnee) */
     @keyframes pcSway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }

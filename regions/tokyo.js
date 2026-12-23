@@ -1,6 +1,7 @@
 /* ============================================================================
  * 頑張RUN — Region 1: 東京 (Tokio / Kantō)
- * 10 echte Tokio-Orte, 10 Souvenirs & 10-Schichten animierte Live-Postkarte
+ * 10 echte Tokio-Orte (inkl. Rainbow Bridge & Tsukiji Fischmarkt),
+ * 10 Souvenirs & 10-Schichten animierte Live-Postkarte
  * ============================================================================ */
 window.JAPAN_REGIONS = window.JAPAN_REGIONS || [];
 
@@ -11,7 +12,7 @@ window.JAPAN_REGIONS.push({
   de: 'Tokio · Kantō',
   en: 'Tokyo · Kantō',
   icon: '🗼',
-  ticketCost: 0, // Startregion (kostenlos offen!)
+  ticketCost: 0,
   accent: '#ef4444',
   stamps: [
     {
@@ -20,10 +21,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Asakusa • Kaminarimon', placeEn: 'Asakusa • Kaminarimon',
       factDe: 'Die rote Riesen-Laterne am Donnertor wiegt rund 700 kg.',
       factEn: 'The giant red lantern at Kaminarimon weighs around 700 kg.',
-      reqDe: '3 Spielrunden abschließen', reqEn: 'Finish 3 game rounds',
-      check: s => s.plays >= 3,
-      progress: s => `${Math.min(3, s.plays)}/3`,
-      pct: s => Math.min(100, Math.round((s.plays / 3) * 100))
+      reqDe: '1 Tutor-Etappe abschließen', reqEn: 'Complete 1 Tutor step',
+      check: s => s.tutorSteps >= 1,
+      progress: s => `${Math.min(1, s.tutorSteps)}/1 🧭`,
+      pct: s => Math.min(100, Math.round((s.tutorSteps / 1) * 100))
     },
     {
       id: 'tk_ueno', kanji: '上野', hanko: '桜園', souvenir: '🌸',
@@ -31,10 +32,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Ueno-Park • Kirschblüte', placeEn: 'Ueno Park • Sakura',
       factDe: 'Im Frühling säumen über 1.000 Kirschbäume die Allee im Ueno-Park.',
       factEn: 'Over 1,000 cherry trees line Ueno Park’s pathways every spring.',
-      reqDe: '10 Wörter im Langzeit-Gedächtnis', reqEn: '10 words in long-term memory',
-      check: s => s.srsMastered >= 10,
-      progress: s => `${Math.min(10, s.srsMastered)}/10`,
-      pct: s => Math.min(100, Math.round((s.srsMastered / 10) * 100))
+      reqDe: '2 Tutor-Etappen & 5 Onsen-Wiederholungen', reqEn: '2 Tutor steps & 5 Onsen reviews',
+      check: s => s.tutorSteps >= 2 && s.onsenCleared >= 5,
+      progress: s => `🧭 ${Math.min(2, s.tutorSteps)}/2 · ♨️ ${Math.min(5, s.onsenCleared)}/5`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.tutorSteps / 2) + Math.min(1, s.onsenCleared / 5)) / 2) * 100))
     },
     {
       id: 'tk_shibuya', kanji: '渋谷', hanko: '忠犬', souvenir: '🐕',
@@ -42,10 +43,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Shibuya • Hachikō', placeEn: 'Shibuya • Hachikō',
       factDe: 'Der treue Akita-Hund Hachikō wartete neun Jahre lang am Bahnhof Shibuya.',
       factEn: 'Loyal Akita dog Hachikō waited at Shibuya Station for nine years.',
-      reqDe: '3 Tage Streak erreichen', reqEn: 'Reach a 3-day streak',
-      check: s => s.streak >= 3,
-      progress: s => `🔥 ${Math.min(3, s.streak)}/3`,
-      pct: s => Math.min(100, Math.round((s.streak / 3) * 100))
+      reqDe: '1 Liste ≥ 50 % & 10 Langzeit-Wörter', reqEn: '1 list ≥ 50% & 10 long-term words',
+      check: s => s.lists50 >= 1 && s.srsMastered >= 10,
+      progress: s => `${Math.min(10, s.srsMastered)}/10 · ${Math.min(1, s.lists50)}/1`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.lists50) + Math.min(1, s.srsMastered / 10)) / 2) * 100))
     },
     {
       id: 'tk_tower', kanji: '芝塔', hanko: '東京', souvenir: '🗼',
@@ -53,21 +54,21 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Tokyo Tower • Minato', placeEn: 'Tokyo Tower • Minato',
       factDe: 'Mit 333 Metern leuchtet der rot-weiße Turm seit 1958 über Tokio.',
       factEn: 'Standing 333 m tall, the red-and-white tower has lit Tokyo since 1958.',
-      reqDe: '250 Koban verdienen', reqEn: 'Earn 250 Koban',
-      check: s => s.totalKoban >= 250,
-      progress: s => `${Math.min(250, s.totalKoban)}/250 🪙`,
-      pct: s => Math.min(100, Math.round((s.totalKoban / 250) * 100))
+      reqDe: '4 Tutor-Etappen & 15 Onsen-Wiederholungen', reqEn: '4 Tutor steps & 15 Onsen reviews',
+      check: s => s.tutorSteps >= 4 && s.onsenCleared >= 15,
+      progress: s => `🧭 ${Math.min(4, s.tutorSteps)}/4 · ♨️ ${Math.min(15, s.onsenCleared)}/15`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.tutorSteps / 4) + Math.min(1, s.onsenCleared / 15)) / 2) * 100))
     },
     {
-      id: 'tk_yamanote', kanji: '山手', hanko: '環状', souvenir: '🚃',
-      souvenirDe: 'Yamanote-Pass', souvenirEn: 'Yamanote Pass',
-      placeDe: 'Yamanote-Linie • Brücke', placeEn: 'Yamanote Line • Bridge',
-      factDe: 'Die grüne Ringbahn umrundet Tokio in knapp einer Stunde mit 30 Stationen.',
-      factEn: 'The iconic green loop circles Tokyo’s 30 stations in about an hour.',
-      reqDe: '15 Wörter im Onsen wiederholen', reqEn: 'Review 15 words in Onsen',
-      check: s => s.onsenCleared >= 15,
-      progress: s => `♨️ ${Math.min(15, s.onsenCleared)}/15`,
-      pct: s => Math.min(100, Math.round((s.onsenCleared / 15) * 100))
+      id: 'tk_rainbow', kanji: '虹橋', hanko: '台場', souvenir: '🌉',
+      souvenirDe: 'Rainbow Bridge', souvenirEn: 'Rainbow Bridge',
+      placeDe: 'Odaiba • Rainbow Bridge', placeEn: 'Odaiba • Rainbow Bridge',
+      factDe: 'Die 798 m lange Hängebrücke über der Tokio-Bucht leuchtet abends in bunten Farben.',
+      factEn: 'This 798 m suspension bridge across Tokyo Bay glows with colorful lights at night.',
+      reqDe: '1 komplette Liste auf 100 % meistern', reqEn: 'Master 1 full list to 100%',
+      check: s => s.masteredLists >= 1,
+      progress: s => `${Math.min(1, s.masteredLists)}/1 (100%)`,
+      pct: s => Math.min(100, Math.round((s.masteredLists / 1) * 100))
     },
     {
       id: 'tk_sumida', kanji: '隅田', hanko: '屋形', souvenir: '⛵',
@@ -75,54 +76,54 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Sumida-Fluss • Yakatabune', placeEn: 'Sumida River • Yakatabune',
       factDe: 'Traditionelle Yakatabune-Boote schmücken den Sumida-Fluss abends mit Laternen.',
       factEn: 'Traditional Yakatabune boats glow with paper lanterns along the Sumida.',
-      reqDe: '1 Liste mind. 50 % (1-Auge-Daruma)', reqEn: '1 list at 50%+ (1-Eye Daruma)',
-      check: s => s.lists50 >= 1,
-      progress: s => `${Math.min(1, s.lists50)}/1 👹`,
-      pct: s => Math.min(100, Math.round((s.lists50 / 1) * 100))
+      reqDe: '3 Tage Streak & 25 Langzeit-Wörter', reqEn: '3-day streak & 25 long-term words',
+      check: s => s.streak >= 3 && s.srsMastered >= 25,
+      progress: s => `🔥 ${Math.min(3, s.streak)}/3 · ${Math.min(25, s.srsMastered)}/25`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.streak / 3) + Math.min(1, s.srsMastered / 25)) / 2) * 100))
+    },
+    {
+      id: 'tk_tsukiji', kanji: '築地', hanko: '魚河岸', souvenir: '🐟',
+      souvenirDe: 'Tsukiji-Thunfisch', souvenirEn: 'Tsukiji Tuna',
+      placeDe: 'Tsukiji • Fischmarkt', placeEn: 'Tsukiji • Fish Market',
+      factDe: 'Schon um 5 Uhr morgens werden auf Tokios legendärem Fischmarkt riesige Thunfische versteigert.',
+      factEn: 'At 5 a.m. every morning, giant bluefin tuna are auctioned at Tokyo’s legendary fish market.',
+      reqDe: '2 Listen ≥ 50 % & 30 Onsen-Wiederholungen', reqEn: '2 lists ≥ 50% & 30 Onsen reviews',
+      check: s => s.lists50 >= 2 && s.onsenCleared >= 30,
+      progress: s => `${Math.min(2, s.lists50)}/2 · ♨️ ${Math.min(30, s.onsenCleared)}/30`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.lists50 / 2) + Math.min(1, s.onsenCleared / 30)) / 2) * 100))
     },
     {
       id: 'tk_meiji', kanji: '明治', hanko: '神宮', souvenir: '🎐',
       souvenirDe: 'Fūrin-Windspiel', souvenirEn: 'Fūrin Wind Chime',
       placeDe: 'Meiji-Schrein • Harajuku', placeEn: 'Meiji Shrine • Harajuku',
-      factDe: 'Mitten in der Megastadt umgibt ein Wald aus 100.000 Bäumen den Schrein.',
+      factDe: 'Mitten in der Megastadt umgibt ein ruhiger Wald aus 100.000 Bäumen den Schrein.',
       factEn: 'A tranquil forest of 100,000 trees surrounds the shrine right inside Tokyo.',
-      reqDe: '25 Wörter im Langzeit-Gedächtnis', reqEn: '25 words in long-term memory',
-      check: s => s.srsMastered >= 25,
-      progress: s => `${Math.min(25, s.srsMastered)}/25`,
-      pct: s => Math.min(100, Math.round((s.srsMastered / 25) * 100))
-    },
-    {
-      id: 'tk_gotokuji', kanji: '豪徳', hanko: '招猫', souvenir: '🐱',
-      souvenirDe: 'Maneki-Neko', souvenirEn: 'Maneki-Neko',
-      placeDe: 'Gōtokuji • Winkekatzen', placeEn: 'Gōtokuji • Lucky Cats',
-      factDe: 'Tausende weiße Winkekatzen stehen hier als Dank für erfüllte Wünsche.',
-      factEn: 'Thousands of white beckoning cats fill this quiet Tokyo temple.',
-      reqDe: '5 Tage Streak oder 15 Runden', reqEn: '5-day streak or 15 rounds',
-      check: s => s.streak >= 5 || s.plays >= 15,
-      progress: s => s.streak >= 5 ? '5/5 🔥' : `${Math.min(15, s.plays)}/15`,
-      pct: s => Math.min(100, Math.max(Math.round((s.streak / 5) * 100), Math.round((s.plays / 15) * 100)))
+      reqDe: '2 komplette Listen auf 100 % meistern', reqEn: 'Master 2 full lists to 100%',
+      check: s => s.masteredLists >= 2,
+      progress: s => `${Math.min(2, s.masteredLists)}/2 (100%)`,
+      pct: s => Math.min(100, Math.round((s.masteredLists / 2) * 100))
     },
     {
       id: 'tk_skytree', kanji: '押上', hanko: '晴空', souvenir: '✨',
       souvenirDe: 'Skytree-Stern', souvenirEn: 'Skytree Star',
       placeDe: 'Tokyo Skytree • 634 m', placeEn: 'Tokyo Skytree • 634 m',
-      factDe: '6-3-4 klingt auf Japanisch wie „Mu-sa-shi“, der alte Name der Region Tokio.',
+      factDe: '6-3-4 klingt auf Japanisch wie „Mu-sa-shi“, der historische Name der Region Tokio.',
       factEn: '6-3-4 reads as “Mu-sa-shi” in Japanese — the historic name of Tokyo’s province.',
-      reqDe: '50 Wörter Langzeit oder 800 Koban', reqEn: '50 long-term words or 800 Koban',
-      check: s => s.srsMastered >= 50 || s.totalKoban >= 800,
-      progress: s => `${Math.min(50, s.srsMastered)}/50`,
-      pct: s => Math.min(100, Math.max(Math.round((s.srsMastered / 50) * 100), Math.round((s.totalKoban / 800) * 100)))
+      reqDe: '5 Tage Streak & 50 Langzeit-Wörter', reqEn: '5-day streak & 50 long-term words',
+      check: s => s.streak >= 5 && s.srsMastered >= 50,
+      progress: s => `🔥 ${Math.min(5, s.streak)}/5 · ${Math.min(50, s.srsMastered)}/50`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.streak / 5) + Math.min(1, s.srsMastered / 50)) / 2) * 100))
     },
     {
-      id: 'tk_kamakura', kanji: '鎌倉', hanko: '成就', souvenir: '👹',
-      souvenirDe: '2-Augen-Daruma', souvenirEn: '2-Eye Daruma',
+      id: 'tk_kamakura', kanji: '花火', hanko: '隅田', souvenir: '🎆',
+      souvenirDe: 'Sumida-Feuerwerk', souvenirEn: 'Sumida Fireworks',
       placeDe: 'Tokio-Bucht • Hanabi-Finale', placeEn: 'Tokyo Bay • Hanabi Finale',
-      factDe: 'Im Sommer erleuchtet das Sumida-Feuerwerk (Hanabi) den gesamten Nachthimmel.',
-      factEn: 'Every summer, Sumida Hanabi fireworks illuminate the Tokyo night sky.',
-      reqDe: '1 komplette Liste auf 100 % meistern', reqEn: 'Master 1 full list to 100%',
-      check: s => s.masteredLists >= 1,
-      progress: s => `${Math.min(1, s.masteredLists)}/1 👹`,
-      pct: s => Math.min(100, Math.round((s.masteredLists / 1) * 100))
+      factDe: 'Das Sumida-Feuerwerk (Hanabi) geht bis ins Jahr 1733 zurück und zieht fast eine Million Besucher an.',
+      factEn: 'Tokyo’s Sumida Hanabi dates back to 1733 and lights up the bay for nearly a million viewers.',
+      reqDe: '3 Listen auf 100 % & 50 Onsen-Wiederholungen', reqEn: '3 lists at 100% & 50 Onsen reviews',
+      check: s => s.masteredLists >= 3 && s.onsenCleared >= 50,
+      progress: s => `${Math.min(3, s.masteredLists)}/3 · ♨️ ${Math.min(50, s.onsenCleared)}/50`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 3) + Math.min(1, s.onsenCleared / 50)) / 2) * 100))
     }
   ],
   renderPostcard(unlockedSet, extrasHtml = '') {
@@ -151,16 +152,23 @@ window.JAPAN_REGIONS.push({
             <stop offset="0%" stop-color="${isNight ? '#1e3a5f' : '#2563eb'}"/>
             <stop offset="100%" stop-color="#0f172a"/>
           </linearGradient>
+          <linearGradient id="rbGlow" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#f43f5e"/>
+            <stop offset="25%" stop-color="#f59e0b"/>
+            <stop offset="50%" stop-color="#22c55e"/>
+            <stop offset="75%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#a855f7"/>
+          </linearGradient>
         </defs>
 
         <!-- Himmel, Mond/Sonne & weiche Wolken -->
         <rect width="420" height="260" fill="url(#tkSky)"/>
-        <circle cx="316" cy="76" r="64" fill="url(#tkSun)"/>
-        <circle cx="316" cy="76" r="22" fill="#FEF9C3" opacity="0.95"/>
+        <circle cx="316" cy="74" r="64" fill="url(#tkSun)"/>
+        <circle cx="316" cy="74" r="22" fill="#FEF9C3" opacity="0.95"/>
 
         <g class="pc-cloud" fill="#FFFFFF" opacity="${isNight ? '0.14' : '0.24'}">
-          <ellipse cx="96" cy="78" rx="44" ry="11"/><ellipse cx="126" cy="74" rx="26" ry="9"/>
-          <ellipse cx="352" cy="104" rx="40" ry="10"/>
+          <ellipse cx="96" cy="76" rx="44" ry="11"/><ellipse cx="126" cy="72" rx="26" ry="9"/>
+          <ellipse cx="352" cy="102" rx="40" ry="10"/>
         </g>
 
         ${count >= 4 ? `
@@ -170,9 +178,9 @@ window.JAPAN_REGIONS.push({
           </g>
         ` : ''}
 
-        <!-- 10) Hanabi-Feuerwerk (Kamakura / Finale) -->
+        <!-- 10) Hanabi-Feuerwerk (Tokio-Bucht Finale) -->
         ${has('tk_kamakura') ? `
-          <g transform="translate(208, 66)">
+          <g transform="translate(208, 62)">
             <g class="pc-firework">
               <g stroke="#FDE047" stroke-width="1.6" stroke-linecap="round">
                 <line x1="0" y1="-22" x2="0" y2="-8"/><line x1="0" y1="8" x2="0" y2="22"/>
@@ -183,7 +191,7 @@ window.JAPAN_REGIONS.push({
               <circle cx="0" cy="0" r="3" fill="#FFFBEB"/>
             </g>
           </g>
-          <g transform="translate(132, 54) scale(0.72)">
+          <g transform="translate(132, 52) scale(0.72)">
             <g class="pc-firework" style="animation-delay:-1.6s;">
               <g stroke="#F472B6" stroke-width="1.8" stroke-linecap="round">
                 <line x1="0" y1="-20" x2="0" y2="-7"/><line x1="0" y1="7" x2="0" y2="20"/>
@@ -235,7 +243,7 @@ window.JAPAN_REGIONS.push({
           </g>
         ` : ''}
 
-        <!-- 7) Meiji-Schrein Wald-Hain im Hintergrund rechts -->
+        <!-- 8) Meiji-Schrein Wald-Hain im Hintergrund rechts -->
         ${has('tk_meiji') ? `
           <g fill="#14532d" opacity="0.92">
             <circle cx="318" cy="166" r="18"/><circle cx="342" cy="162" r="22"/><circle cx="372" cy="166" r="20"/><circle cx="398" cy="162" r="22"/>
@@ -245,29 +253,41 @@ window.JAPAN_REGIONS.push({
           </g>
         ` : ''}
 
-        <!-- Sumida-Fluss mit sanftem Mond-Schimmer -->
+        <!-- Tokio-Bucht / Sumida-Fluss -->
         <rect x="0" y="174" width="420" height="86" fill="url(#tkRiver)"/>
         <g fill="#FEF9C3" opacity="0.28">
           <ellipse cx="316" cy="196" rx="34" ry="3"/><ellipse cx="310" cy="212" rx="26" ry="2.5"/><ellipse cx="322" cy="228" rx="18" ry="2"/>
         </g>
 
-        <!-- 5) Yamanote-Brücke + fahrende grüne Yamanote-Bahn! -->
-        ${has('tk_yamanote') ? `
+        <!-- 5) RAINBOW BRIDGE (Odaiba – weiße Doppeltürme, leuchtende Regenbogen-Kabel & fahrende Lichter!) -->
+        ${has('tk_rainbow') ? `
           <g>
-            <rect x="0" y="171" width="420" height="5" fill="#334155"/>
-            <path d="M128 171 Q178 152 228 171 M228 171 Q278 152 328 171" stroke="#475569" stroke-width="2.5" fill="none"/>
+            <!-- Zwei markante weiße Hängebrücken-Pylone -->
+            <g stroke="#f8fafc" stroke-width="3.2" fill="none">
+              <line x1="154" y1="126" x2="154" y2="180"/><line x1="168" y1="126" x2="168" y2="180"/>
+              <line x1="154" y1="138" x2="168" y2="138"/><line x1="154" y1="154" x2="168" y2="154"/>
+              <line x1="274" y1="126" x2="274" y2="180"/><line x1="288" y1="126" x2="288" y2="180"/>
+              <line x1="274" y1="138" x2="288" y2="138"/><line x1="274" y1="154" x2="288" y2="154"/>
+            </g>
+            <!-- Bunt beleuchtete Tragseile (Rainbow-Schimmer!) -->
+            <path d="M88 172 Q128 164 161 128 Q221 174 281 128 Q314 164 356 172" stroke="url(#rbGlow)" stroke-width="2.4" fill="none"/>
+            <g stroke="#e2e8f0" stroke-width="0.9" opacity="0.65">
+              <line x1="184" y1="146" x2="184" y2="171"/><line x1="204" y1="155" x2="204" y2="171"/>
+              <line x1="221" y1="158" x2="221" y2="171"/><line x1="238" y1="155" x2="238" y2="171"/>
+              <line x1="258" y1="146" x2="258" y2="171"/>
+            </g>
+            <!-- Brückendeck + schimmernde Regenbogen-Reflexion im Wasser -->
+            <rect x="64" y="170" width="316" height="4.5" rx="1.5" fill="#e2e8f0"/>
+            <rect x="148" y="174.5" width="146" height="2" fill="url(#rbGlow)" opacity="0.85"/>
+            <rect x="162" y="182" width="118" height="3" rx="1.5" fill="url(#rbGlow)" opacity="0.28"/>
             <g class="pc-train">
-              <rect x="0" y="162" width="54" height="9" rx="2.5" fill="#e2e8f0" stroke="#334155" stroke-width="0.8"/>
-              <rect x="0" y="166" width="54" height="2.6" fill="#65a30d"/>
-              <rect x="5" y="163.5" width="7" height="3" rx="0.5" fill="#fef08a"/>
-              <rect x="16" y="163.5" width="7" height="3" rx="0.5" fill="#fef08a"/>
-              <rect x="27" y="163.5" width="7" height="3" rx="0.5" fill="#fef08a"/>
-              <rect x="38" y="163.5" width="7" height="3" rx="0.5" fill="#fef08a"/>
+              <rect x="0" y="165" width="38" height="5" rx="2" fill="#f8fafc"/>
+              <rect x="4" y="166.5" width="6" height="2" fill="#fde047"/><rect x="14" y="166.5" width="6" height="2" fill="#fde047"/><rect x="24" y="166.5" width="6" height="2" fill="#fde047"/>
             </g>
           </g>
         ` : ''}
 
-        <!-- 6) Yakatabune-Laternenboot schaukelt sanft auf dem Sumida-Fluss -->
+        <!-- 6) Yakatabune-Laternenboot schaukelt sanft auf dem Wasser -->
         ${has('tk_sumida') ? `
           <g class="pc-boat" transform="translate(224, 210)">
             <path d="M0 10 L10 18 H68 L78 10 Z" fill="#451a03"/>
@@ -291,7 +311,6 @@ window.JAPAN_REGIONS.push({
             <rect x="108" y="148" width="10" height="66" fill="#dc2626"/>
             <rect x="18" y="144" width="108" height="9" rx="2" fill="#b91c1c"/>
             <path d="M10 144 Q72 126 134 144 L126 150 Q72 138 18 150 Z" fill="#1e293b"/>
-            <!-- Schwingende rote Kaminarimon-Laterne -->
             <g class="pc-sway" style="transform-origin: 72px 153px;">
               <ellipse cx="72" cy="174" rx="16" ry="20" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
               <rect x="64" y="152" width="16" height="5" rx="1.5" fill="#1e293b"/>
@@ -314,22 +333,22 @@ window.JAPAN_REGIONS.push({
           </g>
         ` : ''}
 
-        <!-- 8) Gōtokuji Maneki-Neko + warme Chōchin-Lichterkette -->
-        ${has('tk_gotokuji') ? `
-          <g>
-            <path d="M120 156 Q200 172 332 152" stroke="#1e293b" stroke-width="1.2" fill="none" opacity="0.7"/>
-            <circle cx="152" cy="162" r="4.5" fill="#fde047" class="dojo-lamp-glow"/>
-            <circle cx="192" cy="166" r="4.5" fill="#fb7185"/>
-            <circle cx="236" cy="165" r="4.5" fill="#fde047"/>
-            <circle cx="280" cy="160" r="4.5" fill="#fb7185"/>
-            <!-- Kleine weiße Maneki-Neko rechts auf der Mauer -->
-            <g transform="translate(362, 204)">
-              <ellipse cx="10" cy="18" rx="9" ry="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
-              <circle cx="10" cy="8" r="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
-              <polygon points="4,4 7,0 9,4" fill="#ffffff"/><polygon points="11,4 13,0 16,4" fill="#ffffff"/>
-              <rect x="4" y="13" width="12" height="3" rx="1.5" fill="#ef4444"/>
-              <circle cx="10" cy="15.5" r="2" fill="#facc15"/>
-            </g>
+        <!-- 7) TSUKIJI FISCHMARKT-STAND (blauer Noren-Vorhang, 魚-Schild & Holzkisten am Kai!) -->
+        ${has('tk_tsukiji') ? `
+          <g transform="translate(328, 192)">
+            <!-- Holzstand mit blauer Noren-Markise -->
+            <rect x="4" y="16" width="68" height="32" rx="2" fill="#78350f"/>
+            <rect x="0" y="8" width="76" height="10" rx="2" fill="#1d4ed8"/>
+            <!-- 3 Noren-Stoffbahnen mit weißem Fisch-Kanji (魚) -->
+            <rect x="4" y="18" width="20" height="13" rx="1" fill="#1e3a8a"/>
+            <rect x="28" y="18" width="20" height="13" rx="1" fill="#1e3a8a"/>
+            <rect x="52" y="18" width="20" height="13" rx="1" fill="#1e3a8a"/>
+            <text x="38" y="28" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="900">魚</text>
+            <!-- Warme Markt-Lampe & frischer Fisch auf Eis in Holzkiste -->
+            <circle cx="14" cy="36" r="3" fill="#FEF08A" class="dojo-lamp-glow"/>
+            <rect x="22" y="34" width="44" height="12" rx="1.5" fill="#d97706" stroke="#92400e" stroke-width="1"/>
+            <ellipse cx="36" cy="39" rx="7" ry="2.6" fill="#93c5fd"/>
+            <ellipse cx="53" cy="39" rx="7" ry="2.6" fill="#cbd5e1"/>
           </g>
         ` : ''}
 

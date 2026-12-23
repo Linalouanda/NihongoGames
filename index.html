@@ -11,15 +11,15 @@
   <meta name="apple-mobile-web-app-title" content="頑張RUN" />
   <meta name="theme-color" content="#faf7f0" id="metaThemeColor" />
   <meta name="referrer" content="no-referrer" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=65" />
-  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=65" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=66" />
+  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=66" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=65" />
+  <link rel="stylesheet" href="styles.css?v=66" />
 </head>
 <body class="arcade-bg select-none">
 
@@ -33,7 +33,7 @@
       <!-- Außerhalb von Spielen: Ruhige Marken-Leiste -->
       <div id="topNavTabs" class="flex-1 min-w-0 flex items-center justify-between gap-2">
         <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 min-w-0 text-left cursor-pointer active:scale-95 transition rounded-xl pr-2" title="Zurück zum Hauptmenü">
-          <img src="logo-mark.png?v=65" alt="頑張RUN" onerror="this.outerHTML='<span class=&quot;w-9 h-9 rounded-xl bg-slate-900 border-2 border-rose-500/50 flex items-center justify-center text-xl shrink-0&quot;>🥷</span>'" class="w-9 h-9 rounded-xl border border-slate-700/80 object-cover shrink-0 shadow-sm" />
+          <img src="logo-mark.png?v=66" alt="頑張RUN" onerror="this.outerHTML='<span class=&quot;w-9 h-9 rounded-xl bg-slate-900 border-2 border-rose-500/50 flex items-center justify-center text-xl shrink-0&quot;>🥷</span>'" class="w-9 h-9 rounded-xl border border-slate-700/80 object-cover shrink-0 shadow-sm" />
           <div class="leading-tight shrink-0">
             <div class="font-black text-lg text-white tracking-tight whitespace-nowrap pr-1.5"><span class="jp">頑張</span><span class="text-rose-500 italic inline-block pr-1">RUN</span></div>
           </div>
@@ -72,55 +72,41 @@
 
     <!-- ==================== TAB 1: GROSSER WACHSENDER DOJO-GARTEN (ALLES INTEGRIERT, MINIMALER TEXT!) ==================== -->
     <section id="tabTutor" class="flex-1 scroll-area p-3 sm:p-4 max-w-2xl w-full mx-auto space-y-3">
-      <!-- EINE große, integrierte Dojo-Garten-Karte -->
+      <!-- EINE große, ruhige Japan-Reise-Postkarten-Karte -->
       <div id="tutorHeroCard" class="card-3d overflow-hidden shadow-md">
-        <!-- GROSSES LEBENDIGES JAPAN-GARTEN-PANORAMA (wächst mit deinen Pokalen!) -->
-        <div id="dojoPanoramaWrap" class="relative w-full h-[270px] sm:h-[315px] overflow-hidden cursor-pointer select-none" title="Dojo & Stempelbuch">
-          <div id="dojoSvgHost" class="absolute inset-0 w-full h-full"></div>
-
-          <!-- Obere schwebende Status-Pills direkt im Postkarten-Himmel (Streak, 🪙 Koban, 👹 Daruma, Rang & 📖 Reisebuch) -->
-          <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 z-10">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-xs border border-amber-400/40 text-amber-200 text-xs font-black tabular-nums" id="tutorStreakBadge">🔥 0</span>
-              <button type="button" id="tutorXpBadge" class="px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-xs border border-amber-300/45 text-amber-200 text-xs font-black tabular-nums cursor-pointer active:scale-95 transition" title="Koban">🪙 0</button>
-              <button type="button" id="tutorTrophiesBadge" class="px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-xs border border-rose-300/45 text-white text-xs font-black tabular-nums cursor-pointer active:scale-95 transition" title="Daruma (100%-Listen)">👹 0</button>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span id="dojoRankPill" class="px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-xs border border-amber-400/40 text-xs font-black text-amber-200 jp">見習い</span>
-              <button id="openGoshuinBtn" type="button" class="px-2.5 py-1 rounded-full bg-rose-600/90 border border-rose-300/50 text-xs font-black text-white flex items-center gap-1 cursor-pointer active:scale-95 transition shadow-md" title="Reisebuch">
-                <span>📖</span>
-                <span id="goshuinBtnLabel" class="tabular-nums">0/10</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Untere dezente Regionen-Leiste (Pfeile zum Blättern + nächstes Souvenir-Ziel) -->
-          <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 z-10">
-            <div class="px-1.5 py-0.5 rounded-full bg-slate-950/65 backdrop-blur-xs border border-white/15 text-xs font-black text-white flex items-center gap-1">
-              <button id="dojoPrevRegionBtn" type="button" class="w-6 h-6 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer text-slate-200" title="Vorherige Region">‹</button>
+        <!-- OBEN: Authentisches JR-Bahnhofsschild als Regionen-Wechsler (Vorherige ← Aktuelle → Nächste + Shinkansen-Ticket!) -->
+        <div id="dojoStationHeader" class="bg-slate-950/90 border-b border-slate-800/80 px-3 pt-2 pb-1.5 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <button id="dojoPrevRegionBtn" type="button" class="flex items-center gap-1 text-[11px] font-black text-slate-400 hover:text-white cursor-pointer px-1.5 py-0.5 rounded-lg transition shrink-0">◀</button>
+            <button id="dojoStageCenterBtn" type="button" class="flex items-center gap-1.5 text-sm font-black text-white cursor-pointer active:scale-95 transition">
               <span id="dojoStageIcon">🗼</span>
-              <span id="dojoStageCounter" class="text-emerald-300 tabular-nums jp">東京 0/10</span>
-              <button id="dojoNextRegionBtn" type="button" class="w-6 h-6 rounded-full hover:bg-white/15 flex items-center justify-center cursor-pointer text-slate-200" title="Nächste Region">›</button>
-            </div>
-            <span id="dojoNextUnlockLabel" class="px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-xs border border-white/15 text-xs font-black text-amber-200 tabular-nums pointer-events-none">🏮 0/3</span>
+              <span id="dojoStageCounter" class="jp tracking-wide">東京 · 0/10</span>
+            </button>
+            <button id="dojoNextRegionBtn" type="button" class="flex items-center gap-1 text-[11px] font-black text-slate-300 hover:text-white cursor-pointer px-1.5 py-0.5 rounded-lg transition shrink-0">中部 🔒</button>
           </div>
-
-          <!-- Feiner goldener XP-Rang-Fortschritt direkt am unteren Postkartenrand -->
-          <div class="absolute bottom-0 inset-x-0 h-1 bg-slate-950/50 z-10">
-            <div id="dojoRankBar" class="h-full transition-all duration-300" style="width: 6%; background: linear-gradient(90deg, #f59e0b, #fde047);"></div>
+          <div class="h-1 rounded-full bg-gradient-to-r from-emerald-500 via-cyan-400 to-sky-500 opacity-85"></div>
+          <div class="flex items-center justify-center">
+            <span id="dojoNextUnlockLabel" class="text-[10px] font-bold text-slate-300 tabular-nums cursor-pointer">🚅 中部: 0/10 · 0/400 🪙</span>
           </div>
         </div>
 
-        <!-- SICHTBARES REISEBUCH-BAND (alle 10 Souvenirs & Stempel der aktuellen Region direkt im Blick!) -->
-        <div id="dojoTravelBookStrip" class="px-3 pt-2.5 pb-2 border-b border-slate-800/60 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <button id="dojoOpenBookBarBtn" type="button" class="flex items-center gap-1.5 text-[11px] font-black text-amber-300 cursor-pointer">
-              <span>📖</span>
-              <span class="jp">御朱印帳</span>
-              <span class="text-slate-400">▸</span>
-            </button>
-            <span class="text-[10px] font-bold text-slate-400">10 🔖</span>
+        <!-- GROSSES LEBENDIGES POSTKARTEN-PANORAMA (95% freie Sicht – nur 2 ruhige Pills!) -->
+        <div id="dojoPanoramaWrap" class="relative w-full h-[250px] sm:h-[290px] overflow-hidden cursor-pointer select-none" title="Reisebuch öffnen">
+          <div id="dojoSvgHost" class="absolute inset-0 w-full h-full"></div>
+
+          <!-- Nur Streak & Koban links, Reisebuch-Icon rechts -->
+          <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 z-10">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-xs border border-amber-400/40 text-amber-200 text-xs font-black tabular-nums" id="tutorStreakBadge">🔥 0</span>
+              <button type="button" id="tutorXpBadge" class="px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-xs border border-amber-300/45 text-amber-200 text-xs font-black tabular-nums cursor-pointer active:scale-95 transition" title="Koban & Jahreszeiten">🪙 0</button>
+              <span id="tutorTrophiesBadge" class="hidden">0</span>
+            </div>
+            <button id="openGoshuinBtn" type="button" class="w-9 h-9 rounded-full bg-rose-600/90 border border-rose-300/50 text-sm font-black text-white flex items-center justify-center cursor-pointer active:scale-95 transition shadow-md" title="Reisebuch & Jahreszeiten">📖</button>
           </div>
+        </div>
+
+        <!-- 10 Souvenirs & Orte dieser Region direkt unter der Postkarte (antippen für Funfact & Aufgabe!) -->
+        <div id="dojoTravelBookStrip" class="px-3 py-2.5 border-b border-slate-800/60">
           <div id="dojoMiniStampsGrid" class="grid grid-cols-5 gap-1.5"></div>
         </div>
 
@@ -1139,7 +1125,7 @@
         </div>
       </details>
 
-      <div class="text-center text-xs font-bold text-slate-400 pb-2">頑張RUN • v65</div>
+      <div class="text-center text-xs font-bold text-slate-400 pb-2">頑張RUN • v66</div>
     </section>
 
     <!-- ==================== SPIEL 1: KAITEN-SUSHI LAUFBAND (CLEAN & MINIMAL!) ==================== -->
@@ -2086,21 +2072,21 @@
         <!-- Shinkansen-Ticket Banner (erscheint wenn Region voll oder gesperrt) -->
         <div id="goshuinTicketBanner" class="hidden rounded-2xl bg-gradient-to-r from-amber-500/15 via-emerald-500/15 to-cyan-500/15 border border-amber-400/40 p-3"></div>
 
-        <!-- 10 Goshuin Orte & Souvenirs der gewählten Region -->
+        <!-- Jahreszeiten (四季) & Extras (freischaltbar via Streak ODER Koban!) -->
         <div class="space-y-2">
           <div class="flex items-center justify-between text-xs font-black">
-            <span id="goshuinStampsHeading" class="text-rose-400">🗼 Tokio (10 Orte & Souvenirs)</span>
+            <span class="text-amber-300">🌸 Jahreszeiten & Extras (🔥 Streak / 🪙)</span>
+          </div>
+          <div id="goshuinExtrasGrid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- 10 Goshuin Orte & Souvenirs der gewählten Region -->
+        <div class="space-y-2 pt-2 border-t border-slate-800/70">
+          <div class="flex items-center justify-between text-xs font-black">
+            <span id="goshuinStampsHeading" class="text-rose-400">🗼 Tokio (Postkarten-Souvenirs)</span>
             <span id="goshuinStampTotal" class="text-cyan-300 tabular-nums">0 / 10</span>
           </div>
           <div id="goshuinStampGrid" class="grid grid-cols-2 gap-2.5"></div>
-        </div>
-
-        <!-- Koban-Werkstatt: Lebendige Postkarten-Extras -->
-        <div class="space-y-2 pt-2 border-t border-slate-800/70">
-          <div class="flex items-center justify-between text-xs font-black">
-            <span class="text-amber-300">✨ Postkarten-Extras (🪙 Koban)</span>
-          </div>
-          <div id="goshuinExtrasGrid" class="grid grid-cols-2 gap-2"></div>
         </div>
       </div>
     </div>
@@ -2132,11 +2118,11 @@
     </div>
   </div>
 
-  <script src="core.js?v=65"></script>
-  <script src="regions/tokyo.js?v=65"></script>
-  <script src="regions/chubu.js?v=65"></script>
-  <script src="regions/kansai.js?v=65"></script>
-  <script src="dojo.js?v=65"></script>
-  <script src="games.js?v=65"></script>
+  <script src="core.js?v=66"></script>
+  <script src="regions/tokyo.js?v=66"></script>
+  <script src="regions/chubu.js?v=66"></script>
+  <script src="regions/kansai.js?v=66"></script>
+  <script src="dojo.js?v=66"></script>
+  <script src="games.js?v=66"></script>
 </body>
 </html>

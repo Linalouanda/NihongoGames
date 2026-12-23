@@ -1,35 +1,27 @@
 /* ============================================================================
- * 頑張RUN — Eigenständige Japan-Reise, Postkarten-, Koban- & Stempelbuch-Engine
+ * 頑張RUN — Eigenständige Japan-Reise, Postkarten-, Jahreszeiten- & Reisebuch-Engine
  * ============================================================================
  * Lädt alle Regionen dynamisch aus `window.JAPAN_REGIONS` (regions/*.js).
- * Neue Regionen (z. B. regions/chugoku.js, regions/hokkaido.js) lassen sich
- * jederzeit ergänzen, OHNE Spiele (games.js) oder Listen (core.js) zu berühren.
+ * Neue Regionen lassen sich jederzeit als neue Datei ergänzen, OHNE Spiele
+ * (games.js) oder Listen (core.js) zu berühren.
  * ============================================================================ */
 
-const DOJO_MODULE_VERSION = 2;
+const DOJO_MODULE_VERSION = 3;
 
-const SHINOBI_RANKS = [
-  { minXp: 0,    jp: '見習い', name: 'Minarai', de: 'Lehrling',        en: 'Apprentice' },
-  { minXp: 250,  jp: '下忍',   name: 'Genin',   de: 'Schattenläufer',  en: 'Shadow Runner' },
-  { minXp: 700,  jp: '中忍',   name: 'Chūnin',  de: 'Dachspringer',    en: 'Roof Leaper' },
-  { minXp: 1500, jp: '上忍',   name: 'Jōnin',   de: 'Meister-Shinobi', en: 'Master Shinobi' },
-  { minXp: 3000, jp: '影',     name: 'Kage',    de: 'Schattenmeister', en: 'Shadow Master' },
-  { minXp: 5500, jp: '先生',   name: 'Sensei',  de: 'Großmeister',     en: 'Grandmaster' }
-];
-
-// Ausblick auf künftige Regionen (sobald die jeweilige regions/*.js-Datei ergänzt wird, wird sie automatisch aktiv!)
 const UPCOMING_REGIONS_PREVIEW = [
-  { id: 'chugoku',  jp: '中国', icon: '🦌', de: 'Chūgoku · Miyajima', en: 'Chūgoku · Miyajima' },
-  { id: 'hokkaido', jp: '北海道', icon: '❄️', de: 'Hokkaidō',          en: 'Hokkaidō' },
-  { id: 'okinawa',  jp: '沖縄', icon: '🌺', de: 'Okinawa',             en: 'Okinawa' }
+  { id: 'chugoku',  jp: '中国',   icon: '🦌', de: 'Chūgoku · Miyajima', en: 'Chūgoku · Miyajima' },
+  { id: 'hokkaido', jp: '北海道', icon: '❄️', de: 'Hokkaidō',           en: 'Hokkaidō' },
+  { id: 'okinawa',  jp: '沖縄',   icon: '🌺', de: 'Okinawa',            en: 'Okinawa' }
 ];
 
-// Lebendige Postkarten-Extras (mit 🪙 Koban freischaltbar & jederzeit an-/ausschaltbar!)
+// 4 Japanische Jahreszeiten (四季) + Himmelslaternen:
+// Jedes Extra lässt sich ENTWEDER durch Streak (kostenlos!) ODER durch Koban-Münzen freischalten!
 const POSTCARD_EXTRAS = [
-  { id: 'fireflies', icon: '✨', cost: 180, de: 'Glühwürmchen',   en: 'Fireflies' },
-  { id: 'lanterns',  icon: '🏮', cost: 320, de: 'Himmelslaternen', en: 'Sky Lanterns' },
-  { id: 'snow',      icon: '❄️', cost: 450, de: 'Leiser Schnee',  en: 'Gentle Snow' },
-  { id: 'sunset',    icon: '🌅', cost: 600, de: 'Goldene Stunde', en: 'Golden Hour' }
+  { id: 'spring',   group: 'season', icon: '🌸', streakReq: 3,  cost: 150, de: 'Frühling (春)',   en: 'Spring (春)' },
+  { id: 'summer',   group: 'season', icon: '🌻', streakReq: 5,  cost: 250, de: 'Sommer (夏)',     en: 'Summer (夏)' },
+  { id: 'autumn',   group: 'season', icon: '🍁', streakReq: 7,  cost: 380, de: 'Herbst (秋)',     en: 'Autumn (秋)' },
+  { id: 'winter',   group: 'season', icon: '❄️', streakReq: 10, cost: 500, de: 'Winter (冬)',     en: 'Winter (冬)' },
+  { id: 'lanterns', group: 'addon',  icon: '🏮', streakReq: 14, cost: 650, de: 'Himmelslaternen', en: 'Sky Lanterns' }
 ];
 
 function getJapanRegions() {
@@ -39,7 +31,7 @@ function getJapanRegions() {
 
 function ensureDojoMeta() {
   if (typeof store === 'undefined' || !store) {
-    return { unlockedRegions: ['tokyo'], activeRegionId: 'tokyo', spentKoban: 0, ownedExtras: [], activeExtras: [] };
+    return { unlockedRegions: ['tokyo'], activeRegionId: 'tokyo', spentKoban: 0, ownedExtras: [], activeExtras: [], maxStreak: 0 };
   }
   if (!store.dojoMeta || typeof store.dojoMeta !== 'object') store.dojoMeta = {};
   const m = store.dojoMeta;
@@ -51,6 +43,9 @@ function ensureDojoMeta() {
   if (typeof m.spentKoban !== 'number' || m.spentKoban < 0) m.spentKoban = 0;
   if (!Array.isArray(m.ownedExtras)) m.ownedExtras = [];
   if (!Array.isArray(m.activeExtras)) m.activeExtras = [];
+  if (typeof m.maxStreak !== 'number') m.maxStreak = 0;
+  const curStreak = (store.dailyStreak || 0);
+  if (curStreak > m.maxStreak) m.maxStreak = curStreak;
   return m;
 }
 
@@ -72,25 +67,15 @@ function countListsAtPct(minPct = 50) {
   return count;
 }
 
-function getShinobiRankInfo(xp = (typeof store !== 'undefined' && store.totalXp) || 0) {
-  let idx = 0;
-  for (let i = 0; i < SHINOBI_RANKS.length; i++) {
-    if (xp >= SHINOBI_RANKS[i].minXp) idx = i;
-  }
-  const cur = SHINOBI_RANKS[idx];
-  const next = SHINOBI_RANKS[idx + 1] || null;
-  const pct = next
-    ? Math.max(4, Math.min(100, Math.round(((xp - cur.minXp) / (next.minXp - cur.minXp)) * 100)))
-    : 100;
-  return { idx, cur, next, pct, xp };
-}
-
 function getGoshuinStatsSnapshot() {
+  const meta = ensureDojoMeta();
   const plays = Object.values((store && store.listRecords) || {}).reduce((sum, r) => sum + (r && r.plays ? r.plays : 0), 0);
   const srsMastered = Object.values((store && store.srs) || {}).filter(r => r && r.streak >= 2).length;
   const onsenCleared = (store && store.srsStats && store.srsStats.clearedTotal) || 0;
+  const tutorSteps = Object.keys((store && store.tutorDone) || {}).length;
   const totalKoban = (store && store.totalXp) || 0;
   const masteredLists = typeof countMasteredLists === 'function' ? countMasteredLists() : 0;
+  const streak = Math.max((store && store.dailyStreak) || 0, meta.maxStreak || 0);
   return {
     xp: totalKoban,
     totalKoban,
@@ -98,11 +83,17 @@ function getGoshuinStatsSnapshot() {
     trophies: typeof countEarnedTrophies === 'function' ? countEarnedTrophies() : 0,
     masteredLists,
     lists50: countListsAtPct(50),
-    streak: (store && store.dailyStreak) || 0,
+    tutorSteps,
+    streak,
     plays,
     srsMastered,
     onsenCleared
   };
+}
+
+function isExtraUnlocked(ex, stats) {
+  const meta = ensureDojoMeta();
+  return meta.ownedExtras.includes(ex.id) || (ex.streakReq > 0 && stats.streak >= ex.streakReq);
 }
 
 function syncGoshuinProgress() {
@@ -115,6 +106,15 @@ function syncGoshuinProgress() {
     const newlyUnlocked = [];
     let totalStamps = 0;
     let totalUnlocked = 0;
+    let dirty = false;
+
+    // Jahreszeiten / Extras durch Streak dauerhaft freischalten!
+    POSTCARD_EXTRAS.forEach(ex => {
+      if (ex.streakReq > 0 && stats.streak >= ex.streakReq && !meta.ownedExtras.includes(ex.id)) {
+        meta.ownedExtras.push(ex.id);
+        dirty = true;
+      }
+    });
 
     regions.forEach(reg => {
       const regOpen = meta.unlockedRegions.includes(reg.id);
@@ -124,46 +124,65 @@ function syncGoshuinProgress() {
         if (regOpen && !already && st.check(stats)) {
           store.goshuinDates[st.id] = today;
           newlyUnlocked.push({ ...st, cityDe: st.placeDe, cityEn: st.placeEn });
+          dirty = true;
         }
         if (Boolean(store.goshuinDates[st.id])) totalUnlocked++;
       });
     });
 
-    if (newlyUnlocked.length > 0 && typeof persist === 'function') persist();
+    if (dirty && typeof persist === 'function') persist();
     return { newlyUnlocked, unlockedCount: totalUnlocked, total: totalStamps, stats };
   } catch (err) {
     console.warn('[Dojo] syncGoshuinProgress fallback:', err);
-    return { newlyUnlocked: [], unlockedCount: 0, total: 30, stats: { xp: 0, totalKoban: 0, kobanBalance: 0, trophies: 0, masteredLists: 0, lists50: 0, streak: 0, plays: 0, srsMastered: 0, onsenCleared: 0 } };
+    return { newlyUnlocked: [], unlockedCount: 0, total: 30, stats: { xp: 0, totalKoban: 0, kobanBalance: 0, trophies: 0, masteredLists: 0, lists50: 0, tutorSteps: 0, streak: 0, plays: 0, srsMastered: 0, onsenCleared: 0 } };
   }
 }
 
 function buildPostcardExtrasSvg(activeExtras = []) {
   let out = '';
-  if (activeExtras.includes('sunset')) {
-    out += `<rect width="420" height="260" fill="#f59e0b" opacity="0.16" style="mix-blend-mode:soft-light;"/>`;
-  }
-  if (activeExtras.includes('fireflies')) {
-    const pts = [[62, 198, 0], [128, 174, -1.1], [194, 212, -2.3], [268, 186, -0.6], [336, 204, -1.8], [386, 176, -2.9]];
-    out += '<g>' + pts.map(([x, y, d]) =>
-      `<circle class="pc-firefly" style="animation-delay:${d}s;" cx="${x}" cy="${y}" r="2.6" fill="#FEF08A"/>`
+  // Frühling (春): zarter Rosa-Glanz + wehende Kirschblütenblätter
+  if (activeExtras.includes('spring')) {
+    out += `<rect width="420" height="260" fill="#f472b6" opacity="0.14"/>`;
+    const petals = [[54, 48, 0], [128, 32, -1.3], [210, 56, -2.5], [296, 28, -0.8], [362, 46, -2.1], [164, 88, -3.4]];
+    out += '<g>' + petals.map(([x, y, d]) =>
+      `<ellipse class="dojo-petal" style="animation-delay:${d}s;" cx="${x}" cy="${y}" rx="3.8" ry="2.1" fill="#fbcfe8"/>`
     ).join('') + '</g>';
   }
+  // Sommer (夏): tiefblauer Abend + tanzende Glühwürmchen (蛍 Hotaru)
+  if (activeExtras.includes('summer')) {
+    out += `<rect width="420" height="260" fill="#1d4ed8" opacity="0.14"/>`;
+    const pts = [[58, 198, 0], [124, 172, -1.1], [192, 214, -2.3], [266, 184, -0.6], [334, 206, -1.8], [386, 174, -2.9]];
+    out += '<g>' + pts.map(([x, y, d]) =>
+      `<circle class="pc-firefly" style="animation-delay:${d}s;" cx="${x}" cy="${y}" r="2.7" fill="#FEF08A"/>`
+    ).join('') + '</g>';
+  }
+  // Herbst (秋): warmes Abendrot + wehende rote Momiji-Ahornblätter
+  if (activeExtras.includes('autumn')) {
+    out += `<rect width="420" height="260" fill="#ea580c" opacity="0.18"/>`;
+    const leaves = [[62, 42, 0], [146, 26, -1.5], [234, 52, -2.7], [312, 34, -0.9], [378, 48, -2.2]];
+    out += '<g>' + leaves.map(([x, y, d]) =>
+      `<ellipse class="dojo-petal" style="animation-delay:${d}s;" cx="${x}" cy="${y}" rx="4" ry="2.3" fill="#ef4444"/>`
+    ).join('') + '</g>';
+  }
+  // Winter (冬): kühler Schimmer + leise rieselnder Schnee (雪)
+  if (activeExtras.includes('winter')) {
+    out += `<rect width="420" height="260" fill="#93c5fd" opacity="0.14"/>`;
+    const flakes = [[38, 22, 0], [92, 12, -1.4], [150, 30, -2.8], [212, 16, -0.7], [278, 26, -2.1], [342, 14, -3.5], [392, 34, -1.1]];
+    out += '<g>' + flakes.map(([x, y, d]) =>
+      `<circle class="pc-snow" style="animation-delay:${d}s;" cx="${x}" cy="${y}" r="2.3" fill="#FFFFFF" opacity="0.9"/>`
+    ).join('') + '</g>';
+  }
+  // Himmelslaternen (天灯) – kombinierbar mit jeder Jahreszeit!
   if (activeExtras.includes('lanterns')) {
-    const pts = [[112, 118, 0], [224, 98, -2.2], [338, 112, -4.1]];
+    const pts = [[108, 122, 0], [224, 96, -2.2], [336, 114, -4.1]];
     out += '<g>' + pts.map(([x, y, d]) =>
       `<g class="dojo-sky-lantern" style="animation-delay:${d}s;"><rect x="${x}" y="${y}" width="8" height="11" rx="2" fill="#FDE047"/></g>`
-    ).join('') + '</g>';
-  }
-  if (activeExtras.includes('snow')) {
-    const flakes = [[42, 24, 0], [98, 12, -1.4], [156, 32, -2.8], [218, 18, -0.7], [284, 28, -2.1], [348, 14, -3.5], [392, 36, -1.1]];
-    out += '<g>' + flakes.map(([x, y, d]) =>
-      `<circle class="pc-snow" style="animation-delay:${d}s;" cx="${x}" cy="${y}" r="2.2" fill="#FFFFFF" opacity="0.88"/>`
     ).join('') + '</g>';
   }
   return out;
 }
 
-function getRegionState(region, stats) {
+function getRegionState(region) {
   const meta = ensureDojoMeta();
   const unlockedSet = new Set();
   region.stamps.forEach(st => {
@@ -192,8 +211,9 @@ function stepActiveRegion(delta) {
   if (regions.length <= 1) return;
   const meta = ensureDojoMeta();
   const curIdx = Math.max(0, regions.findIndex(r => r.id === meta.activeRegionId));
-  const nextIdx = (curIdx + delta + regions.length) % regions.length;
-  const target = regions[nextIdx];
+  const targetIdx = curIdx + delta;
+  if (targetIdx < 0 || targetIdx >= regions.length) return;
+  const target = regions[targetIdx];
   if (meta.unlockedRegions.includes(target.id)) {
     switchActiveRegion(target.id);
   } else {
@@ -212,8 +232,7 @@ function buyRegionTicket(regionId) {
     switchActiveRegion(reg.id);
     return;
   }
-  const stats = getGoshuinStatsSnapshot();
-  const prevState = getRegionState(prevReg, stats);
+  const prevState = getRegionState(prevReg);
   if (!prevState.isComplete) {
     if (typeof triggerFeedback === 'function') {
       triggerFeedback(false, t(`Erst alle 10 Stempel in ${prevReg.jp} sammeln`, `Collect all 10 stamps in ${prevReg.jp} first`));
@@ -232,9 +251,7 @@ function buyRegionTicket(regionId) {
   meta.activeRegionId = reg.id;
   if (typeof persist === 'function') persist();
   if (typeof sfx !== 'undefined' && sfx && typeof sfx.shinkansenChime === 'function') sfx.shinkansenChime();
-  if (typeof triggerFeedback === 'function') {
-    triggerFeedback(true, `🚅 ${reg.icon} ${reg.jp} ✓`);
-  }
+  if (typeof triggerFeedback === 'function') triggerFeedback(true, `🚅 ${reg.icon} ${reg.jp} ✓`);
   renderDojoSanctuary();
   renderGoshuinModal();
 }
@@ -243,28 +260,34 @@ function togglePostcardExtra(extraId) {
   const ex = POSTCARD_EXTRAS.find(e => e.id === extraId);
   if (!ex) return;
   const meta = ensureDojoMeta();
-  if (meta.ownedExtras.includes(extraId)) {
-    if (meta.activeExtras.includes(extraId)) {
-      meta.activeExtras = meta.activeExtras.filter(x => x !== extraId);
-    } else {
-      meta.activeExtras.push(extraId);
-    }
-  } else {
+  const stats = getGoshuinStatsSnapshot();
+  const unlocked = isExtraUnlocked(ex, stats);
+
+  if (!unlocked) {
     const bal = getKobanBalance();
     if (bal < ex.cost) {
       if (typeof triggerFeedback === 'function') {
-        triggerFeedback(false, t(`Noch ${ex.cost - bal} 🪙 Koban nötig`, `Need ${ex.cost - bal} more 🪙 Koban`));
+        triggerFeedback(false, t(`🔥 ${ex.streakReq} Tage Streak oder ${ex.cost} 🪙 nötig`, `Need 🔥 ${ex.streakReq}-day streak or ${ex.cost} 🪙`));
       }
       return;
     }
     meta.spentKoban = (meta.spentKoban || 0) + ex.cost;
     meta.ownedExtras.push(extraId);
-    meta.activeExtras.push(extraId);
     if (typeof sfx !== 'undefined' && sfx && typeof sfx.hit === 'function') sfx.hit(3);
-    if (typeof triggerFeedback === 'function') {
-      triggerFeedback(true, `${ex.icon} ${t(ex.de, ex.en)} ✓`);
-    }
+    if (typeof triggerFeedback === 'function') triggerFeedback(true, `${ex.icon} ${t(ex.de, ex.en)} ✓`);
   }
+
+  // Bei Jahreszeiten ist immer max. 1 gleichzeitig aktiv (Schalter an/aus)
+  if (meta.activeExtras.includes(extraId)) {
+    meta.activeExtras = meta.activeExtras.filter(x => x !== extraId);
+  } else {
+    if (ex.group === 'season') {
+      const seasonIds = new Set(POSTCARD_EXTRAS.filter(e => e.group === 'season').map(e => e.id));
+      meta.activeExtras = meta.activeExtras.filter(x => !seasonIds.has(x));
+    }
+    meta.activeExtras.push(extraId);
+  }
+
   if (typeof persist === 'function') persist();
   renderDojoSanctuary();
   renderGoshuinModal();
@@ -277,41 +300,73 @@ function renderDojoSanctuary() {
     const regions = getJapanRegions();
     if (regions.length === 0) return;
 
-    const activeReg = regions.find(r => r.id === meta.activeRegionId) || regions[0];
-    const regState = getRegionState(activeReg, sync.stats);
-    const rankInfo = getShinobiRankInfo(sync.stats.totalKoban);
+    const curIdx = Math.max(0, regions.findIndex(r => r.id === meta.activeRegionId));
+    const activeReg = regions[curIdx] || regions[0];
+    const prevReg = regions[curIdx - 1] || null;
+    const nextReg = regions[curIdx + 1] || null;
+    const regState = getRegionState(activeReg);
 
-    // 1. Lebendige Postkarte der aktuellen Region rendern
+    // 1. JR-BAHNHOBSSCHILD ÜBER DER POSTKARTE (Vorherige ← Aktuelle → Nächste + Shinkansen-Ticket-Fortschritt!)
+    const prevBtn = $('dojoPrevRegionBtn');
+    if (prevBtn) {
+      prevBtn.disabled = !prevReg;
+      prevBtn.classList.toggle('opacity-30', !prevReg);
+      prevBtn.innerHTML = prevReg ? `<span>◀</span><span class="jp">${escapeHtml(prevReg.jp)}</span>` : `<span>◀</span>`;
+    }
+    const nextBtn = $('dojoNextRegionBtn');
+    if (nextBtn) {
+      nextBtn.disabled = !nextReg;
+      nextBtn.classList.toggle('opacity-30', !nextReg);
+      const nextOpen = nextReg && meta.unlockedRegions.includes(nextReg.id);
+      nextBtn.innerHTML = nextReg
+        ? `<span class="jp">${escapeHtml(nextReg.jp)}</span><span>${nextOpen ? '▶' : '🔒'}</span>`
+        : `<span>✨</span>`;
+    }
+    if ($('dojoStageIcon')) $('dojoStageIcon').textContent = activeReg.icon;
+    if ($('dojoStageCounter')) $('dojoStageCounter').textContent = `${activeReg.jp} · ${regState.count}/${regState.total}`;
+
+    // Shinkansen-Ticket-Fortschrittszeile direkt im Bahnhofsschild!
+    const ticketLine = $('dojoNextUnlockLabel');
+    if (ticketLine) {
+      if (nextReg && !meta.unlockedRegions.includes(nextReg.id)) {
+        const remStamps = Math.max(0, regState.total - regState.count);
+        const remKoban = Math.max(0, nextReg.ticketCost - sync.stats.kobanBalance);
+        if (remStamps === 0 && remKoban === 0) {
+          ticketLine.textContent = `🚅 ${nextReg.icon} ${nextReg.jp} (${nextReg.ticketCost} 🪙) ▶`;
+          ticketLine.className = 'text-[11px] font-black text-emerald-300 tabular-nums cursor-pointer';
+          ticketLine.onclick = () => buyRegionTicket(nextReg.id);
+        } else if (remStamps === 0) {
+          ticketLine.textContent = `🚅 ${nextReg.jp}: noch ${remKoban} 🪙`;
+          ticketLine.className = 'text-[11px] font-black text-amber-300 tabular-nums cursor-pointer';
+          ticketLine.onclick = () => openGoshuinModal(nextReg.id);
+        } else {
+          ticketLine.textContent = `🚅 ${nextReg.jp}: ${regState.count}/${regState.total} · ${Math.min(nextReg.ticketCost, sync.stats.kobanBalance)}/${nextReg.ticketCost} 🪙`;
+          ticketLine.className = 'text-[10px] font-bold text-slate-300 tabular-nums cursor-pointer';
+          ticketLine.onclick = () => openGoshuinModal(nextReg.id);
+        }
+      } else if (nextReg) {
+        ticketLine.textContent = `🚅 ${nextReg.icon} ${nextReg.jp} ✓`;
+        ticketLine.className = 'text-[10px] font-bold text-emerald-300 cursor-pointer';
+        ticketLine.onclick = () => switchActiveRegion(nextReg.id);
+      } else {
+        ticketLine.textContent = `✨ ${activeReg.jp} ${regState.count}/${regState.total}`;
+        ticketLine.className = 'text-[10px] font-bold text-amber-300 cursor-pointer';
+        ticketLine.onclick = () => openGoshuinModal(activeReg.id);
+      }
+    }
+
+    // 2. Lebendige Postkarte (sauber, frei & mit aktiven Jahreszeiten/Extras!)
     const host = $('dojoSvgHost');
     if (host) {
       const extrasSvg = buildPostcardExtrasSvg(meta.activeExtras);
       host.innerHTML = activeReg.renderPostcard(regState.unlockedSet, extrasSvg);
     }
 
-    // 2. Schwebende Glas-Pills aktualisieren (🪙 Koban, 👹 Daruma, Rang, Stempel)
+    // 3. Nur 2 ultra-ruhige Pills auf der Postkarte: Streak & Koban links, Reisebuch rechts
+    if ($('tutorStreakBadge')) $('tutorStreakBadge').textContent = `🔥 ${sync.stats.streak}`;
     if ($('tutorXpBadge')) $('tutorXpBadge').textContent = `🪙 ${sync.stats.kobanBalance}`;
-    if ($('tutorTrophiesBadge')) $('tutorTrophiesBadge').textContent = `👹 ${sync.stats.masteredLists}`;
-    if ($('dojoRankPill')) $('dojoRankPill').textContent = rankInfo.cur.jp;
-    if ($('dojoRankBar')) $('dojoRankBar').style.width = `${rankInfo.pct}%`;
-    if ($('goshuinBtnLabel')) $('goshuinBtnLabel').textContent = `${regState.count}/${regState.total}`;
 
-    if ($('dojoStageIcon')) $('dojoStageIcon').textContent = activeReg.icon;
-    if ($('dojoStageCounter')) $('dojoStageCounter').textContent = `${activeReg.jp} ${regState.count}/${regState.total}`;
-
-    const nextLbl = $('dojoNextUnlockLabel');
-    if (nextLbl) {
-      const curIdx = regions.findIndex(r => r.id === activeReg.id);
-      const nextReg = regions[curIdx + 1] || null;
-      if (regState.nextStamp) {
-        nextLbl.textContent = `${regState.nextStamp.souvenir} ${regState.nextStamp.progress(sync.stats)}`;
-      } else if (nextReg && !meta.unlockedRegions.includes(nextReg.id)) {
-        nextLbl.textContent = `🚅 ${nextReg.icon} ${nextReg.ticketCost} 🪙`;
-      } else {
-        nextLbl.textContent = `✨ ${activeReg.jp} 10/10`;
-      }
-    }
-
-    // 3. Sichtbare 5×2 Reisebuch-Stempelleiste direkt UNTER der Postkarte!
+    // 4. Die 10 Souvenir- & Stempel-Kacheln (5×2) direkt unter der Postkarte!
     const miniGrid = $('dojoMiniStampsGrid');
     if (miniGrid) {
       miniGrid.innerHTML = '';
@@ -330,7 +385,7 @@ function renderDojoSanctuary() {
               : 'bg-slate-950/60 border-slate-800/80 text-slate-500 opacity-75'
         }`;
         btn.innerHTML = `
-          <span class="text-lg leading-none ${isUnlocked ? '' : 'grayscale opacity-55'}">${st.souvenir}</span>
+          <span class="text-lg leading-none ${isUnlocked ? '' : 'grayscale opacity-50'}">${st.souvenir}</span>
           <span class="jp text-[9px] font-black leading-none truncate max-w-full ${isUnlocked ? 'text-rose-700' : 'text-slate-400'}">${escapeHtml(st.kanji)}</span>
           ${isUnlocked
             ? `<span class="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-rose-500"></span>`
@@ -375,26 +430,26 @@ function renderGoshuinModal() {
 
     const reg = regions.find(r => r.id === modalRegionId) || regions.find(r => r.id === meta.activeRegionId) || regions[0];
     const regIdx = regions.findIndex(r => r.id === reg.id);
-    const regState = getRegionState(reg, sync.stats);
+    const regState = getRegionState(reg);
     const isEn = store && store.settings && store.settings.lang === 'en';
 
     if ($('goshuinModalTitle')) $('goshuinModalTitle').textContent = t('Japan-Reisebuch', 'Japan Travel Book');
-    if ($('goshuinModalSub')) $('goshuinModalSub').textContent = `${reg.icon} ${isEn ? reg.en : reg.de} • 🪙 ${sync.stats.kobanBalance} Koban • 👹 ${sync.stats.masteredLists} Daruma`;
+    if ($('goshuinModalSub')) $('goshuinModalSub').textContent = `${reg.icon} ${isEn ? reg.en : reg.de} • 🔥 ${sync.stats.streak} • 🪙 ${sync.stats.kobanBalance}`;
     if ($('goshuinDojoHeading')) $('goshuinDojoHeading').textContent = t('🚅 Shinkansen-Reiseroute', '🚅 Shinkansen Route');
     if ($('goshuinTrophyTotal')) $('goshuinTrophyTotal').textContent = `🪙 ${sync.stats.kobanBalance}`;
-    if ($('goshuinStampsHeading')) $('goshuinStampsHeading').textContent = `${reg.icon} ${isEn ? reg.en : reg.de} (${t('10 Orte & Souvenirs', '10 Places & Souvenirs')})`;
+    if ($('goshuinStampsHeading')) $('goshuinStampsHeading').textContent = `${reg.icon} ${isEn ? reg.en : reg.de} (${t('Postkarten-Souvenirs', 'Postcard Souvenirs')})`;
     if ($('goshuinStampTotal')) $('goshuinStampTotal').textContent = `${regState.count} / ${regState.total}`;
 
-    // 1. Shinkansen-Route (alle Regionen + Ausblick)
+    // 1. Shinkansen-Route
     const stepsWrap = $('goshuinDojoSteps');
     if (stepsWrap) {
       stepsWrap.innerHTML = '';
-      regions.forEach((r, idx) => {
-        const st = getRegionState(r, sync.stats);
+      regions.forEach(r => {
+        const st = getRegionState(r);
         const isSelected = r.id === reg.id;
         const chip = document.createElement('button');
         chip.type = 'button';
-        chip.className = `shrink-0 rounded-xl px-3 py-2 border text-center min-w-[88px] cursor-pointer transition ${
+        chip.className = `shrink-0 rounded-xl px-3 py-2 border text-center min-w-[86px] cursor-pointer transition ${
           isSelected
             ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
             : st.isOpen
@@ -421,7 +476,7 @@ function renderGoshuinModal() {
       UPCOMING_REGIONS_PREVIEW.forEach(up => {
         if (regions.some(r => r.id === up.id)) return;
         const chip = document.createElement('div');
-        chip.className = 'shrink-0 rounded-xl px-2.5 py-2 border border-dashed border-slate-700 bg-slate-950/50 text-slate-500 text-center min-w-[78px] opacity-70';
+        chip.className = 'shrink-0 rounded-xl px-2.5 py-2 border border-dashed border-slate-700 bg-slate-950/50 text-slate-500 text-center min-w-[74px] opacity-70';
         chip.innerHTML = `
           <div class="text-lg leading-none">${up.icon}</div>
           <div class="jp text-[10px] font-black mt-1 leading-tight">${escapeHtml(up.jp)}</div>
@@ -431,13 +486,13 @@ function renderGoshuinModal() {
       });
     }
 
-    // 2. Ticket-Banner falls gewählte Region gesperrt ist ODER nächste Region bereit zum Freischalten!
+    // 2. Shinkansen-Ticket Banner
     const ticketBanner = $('goshuinTicketBanner');
     if (ticketBanner) {
       const nextReg = regions[regIdx + 1] || null;
       if (!regState.isOpen && regIdx > 0) {
         const prevReg = regions[regIdx - 1];
-        const prevState = getRegionState(prevReg, sync.stats);
+        const prevState = getRegionState(prevReg);
         const canBuy = prevState.isComplete && sync.stats.kobanBalance >= reg.ticketCost;
         ticketBanner.classList.remove('hidden');
         ticketBanner.innerHTML = `
@@ -446,8 +501,8 @@ function renderGoshuinModal() {
               <div class="text-xs font-black text-amber-200">🚅 ${escapeHtml(t(`Shinkansen nach ${reg.de}`, `Shinkansen to ${reg.en}`))}</div>
               <div class="text-[10px] font-bold text-slate-300 mt-0.5">${
                 prevState.isComplete
-                  ? escapeHtml(t(`Alle ${prevReg.jp}-Stempel voll! Ticket kostet ${reg.ticketCost} 🪙`, `All ${prevReg.jp} stamps done! Ticket costs ${reg.ticketCost} 🪙`))
-                  : escapeHtml(t(`Zuerst ${prevState.count}/${prevState.total} Stempel in ${prevReg.jp} sammeln`, `First collect ${prevState.count}/${prevState.total} stamps in ${prevReg.jp}`))
+                  ? escapeHtml(t(`Alle ${prevReg.jp}-Souvenirs gesammelt! Ticket: ${reg.ticketCost} 🪙`, `All ${prevReg.jp} souvenirs done! Ticket: ${reg.ticketCost} 🪙`))
+                  : escapeHtml(t(`Zuerst ${prevState.count}/${prevState.total} Souvenirs in ${prevReg.jp} sammeln`, `First collect ${prevState.count}/${prevState.total} souvenirs in ${prevReg.jp}`))
               }</div>
             </div>
             <button id="buyRegionTicketBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-black shrink-0 cursor-pointer ${canBuy ? 'btn-3d btn-3d-matcha' : 'bg-slate-800 text-slate-400'}">${reg.ticketCost} 🪙</button>
@@ -462,7 +517,7 @@ function renderGoshuinModal() {
           <div class="flex items-center justify-between gap-2.5">
             <div class="min-w-0">
               <div class="text-xs font-black text-emerald-300">🎉 ${escapeHtml(reg.jp)} 10/10! ${escapeHtml(t(`Weiter nach ${nextReg.de}`, `Continue to ${nextReg.en}`))}</div>
-              <div class="text-[10px] font-bold text-slate-300 mt-0.5">${escapeHtml(t('Shinkansen-Ticket löst die nächste Live-Postkarte aus', 'Shinkansen ticket unlocks the next live postcard'))}</div>
+              <div class="text-[10px] font-bold text-slate-300 mt-0.5">${escapeHtml(t('Shinkansen-Ticket öffnet die nächste Postkarte', 'Shinkansen ticket opens the next postcard'))}</div>
             </div>
             <button id="buyRegionTicketBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-black shrink-0 cursor-pointer ${canBuy ? 'btn-3d btn-3d-matcha' : 'bg-slate-800 text-slate-400'}">🚅 ${nextReg.ticketCost} 🪙</button>
           </div>
@@ -475,7 +530,37 @@ function renderGoshuinModal() {
       }
     }
 
-    // 3. Die 10 Orte, Goshuin-Stempel & Omiyage-Souvenirs dieser Region
+    // 3. Jahreszeiten & Extras (freischaltbar durch 🔥 Streak ODER 🪙 Koban!)
+    const extrasGrid = $('goshuinExtrasGrid');
+    if (extrasGrid) {
+      extrasGrid.innerHTML = '';
+      POSTCARD_EXTRAS.forEach(ex => {
+        const unlocked = isExtraUnlocked(ex, sync.stats);
+        const active = meta.activeExtras.includes(ex.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `rounded-xl px-2.5 py-2 border text-left flex items-center justify-between gap-1.5 cursor-pointer transition ${
+          active
+            ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+            : unlocked
+              ? 'bg-slate-900 border-slate-700 text-slate-200'
+              : 'bg-slate-950/75 border-slate-800 text-slate-300'
+        }`;
+        btn.innerHTML = `
+          <span class="flex items-center gap-1.5 min-w-0">
+            <span class="text-base leading-none">${ex.icon}</span>
+            <span class="text-[11px] font-black truncate">${escapeHtml(isEn ? ex.en : ex.de)}</span>
+          </span>
+          <span class="text-[10px] font-black shrink-0 tabular-nums ${active ? 'text-emerald-300' : (unlocked ? 'text-slate-400' : 'text-amber-300')}">${
+            unlocked ? (active ? 'AN ✓' : 'AUS') : `🔥${ex.streakReq} / ${ex.cost}🪙`
+          }</span>
+        `;
+        btn.addEventListener('click', () => togglePostcardExtra(ex.id));
+        extrasGrid.appendChild(btn);
+      });
+    }
+
+    // 4. Die 10 Orte, Funfacts & Souvenirs dieser Region
     const grid = $('goshuinStampGrid');
     if (grid) {
       grid.innerHTML = '';
@@ -529,53 +614,21 @@ function renderGoshuinModal() {
         grid.appendChild(card);
       });
     }
-
-    // 4. Koban-Werkstatt: Lebendige Postkarten-Extras freischalten & umschalten
-    const extrasGrid = $('goshuinExtrasGrid');
-    if (extrasGrid) {
-      extrasGrid.innerHTML = '';
-      POSTCARD_EXTRAS.forEach(ex => {
-        const owned = meta.ownedExtras.includes(ex.id);
-        const active = meta.activeExtras.includes(ex.id);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `rounded-xl px-2.5 py-2 border text-left flex items-center justify-between gap-2 cursor-pointer transition ${
-          active
-            ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-            : owned
-              ? 'bg-slate-900 border-slate-700 text-slate-200'
-              : 'bg-slate-950/75 border-slate-800 text-slate-300'
-        }`;
-        btn.innerHTML = `
-          <span class="flex items-center gap-1.5 min-w-0">
-            <span class="text-base leading-none">${ex.icon}</span>
-            <span class="text-[11px] font-black truncate">${escapeHtml(isEn ? ex.en : ex.de)}</span>
-          </span>
-          <span class="text-[10px] font-black shrink-0 tabular-nums ${active ? 'text-emerald-300' : (owned ? 'text-slate-400' : 'text-amber-300')}">${
-            owned ? (active ? 'AN ✓' : 'AUS') : `${ex.cost} 🪙`
-          }</span>
-        `;
-        btn.addEventListener('click', () => togglePostcardExtra(ex.id));
-        extrasGrid.appendChild(btn);
-      });
-    }
   } catch (err) {
     console.warn('[Dojo] renderGoshuinModal fallback:', err);
   }
 }
 
-// Eigenständige Event-Registrierung (unabhängig von games.js)
 (function bindDojoUiEvents() {
   if (typeof document === 'undefined') return;
   const attach = () => {
     const byId = id => document.getElementById(id);
     if (byId('openGoshuinBtn')) byId('openGoshuinBtn').addEventListener('click', e => { e.stopPropagation(); openGoshuinModal(); });
     if (byId('dojoPanoramaWrap')) byId('dojoPanoramaWrap').addEventListener('click', () => openGoshuinModal());
-    if (byId('tutorTrophiesBadge')) byId('tutorTrophiesBadge').addEventListener('click', e => { e.stopPropagation(); openGoshuinModal(); });
     if (byId('tutorXpBadge')) byId('tutorXpBadge').addEventListener('click', e => { e.stopPropagation(); openGoshuinModal(); });
+    if (byId('dojoStageCenterBtn')) byId('dojoStageCenterBtn').addEventListener('click', () => openGoshuinModal());
     if (byId('dojoPrevRegionBtn')) byId('dojoPrevRegionBtn').addEventListener('click', e => { e.stopPropagation(); stepActiveRegion(-1); });
     if (byId('dojoNextRegionBtn')) byId('dojoNextRegionBtn').addEventListener('click', e => { e.stopPropagation(); stepActiveRegion(1); });
-    if (byId('dojoOpenBookBarBtn')) byId('dojoOpenBookBarBtn').addEventListener('click', () => openGoshuinModal());
     if (byId('closeGoshuinModalBtn')) byId('closeGoshuinModalBtn').addEventListener('click', closeGoshuinModal);
     if (byId('goshuinModal')) {
       byId('goshuinModal').addEventListener('click', e => {
