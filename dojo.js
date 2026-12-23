@@ -21,6 +21,7 @@ const POSTCARD_EXTRAS = [
   { id: 'summer',   group: 'season', icon: '🌻', streakReq: 5,  cost: 250, de: 'Sommer (夏)',     en: 'Summer (夏)' },
   { id: 'autumn',   group: 'season', icon: '🍁', streakReq: 7,  cost: 380, de: 'Herbst (秋)',     en: 'Autumn (秋)' },
   { id: 'winter',   group: 'season', icon: '❄️', streakReq: 10, cost: 500, de: 'Winter (冬)',     en: 'Winter (冬)' },
+  { id: 'hanabi',   group: 'addon',  icon: '🎆', streakReq: 12, cost: 550, de: 'Hanabi-Feuerwerk', en: 'Hanabi Fireworks' },
   { id: 'lanterns', group: 'addon',  icon: '🏮', streakReq: 14, cost: 650, de: 'Himmelslaternen', en: 'Sky Lanterns' }
 ];
 
@@ -183,6 +184,31 @@ function buildPostcardExtrasSvg(activeExtras = []) {
     out += '<g>' + flakes.map(([x, y, d]) =>
       `<circle class="pc-snow" style="animation-delay:${d}s;" cx="${x}" cy="${y}" r="2.3" fill="#FFFFFF" opacity="0.9"/>`
     ).join('') + '</g>';
+  }
+  // Hanabi-Feuerwerk (花火) – kombinierbares Add-on für jede Region!
+  if (activeExtras.includes('hanabi')) {
+    out += `
+      <g transform="translate(208, 60)">
+        <g class="pc-firework">
+          <g stroke="#FDE047" stroke-width="1.6" stroke-linecap="round">
+            <line x1="0" y1="-22" x2="0" y2="-8"/><line x1="0" y1="8" x2="0" y2="22"/>
+            <line x1="-22" y1="0" x2="-8" y2="0"/><line x1="8" y1="0" x2="22" y2="0"/>
+            <line x1="-16" y1="-16" x2="-6" y2="-6"/><line x1="6" y1="6" x2="16" y2="16"/>
+            <line x1="16" y1="-16" x2="6" y2="-6"/><line x1="-6" y1="6" x2="-16" y2="16"/>
+          </g>
+          <circle cx="0" cy="0" r="3" fill="#FFFBEB"/>
+        </g>
+      </g>
+      <g transform="translate(126, 52) scale(0.74)">
+        <g class="pc-firework" style="animation-delay:-1.6s;">
+          <g stroke="#F472B6" stroke-width="1.8" stroke-linecap="round">
+            <line x1="0" y1="-20" x2="0" y2="-7"/><line x1="0" y1="7" x2="0" y2="20"/>
+            <line x1="-20" y1="0" x2="-7" y2="0"/><line x1="7" y1="0" x2="20" y2="0"/>
+            <line x1="-14" y1="-14" x2="-5" y2="-5"/><line x1="5" y1="5" x2="14" y2="14"/>
+            <line x1="14" y1="-14" x2="5" y2="-5"/><line x1="-5" y1="5" x2="-14" y2="14"/>
+          </g>
+        </g>
+      </g>`;
   }
   // Himmelslaternen (天灯) – kombinierbar mit jeder Jahreszeit!
   if (activeExtras.includes('lanterns')) {
@@ -607,8 +633,6 @@ function renderGoshuinModal() {
     const byId = id => document.getElementById(id);
     if (byId('openGoshuinBtn')) byId('openGoshuinBtn').addEventListener('click', e => { e.stopPropagation(); openGoshuinModal(); });
     if (byId('dojoPanoramaWrap')) byId('dojoPanoramaWrap').addEventListener('click', () => openGoshuinModal());
-    if (byId('tutorStreakBadge')) byId('tutorStreakBadge').addEventListener('click', () => openGoshuinModal());
-    if (byId('tutorXpBadge')) byId('tutorXpBadge').addEventListener('click', e => { e.stopPropagation(); openGoshuinModal(); });
     if (byId('dojoStageCenterBtn')) byId('dojoStageCenterBtn').addEventListener('click', () => openGoshuinModal());
     if (byId('dojoPrevRegionBtn')) byId('dojoPrevRegionBtn').addEventListener('click', e => { e.stopPropagation(); stepActiveRegion(-1); });
     if (byId('dojoNextRegionBtn')) byId('dojoNextRegionBtn').addEventListener('click', e => { e.stopPropagation(); stepActiveRegion(1); });

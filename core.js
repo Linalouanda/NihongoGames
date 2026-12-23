@@ -830,7 +830,7 @@
         if (this.sampleLoading.has(name)) return this.sampleLoading.get(name);
         const ctx = this.ensureCtx();
         if (!ctx) return Promise.resolve(null);
-        const p = fetch(`sounds/${name}.mp3?v=68`)
+        const p = fetch(`sounds/${name}.mp3?v=69`)
           .then(res => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.arrayBuffer();
@@ -2216,7 +2216,12 @@ Lesson notes:
       badge.textContent = totalDue;
       badge.classList.toggle('hidden', totalDue === 0);
       $('tutorDueCount').textContent = totalDue;
-      $('tutorRepeatQuickBtn').classList.toggle('hidden', totalDue === 0);
+      const rBtn = $('tutorRepeatQuickBtn');
+      if (rBtn) {
+        rBtn.classList.remove('hidden');
+        rBtn.classList.toggle('opacity-55', totalDue === 0);
+      }
+      if ($('tutorOnsen2xPill')) $('tutorOnsen2xPill').classList.toggle('hidden', totalDue === 0);
     }
 
     // Dynamische Schriftgröße für alle Anzeigetafeln, damit lange Begriffe die Tafel nie sprengen!

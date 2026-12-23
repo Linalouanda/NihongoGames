@@ -11,15 +11,15 @@
   <meta name="apple-mobile-web-app-title" content="頑張RUN" />
   <meta name="theme-color" content="#faf7f0" id="metaThemeColor" />
   <meta name="referrer" content="no-referrer" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=68" />
-  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=68" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=69" />
+  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=69" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=68" />
+  <link rel="stylesheet" href="styles.css?v=69" />
 </head>
 <body class="arcade-bg select-none">
 
@@ -33,7 +33,7 @@
       <!-- Außerhalb von Spielen: Ruhige Marken-Leiste -->
       <div id="topNavTabs" class="flex-1 min-w-0 flex items-center justify-between gap-2">
         <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 min-w-0 text-left cursor-pointer active:scale-95 transition rounded-xl pr-2" title="Zurück zum Hauptmenü">
-          <img src="logo-mark.png?v=68" alt="頑張RUN" onerror="this.outerHTML='<span class=&quot;w-9 h-9 rounded-xl bg-slate-900 border-2 border-rose-500/50 flex items-center justify-center text-xl shrink-0&quot;>🥷</span>'" class="w-9 h-9 rounded-xl border border-slate-700/80 object-cover shrink-0 shadow-sm" />
+          <img src="logo-mark.png?v=69" alt="頑張RUN" onerror="this.outerHTML='<span class=&quot;w-9 h-9 rounded-xl bg-slate-900 border-2 border-rose-500/50 flex items-center justify-center text-xl shrink-0&quot;>🥷</span>'" class="w-9 h-9 rounded-xl border border-slate-700/80 object-cover shrink-0 shadow-sm" />
           <div class="leading-tight shrink-0">
             <div class="font-black text-lg text-white tracking-tight whitespace-nowrap pr-1.5"><span class="jp">頑張</span><span class="text-rose-500 italic inline-block pr-1">RUN</span></div>
           </div>
@@ -95,15 +95,18 @@
           <div id="dojoSvgHost" class="absolute inset-0 w-full h-full"></div>
         </div>
 
-        <!-- 3 GROSSE, KLARE KACHELN UNTER DER POSTKARTE: Streak • Koban • Reisebuch -->
+        <!-- 2 GROSSE HAUPT-AKTIONEN UNTER DER POSTKARTE: Reisebuch & Onsen nebeneinander -->
         <div class="px-3.5 pt-3 pb-2.5 border-b border-slate-800/60">
           <span id="tutorTrophiesBadge" class="hidden">0</span>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" id="tutorStreakBadge" class="py-2.5 px-2 rounded-2xl bg-slate-950/75 border border-amber-400/35 text-amber-300 text-base font-black tabular-nums flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition" title="Tages-Streak & Jahreszeiten">🔥 0</button>
-            <button type="button" id="tutorXpBadge" class="py-2.5 px-2 rounded-2xl bg-slate-950/75 border border-amber-300/40 text-amber-200 text-base font-black tabular-nums flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition" title="Koban-Münzen & Shop">🪙 0</button>
-            <button type="button" id="openGoshuinBtn" class="py-2.5 px-2 rounded-2xl bg-rose-600/90 border border-rose-400/50 text-white text-base font-black tabular-nums flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition shadow-sm" title="Reisebuch öffnen">
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="openGoshuinBtn" class="py-2.5 px-3 rounded-2xl bg-rose-600/90 border border-rose-400/50 text-white text-base font-black tabular-nums flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition shadow-sm" title="Reisebuch öffnen">
               <span>📖</span>
               <span id="goshuinBtnLabel">0/10</span>
+            </button>
+            <button id="tutorRepeatQuickBtn" type="button" class="py-2.5 px-3 rounded-2xl bg-amber-500/15 border border-amber-400/45 text-amber-300 text-base font-black tabular-nums flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition shadow-sm" title="Onsen-Wiederholung">
+              <span>♨️</span>
+              <span id="tutorDueCount">0</span>
+              <span id="tutorOnsen2xPill" class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">2×</span>
             </button>
           </div>
         </div>
@@ -153,20 +156,13 @@
         </div>
       </div>
 
-      <!-- Onsen & Pokal-Rekorde kompakt nebeneinander in EINER Zeile -->
+      <!-- GANZ UNTEN: Streak (statisch) • Koban (statisch) • Pokal / Bestleistungen (aufklappbar!) -->
       <div class="space-y-2">
-        <div class="flex items-stretch gap-2.5">
-          <button id="tutorRepeatQuickBtn" type="button" class="hidden flex-1 min-w-0 card-3d px-3.5 py-2.5 flex items-center justify-between gap-2 transition cursor-pointer">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="text-xl shrink-0">♨️</span>
-              <span class="text-sm font-black text-amber-300 tabular-nums"><span id="tutorDueCount">0</span></span>
-              <span class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">2×</span>
-            </div>
-            <span class="text-sm font-black text-amber-300 shrink-0">▶</span>
-          </button>
-
-          <button id="tutorRankingToggleBtn" type="button" class="flex-1 min-w-0 card-3d px-3.5 py-2.5 flex items-center justify-between gap-2 transition cursor-pointer">
-            <span class="text-lg leading-none shrink-0">🏆</span>
+        <div class="grid grid-cols-3 gap-2">
+          <div id="tutorStreakBadge" class="card-3d py-2.5 px-2 text-amber-300 text-sm font-black tabular-nums flex items-center justify-center gap-1 select-none">🔥 0</div>
+          <div id="tutorXpBadge" class="card-3d py-2.5 px-2 text-amber-200 text-sm font-black tabular-nums flex items-center justify-center gap-1 select-none">🪙 0</div>
+          <button id="tutorRankingToggleBtn" type="button" class="card-3d py-2.5 px-2.5 flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-95">
+            <span class="text-base leading-none shrink-0">🏆</span>
             <span id="tutorRankSummaryTag" class="text-xs font-black text-amber-300 tabular-nums truncate">▾</span>
           </button>
         </div>
@@ -1123,7 +1119,7 @@
         </div>
       </details>
 
-      <div class="text-center text-xs font-bold text-slate-400 pb-2">頑張RUN • v68</div>
+      <div class="text-center text-xs font-bold text-slate-400 pb-2">頑張RUN • v69</div>
     </section>
 
     <!-- ==================== SPIEL 1: KAITEN-SUSHI LAUFBAND (CLEAN & MINIMAL!) ==================== -->
@@ -2116,11 +2112,11 @@
     </div>
   </div>
 
-  <script src="core.js?v=68"></script>
-  <script src="regions/tokyo.js?v=68"></script>
-  <script src="regions/chubu.js?v=68"></script>
-  <script src="regions/kansai.js?v=68"></script>
-  <script src="dojo.js?v=68"></script>
-  <script src="games.js?v=68"></script>
+  <script src="core.js?v=69"></script>
+  <script src="regions/tokyo.js?v=69"></script>
+  <script src="regions/chubu.js?v=69"></script>
+  <script src="regions/kansai.js?v=69"></script>
+  <script src="dojo.js?v=69"></script>
+  <script src="games.js?v=69"></script>
 </body>
 </html>

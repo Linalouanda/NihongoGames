@@ -115,11 +115,11 @@ window.JAPAN_REGIONS.push({
       pct: s => Math.min(100, Math.round(((Math.min(1, s.streak / 5) + Math.min(1, s.srsMastered / 50)) / 2) * 100))
     },
     {
-      id: 'tk_kamakura', kanji: '花火', hanko: '隅田', souvenir: '🎆',
-      souvenirDe: 'Sumida-Feuerwerk', souvenirEn: 'Sumida Fireworks',
-      placeDe: 'Tokio-Bucht • Hanabi-Finale', placeEn: 'Tokyo Bay • Hanabi Finale',
-      factDe: 'Das Sumida-Feuerwerk (Hanabi) geht bis ins Jahr 1733 zurück und zieht fast eine Million Besucher an.',
-      factEn: 'Tokyo’s Sumida Hanabi dates back to 1733 and lights up the bay for nearly a million viewers.',
+      id: 'tk_kamakura', kanji: '皇居', hanko: '江戸', souvenir: '🏯',
+      souvenirDe: 'Kaiserpalast-Wappen', souvenirEn: 'Imperial Palace Crest',
+      placeDe: 'Kaiserpalast • Nijūbashi', placeEn: 'Imperial Palace • Nijūbashi',
+      factDe: 'Der Kaiserpalast ruht auf den gewaltigen Steinmauern der alten Edo-Burg – eine ruhige grüne Oase mitten in Tokio.',
+      factEn: 'The Imperial Palace rests on the massive stone walls of Edo Castle — a tranquil oasis right in central Tokyo.',
       reqDe: '3 Listen auf 100 % & 50 Onsen-Wiederholungen', reqEn: '3 lists at 100% & 50 Onsen reviews',
       check: s => s.masteredLists >= 3 && s.onsenCleared >= 50,
       progress: s => `${Math.min(3, s.masteredLists)}/3 · ♨️ ${Math.min(50, s.onsenCleared)}/50`,
@@ -178,28 +178,23 @@ window.JAPAN_REGIONS.push({
           </g>
         ` : ''}
 
-        <!-- 10) Hanabi-Feuerwerk (Tokio-Bucht Finale) -->
+        <!-- 10) Kaiserpalast (皇居) & Nijūbashi-Bogenbrücke (Edo-Burg-Wachburg auf Steinmauer!) -->
         ${has('tk_kamakura') ? `
-          <g transform="translate(208, 62)">
-            <g class="pc-firework">
-              <g stroke="#FDE047" stroke-width="1.6" stroke-linecap="round">
-                <line x1="0" y1="-22" x2="0" y2="-8"/><line x1="0" y1="8" x2="0" y2="22"/>
-                <line x1="-22" y1="0" x2="-8" y2="0"/><line x1="8" y1="0" x2="22" y2="0"/>
-                <line x1="-16" y1="-16" x2="-6" y2="-6"/><line x1="6" y1="6" x2="16" y2="16"/>
-                <line x1="16" y1="-16" x2="6" y2="-6"/><line x1="-6" y1="6" x2="-16" y2="16"/>
-              </g>
-              <circle cx="0" cy="0" r="3" fill="#FFFBEB"/>
-            </g>
-          </g>
-          <g transform="translate(132, 52) scale(0.72)">
-            <g class="pc-firework" style="animation-delay:-1.6s;">
-              <g stroke="#F472B6" stroke-width="1.8" stroke-linecap="round">
-                <line x1="0" y1="-20" x2="0" y2="-7"/><line x1="0" y1="7" x2="0" y2="20"/>
-                <line x1="-20" y1="0" x2="-7" y2="0"/><line x1="7" y1="0" x2="20" y2="0"/>
-                <line x1="-14" y1="-14" x2="-5" y2="-5"/><line x1="5" y1="5" x2="14" y2="14"/>
-                <line x1="14" y1="-14" x2="5" y2="-5"/><line x1="-5" y1="5" x2="-14" y2="14"/>
-              </g>
-            </g>
+          <g transform="translate(22, 114)">
+            <!-- Alte Edo-Steinmauer -->
+            <path d="M4 58 L14 34 H68 L78 58 Z" fill="#64748b" stroke="#334155" stroke-width="1.2"/>
+            <!-- Weißer Kaiserpalast-Turm (Fushimi Yagura) mit grünen Kupferdächern -->
+            <rect x="20" y="18" width="42" height="17" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
+            <path d="M12 20 Q41 11 70 20 L64 24 H18 Z" fill="#0f766e" stroke="#134e4a" stroke-width="0.8"/>
+            <rect x="28" y="6" width="26" height="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
+            <path d="M22 8 Q41 0 60 8 L55 11 H27 Z" fill="#0f766e" stroke="#134e4a" stroke-width="0.8"/>
+            <!-- Goldene Dachspitzen & Fenster -->
+            <circle cx="29" cy="3" r="1.4" fill="#facc15"/><circle cx="53" cy="3" r="1.4" fill="#facc15"/>
+            <rect x="36" y="23" width="10" height="7" rx="1" fill="#FEF08A" opacity="0.9"/>
+            <!-- Berühmte steinerne Nijūbashi-Doppelbogenbrücke -->
+            <path d="M2 58 H80 V66 H2 Z" fill="#94a3b8"/>
+            <path d="M10 66 A14 9 0 0 1 38 66 Z" fill="#1e3a5f"/>
+            <path d="M44 66 A14 9 0 0 1 72 66 Z" fill="#1e3a5f"/>
           </g>
         ` : ''}
 
