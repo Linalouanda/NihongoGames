@@ -1,0 +1,5589 @@
+    /**
+     * ============================================================================
+     * 13. SPIELE HUB, SETUP & EINHEITLICHER REPEAT-STAPEL
+     * ============================================================================
+     */
+    function renderPlayHub() {
+      updateRepeatBadges();
+      const recLbl = t('Rekord', 'Best');
+      $('bestKanjiTag').textContent = `${recLbl} ${store.bestKanji}`;
+      $('bestMemoryTag').textContent = `${recLbl} ${store.bestMemory}`;
+      $('bestBingoTag').textContent = store.bestBingoBlitz > 0 ? `Blitz ${store.bestBingoBlitz}` : `${recLbl} ${store.bestBingo}`;
+      $('bestSnapTag').textContent = `${recLbl} ${store.bestSnap}`;
+      $('bestMeteorTag').textContent = `${recLbl} ${store.bestMeteor}`;
+      if ($('bestBambooTag')) $('bestBambooTag').textContent = `${recLbl} ${store.bestBamboo || 0}`;
+      if ($('bestSumoTag')) $('bestSumoTag').textContent = `${recLbl} ${store.bestSumo || 0}`;
+      if ($('bestKoiTag')) $('bestKoiTag').textContent = `${recLbl} ${store.bestKoi || 0}`;
+      if ($('bestShinkansenTag')) $('bestShinkansenTag').textContent = `${recLbl} ${store.bestShinkansen || 0}`;
+
+      const mastered = Object.values(store.srs).filter(r => r.streak >= 2).length;
+      $('hubMasteredCount').textContent = `${mastered} / ${getAllEntries().length}`;
+    }
+
+    function openGameSetup(gameType) {
+      runtime.tutorContext = null;
+      runtime.setupGame = gameType;
+      showOnlyView('setupScreen');
+
+      const meta = {
+        kanji: { icon: '🍣', title: t('Sushi-Band', 'Sushi Belt'), sub: t('Kanji & Wörter vom Laufband schnappen', 'Catch Kanji & words off the conveyor belt') },
+        memory: { icon: '🎴', title: t('Hanafuda Memory', 'Hanafuda Memory'), sub: t('Japanische Kartenpaare • Bis 6×6', 'Japanese card pairs • Up to 6×6') },
+        bingo: { icon: '🥤', title: t('Getränkeautomat', 'Jihanki Bingo'), sub: t('Wort-Bingo • Klassisch oder 1-Min-Blitz', 'Word Bingo • Classic or 1-Min Blitz') },
+        snap: { icon: '🍱', title: t('Bento-Tippen', 'Bento Typing'), sub: t('App-Tastatur, +1 Kana Hilfe & Reverse', 'App keyboard, +1 Kana hint & Reverse') },
+        bamboo: { icon: '🎍', title: t('Bambuswald', 'Bamboo Grove'), sub: t('Kana-Silben in richtiger Reihenfolge bauen', 'Assemble Kana syllables in order') },
+        sumo: { icon: '🤼', title: t('Sumo-Kampf', 'Sumo Match'), sub: t('Schiebe deinen Gegner im Dohyo aus dem Ring', 'Push your rival out of the Dohyo ring') },
+        koi: { icon: '🎏', title: t('Koi-Teich', 'Koi Pond'), sub: t('Fange den richtigen schwimmenden Koi-Karpfen', 'Catch the matching swimming Koi fish') },
+        shinkansen: { icon: '🚅', title: t('Shinkansen', 'Shinkansen Express'), sub: t('Blitz-Check: Stimmt das Paar? ⭕ oder ❌', 'Speed check: Does the pair match? ⭕ or ❌') },
+        meteor: { icon: '🥷', title: t('Ninja-Springen', 'Roof Jump'), sub: t('Springe von Dach zu Dach • Wortlänge & Tempo wählbar', 'Leap roof to roof • Word length & speed') }
+      }[gameType];
+
+      $('setupGameIcon').textContent = meta.icon;
+      $('setupGameTitle').textContent = meta.title;
+      $('setupGameSub').textContent = meta.sub;
+
+      $('setupKanjiExtra').classList.toggle('hidden', gameType !== 'kanji');
+      $('setupMemoryExtra').classList.toggle('hidden', gameType !== 'memory');
+      $('setupBingoExtra').classList.toggle('hidden', gameType !== 'bingo');
+      $('setupSnapExtra').classList.toggle('hidden', gameType !== 'snap');
+      $('setupMeteorExtra').classList.toggle('hidden', gameType !== 'meteor');
+      if ($('setupShinkansenExtra')) $('setupShinkansenExtra').classList.toggle('hidden', gameType !== 'shinkansen');
+      $('setupTypingModeBox').classList.toggle('hidden', !(gameType === 'meteor' || (gameType === 'snap' && runtime.cfg.snapMode !== 'reverse')));
+
+      const diffHints = { easy: t('Klar verschieden', 'Clearly distinct'), medium: t('Gemischt', 'Mixed'), hard: t('Super ähnlich!', 'Very similar!') };
+      $('difficultyHintText').textContent = diffHints[store.settings.difficulty] || t('Gemischt', 'Mixed');
+      document.querySelectorAll('.diff-pill').forEach(p => {
+        const on = p.dataset.diff === store.settings.difficulty;
+        const activeCls = p.dataset.diff === 'hard' ? 'bg-rose-500 text-white' : p.dataset.diff === 'easy' ? 'bg-emerald-400 text-slate-950' : 'bg-amber-400 text-slate-950';
+        p.className = `diff-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? activeCls : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+
+      const explainOn = shouldExplainErrors(gameType);
+      $('gameErrHintText').textContent = explainOn ? t('Popup-Erklärung', 'Popup explanation') : t('Nur rotes Flash-Licht', 'Red flash only');
+      document.querySelectorAll('.gerr-pill').forEach(p => {
+        const on = (p.dataset.gerr === 'on') === explainOn;
+        const activeCls = p.dataset.gerr === 'on' ? 'bg-cyan-500 text-slate-950' : 'bg-rose-500 text-white';
+        p.className = `gerr-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? activeCls : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+
+      document.querySelectorAll('.jpdisp-pill').forEach(p => {
+        const on = p.dataset.jpdisp === store.settings.jpDisplay;
+        p.className = `jpdisp-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-indigo-500 text-white' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      document.querySelectorAll('.pdisp-pill').forEach(p => {
+        const on = p.dataset.pdisp === store.settings.promptDisplay;
+        p.className = `pdisp-pill py-2 rounded-xl text-[11px] font-extrabold cursor-pointer ${on ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      document.querySelectorAll('.inpmode-pill').forEach(p => {
+        const on = p.dataset.inpmode === store.settings.inputMode;
+        p.className = `inpmode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      document.querySelectorAll('.source-pill').forEach(p => {
+        const on = p.dataset.source === runtime.cfg.source;
+        p.className = `source-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      document.querySelectorAll('.kspeed-pill').forEach(p => {
+        const on = parseInt(p.dataset.kspeed, 10) === runtime.cfg.kanjiSpeed;
+        p.className = `kspeed-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-indigo-500 text-white' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      const curKDir = (store.settings && store.settings.sushiDirection) || 'rtl';
+      document.querySelectorAll('.kdir-pill').forEach(p => {
+        const on = p.dataset.kdir === curKDir;
+        p.className = `kdir-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-amber-400 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      document.querySelectorAll('.mpairs-pill').forEach(p => {
+        const on = parseInt(p.dataset.mpairs, 10) === runtime.cfg.memoryPairs;
+        p.className = `mpairs-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-emerald-400 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      document.querySelectorAll('.brule-pill').forEach(p => {
+        const on = p.dataset.brule === runtime.cfg.bingoRule;
+        p.className = `brule-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-rose-500 text-white' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      document.querySelectorAll('.bmode-pill').forEach(p => {
+        const on = p.dataset.bmode === runtime.cfg.bingoMode;
+        p.className = `bmode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-amber-400 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      document.querySelectorAll('.bsize-pill').forEach(p => {
+        const on = parseInt(p.dataset.bsize, 10) === runtime.cfg.bingoSize;
+        p.className = `bsize-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-amber-400 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      document.querySelectorAll('.smode-pill').forEach(p => {
+        const on = p.dataset.smode === runtime.cfg.snapMode;
+        p.className = `smode-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      document.querySelectorAll('.stimer-pill').forEach(p => {
+        const on = (p.dataset.stimer === 'on') === Boolean(runtime.cfg.snapTimerEnabled);
+        p.className = `stimer-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      document.querySelectorAll('.mspeed-pill').forEach(p => {
+        const on = parseFloat(p.dataset.mspeed) === runtime.cfg.meteorSpeed;
+        p.className = `mspeed-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-rose-500 text-white' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      document.querySelectorAll('.mprog-pill').forEach(p => {
+        const on = p.dataset.mprogression === runtime.cfg.meteorProgression;
+        p.className = `mprog-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-rose-500 text-white' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      document.querySelectorAll('.mlen-pill').forEach(p => {
+        const on = p.dataset.mlen === (runtime.cfg.meteorLength || 'all');
+        p.className = `mlen-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-cyan-400 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      document.querySelectorAll('.shintimer-pill').forEach(p => {
+        const on = (p.dataset.shintimer === 'on') === Boolean(runtime.cfg.shinTimerEnabled);
+        p.className = `shintimer-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+
+      syncSelectedListsWithActive();
+      const activeLists = getActiveListNames();
+      const selectedLists = runtime.gameSelectedLists;
+      const isDueOnly = runtime.cfg.source === 'due_only';
+      const dueAllCount = getDueEntries().length;
+      const selectedEntries = getEntriesForLists(selectedLists);
+      $('setupActiveCount').textContent = isDueOnly ? dueAllCount : selectedEntries.length;
+
+      const selAllBtn = $('setupSelectAllActiveBtn');
+      const allSel = activeLists.length > 0 && selectedLists.length === activeLists.length;
+      selAllBtn.classList.toggle('hidden', isDueOnly || activeLists.length <= 1);
+      selAllBtn.textContent = allSel ? '✓ Alle' : 'Alle';
+
+      const chips = $('setupActiveListsChips');
+      chips.innerHTML = '';
+      if (isDueOnly) {
+        chips.innerHTML = `<div class="text-[11px] text-amber-300 font-bold">🔁 Repeat-Stapel (SRS): nutzt alle ${dueAllCount} fälligen Einträge aus allen Listen – unabhängig von der Listenauswahl.</div>`;
+      } else if (activeLists.length === 0) {
+        chips.innerHTML = `<div class="text-[11px] text-amber-300 font-bold">Keine Liste aktiv — bitte unter 📚 Listen mindestens eine aktivieren.</div>`;
+      } else {
+        activeLists.forEach(l => {
+          const on = selectedLists.includes(l);
+          const cnt = getEntriesForList(l).length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `px-2.5 py-1 rounded-xl border text-[11px] font-bold cursor-pointer transition ${
+            on ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200' : 'bg-slate-950 border-slate-800 text-slate-400 hover:border-slate-600'
+          }`;
+          btn.textContent = `${on ? '☑' : '☐'} ${l} (${cnt})`;
+          btn.addEventListener('click', () => {
+            if (runtime.gameSelectedLists.includes(l)) {
+              if (runtime.gameSelectedLists.length <= 1) {
+                triggerFeedback(false, 'Mindestens 1 Liste wählen');
+                return;
+              }
+              runtime.gameSelectedLists = runtime.gameSelectedLists.filter(x => x !== l);
+            } else {
+              runtime.gameSelectedLists.push(l);
+            }
+            openGameSetup(runtime.setupGame);
+          });
+          chips.appendChild(btn);
+        });
+      }
+    }
+
+    function launchConfiguredGame() {
+      const pool = buildSessionPool();
+      if (pool.length === 0) {
+        triggerFeedback(false, runtime.cfg.source === 'due_only'
+          ? 'Keine fälligen Einträge im Repeat-Stapel'
+          : 'Bitte zuerst unter 📚 Listen eine Liste aktivieren');
+        return;
+      }
+      const g = runtime.setupGame;
+      if (g === 'kanji') launchKanjiCatch();
+      else if (g === 'memory') launchMemory();
+      else if (g === 'bingo') launchBingo();
+      else if (g === 'snap') launchSnap();
+      else if (g === 'meteor') launchMeteor();
+      else if (g === 'bamboo') launchBamboo();
+      else if (g === 'sumo') launchSumo();
+      else if (g === 'koi') launchKoi();
+      else if (g === 'shinkansen') launchShinkansen();
+    }
+
+    function renderRepeatTab() {
+      updateRepeatBadges();
+      const due = getDueEntries();
+      $('repeatDueTotal').textContent = due.length;
+      const srs = store.srsStats || { bestRating: 0, clearedTotal: 0 };
+      $('repeatStatsSub').textContent = srs.bestRating > 0
+        ? `🏆 ${t('Rekord', 'Best')}: ${srs.bestRating} ★ • ${srs.clearedTotal || 0} ${t('gerettet • Auf 0 = +100 Bonus-XP', 'cleared • Clear to 0 = +100 Bonus XP')}`
+        : t('Alle fälligen Einträge • Auf 0 räumen = +100 Bonus-XP', 'All due entries • Clear to 0 = +100 Bonus XP');
+
+      const box = $('repeatListContainer');
+      box.innerHTML = '';
+      if (due.length === 0) {
+        box.innerHTML = `<div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-8 text-center space-y-1"><div class="text-3xl">✨</div><div class="text-sm font-black text-emerald-300">${t('Keine Einträge fällig', 'No entries due')}</div></div>`;
+        return;
+      }
+      due.forEach(e => {
+        const rec = getEntrySrs(e) || { streak: 0, avgMs: 0, intervalMin: 0 };
+        const sec = rec.avgMs ? `${(rec.avgMs / 1000).toFixed(1)}s` : '—';
+        const row = document.createElement('div');
+        row.className = 'bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2';
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-2xl">${escapeHtml(e.scene || '🇯🇵')}</span>
+            <div class="min-w-0">
+              <div class="jp font-black text-sm text-white">${escapeHtml(e.kanji || e.kana)} <span class="text-cyan-300 font-bold">(${escapeHtml(e.kana)})</span></div>
+              <div class="text-xs text-slate-300 truncate">${escapeHtml(e.de)} • ${escapeHtml(e.en)}</div>
+              <div class="text-[10px] text-amber-300/90 font-bold mt-0.5">${escapeHtml(e.list)} • Serie ${rec.streak}x • Ø ${sec} • ${formatIntervalDe(rec.intervalMin)}</div>
+            </div>
+          </div>
+          <button type="button" class="w-8 h-8 rounded-lg bg-slate-800 text-xs shrink-0 cursor-pointer">🔊</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => { sfx.unlock(); sfx.speak(e.kana, true, 'ja-JP'); });
+        box.appendChild(row);
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 14. SPIEL 1: KANJI CATCH (EINHEITLICH – NUTZT EXAKT DEN LISTEN-POOL!)
+     * ============================================================================
+     */
+    function getSushiDirection() {
+      return (store.settings && store.settings.sushiDirection === 'ltr') ? 'ltr' : 'rtl';
+    }
+
+    function getSushiOrderMode() {
+      const m = store.settings && store.settings.sushiOrderMode;
+      return (m === 'read' || m === 'audio' || m === 'both') ? m : 'both';
+    }
+
+    function getKanjiBeltMetrics() {
+      const arena = $('kanjiArena');
+      const w = (arena && arena.clientWidth) || 360;
+      const h = (arena && arena.clientHeight) || 340;
+      const lanes = h >= 310 ? 3 : 2;
+      const padY = 14;
+      const laneH = (h - padY * 2) / lanes;
+      const tileH = Math.min(84, Math.max(54, Math.floor(laneH - 14)));
+      const tileW = Math.min(148, Math.max(106, Math.floor(Math.min(w * 0.36, tileH * 1.85))));
+      const slotSpacing = tileW + Math.max(36, Math.floor(w * 0.12));
+      const baseSpeed = [44, 68, 94, 124][activeKanjiSpeed()] || 68;
+      return { w, h, lanes, padY, laneH, tileH, tileW, slotSpacing, baseSpeed };
+    }
+
+    function renderSushiPlateStack() {
+      const stack = $('kcPlateStack');
+      const cnt = $('kcPlateCount');
+      const eaten = runtime.solved || 0;
+      if (cnt) cnt.textContent = `${eaten} 🍽️`;
+      if (!stack) return;
+      const colors = ['#ef4444', '#f59e0b', '#3b82f6', '#22c55e'];
+      const visible = Math.min(6, eaten);
+      stack.innerHTML = '';
+      for (let i = 0; i < visible; i++) {
+        const bar = document.createElement('div');
+        bar.style.cssText = `width:28px;height:4px;border-radius:999px;background:${colors[i % 4]};border:1px solid rgba(255,255,255,0.35);`;
+        stack.appendChild(bar);
+      }
+      if (visible === 0) {
+        stack.innerHTML = '<div style="width:28px;height:4px;border-radius:999px;background:rgba(148,163,184,0.25);"></div>';
+      }
+    }
+
+    function updateSushiOrderModeUi() {
+      const mode = getSushiOrderMode();
+      const btn = $('kcOrderModeBtn');
+      if (btn) {
+        btn.textContent = mode === 'both'
+          ? '🔊 + 📖'
+          : (mode === 'read' ? t('📖 Nur Lesen', '📖 Read Only') : t('👂 Nur Hören', '👂 Audio Only'));
+      }
+    }
+
+    function syncKanjiOrientationAndBelt() {
+      const dir = getSushiDirection();
+      const arena = $('kanjiArena');
+      if (arena) arena.classList.toggle('dir-rtl', dir === 'rtl');
+      const exitGlow = $('kcExitGlow');
+      if (exitGlow) {
+        exitGlow.classList.toggle('left-0', dir === 'rtl');
+        exitGlow.classList.toggle('right-0', dir === 'ltr');
+        exitGlow.classList.toggle('sushi-exit-fade-left', dir === 'rtl');
+        exitGlow.classList.toggle('sushi-exit-fade-right', dir === 'ltr');
+      }
+      if ($('kcFlipDirBtn')) $('kcFlipDirBtn').textContent = dir === 'rtl' ? 'R ← L' : 'L → R';
+      updateSushiOrderModeUi();
+
+      if (arena && runtime.kcTiles && runtime.kcTiles.length > 0) {
+        const m = getKanjiBeltMetrics();
+        runtime.kcTiles.forEach(t => {
+          t.dir = dir;
+          t.speed = m.baseSpeed;
+          t.laneIdx = t.laneIdx % m.lanes;
+          t.w = m.tileW;
+          t.h = m.tileH;
+          t.y = m.padY + t.laneIdx * m.laneH + Math.max(0, (m.laneH - m.tileH) / 2);
+          t.el.style.width = `${m.tileW}px`;
+          t.el.style.height = `${m.tileH}px`;
+          t.el.style.transform = `translate(${t.x}px, ${t.y}px)`;
+        });
+      }
+    }
+
+    function launchKanjiCatch(forcedList = null) {
+      stopAllTimers();
+      runtime.activeGame = 'kanji';
+      runtime.setupGame = 'kanji';
+      runtime.sessionPool = buildSessionPool(forcedList);
+      runtime.poolBag = [];
+      runtime.lastPickedId = null;
+      runtime.kcPlateSeq = 0;
+      runtime.kcNeedTargetSpawn = false;
+      runtime.kcNextOrderTimer = null;
+      runtime.sessionGoalTotal = runtime.tutorContext
+        ? ((runtime.tutorContext.overrides && runtime.tutorContext.overrides.goalCount) || Math.min(8, runtime.sessionPool.length))
+        : (runtime.cfg.source === 'due_only' ? runtime.sessionPool.length : 0);
+      sfx.prefetchEntries(runtime.sessionPool, false);
+      runtime.recentIds = [];
+      runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
+      runtime.responseTimes = []; runtime.sessionMistakes = [];
+      runtime.kcTiles = []; runtime.kcLastTs = 0;
+
+      $('kanjiArena').querySelectorAll('.kc-tile').forEach(el => el.remove());
+      showOnlyView('gameKanji');
+      syncKanjiOrientationAndBelt();
+      renderSushiPlateStack();
+      updateHud();
+
+      runtime.kcOn = true;
+      pickNextKanjiTarget(true);
+      seedContinuousSushiBelt();
+      runtime.kcRaf = requestAnimationFrame(stepKanjiLoop);
+    }
+
+    function renderKanjiOrderCard(speakNow = true) {
+      const tEntry = runtime.kcTarget;
+      if (!tEntry) return;
+      const diff = activeDifficulty();
+      const diffBadge = diff === 'hard' ? t('🔴 Schwer', '🔴 Hard') : diff === 'easy' ? t('🟢 Leicht', '🟢 Easy') : t('🟡 Mittel', '🟡 Medium');
+      if ($('kcCatBadge')) $('kcCatBadge').textContent = `${tEntry.list} • ${diffBadge}`;
+
+      const ov = (runtime.tutorContext && runtime.tutorContext.overrides) || {};
+      const pDisp = activePromptDisplay();
+      const jpDisp = activeJpDisplay();
+      const orderMode = getSushiOrderMode();
+      const meaningText = getMeaningForPrompt(tEntry, pDisp);
+
+      runtime.kcWaveTileMode = (ov.kanjiCatchKanaPrompt && hasDistinctKanji(tEntry))
+        ? 'kanji'
+        : (jpDisp === 'kana' ? 'kana' : 'kanji');
+
+      const headerEl = $('kcOrderHeader');
+      if (headerEl) {
+        headerEl.textContent = runtime.kcWaveTileMode === 'kana'
+          ? t('🍣 Deine Bestellung • Kana greifen', '🍣 Your Order • Grab Kana')
+          : t('🍣 Deine Bestellung • ご注文', '🍣 Your Order • ご注文');
+      }
+
+      const audioBtn = $('kcAudioBtn');
+      if (audioBtn) {
+        audioBtn.onclick = () => { sfx.unlock(); sfx.speak(tEntry.kana, true, 'ja-JP'); };
+      }
+
+      if (ov.kanjiCatchKanaPrompt && hasDistinctKanji(tEntry)) {
+        $('kcExtraHint').textContent = tEntry.scene || '';
+        $('kcMainPrompt').textContent = tEntry.kana;
+        $('kcSubPrompt').textContent = `${meaningText} • ${t('Passendes Kanji greifen', 'Grab the matching Kanji')}`;
+      } else if (orderMode === 'audio') {
+        $('kcExtraHint').textContent = '👂';
+        $('kcMainPrompt').textContent = t('Hören & Zugreifen!', 'Listen & Grab!');
+        $('kcSubPrompt').textContent = t('Tippe 🔊 zum Wiederholen', 'Tap 🔊 to replay');
+      } else {
+        const showEmoji = pDisp !== 'de' && pDisp !== 'en' && Boolean(tEntry.scene);
+        $('kcExtraHint').textContent = showEmoji ? tEntry.scene : '';
+        $('kcMainPrompt').textContent = pDisp === 'visual' ? (tEntry.scene || '🇯🇵') : meaningText;
+        $('kcSubPrompt').textContent = runtime.kcWaveTileMode === 'kana'
+          ? t('Passenden Kana-Teller schnappen', 'Grab the matching Kana plate')
+          : t('Passenden japanischen Teller schnappen', 'Grab the matching Japanese plate');
+      }
+
+      const card = $('kcPromptCard');
+      if (card) {
+        card.classList.remove('anim-pop');
+        void card.offsetWidth;
+        card.classList.add('anim-pop');
+      }
+
+      if (speakNow && orderMode !== 'read') {
+        sfx.speak(tEntry.kana, false, 'ja-JP');
+      }
+    }
+
+    function createSushiPlateTile(item, laneIdx, xPos, m, dir) {
+      const tileMode = runtime.kcWaveTileMode || (activeJpDisplay() === 'kana' ? 'kana' : 'kanji');
+      const text = tileMode === 'kana' ? item.kana : (item.kanji || item.kana);
+      const len = [...text].length;
+      const textSize = len <= 1
+        ? 'text-3xl sm:text-4xl'
+        : len === 2
+          ? 'text-2xl sm:text-3xl'
+          : len === 3
+            ? 'text-lg sm:text-xl'
+            : len <= 5
+              ? 'text-sm sm:text-base'
+              : 'text-xs sm:text-sm';
+
+      const y = m.padY + laneIdx * m.laneH + Math.max(0, (m.laneH - m.tileH) / 2);
+      const styleIdx = (runtime.kcPlateSeq++) % 4;
+
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.style.width = `${m.tileW}px`;
+      el.style.height = `${m.tileH}px`;
+      el.className = `kc-tile sushi-plate sushi-plate-rim-${styleIdx} sushi-kind-${styleIdx} absolute top-0 left-0 active:scale-95 cursor-pointer z-20`;
+      el.innerHTML = `<div class="sushi-rice"><span class="jp font-black ${textSize} text-center leading-tight">${escapeHtml(text)}</span></div>`;
+      el.style.transform = `translate(${xPos}px, ${y}px)`;
+
+      const tileObj = {
+        item,
+        el,
+        laneIdx,
+        x: xPos,
+        y,
+        w: m.tileW,
+        h: m.tileH,
+        speed: m.baseSpeed,
+        dir,
+        isTarget: Boolean(runtime.kcTarget && item.id === runtime.kcTarget.id)
+      };
+      el.addEventListener('pointerdown', e => { e.preventDefault(); handleKanjiTap(tileObj); });
+      $('kanjiArena').appendChild(el);
+      runtime.kcTiles.push(tileObj);
+      return tileObj;
+    }
+
+    function pickBeltDistractor(excludeIds = new Set()) {
+      const target = runtime.kcTarget;
+      const pool = getDistractorPool();
+      const candidates = pickDistractors(target, pool, Math.max(6, pool.length), activeDifficulty())
+        .filter(e => (!target || e.id !== target.id) && !excludeIds.has(e.id));
+      if (candidates.length > 0) return candidates[Math.floor(Math.random() * Math.min(4, candidates.length))];
+      const fallback = pool.filter(e => !target || e.id !== target.id);
+      if (fallback.length > 0) return fallback[Math.floor(Math.random() * fallback.length)];
+      return target;
+    }
+
+    function seedContinuousSushiBelt() {
+      if (!runtime.kcOn || !runtime.kcTarget) return;
+      $('kanjiArena').querySelectorAll('.kc-tile').forEach(el => el.remove());
+      runtime.kcTiles = [];
+
+      const m = getKanjiBeltMetrics();
+      const dir = getSushiDirection();
+      const target = runtime.kcTarget;
+      const slotsPerLane = Math.max(2, Math.ceil((m.w + m.tileW) / m.slotSpacing));
+      const targetLane = Math.floor(Math.random() * m.lanes);
+      const usedIds = new Set([target.id]);
+
+      for (let lane = 0; lane < m.lanes; lane++) {
+        const laneOffset = (lane * Math.floor(m.slotSpacing * 0.42)) % m.slotSpacing;
+        for (let s = 0; s < slotsPerLane; s++) {
+          const distFromEntry = laneOffset + s * m.slotSpacing + 12;
+          const x = dir === 'rtl' ? (m.w - distFromEntry) : (distFromEntry - m.tileW);
+          const isTargetSlot = (lane === targetLane && s === 0);
+          let entry = target;
+          if (!isTargetSlot) {
+            entry = pickBeltDistractor(usedIds);
+            if (entry) usedIds.add(entry.id);
+          }
+          if (entry) createSushiPlateTile(entry, lane, x, m, dir);
+        }
+      }
+      runtime.kcNeedTargetSpawn = false;
+    }
+
+    function pickNextKanjiTarget(isInitial = false) {
+      if (runtime.sessionPool.length === 0) { endSession(true); return; }
+      runtime.kcTarget = nextEntryFromPool();
+      runtime.promptShownAt = Date.now();
+      renderKanjiOrderCard(true);
+
+      const m = getKanjiBeltMetrics();
+      const dir = getSushiDirection();
+      let foundReadable = false;
+      runtime.kcTiles.forEach(t => {
+        const isMatch = Boolean(runtime.kcTarget && t.item.id === runtime.kcTarget.id);
+        t.isTarget = isMatch;
+        if (isMatch) {
+          const progress = dir === 'rtl' ? (m.w - t.x) / (m.w + t.w) : (t.x + t.w) / (m.w + t.w);
+          if (progress <= 0.62) foundReadable = true;
+        }
+      });
+      runtime.kcNeedTargetSpawn = !isInitial && !foundReadable;
+    }
+
+    function spawnKanjiWave() {
+      seedContinuousSushiBelt();
+    }
+
+    function handleKanjiTap(tileObj) {
+      if (!runtime.kcOn || runtime.correctionOpen || !runtime.kcTarget) return;
+      if (tileObj.item.id === runtime.kcTarget.id) {
+        const caughtItem = tileObj.item;
+        handleEntrySuccess(caughtItem, 20, 2200, `🥢 ${caughtItem.kanji || caughtItem.kana} ✓`);
+        renderSushiPlateStack();
+
+        const grabBadge = document.createElement('div');
+        grabBadge.className = 'float-badge text-2xl';
+        grabBadge.textContent = '🥢';
+        grabBadge.style.left = `${Math.max(12, tileObj.x + tileObj.w * 0.4)}px`;
+        grabBadge.style.top = `${Math.max(10, tileObj.y)}px`;
+        $('kanjiArena').appendChild(grabBadge);
+        setTimeout(() => grabBadge.remove(), 480);
+
+        runtime.kcTiles = runtime.kcTiles.filter(t => t !== tileObj);
+        tileObj.el.classList.add('border-emerald-400', 'sushi-plate-grab');
+        setTimeout(() => tileObj.el.remove(), 240);
+
+        const goalCount = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.goalCount) || Math.min(8, runtime.sessionPool.length);
+        if (runtime.tutorContext && runtime.solved >= goalCount) {
+          setTimeout(() => endSession(true), 280);
+          return;
+        }
+
+        if (runtime.kcNextOrderTimer) clearTimeout(runtime.kcNextOrderTimer);
+        runtime.kcNextOrderTimer = setTimeout(() => {
+          if (!runtime.kcOn || runtime.activeGame !== 'kanji' || runtime.correctionOpen) return;
+          pickNextKanjiTarget(false);
+        }, 200);
+      } else {
+        tileObj.el.classList.add('border-rose-500', 'bg-rose-500/30', 'anim-shake');
+        failCurrentKanji(runtime.kcTarget, tileObj.item);
+      }
+    }
+
+    function failCurrentKanji(targetItem, wrongTappedItem = null) {
+      if (runtime.kcNextOrderTimer) { clearTimeout(runtime.kcNextOrderTimer); runtime.kcNextOrderTimer = null; }
+      const userChoiceText = wrongTappedItem
+        ? `${wrongTappedItem.kanji || wrongTappedItem.kana} (${wrongTappedItem.kana}) – „${wrongTappedItem.de}“`
+        : t('Bestellung vorbeigefahren (zu spät)', 'Order passed by (too late)');
+      const correctMain = `${targetItem.kanji || targetItem.kana}${targetItem.kanji && targetItem.kanji !== targetItem.kana ? ` (${targetItem.kana})` : ''}`;
+      const correctSub = `${targetItem.de} • ${targetItem.en} • ${targetItem.romaji}`;
+      const reason = wrongTappedItem
+        ? `Verwechslung: ${wrongTappedItem.kanji || wrongTappedItem.kana} bedeutet „${wrongTappedItem.de}“, bestellt war „${targetItem.de}“ (${targetItem.kanji || targetItem.kana}). ${targetItem.bridge || ''}`
+        : (targetItem.bridge || `${targetItem.kana} = ${targetItem.de}`);
+
+      const explain = shouldExplainErrors('kanji');
+      handleEntryFailure(targetItem, {
+        icon: targetItem.scene || '🍣',
+        userChoice: userChoiceText,
+        correctMain,
+        correctSub,
+        reason,
+        speak: targetItem.kana
+      }, explain ? `Bestellt: ${targetItem.kanji || targetItem.kana}` : '');
+
+      if (!explain) {
+        if (runtime.lives <= 0) setTimeout(() => endSession(false), 320);
+        else { runtime.kcLastTs = 0; pickNextKanjiTarget(false); }
+        return;
+      }
+
+      showCorrectionModal({
+        title: wrongTappedItem ? t('❌ Falscher Sushi-Teller', '❌ Wrong Sushi Plate') : t('⏱️ Bestellung vorbeigefahren', '⏱️ Order Passed By'),
+        userChoice: userChoiceText,
+        correctMain,
+        correctSub,
+        reason,
+        speak: targetItem.kana,
+        onContinue: () => {
+          if (runtime.lives <= 0) endSession(false);
+          else if (runtime.activeGame === 'kanji') {
+            runtime.kcLastTs = 0;
+            pickNextKanjiTarget(true);
+            seedContinuousSushiBelt();
+          }
+        }
+      });
+    }
+
+    function stepKanjiLoop(ts) {
+      if (!runtime.kcOn) return;
+      if (runtime.correctionOpen) { runtime.kcLastTs = ts; runtime.kcRaf = requestAnimationFrame(stepKanjiLoop); return; }
+      if (!runtime.kcLastTs) runtime.kcLastTs = ts;
+      const dt = Math.min((ts - runtime.kcLastTs) / 1000, 0.05);
+      runtime.kcLastTs = ts;
+
+      const m = getKanjiBeltMetrics();
+      const dir = getSushiDirection();
+      let missedTarget = null;
+
+      for (let i = runtime.kcTiles.length - 1; i >= 0; i--) {
+        const tile = runtime.kcTiles[i];
+        tile.dir = dir;
+        tile.speed = m.baseSpeed;
+        if (dir === 'rtl') {
+          tile.x -= tile.speed * dt;
+          tile.el.style.transform = `translate(${tile.x}px, ${tile.y}px)`;
+          if (tile.x + tile.w < 10) {
+            const wasTarget = runtime.kcTarget && tile.item.id === runtime.kcTarget.id;
+            tile.el.remove();
+            runtime.kcTiles.splice(i, 1);
+            if (wasTarget && !runtime.kcTiles.some(other => other.item.id === runtime.kcTarget.id)) {
+              missedTarget = tile.item;
+            }
+          }
+        } else {
+          tile.x += tile.speed * dt;
+          tile.el.style.transform = `translate(${tile.x}px, ${tile.y}px)`;
+          if (tile.x > m.w - 10) {
+            const wasTarget = runtime.kcTarget && tile.item.id === runtime.kcTarget.id;
+            tile.el.remove();
+            runtime.kcTiles.splice(i, 1);
+            if (wasTarget && !runtime.kcTiles.some(other => other.item.id === runtime.kcTarget.id)) {
+              missedTarget = tile.item;
+            }
+          }
+        }
+      }
+
+      if (missedTarget) {
+        failCurrentKanji(missedTarget, null);
+        runtime.kcRaf = requestAnimationFrame(stepKanjiLoop);
+        return;
+      }
+
+      const activeIds = new Set(runtime.kcTiles.map(t => t.item.id));
+      const hasAnyTarget = Boolean(runtime.kcTarget && runtime.kcTiles.some(t => t.item.id === runtime.kcTarget.id));
+      const needTarget = Boolean(runtime.kcTarget && (runtime.kcNeedTargetSpawn || !hasAnyTarget));
+
+      for (let lane = 0; lane < m.lanes; lane++) {
+        const laneTiles = runtime.kcTiles.filter(t => t.laneIdx === lane);
+        let canSpawn = false;
+        let spawnX = dir === 'rtl' ? (m.w + 8) : (-m.tileW - 8);
+
+        if (laneTiles.length === 0) {
+          canSpawn = true;
+        } else if (dir === 'rtl') {
+          const rightmost = Math.max(...laneTiles.map(t => t.x));
+          if (rightmost <= m.w - m.slotSpacing + 8) {
+            canSpawn = true;
+            spawnX = Math.max(m.w + 4, rightmost + m.slotSpacing);
+          }
+        } else {
+          const leftmost = Math.min(...laneTiles.map(t => t.x));
+          if (leftmost >= m.slotSpacing - m.tileW - 8) {
+            canSpawn = true;
+            spawnX = Math.min(-m.tileW - 4, leftmost - m.slotSpacing);
+          }
+        }
+
+        if (canSpawn) {
+          let nextEntry = null;
+          if (needTarget && !runtime.kcTiles.some(t => t.item.id === runtime.kcTarget.id)) {
+            nextEntry = runtime.kcTarget;
+            runtime.kcNeedTargetSpawn = false;
+          } else {
+            nextEntry = pickBeltDistractor(activeIds);
+          }
+          if (nextEntry) {
+            activeIds.add(nextEntry.id);
+            createSushiPlateTile(nextEntry, lane, spawnX, m, dir);
+          }
+        }
+      }
+
+      runtime.kcRaf = requestAnimationFrame(stepKanjiLoop);
+    }
+
+    /**
+     * ============================================================================
+     * 15. SPIEL 2: MEMORY (BIS 6×6, KEIN BERICHT DANACH, STRIKTER POOL)
+     * ============================================================================
+     */
+    function launchMemory(forcedList = null) {
+      stopAllTimers();
+      runtime.activeGame = 'memory';
+      runtime.setupGame = 'memory';
+      runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
+      runtime.responseTimes = []; runtime.sessionMistakes = [];
+
+      const pool = buildSessionPool(forcedList);
+      const count = Math.min(activeMemoryPairs(), pool.length);
+      const chosen = pickClusteredSet(pool, count, activeDifficulty());
+      runtime.sessionGoalTotal = 0;
+      if (!isTutorQuietAudio()) sfx.prefetchEntries(chosen, false);
+      const memVar = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.memoryVariant) || 'standard';
+
+      runtime.memTotalPairs = chosen.length;
+      runtime.memMatched = 0;
+      runtime.memMoves = 0;
+      runtime.memFlipped = [];
+      runtime.memLock = false;
+      runtime.promptShownAt = Date.now();
+
+      $('memModeBadge').classList.add('hidden');
+
+      const cards = [];
+      chosen.forEach(e => {
+        if (memVar === 'kana_kanji') {
+          cards.push({ id: `${e.id}_kn`, key: e.id, type: 'kana_only', entry: e, matched: false, flipped: false, wrong: false });
+          cards.push({ id: `${e.id}_kj`, key: e.id, type: 'kanji_only', entry: e, matched: false, flipped: false, wrong: false });
+        } else if (memVar === 'audio_meaning') {
+          cards.push({ id: `${e.id}_aud`, key: e.id, type: 'audio', entry: e, matched: false, flipped: false, wrong: false });
+          cards.push({ id: `${e.id}_de`, key: e.id, type: 'de', entry: e, matched: false, flipped: false, wrong: false });
+        } else if (memVar === 'audio_kana') {
+          cards.push({ id: `${e.id}_aud`, key: e.id, type: 'audio', entry: e, matched: false, flipped: false, wrong: false });
+          cards.push({ id: `${e.id}_jp`, key: e.id, type: 'jp', entry: e, matched: false, flipped: false, wrong: false });
+        } else {
+          cards.push({ id: `${e.id}_jp`, key: e.id, type: 'jp', entry: e, matched: false, flipped: false, wrong: false });
+          cards.push({ id: `${e.id}_de`, key: e.id, type: 'de', entry: e, matched: false, flipped: false, wrong: false });
+        }
+      });
+      runtime.memCards = cards.sort(() => Math.random() - 0.5);
+
+      $('memoryDoneBar').classList.add('hidden');
+      showOnlyView('gameMemory');
+      updateHud();
+      renderMemoryGrid();
+    }
+
+    function renderMemoryGrid() {
+      $('memPairsLabel').textContent = `${runtime.memMatched} / ${runtime.memTotalPairs}`;
+      $('memMovesLabel').textContent = runtime.memMoves;
+
+      const pairs = runtime.memTotalPairs;
+      const colsCls = pairs >= 18 ? 'grid-cols-6' : pairs >= 15 ? 'grid-cols-5' : pairs >= 8 ? 'grid-cols-4' : 'grid-cols-3';
+      const cardHeightCls = pairs >= 15 ? 'h-14 sm:h-16 p-1' : pairs >= 10 ? 'h-16 sm:h-20 p-1.5' : 'h-20 sm:h-24 p-1.5';
+      const jpTextCls = pairs >= 15 ? 'text-[10px] sm:text-xs' : pairs >= 10 ? 'text-xs sm:text-sm' : 'text-sm sm:text-base';
+      const compactPrompt = pairs >= 12;
+      const jpDisp = activeJpDisplay();
+      const pDisp = activePromptDisplay();
+
+      const grid = $('memoryGrid');
+      grid.className = `hanafuda-table flex-1 min-h-0 scroll-area grid ${colsCls} gap-1.5 sm:gap-2 content-start`;
+      grid.innerHTML = '';
+      const uniformHanafudaCrest = `<svg class="${pairs >= 15 ? 'w-6 h-6' : 'w-8 h-8'} drop-shadow" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="11" stroke="#FDE68A" stroke-width="1.8" stroke-dasharray="3 2"/><circle cx="18" cy="18" r="5.5" fill="#FDE68A" fill-opacity="0.9"/><path d="M18 4V9M18 27V32M4 18H9M27 18H32" stroke="#FDE68A" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+
+      runtime.memCards.forEach((c, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const show = c.flipped || c.matched;
+        btn.className = `${cardHeightCls} rounded-2xl border-2 flex flex-col items-center justify-center text-center transition cursor-pointer overflow-hidden ${
+          c.matched ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+          : c.wrong ? 'bg-rose-500/25 border-rose-400 text-white'
+          : show ? 'hanafuda-face text-white anim-pop'
+          : 'hanafuda-back'
+        }`;
+
+        if (!show) {
+          btn.innerHTML = uniformHanafudaCrest;
+        } else if (c.type === 'kana_only') {
+          btn.innerHTML = `<span class="jp font-black ${jpTextCls} text-cyan-300 leading-tight px-1">${escapeHtml(c.entry.kana)}</span>`;
+        } else if (c.type === 'kanji_only') {
+          btn.innerHTML = `<span class="jp font-black text-lg sm:text-xl text-white leading-tight px-1">${escapeHtml(c.entry.kanji || c.entry.kana)}</span>`;
+        } else if (c.type === 'audio') {
+          btn.innerHTML = c.matched
+            ? `<span class="text-lg">🔊</span><span class="text-[10px] font-bold text-emerald-200 truncate max-w-full">${escapeHtml(c.entry.de)}</span>`
+            : `<span class="text-2xl">🔊</span><span class="text-[10px] font-black text-cyan-300 mt-0.5">Klang</span>`;
+        } else if (c.type === 'jp') {
+          btn.innerHTML = `<div class="text-cyan-300 flex flex-col items-center">${renderJpCardHtml(c.entry, jpDisp, jpTextCls)}</div>`;
+        } else {
+          btn.innerHTML = renderPromptCardHtml(c.entry, pDisp, compactPrompt);
+        }
+
+        btn.addEventListener('click', () => handleMemoryFlip(idx));
+        grid.appendChild(btn);
+      });
+    }
+
+    function finishMemoryWithoutReport() {
+      sfx.bingo();
+      let tutorDoneNow = false;
+      if (runtime.tutorContext) {
+        if (runtime.tutorContext.lists.length > 0) store.lastTutorList = runtime.tutorContext.lists[0];
+        completeCurrentTutorStep(runtime.tutorContext);
+        tutorDoneNow = true;
+        updateTutorProgressStrip();
+      }
+      const reward = awardRoundGamification(true);
+      const recTag = reward.isNewRecord ? t('🏆 Neuer Rekord! • ', '🏆 New Record! • ') : '';
+      const srsTag = reward.isSrs ? ' (2× XP)' : '';
+      $('memDoneStats').textContent = `${recTag}⚡ +${reward.xpEarned} XP${srsTag} • ${reward.rating} ★ • ${runtime.memMoves} ${t('Züge', 'moves')}`;
+      const mLine = runtime.tutorContext ? buildTutorMasteryStatusLine(runtime.tutorContext, true) : '';
+      const memStampLine = reward.newStamps && reward.newStamps.length > 0
+        ? reward.newStamps.map(st => `⛩️ ${t('Neuer Stempel', 'New Stamp')}: ${st.kanji} ${store.settings.lang === 'en' ? st.cityEn : st.cityDe}!`).join(' • ')
+        : '';
+      const memCombined = [memStampLine, mLine].filter(Boolean).join('  ');
+      const mEl = $('memDoneMasteryLine');
+      if (mEl) {
+        mEl.textContent = memCombined;
+        mEl.classList.toggle('hidden', !memCombined);
+      }
+      $('memDoneTutorNextBtn').classList.toggle('hidden', !tutorDoneNow);
+      $('memoryDoneBar').classList.remove('hidden');
+    }
+
+    function handleMemoryFlip(idx) {
+      if (runtime.correctionOpen) return;
+      // Wenn gerade ein falsches Paar kurz angezeigt wird (ohne Popup): Tipp auf eine Karte schließt es sofort!
+      if (runtime.memLock) {
+        if (runtime.memPendingResetFn) {
+          const tappedCard = runtime.memCards[idx];
+          const wasShowingWrong = Boolean(tappedCard && tappedCard.wrong);
+          clearTimeout(runtime.memResetTimer);
+          runtime.memResetTimer = null;
+          const fn = runtime.memPendingResetFn;
+          runtime.memPendingResetFn = null;
+          fn();
+          if (wasShowingWrong) return;
+        } else {
+          return;
+        }
+      }
+      const c = runtime.memCards[idx];
+      if (!c || c.flipped || c.matched) return;
+
+      c.flipped = true;
+      sfx.cardFlip();
+      // Im Memory NIEMALS deutsche/englische Karten vorlesen – nur japanischen Klang auf Kana-/JP-Karten!
+      if (c.type === 'audio') {
+        sfx.speak(c.entry.kana, false, 'ja-JP');
+      } else if (!isTutorSilentPrompt() && !isTutorQuietAudio()) {
+        if (c.type === 'jp' || c.type === 'kana_only' || c.type === 'kanji_only') {
+          sfx.speak(c.entry.kana, false, 'ja-JP');
+        }
+      }
+      runtime.memFlipped.push(c);
+      renderMemoryGrid();
+
+      if (runtime.memFlipped.length === 2) {
+        runtime.memMoves++;
+        const [a, b] = runtime.memFlipped;
+        if (a.key === b.key) {
+          a.matched = true;
+          b.matched = true;
+          runtime.memMatched++;
+          runtime.memFlipped = [];
+          handleEntrySuccess(a.entry, 30, 5000);
+          if (isTutorSilentPrompt() && !isTutorQuietAudio()) sfx.speak(a.entry.kana, false, 'ja-JP');
+          runtime.promptShownAt = Date.now();
+          renderMemoryGrid();
+
+          if (runtime.memMatched >= runtime.memTotalPairs) setTimeout(finishMemoryWithoutReport, 400);
+        } else {
+          runtime.memLock = true;
+          a.wrong = true;
+          b.wrong = true;
+          renderMemoryGrid();
+
+          const mainEntry = a.type === 'jp' ? a.entry : b.entry;
+          const explain = shouldExplainErrors('memory');
+          handleEntryFailure(mainEntry, null, explain ? 'Kein Paar' : '');
+
+          const resetPair = () => {
+            runtime.memResetTimer = null;
+            runtime.memPendingResetFn = null;
+            a.flipped = false; b.flipped = false;
+            a.wrong = false; b.wrong = false;
+            runtime.memFlipped = [];
+            runtime.memLock = false;
+            renderMemoryGrid();
+          };
+
+          if (!explain) {
+            runtime.memPendingResetFn = resetPair;
+            runtime.memResetTimer = setTimeout(resetPair, 1900);
+            return;
+          }
+          showMemoryCorrection(a, b, resetPair);
+        }
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 16. SPIEL 3: WORT-BINGO (KLASSISCH & 1-MIN-BLITZ, STRIKTER POOL)
+     * ============================================================================
+     */
+    function buildNewBingoBoard() {
+      let pool = buildSessionPool(runtime.bingoForcedList);
+      const isFullBoard = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.bingoFullBoard);
+      if (isFullBoard) {
+        const chosen = shuffleCopy(pool);
+        runtime.bingoSize = chosen.length <= 4 ? 2 : 3;
+        runtime.bingoLines = 0;
+        runtime.bingoCells = chosen.map(e => ({ entry: e, marked: false }));
+        runtime.bingoQueue = shuffleCopy(chosen);
+        return;
+      }
+      let size = activeBingoSize() || 3;
+      if (runtime.tutorContext && pool.length < size * size && Array.isArray(runtime.tutorContext.introducedEntries)) {
+        const poolIds = new Set(pool.map(e => e.id));
+        const extras = runtime.tutorContext.introducedEntries.filter(e => !poolIds.has(e.id)).sort(() => Math.random() - 0.5);
+        pool = [...pool, ...extras.slice(0, size * size - pool.length)];
+      }
+      if (pool.length < size * size) size = pool.length >= 9 ? 3 : 2;
+      const total = Math.min(size * size, pool.length);
+      const chosen = pickClusteredSet(pool, total, activeDifficulty());
+
+      runtime.bingoSize = size;
+      runtime.bingoLines = 0;
+      runtime.bingoCells = chosen.sort(() => Math.random() - 0.5).map(e => ({ entry: e, marked: false }));
+      runtime.bingoQueue = [...chosen].sort(() => Math.random() - 0.5);
+    }
+
+    function launchBingo(forcedList = null) {
+      stopAllTimers();
+      runtime.activeGame = 'bingo';
+      runtime.setupGame = 'bingo';
+      runtime.bingoForcedList = forcedList;
+      runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
+      runtime.responseTimes = []; runtime.sessionMistakes = [];
+      runtime.bingoBlitzBingos = 0;
+      runtime.bingoBlitzSec = 60;
+
+      const isBlitz = activeBingoRule() === 'timed60';
+      $('bingoBlitzTimerBadge').classList.toggle('hidden', !isBlitz);
+      $('bingoBlitzCountBadge').classList.toggle('hidden', !isBlitz);
+      $('bingoBlitzTimerBadge').textContent = '⏱️ 60s';
+      $('bingoBlitzCountBadge').textContent = '0 ✓';
+
+      buildNewBingoBoard();
+      const dispTray = $('bingoDispenserTray');
+      if (dispTray) {
+        dispTray.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span><span class="opacity-75 truncate">とりだし口 • ${t('Ausgabefach', 'Dispense chute')}</span>`;
+      }
+      runtime.sessionGoalTotal = isBlitz ? 0 : runtime.bingoCells.length;
+      if (activeBingoMode() !== 'text') sfx.prefetchEntries(runtime.bingoCells.map(c => c.entry), activeBingoMode() === 'both');
+      showOnlyView('gameBingo');
+      updateHud();
+      nextBingoCall();
+
+      if (isBlitz) {
+        runtime.bingoBlitzInterval = setInterval(() => {
+          if (runtime.activeGame !== 'bingo' || runtime.correctionOpen) return;
+          runtime.bingoBlitzSec--;
+          $('bingoBlitzTimerBadge').textContent = `⏱️ ${Math.max(0, runtime.bingoBlitzSec)}s`;
+          updateHud();
+          if (runtime.bingoBlitzSec <= 0) {
+            clearInterval(runtime.bingoBlitzInterval);
+            runtime.bingoBlitzInterval = null;
+            endSession(true);
+          }
+        }, 1000);
+      }
+    }
+
+    function nextBingoCall() {
+      if (runtime.bingoQueue.length === 0) {
+        if (activeBingoRule() === 'timed60' && runtime.bingoBlitzSec > 0) buildNewBingoBoard();
+        else { endSession(true); return; }
+      }
+      runtime.bingoTarget = runtime.bingoQueue.shift();
+      runtime.promptShownAt = Date.now();
+      const target = runtime.bingoTarget;
+      const pDisp = activePromptDisplay();
+      const bMode = activeBingoMode();
+
+      $('bingoStatusTag').textContent = t('Gesuchtes Wort', 'Target Word');
+      $('bingoSpeakBtn').classList.toggle('hidden', bMode === 'text' && (pDisp === 'visual' || isTutorQuietAudio()));
+
+      const promptText = pDisp === 'visual'
+        ? (target.scene || '🇯🇵')
+        : pDisp === 'visual_text'
+          ? `${target.scene || ''} ${getMeaningForPrompt(target, pDisp)}`
+          : getMeaningForPrompt(target, pDisp);
+
+      if (bMode === 'audio') {
+        $('bingoCallerText').textContent = t('🔊 Hör genau hin...', '🔊 Listen closely...');
+        sfx.speak(target.kana, false, 'ja-JP');
+      } else if (bMode === 'text') {
+        sfx.stop();
+        $('bingoCallerText').textContent = promptText;
+      } else {
+        $('bingoCallerText').textContent = promptText;
+        // Gesuchtes Wort (DE/EN) vorlesen – NIEMALS die japanische Lösung verraten!
+        sfx.speakPrompt(target);
+      }
+      renderBingoGrid();
+    }
+
+    const JIHANKI_DRINKS = [
+      { kind: 'bottle', cap: '#15803d', bg: 'linear-gradient(180deg, #86efac 0%, #22c55e 100%)', border: '#15803d', rad: '16px 16px 8px 8px', temp: 'cold', icon: '🍵' },
+      { kind: 'can',    cap: '#94a3b8', bg: 'linear-gradient(180deg, #b45309 0%, #78350f 100%)', border: '#78350f', rad: '6px 6px 6px 6px',   temp: 'hot',  icon: '☕' },
+      { kind: 'ramune', cap: '#0284c7', bg: 'linear-gradient(180deg, #7dd3fc 0%, #0ea5e9 100%)', border: '#0369a1', rad: '18px 18px 10px 10px', temp: 'cold', icon: '🫧' },
+      { kind: 'carton', cap: '#f9a8d4', bg: 'linear-gradient(180deg, #fbcfe8 0%, #f472b6 100%)', border: '#db2777', rad: '4px 4px 6px 6px',   temp: 'cold', icon: '🍑' },
+      { kind: 'can',    cap: '#94a3b8', bg: 'linear-gradient(180deg, #fde047 0%, #eab308 100%)', border: '#a16207', rad: '6px 6px 6px 6px',   temp: 'cold', icon: '🍋' },
+      { kind: 'bottle', cap: '#1d4ed8', bg: 'linear-gradient(180deg, #eff6ff 0%, #93c5fd 100%)', border: '#2563eb', rad: '16px 16px 8px 8px', temp: 'cold', icon: '🥛' },
+      { kind: 'bottle', cap: '#92400e', bg: 'linear-gradient(180deg, #fcd34d 0%, #d97706 100%)', border: '#92400e', rad: '16px 16px 8px 8px', temp: 'hot',  icon: '🧋' },
+      { kind: 'can',    cap: '#94a3b8', bg: 'linear-gradient(180deg, #4ade80 0%, #10b981 100%)', border: '#047857', rad: '6px 6px 6px 6px',   temp: 'cold', icon: '🍈' },
+      { kind: 'bottle', cap: '#7e22ce', bg: 'linear-gradient(180deg, #d8b4fe 0%, #9333ea 100%)', border: '#6b21a8', rad: '16px 16px 8px 8px', temp: 'cold', icon: '🍇' },
+      { kind: 'carton', cap: '#fca5a5', bg: 'linear-gradient(180deg, #fecaca 0%, #ef4444 100%)', border: '#b91c1c', rad: '4px 4px 6px 6px',   temp: 'cold', icon: '🍓' },
+      { kind: 'can',    cap: '#94a3b8', bg: 'linear-gradient(180deg, #fdba74 0%, #f97316 100%)', border: '#c2410c', rad: '6px 6px 6px 6px',   temp: 'cold', icon: '🍊' },
+      { kind: 'bottle', cap: '#0f766e', bg: 'linear-gradient(180deg, #99f6e4 0%, #14b8a6 100%)', border: '#0f766e', rad: '16px 16px 8px 8px', temp: 'cold', icon: '💧' }
+    ];
+
+    function renderBingoGrid() {
+      const grid = $('bingoGrid');
+      const cols = runtime.bingoSize === 4 ? 'grid-cols-4' : runtime.bingoSize === 2 ? 'grid-cols-2' : 'grid-cols-3';
+      grid.className = `jihanki-window flex-1 min-h-0 rounded-2xl p-2 grid gap-1.5 sm:gap-2 content-center ${cols}`;
+      grid.innerHTML = '';
+      const jpDisp = activeJpDisplay();
+
+      const compactCell = runtime.bingoSize === 4 || runtime.bingoCells.length > 9;
+      runtime.bingoCells.forEach((cell, idx) => {
+        const drink = JIHANKI_DRINKS[idx % JIHANKI_DRINKS.length];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `drink-slot ${compactCell ? 'h-20 sm:h-24' : 'h-24 sm:h-28'} transition cursor-pointer ${cell.marked ? 'is-marked' : 'hover:scale-[1.03]'}`;
+        btn.style.setProperty('--dk-cap', drink.cap);
+        btn.style.setProperty('--dk-bg', drink.bg);
+        btn.style.setProperty('--dk-border', drink.border);
+        btn.style.setProperty('--dk-rad', drink.rad);
+        const sizeCls = runtime.bingoSize === 4 ? 'text-xs' : 'text-sm sm:text-base';
+        const pushCls = cell.marked ? 'is-sold' : '';
+        const pushTxt = cell.marked ? '✓' : '●';
+        btn.innerHTML = `
+          <div class="drink-vessel">
+            <div class="drink-cap is-${drink.kind}"></div>
+            <div class="drink-body">
+              <div class="drink-label-band">
+                ${renderJpCardHtml(cell.entry, jpDisp, sizeCls)}
+              </div>
+            </div>
+          </div>
+          <div class="drink-push-btn ${pushCls}">${pushTxt}</div>
+        `;
+        btn.addEventListener('click', () => handleBingoTap(idx));
+        grid.appendChild(btn);
+      });
+    }
+
+    function checkBingoLines() {
+      const n = runtime.bingoSize;
+      if (runtime.bingoCells.length < n * n) return 0;
+      const m = (r, c) => runtime.bingoCells[r * n + c].marked;
+      let lines = 0;
+      for (let r = 0; r < n; r++) if (Array.from({ length: n }, (_, c) => m(r, c)).every(Boolean)) lines++;
+      for (let c = 0; c < n; c++) if (Array.from({ length: n }, (_, r) => m(r, c)).every(Boolean)) lines++;
+      if (Array.from({ length: n }, (_, i) => m(i, i)).every(Boolean)) lines++;
+      if (Array.from({ length: n }, (_, i) => m(i, n - 1 - i)).every(Boolean)) lines++;
+      return lines;
+    }
+
+    function handleBingoTap(idx) {
+      if (runtime.correctionOpen) return;
+      const cell = runtime.bingoCells[idx];
+      if (!cell || cell.marked || !runtime.bingoTarget) return;
+
+      const tEntry = runtime.bingoTarget;
+      const isBlitz = activeBingoRule() === 'timed60';
+      const isFullBoard = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.bingoFullBoard);
+      if (cell.entry.id === tEntry.id || normalizeKana(cell.entry.kana) === normalizeKana(tEntry.kana)) {
+        cell.marked = true;
+        // Getränk sichtbar unten ins Ausgabefach fallen lassen (neutrale Flasche/Dose ohne verwirrende Geschmacks-Emojis!)
+        const drink = JIHANKI_DRINKS[idx % JIHANKI_DRINKS.length];
+        const tray = $('bingoDispenserTray');
+        if (tray) {
+          const vesselSvg = drink.kind === 'can'
+            ? `<svg class="w-4 h-5 shrink-0" viewBox="0 0 18 24" fill="none"><rect x="3" y="4" width="12" height="17" rx="3" fill="${drink.border}" stroke="#ffffff" stroke-width="1.4"/><rect x="5" y="2" width="8" height="2.5" rx="1" fill="#e2e8f0"/><rect x="4" y="10" width="10" height="5" rx="1" fill="#ffffff" fill-opacity="0.85"/></svg>`
+            : `<svg class="w-4 h-5 shrink-0" viewBox="0 0 18 24" fill="none"><rect x="6" y="1.5" width="6" height="3" rx="1" fill="${drink.cap}"/><path d="M5 7C5 5.5 6.5 4.5 9 4.5C11.5 4.5 13 5.5 13 7L14 10V20C14 21.2 13 22 11.8 22H6.2C5 22 4 21.2 4 20V10L5 7Z" fill="${drink.border}" stroke="#ffffff" stroke-width="1.3"/><rect x="5" y="11" width="8" height="5" rx="1" fill="#ffffff" fill-opacity="0.85"/></svg>`;
+          tray.innerHTML = `
+            <span class="drink-dispensed-anim inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/30 text-white font-black text-xs shadow-md" style="background:${drink.bg};">
+              ${vesselSvg}
+              <span class="jp bg-white/95 text-slate-900 px-1.5 py-0.5 rounded text-[11px] font-black">${escapeHtml(cell.entry.kana)}</span>
+            </span>
+            <span class="text-[10px] font-bold text-emerald-300 truncate">✓ ${escapeHtml(store.settings.lang === 'en' ? cell.entry.en : cell.entry.de)}</span>
+          `;
+        }
+        handleEntrySuccess(cell.entry, 25, 3200, `${cell.entry.kana} ✓`);
+        if (isBlitz) $('bingoBlitzCountBadge').textContent = `${runtime.solved} ✓`;
+
+        if (isFullBoard) {
+          updateHud();
+          renderBingoGrid();
+          if (runtime.bingoCells.every(c => c.marked)) {
+            runtime.score += 100;
+            sfx.bingo();
+            triggerFeedback(true, '🎉 BINGO! +100');
+            updateHud();
+            setTimeout(() => endSession(true), 600);
+            return;
+          }
+          nextBingoCall();
+          return;
+        }
+
+        const lines = checkBingoLines();
+        if (lines > runtime.bingoLines) {
+          runtime.bingoLines = lines;
+          runtime.bingoBlitzBingos++;
+          runtime.score += 100;
+          sfx.bingo();
+          triggerFeedback(true, '🎉 BINGO! +100');
+          updateHud();
+          renderBingoGrid();
+
+          if (isBlitz) {
+            setTimeout(() => {
+              if (runtime.activeGame === 'bingo' && runtime.bingoBlitzSec > 0) { buildNewBingoBoard(); nextBingoCall(); }
+            }, 450);
+          } else {
+            setTimeout(() => endSession(true), 650);
+          }
+          return;
+        }
+        nextBingoCall();
+      } else {
+        const picked = cell.entry;
+        const kanaOnlyMode = activeJpDisplay() === 'kana';
+        const userChoice = kanaOnlyMode
+          ? `${picked.kana} – „${picked.de}“`
+          : `${picked.kanji || picked.kana} (${picked.kana}) – „${picked.de}“`;
+        const correctMain = kanaOnlyMode
+          ? tEntry.kana
+          : `${tEntry.kanji || tEntry.kana}${tEntry.kanji && tEntry.kanji !== tEntry.kana ? ` (${tEntry.kana})` : ''}`;
+        const correctSub = `${tEntry.de} • ${tEntry.en} • ${tEntry.romaji}`;
+        const reason = `Du hast „${picked.kana}“ (${picked.de}) gewählt. Gesucht war „${tEntry.de}“ = ${tEntry.kana}. ${tEntry.bridge ? 'Eselsbrücke: ' + tEntry.bridge : ''}`;
+
+        const explain = shouldExplainErrors('bingo');
+        handleEntryFailure(tEntry, {
+          icon: tEntry.scene || '🎰',
+          userChoice,
+          correctMain,
+          correctSub,
+          reason,
+          speak: tEntry.kana
+        }, explain ? t('Falsches Feld!', 'Wrong tile!') : '');
+
+        if (!explain) {
+          if (!isBlitz && runtime.lives <= 0) setTimeout(() => endSession(false), 320);
+          return;
+        }
+
+        showCorrectionModal({
+          title: t('❌ Falsches Bingo-Feld', '❌ Wrong Bingo tile'),
+          userChoice,
+          correctMain,
+          correctSub,
+          reason,
+          speak: tEntry.kana,
+          onContinue: () => { if (!isBlitz && runtime.lives <= 0) endSession(false); }
+        });
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 17. SPIEL 4: VISUAL & REVERSE SNAP (STRIKTER POOL)
+     * ============================================================================
+     */
+    function launchSnap(forcedList = null) {
+      stopAllTimers();
+      runtime.activeGame = 'snap';
+      runtime.setupGame = 'snap';
+      runtime.sessionPool = buildSessionPool(forcedList);
+      runtime.poolBag = [];
+      runtime.lastPickedId = null;
+      const useExactQueue = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.exactQueue);
+      runtime.snapQueue = useExactQueue ? shuffleCopy(runtime.sessionPool) : [];
+      runtime.sessionGoalTotal = useExactQueue
+        ? runtime.sessionPool.length
+        : (runtime.tutorContext
+          ? Math.min(8, Math.max(5, runtime.sessionPool.length))
+          : (runtime.cfg.source === 'due_only' ? runtime.sessionPool.length : 0));
+      if (!isTutorQuietAudio()) sfx.prefetchEntries(runtime.sessionPool, false);
+      runtime.recentIds = [];
+      runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
+      runtime.responseTimes = []; runtime.sessionMistakes = [];
+      runtime.snapEatenCount = 0;
+      renderSnapBentoDishes(0, -1);
+
+      syncInputModeUi();
+      showOnlyView('gameSnap');
+      updateHud();
+      nextSnapRound();
+    }
+
+    function renderSnapBentoDishes(eatenTotal = 0, justEatenStep = -1) {
+      const svg = $('snapBentoSvg');
+      if (!svg) return;
+      // 8 Ess-Stufen (4 prall gefüllte Fächer: jeweils erst halb angebissen mit Knabberspuren -> dann leer mit Krümeln!)
+      const step = eatenTotal > 0 && eatenTotal % 8 === 0 ? 8 : (eatenTotal % 8);
+      const cntEl = $('snapEatenCounter');
+      if (cntEl) cntEl.textContent = `${step}/8`;
+
+      // Fach-Status: 0 = voll, 1 = angebissen (Knabberspur!), 2 = aufgegessen (nur Krümel!)
+      const sRice   = step >= 2 ? 2 : (step >= 1 ? 1 : 0);
+      const sKara   = step >= 4 ? 2 : (step >= 3 ? 1 : 0);
+      const sTamago = step >= 6 ? 2 : (step >= 5 ? 1 : 0);
+      const sTako   = step >= 8 ? 2 : (step >= 7 ? 1 : 0);
+
+      svg.innerHTML = `
+        <!-- Äußere schwarz-rote Lack-Bento-Box mit 4 Fächern -->
+        <rect x="6" y="6" width="308" height="178" rx="18" fill="#1C100C" stroke="#431407" stroke-width="5"/>
+        <rect x="13" y="13" width="294" height="164" rx="12" fill="#7F1D1D"/>
+        <!-- Fach 1: Oben links (Reis mit Sesam & Umeboshi) -->
+        <rect x="19" y="19" width="136" height="72" rx="7" fill="#5C1313" stroke="#1C100C" stroke-width="3"/>
+        <!-- Fach 2: Oben rechts (Karaage + Salat + Zitrone) -->
+        <rect x="165" y="19" width="136" height="72" rx="7" fill="#5C1313" stroke="#1C100C" stroke-width="3"/>
+        <!-- Fach 3: Unten links (Tamagoyaki + Edamame) -->
+        <rect x="19" y="100" width="136" height="71" rx="7" fill="#5C1313" stroke="#1C100C" stroke-width="3"/>
+        <!-- Fach 4: Unten rechts (Tako-Wiener + Karottenblüten + Brokkoli) -->
+        <rect x="165" y="100" width="136" height="71" rx="7" fill="#5C1313" stroke="#1C100C" stroke-width="3"/>
+
+        <!-- ===== FACH 1: REIS + SESAM + UMEBOSHI ===== -->
+        ${sRice === 0 ? `
+          <rect x="23" y="23" width="128" height="64" rx="8" fill="#FFFDF7" stroke="#E5DCC9" stroke-width="1.5"/>
+          <circle cx="87" cy="55" r="12" fill="#DC2626" stroke="#991B1B" stroke-width="1.5"/>
+          <circle cx="84" cy="52" r="3" fill="#FCA5A5" opacity="0.6"/>
+          <g fill="#1E293B">
+            <ellipse cx="66" cy="40" rx="2.2" ry="1.1" transform="rotate(-25 66 40)"/><ellipse cx="108" cy="41" rx="2.2" ry="1.1" transform="rotate(20 108 41)"/>
+            <ellipse cx="63" cy="66" rx="2.2" ry="1.1" transform="rotate(15 63 66)"/><ellipse cx="112" cy="64" rx="2.2" ry="1.1" transform="rotate(-30 112 64)"/>
+            <ellipse cx="76" cy="34" rx="2" ry="1"/><ellipse cx="99" cy="73" rx="2" ry="1"/><ellipse cx="52" cy="53" rx="2" ry="1"/><ellipse cx="122" cy="52" rx="2" ry="1"/>
+          </g>
+        ` : sRice === 1 ? `
+          <!-- Angebissen: linke Hälfte noch da mit gezackter Biss-Spur + verstreute Reiskörner rechts -->
+          <path d="M23 23H98C92 31 98 39 90 47C98 55 91 63 97 71C91 77 95 83 92 87H23V23Z" fill="#FFFDF7" stroke="#E5DCC9" stroke-width="1.5"/>
+          <circle cx="72" cy="54" r="10" fill="#DC2626" stroke="#991B1B" stroke-width="1.4"/>
+          <g fill="#FFFDF7"><ellipse cx="114" cy="38" rx="3.5" ry="1.8" transform="rotate(25 114 38)"/><ellipse cx="126" cy="54" rx="3.5" ry="1.8" transform="rotate(-20 126 54)"/><ellipse cx="109" cy="72" rx="3.5" ry="1.8" transform="rotate(12 109 72)"/></g>
+          <g fill="#1E293B"><circle cx="120" cy="46" r="1.4"/><circle cx="136" cy="64" r="1.4"/><circle cx="105" cy="58" r="1.3"/></g>
+        ` : `
+          <!-- Aufgegessen: nur paar verstreute Reiskörner & Sesam-Krümel -->
+          <g fill="#FFFDF7" opacity="0.9">
+            <ellipse cx="42" cy="42" rx="3.4" ry="1.7" transform="rotate(20 42 42)"/><ellipse cx="86" cy="66" rx="3.4" ry="1.7" transform="rotate(-25 86 66)"/>
+            <ellipse cx="118" cy="39" rx="3.2" ry="1.6" transform="rotate(15 118 39)"/><ellipse cx="64" cy="75" rx="3" ry="1.5"/>
+          </g>
+          <g fill="#1E293B" opacity="0.85"><circle cx="58" cy="52" r="1.4"/><circle cx="104" cy="58" r="1.4"/><circle cx="128" cy="72" r="1.3"/></g>
+        `}
+
+        <!-- ===== FACH 2: KARAAGE + SALAT + ZITRONE ===== -->
+        ${sKara === 0 ? `
+          <path d="M174 36C184 22 212 22 224 29C236 22 268 23 282 37C294 50 288 76 268 82H184C170 76 168 48 174 36Z" fill="#4ADE80" stroke="#15803D" stroke-width="1.5"/>
+          <ellipse cx="204" cy="48" rx="20" ry="15" fill="#D97706" stroke="#78350F" stroke-width="1.8"/>
+          <ellipse cx="246" cy="46" rx="20" ry="15" fill="#EA580C" stroke="#78350F" stroke-width="1.8"/>
+          <ellipse cx="225" cy="66" rx="21" ry="15" fill="#F59E0B" stroke="#78350F" stroke-width="1.8"/>
+          <path d="M262 78A22 22 0 0 0 293 52L276 64Z" fill="#FEF08A" stroke="#CA8A04" stroke-width="1.5"/>
+        ` : sKara === 1 ? `
+          <!-- Angebissen: nur noch 1 angebissenes Karaage + goldene Panade-Krümel -->
+          <path d="M176 42C186 28 214 28 228 36C240 44 236 74 218 80H184C172 74 170 54 176 42Z" fill="#4ADE80" stroke="#15803D" stroke-width="1.4"/>
+          <path d="M188 52C188 40 206 36 218 42C213 48 219 54 214 61C202 66 188 62 188 52Z" fill="#D97706" stroke="#78350F" stroke-width="1.7"/>
+          <path d="M262 78A22 22 0 0 0 293 52L276 64Z" fill="#FEF08A" stroke="#CA8A04" stroke-width="1.4"/>
+          <g fill="#FBBF24"><circle cx="236" cy="44" r="2.6"/><circle cx="248" cy="58" r="2.2"/><circle cx="232" cy="70" r="2.5"/><circle cx="255" cy="39" r="1.8"/></g>
+        ` : `
+          <!-- Aufgegessen: Zitronenschale + goldene Krümel -->
+          <path d="M266 78A18 18 0 0 0 290 58" stroke="#FACC15" stroke-width="3.5" stroke-linecap="round"/>
+          <g fill="#FBBF24" opacity="0.9"><circle cx="192" cy="44" r="2.2"/><circle cx="218" cy="62" r="2.5"/><circle cx="242" cy="48" r="2"/><circle cx="204" cy="73" r="1.8"/><circle cx="252" cy="68" r="2.1"/></g>
+        `}
+
+        <!-- ===== FACH 3: TAMAGOYAKI + EDAMAME ===== -->
+        ${sTamago === 0 ? `
+          <rect x="27" y="110" width="28" height="52" rx="9" fill="#FDE047" stroke="#A16207" stroke-width="1.8"/>
+          <path d="M35 120V152C35 156 47 156 47 150V124C47 119 40 119 40 124V146" stroke="#D97706" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="59" y="110" width="28" height="52" rx="9" fill="#FACC15" stroke="#A16207" stroke-width="1.8"/>
+          <path d="M67 120V152C67 156 79 156 79 150V124C79 119 72 119 72 124V146" stroke="#D97706" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M97 156C100 132 118 112 136 112C136 134 120 158 97 156Z" fill="#4ADE80" stroke="#15803D" stroke-width="1.8"/>
+          <circle cx="112" cy="142" r="5" fill="#16A34A"/><circle cx="123" cy="127" r="5" fill="#16A34A"/>
+          <path d="M114 164C120 144 134 128 148 128C148 146 136 165 114 164Z" fill="#86EFAC" stroke="#15803D" stroke-width="1.6"/>
+        ` : sTamago === 1 ? `
+          <!-- Angebissen: 1 angebissenes Tamagoyaki + leere Edamame-Hülse + gelbe Krümel -->
+          <path d="M27 128C33 122 39 128 45 122C50 126 55 123 55 130V154C55 159 49 162 41 162C33 162 27 159 27 154V128Z" fill="#FDE047" stroke="#A16207" stroke-width="1.7"/>
+          <path d="M108 158C114 142 130 128 144 128C140 144 128 158 108 158Z" fill="#4ADE80" fill-opacity="0.55" stroke="#15803D" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <g fill="#FDE047"><circle cx="72" cy="126" r="2.5"/><circle cx="84" cy="148" r="2.8"/><circle cx="68" cy="156" r="2"/></g>
+        ` : `
+          <!-- Aufgegessen: nur kleine Ei-Krümel & 1 Edamame-Schale -->
+          <path d="M108 156C116 144 130 136 142 138" stroke="#4ADE80" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+          <g fill="#FDE047" opacity="0.9"><circle cx="44" cy="134" r="2.2"/><circle cx="68" cy="148" r="2.5"/><circle cx="88" cy="126" r="1.9"/><circle cx="54" cy="156" r="2"/></g>
+        `}
+
+        <!-- ===== FACH 4: TAKO-WIENER + KAROTTENBLÜTEN + BROKKOLI ===== -->
+        ${sTako === 0 ? `
+          <!-- 2 süße Tintenfisch-Würstchen -->
+          <g>
+            <path d="M178 136C178 122 198 122 198 136V154L204 162H197L192 155L188 163H183L186 155L179 162H173L178 154V136Z" fill="#FB7185" stroke="#9F1239" stroke-width="1.6"/>
+            <circle cx="185" cy="135" r="1.8" fill="#1E293B"/><circle cx="192" cy="135" r="1.8" fill="#1E293B"/>
+            <path d="M204 128C204 114 224 114 224 128V148L229 156H222L218 149L214 157H209L212 149L205 156H199L204 148V128Z" fill="#F43F5E" stroke="#9F1239" stroke-width="1.6"/>
+            <circle cx="211" cy="127" r="1.8" fill="#1E293B"/><circle cx="218" cy="127" r="1.8" fill="#1E293B"/>
+          </g>
+          <!-- Karottenblüten & Brokkoli -->
+          <circle cx="244" cy="148" r="10" fill="#FB923C" stroke="#C2410C" stroke-width="1.5"/>
+          <circle cx="244" cy="148" r="3" fill="#FED7AA"/>
+          <circle cx="274" cy="126" r="12" fill="#16A34A" stroke="#14532D" stroke-width="1.6"/>
+          <circle cx="285" cy="134" r="9" fill="#22C55E" stroke="#14532D" stroke-width="1.5"/>
+          <circle cx="276" cy="154" r="11" fill="#15803D" stroke="#14532D" stroke-width="1.6"/>
+        ` : sTako === 1 ? `
+          <!-- Angebissen: 1 Tako-Wiener + angebissene Karotte + Krümel -->
+          <path d="M180 136C180 122 200 122 200 136V154L205 162H198L193 155L189 163H184L187 155L180 162H175L180 154V136Z" fill="#FB7185" stroke="#9F1239" stroke-width="1.6"/>
+          <circle cx="187" cy="135" r="1.8" fill="#1E293B"/><circle cx="194" cy="135" r="1.8" fill="#1E293B"/>
+          <path d="M242 138A10 10 0 0 1 252 154L244 148Z" fill="#FB923C" stroke="#C2410C" stroke-width="1.4"/>
+          <g fill="#4ADE80"><circle cx="272" cy="132" r="2.6"/><circle cx="282" cy="148" r="2.2"/><circle cx="266" cy="154" r="2.4"/></g>
+          <g fill="#FB7185"><circle cx="222" cy="144" r="2.4"/><circle cx="228" cy="158" r="2"/></g>
+        ` : `
+          <!-- Aufgegessen: bunte Krümel im leeren Fach -->
+          <g opacity="0.9">
+            <circle cx="188" cy="134" r="2.4" fill="#FB7185"/><circle cx="214" cy="152" r="2.2" fill="#FB923C"/>
+            <circle cx="246" cy="138" r="2.5" fill="#4ADE80"/><circle cx="274" cy="154" r="2.2" fill="#22C55E"/>
+            <circle cx="232" cy="160" r="1.8" fill="#FDE047"/>
+          </g>
+        `}
+      `;
+
+      // Kleiner Krümel-Effekt beim Abbeißen!
+      const wrap = $('snapBentoBoxWrap');
+      if (wrap && justEatenStep >= 0) {
+        const colors = ['#FFFDF7', '#FBBF24', '#FDE047', '#4ADE80', '#FB7185'];
+        for (let i = 0; i < 6; i++) {
+          const c = document.createElement('span');
+          c.className = 'bento-crumb-fx';
+          c.style.background = colors[i % colors.length];
+          c.style.left = `${35 + Math.random() * 30}%`;
+          c.style.top = `${35 + Math.random() * 30}%`;
+          c.style.setProperty('--cx', `${(Math.random() - 0.5) * 44}px`);
+          c.style.setProperty('--cy', `${-12 - Math.random() * 24}px`);
+          wrap.appendChild(c);
+          setTimeout(() => c.remove(), 580);
+        }
+      }
+    }
+
+    function nextSnapRound() {
+      if (runtime.activeGame !== 'snap') return;
+      sfx.stop();
+      if (runtime.lives <= 0 || (!runtime.tutorContext && runtime.cfg.source === 'due_only' && runtime.sessionPool.length === 0)) {
+        endSession(runtime.lives > 0);
+        return;
+      }
+
+      const useExactQueue = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.exactQueue);
+      if (useExactQueue && runtime.snapQueue.length === 0) {
+        endSession(true);
+        return;
+      }
+
+      runtime.snapLock = false;
+      runtime.snapHintsUsed = 0;
+      runtime.snapTarget = useExactQueue ? runtime.snapQueue.shift() : nextEntryFromPool();
+      runtime.snapTokens = tokenizeKanaWord(normalizeKana(runtime.snapTarget.kana));
+      runtime.snapOrigTokens = tokenizeKanaWord(String(runtime.snapTarget.kana || '').trim());
+      runtime.snapLockedCount = 0;
+      runtime.promptShownAt = Date.now();
+      updateHud();
+      const target = runtime.snapTarget;
+      const syls = tokenizeKanaWord(target.kana).length;
+      const pDisp = activePromptDisplay();
+      const jpDisp = activeJpDisplay();
+      const diff = activeDifficulty();
+      const sMode = activeSnapMode();
+
+      $('snapStageBadge').classList.add('hidden');
+      const hideSnapAudio = (sMode !== 'reverse' && pDisp === 'visual');
+      $('snapAudioBtn').classList.toggle('hidden', hideSnapAudio);
+
+      $('snapCard').classList.remove('anim-pop', 'anim-shake');
+      void $('snapCard').offsetWidth;
+      $('snapCard').classList.add('anim-pop');
+
+      if (sMode === 'reverse') {
+        $('snapKanaSlots').classList.add('hidden');
+        $('snapInputDock').classList.add('hidden');
+        $('snapReverseDock').classList.remove('hidden');
+        $('snapReverseDock').classList.add('grid');
+
+        if (jpDisp === 'kana') {
+          $('snapEmoji').textContent = target.kana;
+          $('snapPromptText').textContent = '';
+        } else if (jpDisp === 'kanji') {
+          $('snapEmoji').textContent = target.kanji || target.kana;
+          $('snapPromptText').textContent = '';
+        } else {
+          $('snapEmoji').textContent = target.kanji || target.kana;
+          $('snapPromptText').textContent = target.kana;
+        }
+        $('snapEmoji').className = 'text-3xl sm:text-5xl font-black jp text-cyan-300 mb-1';
+        $('snapSubText').textContent = '';
+        if (!isTutorSilentPrompt() && !isTutorQuietAudio()) sfx.speak(target.kana, false, 'ja-JP');
+
+        const distractors = pickDistractors(target, getDistractorPool(), 3, diff);
+        const choices = [target, ...distractors].sort(() => Math.random() - 0.5);
+        const dock = $('snapReverseDock');
+        dock.innerHTML = '';
+
+        choices.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'bento-kobachi p-2.5 text-center flex flex-col items-center justify-center transition cursor-pointer min-h-[58px]';
+          btn.innerHTML = renderPromptCardHtml(c, pDisp, false);
+          btn.addEventListener('click', () => {
+            if (runtime.snapLock || runtime.correctionOpen) return;
+            runtime.snapLock = true;
+            clearInterval(runtime.snapTimer);
+            if (c.id === target.id) {
+              btn.classList.add('border-emerald-400', 'bg-emerald-500/20');
+              handleEntrySuccess(target, 20, 2200);
+              const finishStep = () => {
+                if (runtime.activeGame !== 'snap') return;
+                if (useExactQueue) { nextSnapRound(); return; }
+                if (runtime.tutorContext && runtime.solved >= Math.min(8, Math.max(5, runtime.sessionPool.length))) { endSession(true); return; }
+                nextSnapRound();
+              };
+              setTimeout(finishStep, 380);
+            } else {
+              btn.classList.add('border-rose-500', 'bg-rose-500/20');
+              failSnapRound(`${t('Gewählt', 'Picked')}: „${store.settings.lang === 'en' ? c.en : c.de}“ (= ${c.kana})`);
+            }
+          });
+          dock.appendChild(btn);
+        });
+      } else {
+        $('snapReverseDock').classList.add('hidden');
+        $('snapReverseDock').classList.remove('grid');
+        $('snapInputDock').classList.remove('hidden');
+
+        if (pDisp === 'visual') {
+          $('snapEmoji').classList.remove('hidden');
+          $('snapEmoji').textContent = target.scene || '';
+          $('snapEmoji').className = 'text-5xl mb-1 leading-none';
+          $('snapPromptText').textContent = '???';
+          $('snapSubText').textContent = `${syls} Kana`;
+        } else if (pDisp === 'de') {
+          $('snapEmoji').textContent = '';
+          $('snapEmoji').className = 'hidden';
+          $('snapPromptText').textContent = target.de;
+          $('snapSubText').textContent = `${syls} Kana`;
+        } else if (pDisp === 'en') {
+          $('snapEmoji').textContent = '';
+          $('snapEmoji').className = 'hidden';
+          $('snapPromptText').textContent = target.en;
+          $('snapSubText').textContent = `${syls} Kana`;
+        } else {
+          $('snapEmoji').textContent = target.scene || '';
+          $('snapEmoji').className = target.scene ? 'text-4xl sm:text-5xl mb-0.5 leading-none' : 'hidden';
+          $('snapPromptText').textContent = store.settings.lang === 'en' ? target.en : target.de;
+          $('snapSubText').textContent = `${store.settings.lang === 'en' ? target.de : target.en} • ${syls} Kana`;
+        }
+
+        const inp = $('snapInput');
+        inp.value = '';
+        syncInputModeUi();
+        updateSnapKanaSlots('', false);
+        if (store.settings.inputMode === 'jp') inp.focus();
+      }
+
+      if (runtime.snapTimer) clearInterval(runtime.snapTimer);
+      const noTimerOverride = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.noTimer);
+      const timedSnap = !noTimerOverride && Boolean(runtime.cfg.snapTimerEnabled);
+      const barWrap = $('snapBar') ? $('snapBar').parentElement : null;
+      if (barWrap) barWrap.classList.toggle('hidden', !timedSnap);
+      if ($('snapBar')) $('snapBar').style.width = '100%';
+      if (timedSnap) {
+        let pct = 100;
+        const stepMs = 80;
+        const totalMs = activeSnapMode() === 'reverse' ? 8500 : 14000;
+        runtime.snapTimer = setInterval(() => {
+          if (runtime.snapLock || runtime.correctionOpen || runtime.activeGame !== 'snap') return;
+          pct -= (stepMs / totalMs) * 100;
+          if ($('snapBar')) $('snapBar').style.width = `${Math.max(0, pct)}%`;
+          if (pct <= 0) {
+            clearInterval(runtime.snapTimer);
+            failSnapRound(t('Zeit abgelaufen', 'Time up'));
+          }
+        }, stepMs);
+      }
+    }
+
+    function checkSnapAnswerNow(fromSubmit = false) {
+      if (runtime.activeGame !== 'snap' || runtime.snapLock || runtime.correctionOpen || !runtime.snapTarget) return;
+      if ($('snapInputDock').classList.contains('hidden')) return;
+      const inp = $('snapInput');
+      const isJpMode = store.settings.inputMode === 'jp';
+
+      if (!isJpMode && !runtime.isComposing) {
+        const { kana, buffer } = convertRomajiStream(inp.value);
+        if (fromSubmit && buffer === 'n') {
+          inp.value = kana + 'ん';
+          $('snapBuffer').textContent = '—';
+        } else {
+          inp.value = kana + buffer;
+          $('snapBuffer').textContent = buffer || '—';
+        }
+      }
+      const currentVal = inp.value;
+
+      if (matchesJapaneseAnswer(currentVal, runtime.snapTarget)) {
+        updateSnapKanaSlots(currentVal, true);
+        runtime.snapLock = true;
+        clearInterval(runtime.snapTimer);
+        const solvedEntry = runtime.snapTarget;
+        const pts = runtime.snapHintsUsed > 0 ? Math.max(5, 25 - runtime.snapHintsUsed * 8) : 25;
+        const ov = (runtime.tutorContext && runtime.tutorContext.overrides) || {};
+        const needsCleanRepeat = Boolean(ov.requireCleanWrite && runtime.snapHintsUsed > 0 && runtime.snapQueue.length < 24 && !runtime.snapQueue.includes(solvedEntry));
+        if (needsCleanRepeat) {
+          runtime.snapQueue.push(solvedEntry);
+        }
+        if (runtime.snapHintsUsed > 0 && runtime.tutorContext) markTutorWeakWord(solvedEntry);
+        const biteStep = (runtime.snapEatenCount || 0) % 8;
+        runtime.snapEatenCount = (runtime.snapEatenCount || 0) + 1;
+        renderSnapBentoDishes(runtime.snapEatenCount, biteStep);
+        handleEntrySuccess(solvedEntry, pts, 3400, needsCleanRepeat ? t('Gut! Kommt nochmal ohne Tipp', 'Good! Repeats once without hints') : `${solvedEntry.kana} ✓`, runtime.snapHintsUsed > 0);
+        $('snapPromptText').textContent = activeJpDisplay() === 'kana'
+          ? solvedEntry.kana
+          : (solvedEntry.kanji && solvedEntry.kanji !== solvedEntry.kana ? `${solvedEntry.kanji} (${solvedEntry.kana})` : solvedEntry.kana);
+        inp.value = '';
+        const advanceSnap = () => {
+          if (runtime.activeGame !== 'snap') return;
+          const useExactQueue = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.exactQueue);
+          if (useExactQueue) { nextSnapRound(); if (store.settings.inputMode === 'jp') $('snapInput').focus(); return; }
+          if (runtime.tutorContext && runtime.solved >= Math.min(6, runtime.sessionPool.length)) { endSession(true); return; }
+          nextSnapRound();
+          if (store.settings.inputMode === 'jp') $('snapInput').focus();
+        };
+        sfx.speakThen(solvedEntry.kana, advanceSnap, { minDelayMs: 420, maxWaitMs: 1200, afterEndMs: 120, maxStartDelayMs: 420 });
+      } else {
+        if (!runtime.isComposing) updateSnapKanaSlots(currentVal, false);
+        if (fromSubmit && currentVal.trim()) {
+          $('snapCard').classList.remove('anim-shake');
+          void $('snapCard').offsetWidth;
+          $('snapCard').classList.add('anim-shake');
+          showHintToast(t('Rot markierte Kana korrigieren oder 💡 nutzen', 'Fix red Kana or tap 💡'));
+        }
+      }
+    }
+
+    function useSnapHint() {
+      if (runtime.activeGame !== 'snap' || runtime.snapLock || runtime.correctionOpen || !runtime.snapTarget) return;
+      if ($('snapInputDock').classList.contains('hidden')) return;
+      sfx.unlock();
+
+      const targetEntry = runtime.snapTarget;
+      const inp = $('snapInput');
+      const prevTyped = inp.value.trim();
+      const { revealed, addedToken, isComplete, totalTokens, newLockedCount } = computeNextKanaHint(inp.value, targetEntry, runtime.snapLockedCount);
+
+      runtime.snapHintsUsed++;
+      runtime.lives = Math.max(0, Math.round((runtime.lives - 0.5) * 2) / 2);
+      runtime.score = Math.max(0, runtime.score - 10);
+      updateHud();
+      sfx.beep(440, 620, 0.1, 'sine', 0.14);
+
+      if (runtime.lives <= 0) {
+        failSnapRound(
+          prevTyped ? `${t('Keine Herzen mehr', 'Out of hearts')}: „${prevTyped}“` : t('Keine Herzen mehr (Tipp)', 'Out of hearts (hint)'),
+          true, 0, 0, prevTyped
+        );
+        return;
+      }
+
+      runtime.snapLockedCount = newLockedCount;
+      inp.value = revealed;
+      $('snapBuffer').textContent = '—';
+      updateSnapKanaSlots(revealed, isComplete);
+      showHintToast(`💡 +${addedToken}  −0,5 ❤️  −10 Pkt`);
+
+      if (isComplete) {
+        runtime.snapLock = true;
+        clearInterval(runtime.snapTimer);
+        const allRevealed = runtime.snapHintsUsed >= totalTokens;
+        const ov = (runtime.tutorContext && runtime.tutorContext.overrides) || {};
+        const shouldRequeue = Boolean(ov.exactQueue && (ov.requireCleanWrite || allRevealed) && runtime.snapQueue.length < 24 && !runtime.snapQueue.includes(targetEntry));
+        if (shouldRequeue) {
+          runtime.snapQueue.push(targetEntry);
+        } else {
+          runtime.solved++;
+        }
+        if (runtime.tutorContext) markTutorWeakWord(targetEntry);
+        if (allRevealed) recordSrsReview(targetEntry.id, false, 8000);
+        $('snapPromptText').textContent = activeJpDisplay() === 'kana'
+          ? targetEntry.kana
+          : (targetEntry.kanji && targetEntry.kanji !== targetEntry.kana ? `${targetEntry.kanji} (${targetEntry.kana})` : targetEntry.kana);
+        inp.value = '';
+        updateHud();
+        const advanceAfterHint = () => {
+          if (runtime.activeGame !== 'snap') return;
+          const useExactQueue = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.exactQueue);
+          if (useExactQueue) { nextSnapRound(); if (store.settings.inputMode === 'jp') $('snapInput').focus(); return; }
+          if (runtime.tutorContext && runtime.solved >= Math.min(6, runtime.sessionPool.length)) { endSession(true); return; }
+          nextSnapRound();
+          if (store.settings.inputMode === 'jp') $('snapInput').focus();
+        };
+        sfx.speakThen(targetEntry.kana, advanceAfterHint, { minDelayMs: 500, maxWaitMs: 1250, afterEndMs: 140, maxStartDelayMs: 420 });
+      }
+    }
+
+    function failSnapRound(userChoiceLabel = 'Lösung angesehen', forceExplain = false, lifeCost = 1, scorePenalty = 0, userTyped = null) {
+      runtime.snapLock = true;
+      clearInterval(runtime.snapTimer);
+      const targetEntry = runtime.snapTarget;
+      const useExactQueue = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.exactQueue);
+      if (useExactQueue && targetEntry && runtime.snapQueue.length < 24 && !runtime.snapQueue.includes(targetEntry)) {
+        runtime.snapQueue.push(targetEntry);
+      }
+      const kanaOnlyMode = activeJpDisplay() === 'kana';
+      const correctMain = kanaOnlyMode
+        ? targetEntry.kana
+        : `${targetEntry.kanji || targetEntry.kana}${targetEntry.kanji && targetEntry.kanji !== targetEntry.kana ? ` (${targetEntry.kana})` : ''}`;
+      const correctSub = `${targetEntry.de} • ${targetEntry.en} • ${targetEntry.romaji}`;
+      const reason = targetEntry.bridge || `${targetEntry.kana} (${targetEntry.romaji}) bedeutet „${targetEntry.de}“.`;
+
+      const isTypingSnap = activeSnapMode() !== 'reverse';
+      const typedStr = userTyped !== null ? String(userTyped) : (isTypingSnap ? $('snapInput').value.trim() : '');
+      const diffHtml = isTypingSnap ? buildKanaComparisonHtml(typedStr, targetEntry, kanaOnlyMode) : null;
+      const plainChoice = isTypingSnap
+        ? (typedStr ? `${t('Eingabe', 'Input')}: „${typedStr}“` : t('Keine Eingabe (Lösung angesehen)', 'No input (solution viewed)'))
+        : userChoiceLabel;
+
+      if (scorePenalty > 0) runtime.score = Math.max(0, runtime.score - scorePenalty);
+      const explain = forceExplain || shouldExplainErrors('snap');
+      handleEntryFailure(targetEntry, {
+        icon: targetEntry.scene || '🖼️',
+        userChoice: plainChoice,
+        correctMain,
+        correctSub,
+        reason,
+        speak: targetEntry.kana
+      }, explain ? `${targetEntry.de} = ${targetEntry.kana}` : '', lifeCost);
+
+      $('snapCard').classList.add('anim-shake');
+
+      if (!explain) {
+        setTimeout(() => {
+          if (runtime.lives <= 0) endSession(false);
+          else if (runtime.activeGame === 'snap') nextSnapRound();
+        }, 420);
+        return;
+      }
+
+      showCorrectionModal({
+        title: forceExplain ? t('👁️ Vergleich & Lösung', '👁️ Compare & Solution') : t('❌ Vergleich & Korrektur', '❌ Compare & Correction'),
+        userChoice: plainChoice,
+        userChoiceHtml: diffHtml ? diffHtml.userHtml : '',
+        correctMain,
+        correctMainHtml: diffHtml ? diffHtml.correctHtml : '',
+        correctSub,
+        reason,
+        speak: targetEntry.kana,
+        onContinue: () => {
+          if (runtime.lives <= 0) endSession(false);
+          else if (runtime.activeGame === 'snap') nextSnapRound();
+        }
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 18. SPIEL 5: METEOR DEFENSE (STRIKTER POOL)
+     * ============================================================================
+     */
+    const NINJA_STARS = Array.from({ length: 115 }, (_, i) => {
+      const s1 = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+      const s2 = Math.sin(i * 269.5 + 183.3) * 43758.5453;
+      const s3 = Math.sin(i * 419.2 + 71.9) * 43758.5453;
+      const rx = s1 - Math.floor(s1);
+      const ry = s2 - Math.floor(s2);
+      const rr = s3 - Math.floor(s3);
+      return {
+        x: rx,
+        y: ry * 0.68,
+        r: 0.45 + rr * 1.15,
+        a: 0.25 + rr * 0.72,
+        phase: rr * Math.PI * 2
+      };
+    });
+
+    function renderNinjaMoonlitScene(ts = 0) {
+      const canvas = $('ninjaBackdropCanvas');
+      const arena = $('meteorArena');
+      if (!canvas || !arena) return;
+      const cssW = arena.clientWidth || 360;
+      const cssH = arena.clientHeight || 220;
+      if (cssW <= 0 || cssH <= 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      const targetW = Math.round(cssW * dpr);
+      const targetH = Math.round(cssH * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const W = cssW;
+      const H = cssH;
+      const timeSec = ts * 0.001;
+      const scroll = runtime.ninjaBgScroll || 0;
+      const targetScroll = runtime.ninjaBgScrollTarget || 0;
+      runtime.ninjaBgScroll = scroll + (targetScroll - scroll) * 0.08;
+
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+      skyGrad.addColorStop(0, '#03070f');
+      skyGrad.addColorStop(0.38, '#081322');
+      skyGrad.addColorStop(0.72, '#132539');
+      skyGrad.addColorStop(1, '#09111c');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      const moonX = W * 0.49;
+      const moonY = H * 0.34;
+      const moonR = Math.min(W * 0.145, H * 0.245);
+
+      const skyGlow = ctx.createRadialGradient(moonX, moonY, moonR * 0.6, moonX, moonY, Math.max(W, H) * 0.72);
+      skyGlow.addColorStop(0, 'rgba(215, 234, 252, 0.30)');
+      skyGlow.addColorStop(0.28, 'rgba(130, 175, 218, 0.15)');
+      skyGlow.addColorStop(0.62, 'rgba(42, 74, 108, 0.06)');
+      skyGlow.addColorStop(1, 'rgba(4, 10, 20, 0)');
+      ctx.fillStyle = skyGlow;
+      ctx.fillRect(0, 0, W, H);
+
+      for (let i = 0; i < NINJA_STARS.length; i++) {
+        const st = NINJA_STARS[i];
+        const sx = st.x * W;
+        const sy = st.y * H;
+        const distMoon = Math.hypot(sx - moonX, sy - moonY);
+        if (distMoon < moonR * 1.45) continue;
+        const twinkle = 0.68 + 0.32 * Math.sin(timeSec * 1.6 + st.phase);
+        const fadeNearMoon = Math.min(1, (distMoon - moonR * 1.45) / (moonR * 1.4));
+        ctx.fillStyle = `rgba(226, 238, 255, ${(st.a * twinkle * fadeNearMoon).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const halo = ctx.createRadialGradient(moonX, moonY, moonR * 0.85, moonX, moonY, moonR * 2.45);
+      halo.addColorStop(0, 'rgba(241, 248, 255, 0.55)');
+      halo.addColorStop(0.35, 'rgba(186, 218, 248, 0.22)');
+      halo.addColorStop(0.75, 'rgba(120, 165, 210, 0.06)');
+      halo.addColorStop(1, 'rgba(120, 165, 210, 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, moonR * 2.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+      ctx.clip();
+
+      const discGrad = ctx.createRadialGradient(moonX - moonR * 0.18, moonY - moonR * 0.22, moonR * 0.08, moonX, moonY, moonR);
+      discGrad.addColorStop(0, '#ffffff');
+      discGrad.addColorStop(0.55, '#eef5fc');
+      discGrad.addColorStop(0.86, '#cbd9e8');
+      discGrad.addColorStop(1, '#9ab0c7');
+      ctx.fillStyle = discGrad;
+      ctx.fillRect(moonX - moonR, moonY - moonR, moonR * 2, moonR * 2);
+
+      const maria = [
+        [-0.32, -0.18, 0.36, 0.26, 0.24],
+        [-0.45, 0.14, 0.32, 0.34, 0.22],
+        [0.12, -0.24, 0.28, 0.22, 0.23],
+        [0.30, -0.02, 0.30, 0.24, 0.25],
+        [0.14, 0.16, 0.24, 0.18, 0.19],
+        [-0.10, -0.02, 0.20, 0.17, 0.16],
+        [0.44, 0.22, 0.20, 0.16, 0.18],
+        [-0.22, 0.44, 0.18, 0.13, 0.14]
+      ];
+      maria.forEach(([ox, oy, rx, ry, alpha]) => {
+        const cx = moonX + ox * moonR;
+        const cy = moonY + oy * moonR;
+        const mg = ctx.createRadialGradient(cx, cy, 0, cx, cy, rx * moonR);
+        mg.addColorStop(0, `rgba(92, 112, 136, ${alpha})`);
+        mg.addColorStop(0.62, `rgba(110, 130, 152, ${(alpha * 0.65).toFixed(2)})`);
+        mg.addColorStop(1, 'rgba(110, 130, 152, 0)');
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, ry / rx);
+        ctx.fillStyle = mg;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx * moonR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      const tycho = ctx.createRadialGradient(moonX - moonR * 0.08, moonY + moonR * 0.56, 0, moonX - moonR * 0.08, moonY + moonR * 0.56, moonR * 0.28);
+      tycho.addColorStop(0, 'rgba(255, 255, 255, 0.65)');
+      tycho.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = tycho;
+      ctx.beginPath();
+      ctx.arc(moonX - moonR * 0.08, moonY + moonR * 0.56, moonR * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      const drawCloudBank = (baseX, baseY, scaleX, scaleY, speed, litSide) => {
+        const drift = ((timeSec * speed) % (W + 240)) - 120;
+        const cx = ((baseX + drift + W + 240) % (W + 240)) - 120;
+        const puffs = [
+          [-0.65, 0.10, 0.45], [-0.28, -0.06, 0.56], [0.12, -0.02, 0.52],
+          [0.52, 0.08, 0.44], [0.82, 0.16, 0.34]
+        ];
+        puffs.forEach(([px, py, pr]) => {
+          const x = cx + px * scaleX;
+          const y = baseY + py * scaleY;
+          const r = pr * scaleY;
+          const cg = ctx.createRadialGradient(x + litSide * r * 0.22, y - r * 0.28, r * 0.08, x, y, r);
+          cg.addColorStop(0, 'rgba(192, 214, 236, 0.22)');
+          cg.addColorStop(0.42, 'rgba(72, 98, 126, 0.26)');
+          cg.addColorStop(0.75, 'rgba(18, 32, 48, 0.44)');
+          cg.addColorStop(1, 'rgba(8, 16, 28, 0)');
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.scale(1.65, 0.72);
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      };
+      drawCloudBank(W * 0.16, H * 0.47, W * 0.24, H * 0.20, 3.2, 1);
+      drawCloudBank(W * 0.78, H * 0.52, W * 0.26, H * 0.19, 2.4, -1);
+      drawCloudBank(W * 0.52, H * 0.62, W * 0.34, H * 0.16, 1.8, 0);
+
+      const drawDistantRoofs = (yBase, fillCol, rimCol, parallax, roofList) => {
+        const shift = ((runtime.ninjaBgScroll || 0) * parallax) % W;
+        for (let rep = -1; rep <= 1; rep++) {
+          const ox = rep * W - shift;
+          roofList.forEach(([rx, rw, rh, peakOff]) => {
+            const x = ox + rx * W;
+            const w = rw * W;
+            const h = rh * H;
+            const y = yBase * H;
+            ctx.beginPath();
+            ctx.moveTo(x - w * 0.08, y + h * 0.48);
+            ctx.quadraticCurveTo(x + w * 0.18, y + h * 0.22, x + w * (0.5 + peakOff), y);
+            ctx.quadraticCurveTo(x + w * 0.82, y + h * 0.22, x + w * 1.08, y + h * 0.48);
+            ctx.lineTo(x + w * 0.96, y + h * 0.60);
+            ctx.lineTo(x + w * 0.96, H);
+            ctx.lineTo(x + w * 0.04, H);
+            ctx.lineTo(x + w * 0.04, y + h * 0.60);
+            ctx.closePath();
+            ctx.fillStyle = fillCol;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(x - w * 0.08, y + h * 0.48);
+            ctx.quadraticCurveTo(x + w * 0.18, y + h * 0.22, x + w * (0.5 + peakOff), y);
+            ctx.quadraticCurveTo(x + w * 0.82, y + h * 0.22, x + w * 1.08, y + h * 0.48);
+            ctx.strokeStyle = rimCol;
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+          });
+        }
+      };
+
+      drawDistantRoofs(0.61, '#0d1927', 'rgba(175, 202, 228, 0.28)', 0.22, [
+        [0.02, 0.26, 0.18, 0], [0.27, 0.22, 0.15, -0.04], [0.49, 0.24, 0.16, 0.03], [0.74, 0.28, 0.20, -0.02]
+      ]);
+
+      const fogGrad = ctx.createLinearGradient(0, H * 0.56, 0, H * 0.92);
+      fogGrad.addColorStop(0, 'rgba(148, 184, 218, 0)');
+      fogGrad.addColorStop(0.55, 'rgba(130, 168, 205, 0.16)');
+      fogGrad.addColorStop(1, 'rgba(10, 20, 34, 0.55)');
+      ctx.fillStyle = fogGrad;
+      ctx.fillRect(0, H * 0.56, W, H * 0.44);
+
+      drawDistantRoofs(0.67, '#08101b', 'rgba(195, 218, 240, 0.34)', 0.48, [
+        [0.08, 0.28, 0.17, 0.02], [0.38, 0.24, 0.15, 0], [0.64, 0.32, 0.19, -0.03]
+      ]);
+
+      const chasmMist = ctx.createRadialGradient(W * 0.51, H * 0.88, 6, W * 0.51, H * 0.88, W * 0.18);
+      chasmMist.addColorStop(0, 'rgba(165, 200, 232, 0.24)');
+      chasmMist.addColorStop(0.6, 'rgba(86, 122, 158, 0.10)');
+      chasmMist.addColorStop(1, 'rgba(6, 12, 22, 0)');
+      ctx.fillStyle = chasmMist;
+      ctx.fillRect(W * 0.34, H * 0.64, W * 0.34, H * 0.36);
+
+      const drawKawaraRoof = (isLeft) => {
+        const edgeX = isLeft ? W * 0.44 : W * 0.58;
+        const farX = isLeft ? -8 : W + 8;
+        const ridgeYFar = isLeft ? H * 0.775 : H * 0.745;
+        const ridgeYEdge = isLeft ? H * 0.765 : H * 0.755;
+        const eaveTipX = isLeft ? edgeX + 10 : edgeX - 10;
+        const eaveTipY = ridgeYEdge - 7;
+
+        ctx.save();
+        ctx.beginPath();
+        if (isLeft) {
+          ctx.moveTo(farX, ridgeYFar);
+          ctx.lineTo(edgeX - 4, ridgeYEdge);
+          ctx.quadraticCurveTo(edgeX + 4, ridgeYEdge, eaveTipX, eaveTipY);
+          ctx.lineTo(edgeX + 3, ridgeYEdge + 12);
+          ctx.lineTo(edgeX - 12, H + 4);
+          ctx.lineTo(farX, H + 4);
+        } else {
+          ctx.moveTo(farX, ridgeYFar);
+          ctx.lineTo(edgeX + 4, ridgeYEdge);
+          ctx.quadraticCurveTo(edgeX - 4, ridgeYEdge, eaveTipX, eaveTipY);
+          ctx.lineTo(edgeX - 3, ridgeYEdge + 12);
+          ctx.lineTo(edgeX + 12, H + 4);
+          ctx.lineTo(farX, H + 4);
+        }
+        ctx.closePath();
+
+        const roofBody = ctx.createLinearGradient(0, ridgeYEdge - 6, 0, H);
+        roofBody.addColorStop(0, '#1e2c3d');
+        roofBody.addColorStop(0.28, '#101a28');
+        roofBody.addColorStop(0.7, '#070d16');
+        roofBody.addColorStop(1, '#03060c');
+        ctx.fillStyle = roofBody;
+        ctx.fill();
+        ctx.clip();
+
+        const cols = 13;
+        const span = Math.abs(edgeX - farX);
+        const step = span / cols;
+        for (let c = 0; c <= cols; c++) {
+          const topX = isLeft ? farX + c * step : farX - c * step;
+          const botX = isLeft ? topX - 18 : topX + 18;
+
+          ctx.strokeStyle = 'rgba(2, 5, 10, 0.92)';
+          ctx.lineWidth = Math.max(2.6, step * 0.24);
+          ctx.beginPath();
+          ctx.moveTo(topX, ridgeYEdge - 2);
+          ctx.lineTo(botX, H + 4);
+          ctx.stroke();
+
+          const proximity = Math.max(0.25, 1 - Math.abs(topX - moonX) / (W * 0.72));
+          const tileHighlight = ctx.createLinearGradient(topX, ridgeYEdge, botX, H);
+          tileHighlight.addColorStop(0, `rgba(226, 240, 255, ${(0.58 * proximity).toFixed(2)})`);
+          tileHighlight.addColorStop(0.45, `rgba(148, 178, 208, ${(0.28 * proximity).toFixed(2)})`);
+          tileHighlight.addColorStop(1, 'rgba(30, 45, 65, 0.08)');
+          ctx.strokeStyle = tileHighlight;
+          ctx.lineWidth = Math.max(1.5, step * 0.14);
+          ctx.beginPath();
+          ctx.moveTo(topX + (isLeft ? 3 : -3), ridgeYEdge + 2);
+          ctx.lineTo(botX + (isLeft ? 3 : -3), H + 4);
+          ctx.stroke();
+        }
+
+        const rows = 5;
+        for (let r = 1; r <= rows; r++) {
+          const ry = ridgeYEdge + (H - ridgeYEdge) * (r / (rows + 0.4));
+          ctx.strokeStyle = 'rgba(2, 5, 10, 0.65)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(farX, ry);
+          ctx.lineTo(edgeX + (isLeft ? 10 : -10), ry);
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(186, 212, 238, 0.18)';
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.moveTo(farX, ry + 1.4);
+          ctx.lineTo(edgeX + (isLeft ? 10 : -10), ry + 1.4);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#0d1623';
+        ctx.fillRect(isLeft ? farX : edgeX - 10, ridgeYEdge - 2, span + 18, 6);
+        ctx.restore();
+
+        const rimGrad = ctx.createLinearGradient(farX, 0, eaveTipX, 0);
+        rimGrad.addColorStop(0, 'rgba(148, 178, 208, 0.35)');
+        rimGrad.addColorStop(0.65, 'rgba(218, 234, 250, 0.78)');
+        rimGrad.addColorStop(1, 'rgba(248, 252, 255, 0.95)');
+        ctx.strokeStyle = rimGrad;
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(farX, ridgeYFar);
+        ctx.lineTo(edgeX + (isLeft ? -4 : 4), ridgeYEdge);
+        ctx.quadraticCurveTo(edgeX + (isLeft ? 4 : -4), ridgeYEdge, eaveTipX, eaveTipY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#080e18';
+        ctx.strokeStyle = 'rgba(226, 240, 255, 0.78)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(eaveTipX, eaveTipY + 1, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      };
+
+      drawKawaraRoof(true);
+      drawKawaraRoof(false);
+      ctx.restore();
+    }
+
+    function launchMeteor(forcedList = null) {
+      stopAllTimers();
+      runtime.activeGame = 'meteor';
+      runtime.setupGame = 'meteor';
+      let pool = buildSessionPool(forcedList);
+      if (!runtime.tutorContext && activeMeteorLength() === 'short') {
+        const short5 = pool.filter(e => tokenizeKanaWord(normalizeKana(e.kana)).length <= 5);
+        if (short5.length >= 3) {
+          pool = short5;
+        } else {
+          const short6 = pool.filter(e => tokenizeKanaWord(normalizeKana(e.kana)).length <= 6);
+          if (short6.length >= 2) pool = short6;
+        }
+      }
+      runtime.sessionPool = pool;
+      runtime.poolBag = [];
+      runtime.lastPickedId = null;
+      runtime.meteorLastSpawnX = null;
+      runtime.ninjaBgScroll = 0;
+      runtime.ninjaBgScrollTarget = 0;
+      runtime.sessionGoalTotal = runtime.tutorContext
+        ? ((runtime.tutorContext.overrides && runtime.tutorContext.overrides.goalCount) || Math.min(7, Math.max(5, runtime.sessionPool.length)))
+        : (runtime.cfg.source === 'due_only' ? runtime.sessionPool.length : 0);
+      if (!isTutorQuietAudio()) sfx.prefetchEntries(runtime.sessionPool, false);
+      runtime.recentIds = [];
+      runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
+      runtime.responseTimes = []; runtime.sessionMistakes = [];
+      runtime.meteors = []; runtime.meteorWave = 1; runtime.meteorBlasted = 0;
+      runtime.meteorLastTs = 0; runtime.meteorSpawnTs = performance.now();
+
+      $('meteorArena').querySelectorAll('.meteor-item').forEach(el => el.remove());
+      if ($('meteorSvg')) $('meteorSvg').classList.add('hidden');
+
+      syncInputModeUi();
+      showOnlyView('gameMeteor');
+      updateHud();
+
+      const ninja = $('ninjaRunner');
+      if (ninja) {
+        ninja.classList.remove('ninja-jumping', 'ninja-falling');
+        ninja.classList.add('ninja-running');
+      }
+      renderNinjaMoonlitScene(performance.now());
+      $('meteorWaveLabel').textContent = activeMeteorProgression() === 'constant' ? t('Konstant', 'Constant') : t('Dach 1', 'Roof 1');
+      $('meteorStatusLabel').textContent = t('Tippe zum Springen!', 'Type to jump!');
+
+      const inp = $('meteorInput');
+      inp.value = '';
+      $('meteorBuffer').textContent = '—';
+      if (store.settings.inputMode === 'jp') {
+        inp.focus();
+        requestAnimationFrame(() => inp.focus());
+      }
+
+      runtime.meteorOn = true;
+      spawnMeteorEntity();
+      runtime.meteorSpawnTs = performance.now();
+      runtime.meteorRaf = requestAnimationFrame(stepMeteorLoop);
+    }
+
+    function spawnMeteorEntity() {
+      if (!runtime.meteorOn) return;
+      const arena = $('meteorArena');
+      arena.querySelectorAll('.meteor-item').forEach(el => el.remove());
+      runtime.meteors = [];
+      const w = arena.clientWidth || 320;
+      const entry = nextEntryFromPool(new Set());
+      const pDisp = activePromptDisplay();
+
+      const el = document.createElement('div');
+      el.className = 'meteor-item absolute right-2.5 bottom-[27%] rounded-2xl bg-slate-950/85 backdrop-blur-sm border border-slate-300/35 px-3 py-2 text-center shadow-[0_8px_24px_rgba(0,0,0,0.75)] z-20 max-w-[48%]';
+
+      const ov = (runtime.tutorContext && runtime.tutorContext.overrides) || {};
+      let labelHtml = '';
+      if (ov.meteorMixed) {
+        const variants = hasDistinctKanji(entry) ? ['meaning', 'kanji'] : ['meaning'];
+        const picked = variants[Math.floor(Math.random() * variants.length)];
+        if (picked === 'kanji') {
+          labelHtml = `<span class="jp text-xl font-black text-amber-200 leading-tight">${escapeHtml(entry.kanji)}</span>`;
+        } else {
+          labelHtml = `<span class="text-sm sm:text-base font-black text-white leading-tight">${escapeHtml(store.settings.lang === 'en' ? entry.en : entry.de)}</span>`;
+        }
+      } else {
+        labelHtml = pDisp === 'visual'
+          ? `<span class="text-2xl leading-none">${escapeHtml(entry.scene || '')}</span>`
+          : pDisp === 'de'
+            ? `<span class="text-sm sm:text-base font-black text-white leading-tight">${escapeHtml(entry.de)}</span>`
+            : pDisp === 'en'
+              ? `<span class="text-sm sm:text-base font-black text-white leading-tight">${escapeHtml(entry.en)}</span>`
+              : `${entry.scene ? `<span class="text-base leading-none">${escapeHtml(entry.scene)}</span>` : ''}<span class="text-sm sm:text-base font-black text-white leading-tight">${escapeHtml(store.settings.lang === 'en' ? entry.en : entry.de)}</span>`;
+      }
+
+      el.innerHTML = `
+        <div class="flex items-center justify-center gap-1.5 flex-wrap">${labelHtml}</div>
+        <div class="m-prog jp text-xs font-black text-cyan-300 leading-tight min-h-[16px] mt-0.5"></div>
+      `;
+
+      const mult = activeMeteorSpeed() || 1.0;
+      const tokLen = tokenizeKanaWord(normalizeKana(entry.kana)).length;
+      const lenFactor = tokLen <= 3 ? 1.0 : (tokLen <= 5 ? 0.72 : (tokLen <= 7 ? 0.54 : 0.40));
+      const warmupFactor = runtime.meteorBlasted < 2 ? 0.78 : (runtime.meteorBlasted < 4 ? 0.90 : 1.0);
+      const waveBonus = activeMeteorProgression() === 'constant' ? 0 : Math.min((runtime.meteorWave - 1) * 0.65, 4.5);
+      const speedPct = Math.max(2.2, (4.8 + waveBonus) * mult * lenFactor * warmupFactor);
+
+      const ninja = $('ninjaRunner');
+      if (ninja) {
+        ninja.classList.remove('ninja-jumping', 'ninja-falling');
+        ninja.classList.add('ninja-running');
+        ninja.style.left = '4%';
+      }
+
+      const item = { entry, el, ninjaPct: 4, speed: speedPct, x: w * 0.68, y: 40, width: 120, spawnedAt: Date.now(), usedHint: false };
+      arena.appendChild(el);
+      runtime.meteors.push(item);
+    }
+
+    function blastMeteor(m) {
+      const arena = $('meteorArena');
+      const arenaW = arena ? (arena.clientWidth || 360) : 360;
+      const arenaH = arena ? (arena.clientHeight || 220) : 220;
+      runtime.ninjaBgScrollTarget = (runtime.ninjaBgScrollTarget || 0) + 95;
+
+      const ninja = $('ninjaRunner');
+      const speedSvg = $('meteorSvg');
+      if (speedSvg) {
+        speedSvg.classList.remove('hidden', 'ninja-speed-fx');
+        void speedSvg.offsetWidth;
+        speedSvg.classList.add('ninja-speed-fx');
+        setTimeout(() => { speedSvg.classList.add('hidden'); speedSvg.classList.remove('ninja-speed-fx'); }, 480);
+      }
+      if (ninja) {
+        const curPct = m && typeof m.ninjaPct === 'number' ? m.ninjaPct : 18;
+        const jumpDx = Math.max(96, Math.round(((62 - curPct) / 100) * arenaW));
+        const jumpDy = -Math.max(58, Math.round(arenaH * 0.36));
+        ninja.style.setProperty('--jump-dx', `${jumpDx}px`);
+        ninja.style.setProperty('--jump-dy', `${jumpDy}px`);
+
+        const dust = document.createElement('div');
+        dust.className = 'ninja-dust-fx absolute bottom-[22%] w-10 h-3.5 rounded-full bg-slate-200/60 blur-[2px] pointer-events-none z-20';
+        dust.style.left = ninja.style.left || '20%';
+        arena.appendChild(dust);
+        setTimeout(() => dust.remove(), 480);
+
+        ninja.classList.remove('ninja-jumping', 'ninja-falling', 'ninja-running');
+        void ninja.offsetWidth;
+        ninja.classList.add('ninja-jumping');
+        setTimeout(() => {
+          ninja.classList.remove('ninja-jumping');
+          ninja.classList.add('ninja-running');
+          ninja.style.left = '4%';
+        }, 510);
+      }
+
+      const badge = document.createElement('div');
+      badge.className = 'float-badge text-emerald-300 text-sm jp';
+      badge.textContent = activeJpDisplay() === 'kanji' ? (m.entry.kanji || m.entry.kana) : m.entry.kana;
+      badge.style.left = '66%';
+      badge.style.top = '28%';
+      arena.appendChild(badge);
+      setTimeout(() => badge.remove(), 550);
+    }
+
+    function checkMeteorAnswerNow(fromSubmit = false, fromCompositionEnd = false) {
+      if (!runtime.meteorOn || runtime.correctionOpen) return;
+      const inp = $('meteorInput');
+      const isJpMode = store.settings.inputMode === 'jp';
+
+      if (!isJpMode && !runtime.isComposing) {
+        const { kana, buffer } = convertRomajiStream(inp.value);
+        if (fromSubmit && buffer === 'n') {
+          inp.value = kana + 'ん';
+          $('meteorBuffer').textContent = '—';
+        } else {
+          inp.value = kana + buffer;
+          $('meteorBuffer').textContent = buffer || '—';
+        }
+      }
+
+      const rawVal = inp.value.trim();
+      let locked = null;
+
+      for (let i = 0; i < runtime.meteors.length; i++) {
+        const m = runtime.meteors[i];
+        const prog = m.el.querySelector('.m-prog');
+
+        if (rawVal.length > 0 && matchesJapanesePrefix(rawVal, m.entry)) {
+          locked = m;
+          m.el.classList.add('is-locked', 'border-cyan-400', 'bg-cyan-950/80');
+          const targetStr = (m.entry.kanji && m.entry.kanji.startsWith(rawVal)) ? m.entry.kanji : normalizeKana(m.entry.kana);
+          const curLen = normalizeKana(rawVal).length;
+          prog.textContent = rawVal + '・'.repeat(Math.max(0, targetStr.length - curLen));
+
+          if (matchesJapaneseAnswer(rawVal, m.entry)) {
+            blastMeteor(m);
+            m.el.remove();
+            runtime.meteors.splice(i, 1);
+            inp.value = '';
+            $('meteorBuffer').textContent = '—';
+            $('meteorStatusLabel').textContent = `${m.entry.kana} ✓`;
+
+            runtime.promptShownAt = m.spawnedAt;
+            runtime.meteorBlasted++;
+            runtime.meteorWave = 1 + Math.floor(runtime.meteorBlasted / 5);
+            $('meteorWaveLabel').textContent = activeMeteorProgression() === 'constant'
+              ? `${t('Konstant', 'Constant')} • ${runtime.meteorBlasted}`
+              : `${t('Dach', 'Roof')} ${runtime.meteorWave}`;
+            handleEntrySuccess(m.entry, 25, 4200, '', Boolean(m.usedHint));
+            // Bewusst KEINE Sprachausgabe bei Meteor Defense, damit nichts beim Tippen ablenkt!
+
+            const meteorGoal = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.goalCount) || Math.min(7, Math.max(5, runtime.sessionPool.length));
+            if (runtime.tutorContext && runtime.meteorBlasted >= meteorGoal) {
+              setTimeout(() => endSession(true), 540);
+              return;
+            }
+            if (!runtime.tutorContext && runtime.cfg.source === 'due_only' && runtime.sessionPool.length === 0) { endSession(true); return; }
+            if (runtime.meteors.length === 0) {
+              setTimeout(() => {
+                if (runtime.meteorOn && runtime.activeGame === 'meteor' && runtime.meteors.length === 0) {
+                  spawnMeteorEntity();
+                  runtime.meteorSpawnTs = performance.now();
+                }
+              }, 540);
+            }
+            return;
+          }
+        } else {
+          m.el.classList.remove('is-locked', 'border-cyan-400', 'bg-cyan-950/80');
+          prog.textContent = '';
+        }
+      }
+
+      // Automatisch leeren, wenn abgeschlossene Eingabe (Enter oder JP-IME-Bestätigung) zu keinem Meteor passt!
+      if (!locked && rawVal.length > 0 && (fromSubmit || fromCompositionEnd)) {
+        const snapshot = inp.value;
+        $('meteorStatusLabel').textContent = 'Passt nicht – neu tippen';
+        setTimeout(() => {
+          if (runtime.activeGame === 'meteor' && $('meteorInput').value === snapshot) {
+            $('meteorInput').value = '';
+            $('meteorBuffer').textContent = '—';
+          }
+        }, 160);
+        return;
+      }
+
+      $('meteorStatusLabel').textContent = locked ? (locked.entry.en || locked.entry.de) : t('Ziel erfassen!', 'Lock target!');
+    }
+
+    function useMeteorHint() {
+      if (runtime.activeGame !== 'meteor' || !runtime.meteorOn || runtime.correctionOpen || runtime.meteors.length === 0) return;
+      sfx.unlock();
+      const inp = $('meteorInput');
+      const rawVal = inp.value.trim();
+
+      let target = rawVal ? runtime.meteors.find(m => matchesJapanesePrefix(rawVal, m.entry)) : null;
+      if (!target) {
+        target = runtime.meteors.reduce((low, cur) => (cur.y > low.y ? cur : low), runtime.meteors[0]);
+      }
+      if (!target) return;
+
+      const { revealed, addedToken } = computeNextKanaHint(inp.value, target.entry);
+      target.usedHint = true;
+      if (runtime.tutorContext) markTutorWeakWord(target.entry);
+      runtime.lives = Math.max(0, Math.round((runtime.lives - 0.5) * 2) / 2);
+      runtime.score = Math.max(0, runtime.score - 10);
+      updateHud();
+      sfx.beep(440, 620, 0.1, 'sine', 0.14);
+      showHintToast(`💡 +${addedToken}  −0,5 ❤️  −10 Pkt`);
+
+      if (runtime.lives <= 0) {
+        endSession(false);
+        return;
+      }
+
+      inp.value = revealed;
+      $('meteorBuffer').textContent = '—';
+      checkMeteorAnswerNow(false);
+    }
+
+    function stepMeteorLoop(ts) {
+      if (!runtime.meteorOn) return;
+      renderNinjaMoonlitScene(ts);
+      if (runtime.correctionOpen) { runtime.meteorLastTs = ts; runtime.meteorRaf = requestAnimationFrame(stepMeteorLoop); return; }
+      if (!runtime.meteorLastTs) runtime.meteorLastTs = ts;
+      const dt = Math.min((ts - runtime.meteorLastTs) / 1000, 0.05);
+      runtime.meteorLastTs = ts;
+
+      const ninja = $('ninjaRunner');
+      for (let i = runtime.meteors.length - 1; i >= 0; i--) {
+        const m = runtime.meteors[i];
+        m.ninjaPct = (m.ninjaPct || 4) + m.speed * dt;
+        if (ninja && !ninja.classList.contains('ninja-jumping') && !ninja.classList.contains('ninja-falling')) {
+          ninja.style.left = `${Math.min(36, m.ninjaPct).toFixed(1)}%`;
+        }
+
+        if (m.ninjaPct >= 36) {
+          m.el.remove();
+          runtime.meteors.splice(i, 1);
+
+          if (ninja) {
+            ninja.classList.remove('ninja-jumping', 'ninja-falling', 'ninja-running');
+            void ninja.offsetWidth;
+            ninja.classList.add('ninja-falling');
+            setTimeout(() => {
+              ninja.classList.remove('ninja-falling');
+              ninja.classList.add('ninja-running');
+              ninja.style.left = '4%';
+            }, 640);
+          }
+          sfx.ninjaFall();
+
+          const typedSoFar = $('meteorInput').value.trim();
+          const stillMatchesRemaining = typedSoFar && runtime.meteors.some(rem => matchesJapanesePrefix(typedSoFar, rem.entry));
+          if (!stillMatchesRemaining) {
+            $('meteorInput').value = '';
+            $('meteorBuffer').textContent = '—';
+          }
+          const userChoice = typedSoFar ? `Vom Dach gefallen (Eingabe: „${typedSoFar}“)` : 'Zu langsam – vom Dach gefallen';
+          const kanaOnlyMode = activeJpDisplay() === 'kana';
+          const correctMain = kanaOnlyMode
+            ? m.entry.kana
+            : `${m.entry.kanji || m.entry.kana}${m.entry.kanji && m.entry.kanji !== m.entry.kana ? ` (${m.entry.kana})` : ''}`;
+          const correctSub = `${m.entry.de} • ${m.entry.en} • ${m.entry.romaji}`;
+          const reason = m.entry.bridge || `${m.entry.kana} (${m.entry.romaji}) bedeutet „${m.entry.de}“.`;
+
+          const explain = shouldExplainErrors('meteor');
+          handleEntryFailure(m.entry, {
+            icon: m.entry.scene || '',
+            userChoice,
+            correctMain,
+            correctSub,
+            reason,
+            speak: m.entry.kana
+          }, explain ? `${m.entry.de} = ${m.entry.kana}` : '');
+          $('meteorStatusLabel').textContent = `${m.entry.de} = ${m.entry.kana}`;
+
+          if (!explain) {
+            if (runtime.lives <= 0) { endSession(false); return; }
+            if (runtime.meteors.length === 0) setTimeout(() => { if (runtime.meteorOn && runtime.meteors.length === 0) spawnMeteorEntity(); }, 550);
+            break;
+          }
+
+          const meteorDiff = buildKanaComparisonHtml(typedSoFar, m.entry, kanaOnlyMode);
+          showCorrectionModal({
+            title: t('Dach verpasst – Vergleich', 'Missed the roof – Compare'),
+            userChoice,
+            userChoiceHtml: meteorDiff.userHtml,
+            correctMain,
+            correctMainHtml: meteorDiff.correctHtml,
+            correctSub,
+            reason,
+            speak: m.entry.kana,
+            onContinue: () => {
+              if (runtime.lives <= 0) endSession(false);
+              else if (runtime.activeGame === 'meteor') {
+                runtime.meteorLastTs = 0;
+                $('meteorInput').value = '';
+                $('meteorBuffer').textContent = '—';
+                if (store.settings.inputMode === 'jp') $('meteorInput').focus();
+                if (runtime.meteors.length === 0) spawnMeteorEntity();
+              }
+            }
+          });
+          break;
+        }
+      }
+      runtime.meteorRaf = requestAnimationFrame(stepMeteorLoop);
+    }
+
+    /**
+     * ============================================================================
+     * 18b. SPIEL 6: BAMBUSWALD (KANA-SILBEN ZUSAMMENBAUEN)
+     * ============================================================================
+     */
+    function launchBamboo(forcedList = null) {
+      stopAllTimers();
+      runtime.activeGame = 'bamboo';
+      runtime.setupGame = 'bamboo';
+      runtime.sessionPool = buildSessionPool(forcedList);
+      runtime.poolBag = [];
+      runtime.lastPickedId = null;
+      runtime.sessionGoalTotal = runtime.tutorContext
+        ? runtime.sessionPool.length
+        : (runtime.cfg.source === 'due_only' ? runtime.sessionPool.length : 0);
+      if (!isTutorQuietAudio()) sfx.prefetchEntries(runtime.sessionPool, false);
+      runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
+      runtime.responseTimes = []; runtime.sessionMistakes = [];
+      runtime.bamQueue = runtime.tutorContext ? shuffleCopy(runtime.sessionPool) : [];
+      runtime.bamLock = false;
+      runtime.bamTarget = null;
+      runtime.bamTokens = [];
+      runtime.bamPicked = [];
+      runtime.bamTiles = [];
+      runtime.bamHintsUsed = 0;
+
+      showOnlyView('gameBamboo');
+      updateHud();
+      nextBambooRound();
+    }
+
+    function nextBambooRound() {
+      if (runtime.activeGame !== 'bamboo') return;
+      if (runtime.tutorContext) {
+        if (runtime.bamQueue.length === 0) { endSession(true); return; }
+        runtime.bamTarget = runtime.bamQueue.shift();
+      } else {
+        if (runtime.cfg.source === 'due_only' && runtime.sessionPool.length === 0) { endSession(true); return; }
+        runtime.bamTarget = nextEntryFromPool();
+      }
+      if (!runtime.bamTarget) { endSession(true); return; }
+
+      const e = runtime.bamTarget;
+      runtime.bamLock = false;
+      runtime.bamHintsUsed = 0;
+      runtime.bamTokens = tokenizeKanaWord(String(e.kana || '').trim());
+      runtime.bamPicked = [];
+      runtime.promptShownAt = Date.now();
+
+      // Ablenker-Kana aus anderen Pool-Wörtern (je nach Schwierigkeit 2–4 extra Silben)
+      const diff = activeDifficulty();
+      const extraCount = diff === 'easy' ? 2 : (diff === 'hard' ? 4 : 3);
+      const targetNormSet = new Set(runtime.bamTokens.map(normalizeKana));
+      const poolKana = [];
+      getDistractorPool().forEach(item => {
+        if (item.id === e.id) return;
+        tokenizeKanaWord(String(item.kana || '').trim()).forEach(tok => {
+          if (!targetNormSet.has(normalizeKana(tok))) poolKana.push(tok);
+        });
+      });
+      const fallbackKana = ['あ', 'い', 'う', 'え', 'お', 'か', 'き', 'く', 'け', 'こ', 'さ', 'し', 'す', 'た', 'ち', 'て', 'と', 'な', 'に', 'の', 'は', 'ま', 'み', 'め', 'も', 'ら', 'り', 'る', 'ん'];
+      const distractors = [];
+      const shuffledPoolKana = shuffleCopy(poolKana);
+      for (const tok of shuffledPoolKana) {
+        if (distractors.length >= extraCount) break;
+        if (!distractors.includes(tok)) distractors.push(tok);
+      }
+      for (const tok of shuffleCopy(fallbackKana)) {
+        if (distractors.length >= extraCount) break;
+        if (!targetNormSet.has(normalizeKana(tok)) && !distractors.includes(tok)) distractors.push(tok);
+      }
+
+      const rawTiles = [
+        ...runtime.bamTokens.map((tok, i) => ({ id: `t_${i}`, tok, used: false })),
+        ...distractors.map((tok, i) => ({ id: `d_${i}`, tok, used: false }))
+      ];
+      runtime.bamTiles = shuffleCopy(rawTiles);
+
+      const pDisp = activePromptDisplay();
+      $('bamEmoji').textContent = (pDisp === 'de' || pDisp === 'en') ? '' : (e.scene || '');
+      $('bamEmoji').classList.toggle('hidden', !$('bamEmoji').textContent);
+      $('bamPromptText').textContent = pDisp === 'visual' ? '' : getMeaningForPrompt(e, pDisp);
+      $('bamSubText').textContent = `${runtime.bamTokens.length} ${t('Bambusrinnen fürs Reisfeld legen', 'bamboo troughs to water the rice paddy')}`;
+      $('bamAudioBtn').onclick = () => { sfx.unlock(); sfx.speak(e.kana, true, 'ja-JP'); };
+      if ($('bamPipeChannel')) $('bamPipeChannel').classList.remove('is-flowing');
+      if ($('bamPaddyWater1')) $('bamPaddyWater1').setAttribute('fill-opacity', '0.10');
+      if ($('bamPaddyWater2')) $('bamPaddyWater2').setAttribute('fill-opacity', '0.06');
+      if ($('bamRiceStalks')) {
+        $('bamRiceStalks').setAttribute('stroke', '#65A30D');
+        $('bamRiceStalks').setAttribute('opacity', '0.42');
+      }
+      if ($('bamBasinSplash')) $('bamBasinSplash').setAttribute('opacity', '0');
+      if ($('bamBasinOut')) $('bamBasinOut').classList.remove('scale-105');
+
+      renderBambooBoard();
+      updateHud();
+    }
+
+    function renderBambooBoard() {
+      const slotsEl = $('bamSlots');
+      const tilesEl = $('bamTiles');
+      const svgEl = $('bamWaterSvg');
+      if (!slotsEl || !tilesEl || !svgEl) return;
+
+      const n = Math.max(1, runtime.bamTokens.length);
+      const pickedLen = runtime.bamPicked.length;
+      const isComplete = pickedLen >= n;
+      const W = 180;
+      const H = 260;
+
+      // Jede Kana-Silbe ist eine halboffene schräge Bambusrinne (Kakehi), die im Zickzack bergab
+      // Wasser direkt in die nächste offene Bambusrinne darunter gießt -> unten ins Reisfeld!
+      const topPad = 18;
+      const botPad = 16;
+      const stepY = (H - topPad - botPad) / n;
+      const troughHalfDx = 42;
+      const troughDy = Math.min(20, Math.max(11, stepY * 0.36));
+
+      const segs = [];
+      for (let i = 0; i < n; i++) {
+        const dir = i % 2 === 0 ? 1 : -1; // 1 = links oben -> rechts unten, -1 = rechts oben -> links unten
+        const cy = topPad + (i + 0.5) * stepY;
+        const cx = dir === 1 ? 86 : 94;
+        const x1 = cx - dir * troughHalfDx;
+        const y1 = cy - troughDy * 0.5;
+        const x2 = cx + dir * troughHalfDx;
+        const y2 = cy + troughDy * 0.5;
+        segs.push({ i, dir, x1, y1, x2, y2, cx, cy });
+      }
+
+      let svgParts = [];
+
+      // 1. Bergquelle oben links gießt klares Wasser in den Start der 1. Bambusrinne!
+      const s0 = segs[0];
+      svgParts.push(`
+        <path d="M 38 0 Q ${(38 + s0.x1) / 2} ${s0.y1 * 0.5} ${s0.x1 + 5} ${s0.y1}" stroke="#38BDF8" stroke-width="5.5" stroke-linecap="round" fill="none" opacity="0.88"/>
+        <path d="M 38 0 Q ${(38 + s0.x1) / 2} ${s0.y1 * 0.5} ${s0.x1 + 5} ${s0.y1}" stroke="#E0F2FE" stroke-width="2.2" stroke-linecap="round" fill="none" class="bam-svg-water-dash"/>
+      `);
+
+      // 2. Bambus-Stützpfosten + halboffene Bambusrinnen + Schnur-Knoten + Wasserfall zur nächsten Rinne!
+      segs.forEach((s, idx) => {
+        const filled = idx < pickedLen;
+        const isNext = idx === pickedLen;
+        const angle = Math.atan2(s.y2 - s.y1, s.x2 - s.x1) * 180 / Math.PI;
+        const len = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+
+        if (filled) {
+          // Stütz-Bambuspfahl unter der Rinne
+          svgParts.push(`<line x1="${s.cx}" y1="${s.cy + 6}" x2="${s.cx}" y2="${Math.min(H, s.cy + 26)}" stroke="#57534E" stroke-width="3.2" stroke-linecap="round" opacity="0.55"/>`);
+          // Halboffene aufgeschnittene Bambusrinne (Außenrinde + ausgehöhlter Innenkanal + Bambusknoten + grüne Schnur)
+          svgParts.push(`
+            <g transform="translate(${s.cx} ${s.cy}) rotate(${angle})">
+              <!-- Äußere grüne Bambuswand (Schatten & Tiefe) -->
+              <rect x="${-len / 2 - 4}" y="-9" width="${len + 8}" height="18" rx="7" fill="#3F6212" stroke="#1A2E05" stroke-width="1.6"/>
+              <!-- Offener ausgehöhlter Innenkanal (helles Bambusholz) -->
+              <rect x="${-len / 2 - 1}" y="-6" width="${len + 2}" height="11" rx="4.5" fill="#D9F99D" opacity="0.35"/>
+              <rect x="${-len / 2 - 1}" y="-5" width="${len + 2}" height="9" rx="4" fill="#92400E" opacity="0.55"/>
+              <!-- Bambus-Knotenring + grüne Wickelschnur (wie im Foto!) -->
+              <line x1="${-len * 0.22}" y1="-9" x2="${-len * 0.22}" y2="9" stroke="#15803D" stroke-width="2.6"/>
+              <line x1="${len * 0.26}" y1="-9" x2="${len * 0.26}" y2="9" stroke="#15803D" stroke-width="2.6"/>
+              <!-- Klares fließendes Wasser im offenen Kanal -->
+              <line x1="${-len / 2 + 2}" y1="0" x2="${len / 2 + 2}" y2="0" stroke="#0EA5E9" stroke-width="6" stroke-linecap="round" opacity="0.9"/>
+              <line x1="${-len / 2 + 2}" y1="0" x2="${len / 2 + 2}" y2="0" stroke="#E0F2FE" stroke-width="2.6" stroke-linecap="round" class="bam-svg-water-dash"/>
+              <!-- Schräg abgeschnittene Ausguss-Lippe -->
+              <ellipse cx="${len / 2 + 2}" cy="0" rx="3.2" ry="6.5" fill="#FEF08A" stroke="#365314" stroke-width="1.2"/>
+              <ellipse cx="${len / 2 + 2}" cy="0" rx="2" ry="4.2" fill="#38BDF8"/>
+            </g>
+          `);
+
+          // Wasserfall vom Ende dieser Rinne hinunter in die nächste Rinne (oder unten direkt ins Reisfeld!)
+          if (idx < n - 1) {
+            const nxt = segs[idx + 1];
+            const pourEndX = idx + 1 < pickedLen ? (nxt.x1 + (nxt.dir * 8)) : (s.x2 + s.dir * 6);
+            const pourEndY = idx + 1 < pickedLen ? nxt.y1 : Math.min(H - 6, s.y2 + 24);
+            const ctrlX = s.x2 + s.dir * 12;
+            const ctrlY = (s.y2 + pourEndY) / 2;
+            svgParts.push(`
+              <path d="M ${s.x2} ${s.y2 + 1} Q ${ctrlX} ${ctrlY} ${pourEndX} ${pourEndY}" stroke="#38BDF8" stroke-width="5.2" stroke-linecap="round" fill="none" opacity="0.92"/>
+              <path d="M ${s.x2} ${s.y2 + 1} Q ${ctrlX} ${ctrlY} ${pourEndX} ${pourEndY}" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" fill="none" class="bam-svg-water-dash"/>
+            `);
+          } else {
+            // Letzte Rinne gießt vollen Wasserstrahl direkt ins Reisfeld darunter!
+            svgParts.push(`
+              <path d="M ${s.x2} ${s.y2 + 1} Q ${s.x2 + s.dir * 6} ${(s.y2 + H) / 2} ${90} ${H}" stroke="#38BDF8" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+              <path d="M ${s.x2} ${s.y2 + 1} Q ${s.x2 + s.dir * 6} ${(s.y2 + H) / 2} ${90} ${H}" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" fill="none" class="bam-svg-water-dash"/>
+            `);
+          }
+        } else {
+          // Noch offener Platzhalter für die nächste Bambusrinne
+          const strokeCol = isNext ? '#0284C7' : '#16A34A';
+          const fillCol = isNext ? 'rgba(56,189,248,0.16)' : 'rgba(22,163,74,0.09)';
+          svgParts.push(`
+            <g transform="translate(${s.cx} ${s.cy}) rotate(${angle})">
+              <rect x="${-len / 2 - 2}" y="-8" width="${len + 4}" height="16" rx="6" fill="${fillCol}" stroke="${strokeCol}" stroke-width="${isNext ? 2 : 1.5}" stroke-dasharray="5 4"/>
+            </g>
+          `);
+        }
+      });
+
+      svgEl.innerHTML = svgParts.join('');
+
+      // Reisfeld-Bewässerung stufenweise mit jedem verlegten Bambus-Trog leicht anfeuchten!
+      const ratio = pickedLen / n;
+      if (!isComplete) {
+        if ($('bamPaddyWater1')) $('bamPaddyWater1').setAttribute('fill-opacity', (0.10 + ratio * 0.32).toFixed(2));
+        if ($('bamPaddyWater2')) $('bamPaddyWater2').setAttribute('fill-opacity', (0.06 + ratio * 0.20).toFixed(2));
+      }
+
+      // Kana-Plaketten sauber auf jeder Bambusrinne platzieren
+      slotsEl.innerHTML = '';
+      segs.forEach((s, idx) => {
+        const filled = idx < pickedLen;
+        const isNext = idx === pickedLen;
+        const badge = document.createElement('div');
+        badge.className = `bam-trough-badge jp font-black ${
+          filled ? 'is-filled text-base anim-pop' : (isNext ? 'is-next text-xs' : 'is-empty text-xs')
+        }`;
+        badge.style.left = `${(s.cx / W) * 100}%`;
+        badge.style.top = `${(s.cy / H) * 100}%`;
+        badge.textContent = filled ? runtime.bamPicked[idx].tok : `${idx + 1}`;
+        slotsEl.appendChild(badge);
+      });
+
+      tilesEl.innerHTML = '';
+      runtime.bamTiles.forEach((tile, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = tile.used || runtime.bamLock;
+        btn.className = tile.used
+          ? 'min-w-[54px] h-12 px-3 py-2 rounded-2xl border-2 border-emerald-900/20 bg-emerald-950/15 text-slate-500 opacity-25 jp font-black text-xl'
+          : 'bamboo-tile min-w-[54px] h-12 px-3 py-2 jp font-black text-xl cursor-pointer active:translate-y-0.5 transition';
+        btn.textContent = tile.tok;
+        btn.addEventListener('click', () => handleBambooTileTap(idx, btn));
+        tilesEl.appendChild(btn);
+      });
+    }
+
+    function handleBambooTileTap(tileIdx, btnEl) {
+      if (runtime.bamLock || runtime.correctionOpen || !runtime.bamTarget) return;
+      const tile = runtime.bamTiles[tileIdx];
+      if (!tile || tile.used) return;
+      sfx.unlock();
+
+      const nextIdx = runtime.bamPicked.length;
+      const expectedTok = runtime.bamTokens[nextIdx];
+      if (normalizeKana(tile.tok) === normalizeKana(expectedTok)) {
+        tile.used = true;
+        runtime.bamPicked.push(tile);
+        renderBambooBoard();
+
+        if (runtime.bamPicked.length >= runtime.bamTokens.length) {
+          runtime.bamLock = true;
+          if ($('bamPipeChannel')) $('bamPipeChannel').classList.add('is-flowing');
+          if ($('bamPaddyWater1')) $('bamPaddyWater1').setAttribute('fill-opacity', '0.88');
+          if ($('bamPaddyWater2')) $('bamPaddyWater2').setAttribute('fill-opacity', '0.82');
+          if ($('bamRiceStalks')) {
+            $('bamRiceStalks').setAttribute('stroke', '#16A34A');
+            $('bamRiceStalks').setAttribute('opacity', '1');
+          }
+          if ($('bamBasinSplash')) $('bamBasinSplash').setAttribute('opacity', '1');
+          if ($('bamBasinOut')) $('bamBasinOut').classList.add('scale-105');
+          const solvedEntry = runtime.bamTarget;
+          const pts = runtime.bamHintsUsed > 0 ? Math.max(8, 24 - runtime.bamHintsUsed * 6) : 24;
+          if (runtime.bamHintsUsed > 0 && runtime.tutorContext) markTutorWeakWord(solvedEntry);
+          handleEntrySuccess(solvedEntry, pts, 4500, `${solvedEntry.kana} ✓`, runtime.bamHintsUsed > 0);
+          $('bamPromptText').textContent = activeJpDisplay() === 'kana'
+            ? solvedEntry.kana
+            : (solvedEntry.kanji && solvedEntry.kanji !== solvedEntry.kana ? `${solvedEntry.kanji} (${solvedEntry.kana})` : solvedEntry.kana);
+          sfx.speakThen(solvedEntry.kana, () => {
+            if (runtime.activeGame === 'bamboo') nextBambooRound();
+          }, { minDelayMs: 750, maxWaitMs: 1450, afterEndMs: 180, maxStartDelayMs: 420 });
+        } else {
+          sfx.bambooClack(nextIdx);
+        }
+      } else {
+        if (btnEl) {
+          btnEl.classList.add('border-rose-500', 'bg-rose-500/20', 'anim-shake');
+          setTimeout(() => btnEl.classList.remove('border-rose-500', 'bg-rose-500/20', 'anim-shake'), 320);
+        }
+        const e = runtime.bamTarget;
+        const explain = shouldExplainErrors('bamboo');
+        handleEntryFailure(e, {
+          icon: e.scene || '🎍',
+          userChoice: `${t('Falsche Silbe', 'Wrong syllable')}: „${tile.tok}“`,
+          correctMain: e.kana,
+          correctSub: `${e.de} • ${e.en}`,
+          reason: e.bridge || `${e.kana} = ${e.de}`,
+          speak: e.kana
+        }, explain ? `${t('Nächstes Kana', 'Next Kana')}: ${expectedTok}` : '', 0.5);
+
+        if (runtime.lives <= 0) { endSession(false); return; }
+        if (explain) {
+          showCorrectionModal({
+            title: t('🎍 Bambus-Check', '🎍 Bamboo Check'),
+            userChoice: `${t('Getippt', 'Tapped')}: „${tile.tok}“ (erwartet: ${expectedTok})`,
+            correctMain: e.kana,
+            correctSub: `${e.de} • ${e.en}`,
+            reason: e.bridge || `${e.kana} = ${e.de}`,
+            speak: e.kana,
+            onContinue: () => { if (runtime.lives <= 0) endSession(false); }
+          });
+        }
+      }
+    }
+
+    function useBambooHint() {
+      if (runtime.activeGame !== 'bamboo' || runtime.bamLock || runtime.correctionOpen || !runtime.bamTarget) return;
+      const nextIdx = runtime.bamPicked.length;
+      const expectedTok = runtime.bamTokens[nextIdx];
+      const matchIdx = runtime.bamTiles.findIndex(x => !x.used && normalizeKana(x.tok) === normalizeKana(expectedTok));
+      if (matchIdx === -1) return;
+      runtime.bamHintsUsed++;
+      runtime.lives = Math.max(0, Math.round((runtime.lives - 0.5) * 2) / 2);
+      runtime.score = Math.max(0, runtime.score - 10);
+      updateHud();
+      showHintToast(`💡 +${expectedTok}  −0,5 ❤️  −10 Pkt`);
+      if (runtime.lives <= 0) { endSession(false); return; }
+      handleBambooTileTap(matchIdx, null);
+    }
+
+    /**
+     * ============================================================================
+     * 18c. SPIEL 7: SUMO-KAMPF (DOHYO-RING DUELL)
+     * ============================================================================
+     */
+    function launchSumo(forcedList = null) {
+      stopAllTimers();
+      runtime.activeGame = 'sumo';
+      runtime.setupGame = 'sumo';
+      runtime.sessionPool = buildSessionPool(forcedList);
+      runtime.poolBag = [];
+      runtime.lastPickedId = null;
+      runtime.sessionGoalTotal = runtime.tutorContext
+        ? runtime.sessionPool.length
+        : (runtime.cfg.source === 'due_only' ? runtime.sessionPool.length : 0);
+      if (!isTutorQuietAudio()) sfx.prefetchEntries(runtime.sessionPool, false);
+      runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
+      runtime.responseTimes = []; runtime.sessionMistakes = [];
+      runtime.sumoQueue = runtime.tutorContext ? shuffleCopy(runtime.sessionPool) : [];
+      runtime.sumoPos = 0; // -3 (verloren) bis +5 (Yorikiri-Sieg, dann nächster Gegner!)
+      runtime.sumoWins = 0;
+      runtime.sumoLock = false;
+      runtime.sumoTarget = null;
+
+      showOnlyView('gameSumo');
+      renderSumoRing(t('🤼 Hakkeyoi! Schieb ihn aus dem Ring!', '🤼 Hakkeyoi! Push them out of the ring!'));
+      updateHud();
+      nextSumoRound();
+    }
+
+    function renderSumoRing(statusTxt = '') {
+      const pct = Math.max(12, Math.min(88, 50 + runtime.sumoPos * 10));
+      const wEl = $('sumoWrestlers');
+      if (wEl) wEl.style.left = `${pct}%`;
+      if (statusTxt && $('sumoStatusLabel')) $('sumoStatusLabel').textContent = statusTxt;
+      if ($('sumoRoundLabel')) {
+        $('sumoRoundLabel').textContent = runtime.sumoWins > 0
+          ? `🏆 ${runtime.sumoWins}× ${t('Sieg', 'Win')}`
+          : `${t('Position', 'Push')} ${runtime.sumoPos >= 0 ? '+' : ''}${runtime.sumoPos}`;
+      }
+    }
+
+    function nextSumoRound() {
+      if (runtime.activeGame !== 'sumo') return;
+      if (runtime.tutorContext) {
+        if (runtime.sumoQueue.length === 0) { endSession(true); return; }
+        runtime.sumoTarget = runtime.sumoQueue.shift();
+      } else {
+        if (runtime.cfg.source === 'due_only' && runtime.sessionPool.length === 0) { endSession(true); return; }
+        runtime.sumoTarget = nextEntryFromPool();
+      }
+      if (!runtime.sumoTarget) { endSession(true); return; }
+
+      const e = runtime.sumoTarget;
+      runtime.sumoLock = false;
+      runtime.promptShownAt = Date.now();
+
+      const jpDisp = activeJpDisplay();
+      const pDisp = activePromptDisplay();
+      const showJpPrompt = jpDisp === 'kanji' || (runtime.tutorContext && runtime.tutorContext.phase === 2);
+
+      $('sumoAudioBtn').onclick = () => { sfx.unlock(); sfx.speak(e.kana, true, 'ja-JP'); };
+      const sumoSub = $('sumoPromptSub');
+      if (showJpPrompt) {
+        $('sumoEmoji').textContent = '';
+        $('sumoEmoji').classList.add('hidden');
+        $('sumoPromptMain').textContent = jpDisp === 'kana' ? e.kana : (e.kanji || e.kana);
+        const subHint = (jpDisp === 'both' && e.kanji && e.kanji !== e.kana) ? e.kana : '';
+        sumoSub.textContent = subHint;
+        sumoSub.classList.toggle('hidden', !subHint);
+      } else {
+        const showSc = pDisp !== 'de' && pDisp !== 'en' && Boolean(e.scene);
+        $('sumoEmoji').textContent = showSc ? e.scene : '';
+        $('sumoEmoji').classList.toggle('hidden', !showSc);
+        const rawMeaning = pDisp === 'visual' ? '' : getMeaningForPrompt(e, pDisp);
+        // Begriff groß oben anzeigen, Klammer-Erklärung (falls vorhanden) sauber darunter – keine Fülltexte!
+        const parenMatches = rawMeaning ? rawMeaning.match(/\([^)]+\)/g) : null;
+        if (parenMatches && parenMatches.length > 0) {
+          const cleanMain = rawMeaning.replace(/\s*\([^)]+\)/g, '').replace(/\s+,/g, ',').trim();
+          const noteText = parenMatches.map(m => m.slice(1, -1).trim()).filter(Boolean).join(' • ');
+          $('sumoPromptMain').textContent = cleanMain || rawMeaning;
+          sumoSub.textContent = noteText;
+          sumoSub.classList.toggle('hidden', !noteText);
+        } else {
+          $('sumoPromptMain').textContent = rawMeaning;
+          sumoSub.textContent = '';
+          sumoSub.classList.add('hidden');
+        }
+      }
+
+      const distractors = pickDistractors(e, getDistractorPool(), 3, activeDifficulty());
+      const options = shuffleCopy([e, ...distractors]);
+      const box = $('sumoChoices');
+      box.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sumo-plaque p-3.5 min-h-[68px] flex flex-col items-center justify-center text-center cursor-pointer transition hover:scale-[1.02]';
+        if (showJpPrompt) {
+          btn.innerHTML = renderPromptCardHtml(opt, pDisp, false);
+        } else {
+          btn.innerHTML = renderJpCardHtml(opt, jpDisp, 'text-lg sm:text-xl');
+        }
+        btn.addEventListener('click', () => handleSumoChoice(opt, btn));
+        box.appendChild(btn);
+      });
+      updateHud();
+    }
+
+    function handleSumoChoice(picked, btnEl) {
+      if (runtime.sumoLock || runtime.correctionOpen || !runtime.sumoTarget) return;
+      runtime.sumoLock = true;
+      const target = runtime.sumoTarget;
+      const isOk = picked.id === target.id;
+
+      if (isOk) {
+        btnEl.classList.add('border-emerald-500', 'bg-emerald-500/20');
+        runtime.sumoPos++;
+        let msg = t('Starker Stoß! +1 Schritt vor', 'Strong push! +1 step forward');
+        let isRingWin = false;
+        if (runtime.sumoPos >= 4) {
+          runtime.sumoWins++;
+          isRingWin = true;
+          msg = t('YORIKIRI! Gegner vom Podest geworfen!', 'YORIKIRI! Rival thrown off the Dohyo!');
+        }
+        renderSumoRing(msg);
+        handleEntrySuccess(target, 25, 3200);
+        if (isRingWin) {
+          sfx.sumoDrum(true);
+          setTimeout(() => sfx.crowdApplause(), 150);
+          const rival = $('sumoRivalSvg');
+          const aud = $('sumoAudience');
+          const arena = $('sumoPromptCard');
+          if (rival) rival.classList.add('sumo-rival-falling');
+          if (aud) {
+            aud.style.transform = 'translateY(-6px)';
+            setTimeout(() => { aud.style.transform = ''; }, 500);
+          }
+          if (arena) {
+            const colors = ['#EF4444', '#F59E0B', '#3B82F6', '#22C55E', '#A855F7'];
+            for (let z = 0; z < 8; z++) {
+              const pad = document.createElement('span');
+              pad.className = 'sumo-zabuton';
+              pad.style.left = `${10 + z * 11}%`;
+              pad.style.bottom = `${45 + Math.random() * 20}%`;
+              pad.style.background = colors[z % colors.length];
+              pad.style.animationDelay = `${z * 55}ms`;
+              arena.appendChild(pad);
+              setTimeout(() => pad.remove(), 1100);
+            }
+          }
+          setTimeout(() => {
+            runtime.sumoPos = 0;
+            if (rival) rival.classList.remove('sumo-rival-falling');
+            renderSumoRing(t('Neuer Gegner betritt das Podest!', 'Next rival enters the ring!'));
+            if (runtime.activeGame === 'sumo') nextSumoRound();
+          }, 900);
+        } else {
+          setTimeout(() => { if (runtime.activeGame === 'sumo') nextSumoRound(); }, 520);
+        }
+      } else {
+        btnEl.classList.add('border-rose-500', 'bg-rose-500/20', 'anim-shake');
+        runtime.sumoPos = Math.max(-3, runtime.sumoPos - 1);
+        renderSumoRing(t('😬 Zurückgedrängt! Dranbleiben!', '😬 Pushed back! Hold your ground!'));
+        const explain = shouldExplainErrors('sumo');
+        const kanaOnly = activeJpDisplay() === 'kana';
+        const correctMain = kanaOnly ? target.kana : `${target.kanji || target.kana}${target.kanji && target.kanji !== target.kana ? ` (${target.kana})` : ''}`;
+        handleEntryFailure(target, {
+          icon: target.scene || '🤼',
+          userChoice: `${picked.kanji || picked.kana} (${picked.de})`,
+          correctMain,
+          correctSub: `${target.de} • ${target.en}`,
+          reason: target.bridge || `${target.kana} = ${target.de}`,
+          speak: target.kana
+        }, explain ? `${target.de} = ${target.kana}` : '');
+
+        if (runtime.tutorContext && runtime.sumoQueue.length < 20 && !runtime.sumoQueue.includes(target)) {
+          runtime.sumoQueue.push(target);
+        }
+        if (!explain) {
+          setTimeout(() => {
+            if (runtime.lives <= 0) endSession(false);
+            else if (runtime.activeGame === 'sumo') nextSumoRound();
+          }, 520);
+          return;
+        }
+        showCorrectionModal({
+          title: t('🤼 Sumo-Korrektur', '🤼 Sumo Check'),
+          userChoice: `${picked.kanji || picked.kana} — ${picked.de}`,
+          correctMain,
+          correctSub: `${target.de} • ${target.en}`,
+          reason: target.bridge || `${target.kana} = ${target.de}`,
+          speak: target.kana,
+          onContinue: () => {
+            if (runtime.lives <= 0) endSession(false);
+            else if (runtime.activeGame === 'sumo') nextSumoRound();
+          }
+        });
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 18d. SPIEL 8: KOI-TEICH (SCHWIMMENDE KOI-KARPFEN FANGEN)
+     * ============================================================================
+     */
+    function launchKoi(forcedList = null) {
+      stopAllTimers();
+      runtime.activeGame = 'koi';
+      runtime.setupGame = 'koi';
+      runtime.sessionPool = buildSessionPool(forcedList);
+      runtime.poolBag = [];
+      runtime.lastPickedId = null;
+      runtime.sessionGoalTotal = runtime.tutorContext
+        ? runtime.sessionPool.length
+        : (runtime.cfg.source === 'due_only' ? runtime.sessionPool.length : 0);
+      if (!isTutorQuietAudio()) sfx.prefetchEntries(runtime.sessionPool, false);
+      runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
+      runtime.responseTimes = []; runtime.sessionMistakes = [];
+      runtime.koiQueue = runtime.tutorContext ? shuffleCopy(runtime.sessionPool) : [];
+      runtime.koiFish = [];
+      runtime.koiOn = true;
+      runtime.koiLock = false;
+      runtime.koiLastTs = 0;
+      runtime.koiTarget = null;
+
+      showOnlyView('gameKoi');
+      updateHud();
+      nextKoiRound();
+      runtime.koiRaf = requestAnimationFrame(stepKoiLoop);
+    }
+
+    function nextKoiRound() {
+      if (runtime.activeGame !== 'koi' || !runtime.koiOn) return;
+      if (runtime.tutorContext) {
+        if (runtime.koiQueue.length === 0) { endSession(true); return; }
+        runtime.koiTarget = runtime.koiQueue.shift();
+      } else {
+        if (runtime.cfg.source === 'due_only' && runtime.sessionPool.length === 0) { endSession(true); return; }
+        runtime.koiTarget = nextEntryFromPool();
+      }
+      if (!runtime.koiTarget) { endSession(true); return; }
+
+      const e = runtime.koiTarget;
+      runtime.koiLock = false;
+      runtime.promptShownAt = Date.now();
+
+      const pDisp = activePromptDisplay();
+      const jpDisp = activeJpDisplay();
+      const showKoiSc = pDisp !== 'de' && pDisp !== 'en' && Boolean(e.scene);
+      $('koiEmoji').textContent = showKoiSc ? e.scene : '';
+      $('koiEmoji').classList.toggle('hidden', !showKoiSc);
+      $('koiPromptText').textContent = pDisp === 'visual' ? (e.scene || '') : getMeaningForPrompt(e, pDisp);
+      $('koiPromptSub').textContent = pDisp === 'visual' ? t('Tippe den passenden schwimmenden Koi!', 'Tap the matching swimming Koi!') : (store.settings.lang === 'de' && e.en ? e.en : '');
+      $('koiAudioBtn').onclick = () => { sfx.unlock(); sfx.speak(e.kana, true, 'ja-JP'); };
+
+      const arena = $('koiArena');
+      arena.querySelectorAll('.koi-fish').forEach(el => el.remove());
+      runtime.koiFish = [];
+
+      const count = activeDifficulty() === 'easy' ? 4 : 5;
+      const distractors = pickDistractors(e, getDistractorPool(), count - 1, activeDifficulty());
+      const items = shuffleCopy([e, ...distractors]);
+      const aw = arena.clientWidth || 320;
+      const ah = arena.clientHeight || 360;
+      const rowH = Math.max(66, Math.floor((ah - 24) / items.length));
+
+      items.forEach((item, idx) => {
+        const label = jpDisp === 'kana' ? item.kana : (jpDisp === 'kanji' ? (item.kanji || item.kana) : (item.kanji && item.kanji !== item.kana ? `${item.kanji} · ${item.kana}` : item.kana));
+        const fishW = Math.min(aw - 42, Math.max(114, Math.min(196, 54 + label.length * 14)));
+        const fishH = 48;
+        const x = 22 + Math.random() * Math.max(12, aw - fishW - 44);
+        const y = 14 + idx * rowH + Math.max(0, Math.min(10, (rowH - fishH) / 2));
+        const vx = (Math.random() < 0.5 ? -1 : 1) * (24 + Math.random() * 20);
+        const vy = (Math.random() < 0.5 ? -1 : 1) * (8 + Math.random() * 10);
+
+        const el = document.createElement('button');
+        el.type = 'button';
+        const facingLeft = vx < 0;
+        el.className = `koi-fish koi-var-${idx % 6} ${facingLeft ? 'facing-left' : ''} cursor-pointer z-10`;
+        el.style.width = `${fishW}px`;
+        el.style.height = `${fishH}px`;
+        const tailSvgRight = '<svg viewBox="0 0 24 36" width="24" height="36" fill="none"><path d="M23 18C16 14 9 6 2 3C5 11 5 25 2 33C9 30 16 22 23 18Z" fill="var(--koi-fin)" stroke="var(--koi-border)" stroke-width="2" stroke-linejoin="round"/></svg>';
+        const tailSvgLeft = '<svg viewBox="0 0 24 36" width="24" height="36" fill="none"><path d="M1 18C8 14 15 6 22 3C19 11 19 25 22 33C15 30 8 22 1 18Z" fill="var(--koi-fin)" stroke="var(--koi-border)" stroke-width="2" stroke-linejoin="round"/></svg>';
+        el.innerHTML = `
+          <span class="koi-tail">${facingLeft ? tailSvgLeft : tailSvgRight}</span>
+          <span class="koi-fin-top"></span>
+          <span class="koi-fin-bot"></span>
+          <span class="koi-body">
+            <span class="koi-spot"></span>
+            <span class="koi-label jp font-black text-base truncate">${escapeHtml(label)}</span>
+            <span class="koi-eye"></span>
+          </span>
+        `;
+        el.style.transform = `translate(${x}px, ${y}px)`;
+
+        const fishObj = { item, el, x, y, w: fishW, h: fishH, vx, vy, isTarget: item.id === e.id, facingLeft, tailSvgLeft, tailSvgRight };
+        el.addEventListener('pointerdown', ev => { ev.preventDefault(); handleKoiTap(fishObj); });
+        arena.appendChild(el);
+        runtime.koiFish.push(fishObj);
+      });
+      updateHud();
+    }
+
+    function stepKoiLoop(ts) {
+      if (!runtime.koiOn || runtime.activeGame !== 'koi') return;
+      if (runtime.correctionOpen || runtime.koiLock) {
+        runtime.koiLastTs = ts;
+        runtime.koiRaf = requestAnimationFrame(stepKoiLoop);
+        return;
+      }
+      if (!runtime.koiLastTs) runtime.koiLastTs = ts;
+      const dt = Math.min((ts - runtime.koiLastTs) / 1000, 0.05);
+      runtime.koiLastTs = ts;
+
+      const arena = $('koiArena');
+      const aw = arena.clientWidth || 320;
+      const ah = arena.clientHeight || 360;
+
+      runtime.koiFish.forEach(f => {
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+        if (f.x <= 22) { f.x = 22; f.vx = Math.abs(f.vx); }
+        if (f.x + f.w >= aw - 22) { f.x = Math.max(22, aw - f.w - 22); f.vx = -Math.abs(f.vx); }
+        if (f.y <= 14) { f.y = 14; f.vy = Math.abs(f.vy); }
+        if (f.y + f.h >= ah - 14) { f.y = Math.max(14, ah - f.h - 14); f.vy = -Math.abs(f.vy); }
+        const nowLeft = f.vx < 0;
+        if (nowLeft !== f.facingLeft) {
+          f.facingLeft = nowLeft;
+          f.el.classList.toggle('facing-left', nowLeft);
+          const tailEl = f.el.querySelector('.koi-tail');
+          if (tailEl) tailEl.innerHTML = nowLeft ? f.tailSvgLeft : f.tailSvgRight;
+        }
+        f.el.style.transform = `translate(${f.x}px, ${f.y}px)`;
+      });
+      runtime.koiRaf = requestAnimationFrame(stepKoiLoop);
+    }
+
+    function handleKoiTap(fishObj) {
+      if (runtime.koiLock || runtime.correctionOpen || !runtime.koiTarget) return;
+      sfx.unlock();
+      const target = runtime.koiTarget;
+
+      if (fishObj.isTarget) {
+        runtime.koiLock = true;
+        fishObj.el.classList.add('kanji-burst');
+        const cx = fishObj.x + fishObj.w / 2;
+        const cy = fishObj.y + fishObj.h / 2;
+        const ring = document.createElement('div');
+        ring.className = 'koi-catch-ring';
+        ring.style.left = `${cx}px`;
+        ring.style.top = `${cy}px`;
+        $('koiArena').appendChild(ring);
+        setTimeout(() => ring.remove(), 580);
+
+        const badge = document.createElement('div');
+        badge.className = 'float-badge text-emerald-400 text-lg';
+        badge.textContent = `💦 ${target.kana}`;
+        badge.style.left = `${cx}px`;
+        badge.style.top = `${fishObj.y}px`;
+        $('koiArena').appendChild(badge);
+        setTimeout(() => badge.remove(), 550);
+
+        handleEntrySuccess(target, 22, 3600);
+        if (!isTutorQuietAudio()) sfx.speak(target.kana, false, 'ja-JP');
+        setTimeout(() => { if (runtime.activeGame === 'koi') nextKoiRound(); }, 420);
+      } else {
+        fishObj.el.classList.add('border-rose-500', 'anim-shake');
+        setTimeout(() => fishObj.el.classList.remove('border-rose-500', 'anim-shake'), 300);
+        const explain = shouldExplainErrors('koi');
+        const kanaOnly = activeJpDisplay() === 'kana';
+        const correctMain = kanaOnly ? target.kana : `${target.kanji || target.kana}${target.kanji && target.kanji !== target.kana ? ` (${target.kana})` : ''}`;
+        handleEntryFailure(target, {
+          icon: target.scene || '🎏',
+          userChoice: `${fishObj.item.kana} (${fishObj.item.de})`,
+          correctMain,
+          correctSub: `${target.de} • ${target.en}`,
+          reason: target.bridge || `${target.kana} = ${target.de}`,
+          speak: target.kana
+        }, explain ? `${target.de} = ${target.kana}` : '');
+
+        if (runtime.lives <= 0) { endSession(false); return; }
+        if (explain) {
+          showCorrectionModal({
+            title: t('🎏 Falscher Koi!', '🎏 Wrong Koi!'),
+            userChoice: `${fishObj.item.kana} — ${fishObj.item.de}`,
+            correctMain,
+            correctSub: `${target.de} • ${target.en}`,
+            reason: target.bridge || `${target.kana} = ${target.de}`,
+            speak: target.kana,
+            onContinue: () => { if (runtime.lives <= 0) endSession(false); }
+          });
+        }
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 18e. SPIEL 9: SHINKANSEN EXPRESS (BLITZ-ENTSCHEIDUNG ⭕ STIMMT / ❌ FALSCH)
+     * ============================================================================
+     */
+    function launchShinkansen(forcedList = null) {
+      stopAllTimers();
+      runtime.activeGame = 'shinkansen';
+      runtime.setupGame = 'shinkansen';
+      runtime.sessionPool = buildSessionPool(forcedList);
+      runtime.poolBag = [];
+      runtime.lastPickedId = null;
+      runtime.sessionGoalTotal = runtime.tutorContext
+        ? Math.min(10, Math.max(6, runtime.sessionPool.length))
+        : (runtime.cfg.source === 'due_only' ? runtime.sessionPool.length : 0);
+      if (!isTutorQuietAudio()) sfx.prefetchEntries(runtime.sessionPool, false);
+      runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
+      runtime.responseTimes = []; runtime.sessionMistakes = [];
+      runtime.shinLock = false;
+      runtime.shinTarget = null;
+      runtime.shinShownMeaningEntry = null;
+      runtime.shinIsMatch = true;
+      runtime.shinSpeed = 240;
+
+      showOnlyView('gameShinkansen');
+      updateHud();
+      nextShinkansenRound();
+    }
+
+    function nextShinkansenRound() {
+      if (runtime.activeGame !== 'shinkansen') return;
+      clearInterval(runtime.shinTimer);
+      if (runtime.tutorContext && runtime.solved >= runtime.sessionGoalTotal) { endSession(true); return; }
+      if (!runtime.tutorContext && runtime.cfg.source === 'due_only' && runtime.sessionPool.length === 0) { endSession(true); return; }
+
+      const e = nextEntryFromPool();
+      if (!e) { endSession(true); return; }
+      runtime.shinTarget = e;
+      runtime.shinLock = false;
+      runtime.promptShownAt = Date.now();
+
+      const distractors = pickDistractors(e, getDistractorPool(), 2, activeDifficulty());
+      const makeTrue = distractors.length === 0 ? true : (Math.random() < 0.52);
+      runtime.shinIsMatch = makeTrue;
+      runtime.shinShownMeaningEntry = makeTrue ? e : distractors[0];
+
+      const jpDisp = activeJpDisplay();
+      const pDisp = activePromptDisplay();
+      const showKanji = jpDisp !== 'kana' && hasDistinctKanji(e);
+      $('shinTopJp').textContent = showKanji ? e.kanji : e.kana;
+      $('shinTopSub').textContent = (jpDisp === 'both' && showKanji) ? e.kana : '';
+      const showShinScene = pDisp !== 'de' && pDisp !== 'en' && Boolean(runtime.shinShownMeaningEntry.scene);
+      $('shinBottomEmoji').textContent = showShinScene ? runtime.shinShownMeaningEntry.scene : '';
+      $('shinBottomEmoji').classList.toggle('hidden', !showShinScene);
+      $('shinBottomMeaning').textContent = pDisp === 'visual' ? '' : getMeaningForPrompt(runtime.shinShownMeaningEntry, pDisp);
+      $('shinAudioBtn').onclick = () => { sfx.unlock(); sfx.speak(e.kana, true, 'ja-JP'); };
+
+      const stations = ['東京', '品川', '新横浜', '小田原', '三島', '新富士'];
+      const stIdx = Math.min(stations.length - 2, Math.floor(runtime.solved / 2));
+      $('shinStationBar').textContent = `${stations[stIdx]} → ${stations[stIdx + 1]}`;
+      $('shinSpeedBadge').textContent = `${Math.min(320, 240 + runtime.streak * 12)} km/h`;
+      const goal = runtime.sessionGoalTotal > 0 ? runtime.sessionGoalTotal : 10;
+      const ratio = Math.min(1, runtime.solved / Math.max(1, goal));
+      const trainEl = $('shinTrainSprite');
+      if (trainEl) {
+        const trainPct = Math.min(68, Math.max(4, Math.round(ratio * 66)));
+        trainEl.style.left = `${trainPct}%`;
+      }
+      // Mount Fuji wächst majestätisch im Panorama immer näher heran!
+      const fujiEl = $('shinFujiWrap');
+      if (fujiEl) {
+        const fujiScale = (0.55 + ratio * 1.05).toFixed(2);
+        fujiEl.style.transform = `translateX(-50%) scale(${fujiScale})`;
+      }
+
+      const ov = (runtime.tutorContext && runtime.tutorContext.overrides) || {};
+      const useTimer = typeof ov.shinTimer === 'boolean' ? ov.shinTimer : Boolean(runtime.cfg.shinTimerEnabled);
+      const bar = $('shinTimerBar');
+      bar.style.width = '100%';
+      if (useTimer) {
+        let left = 100;
+        runtime.shinTimer = setInterval(() => {
+          if (runtime.shinLock || runtime.correctionOpen || runtime.activeGame !== 'shinkansen') return;
+          left -= 2;
+          bar.style.width = `${Math.max(0, left)}%`;
+          if (left <= 0) {
+            clearInterval(runtime.shinTimer);
+            handleShinkansenAnswer(null);
+          }
+        }, 100);
+      }
+      updateHud();
+    }
+
+    function handleShinkansenAnswer(userSaysTrue) {
+      if (runtime.shinLock || runtime.correctionOpen || !runtime.shinTarget) return;
+      runtime.shinLock = true;
+      clearInterval(runtime.shinTimer);
+
+      const target = runtime.shinTarget;
+      const shown = runtime.shinShownMeaningEntry;
+      const isCorrect = userSaysTrue !== null && (userSaysTrue === runtime.shinIsMatch);
+
+      if (isCorrect) {
+        handleEntrySuccess(target, 20, 2400);
+        setTimeout(() => { if (runtime.activeGame === 'shinkansen') nextShinkansenRound(); }, 340);
+      } else {
+        const explain = shouldExplainErrors('shinkansen');
+        const userLabel = userSaysTrue === null
+          ? t('Zeit abgelaufen', 'Time up')
+          : (userSaysTrue ? t('⭕ Stimmt gewählt (war aber falsch)', 'Picked ⭕ True (was false)') : t('❌ Falsch gewählt (stimmte aber!)', 'Picked ❌ False (was true!)'));
+        const correctMain = `${target.kanji || target.kana}${target.kanji && target.kanji !== target.kana ? ` (${target.kana})` : ''}`;
+        const reason = runtime.shinIsMatch
+          ? `${correctMain} = „${target.de}“ (${target.bridge || ''})`
+          : `${correctMain} bedeutet „${target.de}“ — „${shown.de}“ gehört zu ${shown.kana}!`;
+
+        handleEntryFailure(target, {
+          icon: target.scene || '🚅',
+          userChoice: userLabel,
+          correctMain,
+          correctSub: `${target.de} • ${target.en}`,
+          reason,
+          speak: target.kana
+        }, explain ? `${target.kana} = ${target.de}` : '');
+
+        if (!explain) {
+          setTimeout(() => {
+            if (runtime.lives <= 0) endSession(false);
+            else if (runtime.activeGame === 'shinkansen') nextShinkansenRound();
+          }, 420);
+          return;
+        }
+        showCorrectionModal({
+          title: t('🚅 Shinkansen-Check', '🚅 Shinkansen Check'),
+          userChoice: userLabel,
+          correctMain,
+          correctSub: `${target.de} • ${target.en}`,
+          reason,
+          speak: target.kana,
+          onContinue: () => {
+            if (runtime.lives <= 0) endSession(false);
+            else if (runtime.activeGame === 'shinkansen') nextShinkansenRound();
+          }
+        });
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 19. LERNEN, EINHEITLICHE LISTEN & DUBLETTEN-ENGINE
+     * ============================================================================
+     */
+    function getLearnFilteredEntries() {
+      if (runtime.learnFilter === '__TUTOR__' && runtime.tutorContext && runtime.tutorContext.lists) {
+        return getEntriesForLists(runtime.tutorContext.lists);
+      }
+      if (runtime.learnFilter === '__ACTIVE__') return getEntriesForLists(getActiveListNames());
+      if (runtime.learnFilter === '__DUE__') return getDueEntries();
+      if (runtime.learnFilter === '__ALL__') return getAllEntries();
+      return getEntriesForList(runtime.learnFilter);
+    }
+
+    function renderLearnTab() {
+      const showTutor = runtime.tutorContext && runtime.tutorContext.stepId === 'learn';
+      $('learnTutorBanner').classList.toggle('hidden', !showTutor);
+      if (showTutor) $('learnTutorLabel').textContent = `${runtime.tutorContext.label} • Karten ansehen`;
+
+      const sel = $('learnListFilter');
+      const lists = getAllListNames();
+      const activeLists = getActiveListNames();
+      const dueCount = getDueEntries().length;
+
+      let optsHtml = '';
+      if (showTutor) {
+        optsHtml += `<option value="__TUTOR__">🧭 ${escapeHtml(runtime.tutorContext.label)} (${getEntriesForLists(runtime.tutorContext.lists).length})</option>`;
+      }
+      if (activeLists.length > 0) {
+        optsHtml += `<option value="__ACTIVE__">✅ ${t('Aktive Listen', 'Active Lists')} (${getEntriesForLists(activeLists).length})</option>`;
+      }
+      optsHtml += `<option value="__ALL__">${t('Alle Einträge', 'All Entries')} (${getAllEntries().length})</option>`;
+      if (dueCount > 0) optsHtml += `<option value="__DUE__">🔁 ${t('Fällige SRS', 'Due SRS')} (${dueCount})</option>`;
+      optsHtml += lists.map(l => {
+        const mark = store.activeLists.includes(l) ? '☑ ' : '';
+        return `<option value="${escapeHtml(l)}">${mark}${escapeHtml(l)} (${getEntriesForList(l).length})</option>`;
+      }).join('');
+      sel.innerHTML = optsHtml;
+
+      if ([...sel.options].some(o => o.value === runtime.learnFilter)) sel.value = runtime.learnFilter;
+      else { runtime.learnFilter = activeLists.length > 0 ? '__ACTIVE__' : (lists[0] || '__ALL__'); sel.value = runtime.learnFilter; }
+
+      const entries = getLearnFilteredEntries();
+      if (entries.length === 0) {
+        runtime.learnIndex = 0;
+        $('lcVisual').textContent = '✨'; $('lcKanji').textContent = 'Leer'; $('lcKana').textContent = '—';
+        $('lcReadings').classList.add('hidden');
+        $('lcDe').textContent = 'Keine Einträge'; $('lcEn').textContent = ''; $('lcBridge').textContent = '';
+        $('learnListContainer').innerHTML = '';
+        return;
+      }
+
+      if (runtime.learnIndex >= entries.length) runtime.learnIndex = 0;
+      if (runtime.learnIndex < 0) runtime.learnIndex = entries.length - 1;
+
+      const e = entries[runtime.learnIndex];
+      const rec = getEntrySrs(e);
+      $('lcCategory').textContent = e.list;
+      $('lcCounter').textContent = `${runtime.learnIndex + 1} / ${entries.length}`;
+      $('lcVisual').textContent = e.scene || '🇯🇵';
+      $('lcKanji').textContent = e.kanji || e.kana;
+      $('lcKana').textContent = e.kana;
+      const showExtraReadings = e.readings && e.readings !== e.kana;
+      $('lcReadings').classList.toggle('hidden', !showExtraReadings);
+      if (showExtraReadings) $('lcReadings').textContent = `${t('Lesungen', 'Readings')}: ${e.readings}`;
+      $('lcRomaji').textContent = e.romaji || kanaToApproxRomaji(e.kana);
+      $('lcDe').textContent = e.de;
+      $('lcEn').textContent = e.en;
+      const lcHasKanji = hasDistinctKanji(e);
+      if ($('lcKanjiBox')) {
+        $('lcKanjiBox').classList.toggle('hidden', !lcHasKanji);
+        if (lcHasKanji) {
+          renderKanjiBreakdownBoxes(e, $('lcComponentsList'), $('lcRelatedWrap'), $('lcRelatedList'), false);
+        }
+      }
+      $('lcBridge').textContent = e.bridge || `${e.kana} = ${e.de}`;
+      $('lcNoteEditor').classList.add('hidden');
+      $('lcBridge').classList.remove('hidden');
+
+      if (!rec) { $('lcSrsBadge').textContent = t('Neu', 'New'); $('lcSrsBadge').className = 'px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold'; }
+      else if (isItemDue(rec)) { $('lcSrsBadge').textContent = t('Fällig', 'Due'); $('lcSrsBadge').className = 'px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold'; }
+      else { $('lcSrsBadge').textContent = formatIntervalDe(rec.intervalMin); $('lcSrsBadge').className = 'px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold'; }
+      $('lcDueLabel').textContent = isItemDue(rec) ? t('Bereits in Repeat ✓', 'Already in Repeat ✓') : t('Sofort in Repeat', 'Add to Repeat');
+
+      const listWrap = $('learnListContainer');
+      listWrap.innerHTML = '';
+      entries.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-slate-900/90 border border-slate-800 rounded-2xl p-3 space-y-1.5 cursor-pointer';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">${escapeHtml(item.scene || '🇯🇵')}</span>
+              <div>
+                <div class="jp font-black text-sm text-white">${escapeHtml(item.kanji || item.kana)} <span class="text-cyan-300 font-bold">(${escapeHtml(item.kana)})</span></div>
+                <div class="text-xs text-slate-300">🇩🇪 ${escapeHtml(item.de)} • 🇬🇧 ${escapeHtml(item.en)}</div>
+              </div>
+            </div>
+            <button type="button" class="w-8 h-8 rounded-full bg-slate-800 text-xs cursor-pointer">🔊</button>
+          </div>
+          <div class="text-[11px] bg-amber-500/10 border border-amber-500/25 text-amber-200 rounded-xl px-2.5 py-1.5 font-semibold">🐴 ${escapeHtml(item.bridge || item.de)}</div>
+        `;
+        card.querySelector('button').addEventListener('click', e => { e.stopPropagation(); sfx.unlock(); sfx.speak(item.kana, true, 'ja-JP'); });
+        card.addEventListener('click', ev => {
+          if (ev.target.tagName === 'BUTTON') return;
+          runtime.learnIndex = idx; setLearnViewMode('card'); renderLearnTab();
+        });
+        listWrap.appendChild(card);
+      });
+    }
+
+    function setLearnViewMode(mode) {
+      runtime.learnView = mode;
+      const isCard = mode === 'card';
+      $('learnSingleContainer').classList.toggle('hidden', !isCard);
+      $('learnListContainer').classList.toggle('hidden', isCard);
+      $('learnCardViewBtn').className = `px-2.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${isCard ? 'bg-cyan-500 text-slate-950' : 'text-slate-300'}`;
+      $('learnGridViewBtn').className = `px-2.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${!isCard ? 'bg-cyan-500 text-slate-950' : 'text-slate-300'}`;
+    }
+
+    function showConfirmModal(title, body, okLabel, onOk) {
+      $('confirmTitle').textContent = title;
+      $('confirmBody').textContent = body;
+      $('confirmOkBtn').textContent = okLabel || 'Löschen';
+      runtime.confirmCallback = onOk;
+      $('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      $('confirmModal').classList.add('hidden');
+      runtime.confirmCallback = null;
+    }
+
+    function deleteListWithConfirm(listName) {
+      if (store.lists.length <= 1) { triggerFeedback(false, 'Mindestens 1 Liste erforderlich'); return; }
+      const cnt = getEntriesForList(listName).length;
+      showConfirmModal(
+        `Liste „${listName}“ löschen?`,
+        `Dadurch werden die Liste sowie alle ${cnt} Einträge in dieser Liste entfernt.`,
+        'Endgültig löschen',
+        () => {
+          store.lists = store.lists.filter(l => l !== listName);
+          store.activeLists = store.activeLists.filter(l => l !== listName);
+          store.entries = store.entries.filter(e => e.list !== listName);
+          if (store.activeLists.length === 0 && store.lists.length > 0) store.activeLists = [store.lists[0]];
+          if (store.lastTutorList === listName) store.lastTutorList = store.lists[0];
+          syncSelectedListsWithActive();
+          persist();
+          renderDecksTab();
+          triggerFeedback(true, 'Liste gelöscht');
+        }
+      );
+    }
+
+    function renderDecksTab() {
+      const lists = getAllListNames();
+      const q = ($('decksSearchInput').value || '').trim().toLowerCase();
+      const filtered = lists.filter(l => !q || l.toLowerCase().includes(q));
+
+      const activeEntryCount = getAllEntries().filter(e => store.activeLists.includes(e.list)).length;
+      $('decksActiveSummary').textContent = `${store.activeLists.length} ${t('Listen', 'lists')} • ${activeEntryCount} ${t('Einträge', 'entries')}`;
+
+      const grid = $('decksChecklist');
+      grid.innerHTML = '';
+
+      filtered.forEach(listName => {
+        const cnt = getEntriesForList(listName).length;
+        const checked = store.activeLists.includes(listName);
+
+        const row = document.createElement('div');
+        row.className = `rounded-xl border flex items-center justify-between gap-0.5 transition ${
+          checked ? 'bg-cyan-500/15 border-cyan-400 text-cyan-200' : 'bg-slate-950 border-slate-800 text-slate-400'
+        }`;
+
+        const checkBtn = document.createElement('button');
+        checkBtn.type = 'button';
+        checkBtn.className = 'pl-2.5 pr-1.5 py-2.5 text-sm leading-none shrink-0 cursor-pointer';
+        checkBtn.title = checked ? 'Liste deaktivieren' : 'Liste aktivieren';
+        checkBtn.textContent = checked ? '☑' : '☐';
+        checkBtn.addEventListener('click', () => {
+          let addedList = null;
+          if (store.activeLists.includes(listName)) {
+            store.activeLists = store.activeLists.filter(x => x !== listName);
+          } else {
+            store.activeLists.push(listName);
+            addedList = listName;
+          }
+          syncSelectedListsWithActive(addedList);
+          persist();
+          renderDecksTab();
+        });
+
+        const openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'flex-1 min-w-0 py-2.5 px-1 flex items-center justify-between text-xs font-bold text-left cursor-pointer hover:text-white transition';
+        openBtn.title = 'Liste öffnen & Wörter bearbeiten';
+        openBtn.innerHTML = `<span class="truncate">${escapeHtml(listName)}</span><span class="text-[10px] opacity-80 ml-2 shrink-0 flex items-center gap-1">${cnt} <span class="text-xs opacity-70">›</span></span>`;
+        openBtn.addEventListener('click', () => openDeckDetail(listName));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'px-2.5 py-2.5 text-xs text-slate-400 hover:text-rose-400 cursor-pointer shrink-0';
+        delBtn.title = 'Liste löschen';
+        delBtn.textContent = '🗑️';
+        delBtn.addEventListener('click', () => deleteListWithConfirm(listName));
+
+        row.appendChild(checkBtn);
+        row.appendChild(openBtn);
+        row.appendChild(delBtn);
+        grid.appendChild(row);
+      });
+
+      const opts = lists.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+      const prevAdd = $('addTargetListSelect').value;
+      const prevBulk = $('bulkTargetListSelect').value;
+      const prevAi = $('aiTargetListSelect') ? $('aiTargetListSelect').value : '';
+      $('addTargetListSelect').innerHTML = opts;
+      $('bulkTargetListSelect').innerHTML = opts;
+      if ($('aiTargetListSelect')) $('aiTargetListSelect').innerHTML = opts;
+      if (lists.includes(prevAdd)) $('addTargetListSelect').value = prevAdd;
+      if (lists.includes(prevBulk)) $('bulkTargetListSelect').value = prevBulk;
+      else $('bulkTargetListSelect').value = $('addTargetListSelect').value;
+      if ($('aiTargetListSelect')) {
+        if (lists.includes(prevAi)) $('aiTargetListSelect').value = prevAi;
+        else $('aiTargetListSelect').value = $('addTargetListSelect').value;
+      }
+      syncAiKeyStatusUi();
+      syncAiTargetModeUi();
+
+      if (runtime.inspectedList && lists.includes(runtime.inspectedList)) {
+        $('decksOverviewWrap').classList.add('hidden');
+        $('deckDetailView').classList.remove('hidden');
+        renderDeckDetail();
+      } else {
+        runtime.inspectedList = null;
+        $('deckDetailView').classList.add('hidden');
+        $('decksOverviewWrap').classList.remove('hidden');
+      }
+    }
+
+    function openDeckDetail(listName) {
+      runtime.inspectedList = listName;
+      $('deckDetailSearchInput').value = '';
+      $('decksOverviewWrap').classList.add('hidden');
+      $('deckDetailView').classList.remove('hidden');
+      $('tabDecks').scrollTop = 0;
+      renderDeckDetail();
+    }
+
+    function closeDeckDetail() {
+      runtime.inspectedList = null;
+      $('deckDetailView').classList.add('hidden');
+      $('decksOverviewWrap').classList.remove('hidden');
+      renderDecksTab();
+    }
+
+    function renderDeckDetail() {
+      const listName = runtime.inspectedList;
+      if (!listName) return;
+      const allInList = getEntriesForList(listName);
+      const q = ($('deckDetailSearchInput').value || '').trim().toLowerCase();
+      const entries = allInList.filter(e => {
+        if (!q) return true;
+        return [e.kana, e.kanji, e.de, e.en, e.bridge, e.romaji].some(v => String(v || '').toLowerCase().includes(q));
+      });
+
+      $('deckDetailTitle').textContent = listName;
+      $('deckDetailCount').textContent = `${entries.length}${q ? ` / ${allInList.length}` : ''} ${t('Einträge • Wort antippen zum Bearbeiten', 'entries • Tap a word to edit')}`;
+
+      const isActive = store.activeLists.includes(listName);
+      const actBtn = $('deckDetailToggleActiveBtn');
+      actBtn.textContent = isActive ? t('☑ Aktiv', '☑ Active') : t('☐ Inaktiv', '☐ Inactive');
+      actBtn.className = `px-2.5 py-1 rounded-xl border text-[11px] font-black shrink-0 cursor-pointer ${
+        isActive ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200' : 'bg-slate-950 border-slate-700 text-slate-400'
+      }`;
+
+      const wrap = $('deckDetailEntries');
+      wrap.innerHTML = '';
+
+      if (entries.length === 0) {
+        wrap.innerHTML = `<div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-400">${q ? t('Keine passenden Wörter gefunden.', 'No matching words found.') : t('Diese Liste ist noch leer. Tippe oben auf „+ Wort“.', 'This list is empty. Tap “+ Word” above.')}</div>`;
+        return;
+      }
+
+      entries.forEach(entry => {
+        const card = document.createElement('div');
+        card.className = 'bg-slate-900/95 border border-slate-800 hover:border-cyan-400/60 rounded-2xl p-3 flex items-center justify-between gap-2.5 transition';
+
+        const mainBtn = document.createElement('button');
+        mainBtn.type = 'button';
+        mainBtn.className = 'flex-1 min-w-0 text-left flex items-start gap-2.5 cursor-pointer';
+        const showKanji = entry.kanji && entry.kanji !== entry.kana;
+        mainBtn.innerHTML = `
+          <span class="text-2xl leading-none pt-0.5 shrink-0">${escapeHtml(entry.scene || '🇯🇵')}</span>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-baseline gap-x-1.5">
+              <span class="jp font-black text-sm text-white">${escapeHtml(showKanji ? entry.kanji : entry.kana)}</span>
+              ${showKanji ? `<span class="jp text-xs font-bold text-cyan-300">${escapeHtml(entry.kana)}</span>` : ''}
+            </div>
+            <div class="text-xs text-slate-200 font-semibold truncate">${escapeHtml(entry.de)}${entry.en ? ` <span class="text-slate-400 font-normal">• ${escapeHtml(entry.en)}</span>` : ''}</div>
+            ${entry.bridge ? `<div class="text-[11px] text-amber-200/90 truncate mt-0.5">🐴 ${escapeHtml(entry.bridge)}</div>` : ''}
+          </div>
+        `;
+        mainBtn.addEventListener('click', () => openEntryEditor(entry.id, listName));
+
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-1 shrink-0';
+
+        const speakBtn = document.createElement('button');
+        speakBtn.type = 'button';
+        speakBtn.className = 'w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs flex items-center justify-center cursor-pointer';
+        speakBtn.title = 'Anhören';
+        speakBtn.textContent = '🔊';
+        speakBtn.addEventListener('click', e => { e.stopPropagation(); sfx.unlock(); sfx.speak(entry.kana, true, 'ja-JP'); });
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'w-8 h-8 rounded-xl bg-slate-800 hover:bg-cyan-500/20 text-xs flex items-center justify-center cursor-pointer';
+        editBtn.title = 'Bearbeiten';
+        editBtn.textContent = '✏️';
+        editBtn.addEventListener('click', e => { e.stopPropagation(); openEntryEditor(entry.id, listName); });
+
+        actions.appendChild(speakBtn);
+        actions.appendChild(editBtn);
+
+        card.appendChild(mainBtn);
+        card.appendChild(actions);
+        wrap.appendChild(card);
+      });
+    }
+
+    function openEntryEditor(entryId = null, defaultListName = null) {
+      const lists = getAllListNames();
+      const sel = $('editEntryList');
+      sel.innerHTML = lists.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+
+      const existing = entryId ? store.entries.find(e => e.id === entryId) : null;
+      runtime.editingEntryId = existing ? existing.id : null;
+
+      if (existing) {
+        $('entryEditTitle').textContent = t('✏️ Eintrag bearbeiten', '✏️ Edit Entry');
+        sel.value = lists.includes(existing.list) ? existing.list : (lists[0] || '');
+        $('editEntryKana').value = existing.kana || '';
+        $('editEntryKanji').value = existing.kanji && existing.kanji !== existing.kana ? existing.kanji : '';
+        $('editEntryDe').value = existing.de || '';
+        $('editEntryEn').value = existing.en || '';
+        $('editEntryEmoji').value = existing.scene || '';
+        $('editEntryReading').value = existing.readings || existing.reading || '';
+        $('editEntryBridge').value = existing.bridge || '';
+        $('editEntryDeleteBtn').classList.remove('hidden');
+      } else {
+        $('entryEditTitle').textContent = t('➕ Neues Wort hinzufügen', '➕ Add New Word');
+        sel.value = (defaultListName && lists.includes(defaultListName)) ? defaultListName : (lists[0] || '');
+        $('editEntryKana').value = '';
+        $('editEntryKanji').value = '';
+        $('editEntryDe').value = '';
+        $('editEntryEn').value = '';
+        $('editEntryEmoji').value = '';
+        $('editEntryReading').value = '';
+        $('editEntryBridge').value = '';
+        $('editEntryDeleteBtn').classList.add('hidden');
+      }
+
+      syncEditReadingRequired();
+      $('entryEditModal').classList.remove('hidden');
+      $('entryEditBody').scrollTop = 0;
+      syncVisualViewport();
+    }
+
+    function closeEntryEditor() {
+      runtime.editingEntryId = null;
+      $('entryEditModal').classList.add('hidden');
+    }
+
+    // EINHEITLICHER Dubletten-Check (Kana oder Kanji gegen gesamte Master-Datenbank)
+    function findDuplicateEntry(incoming) {
+      const targetKana = normalizeKana(incoming.kana);
+      const targetKanji = String(incoming.kanji || '').trim();
+      return store.entries.find(e => {
+        if (normalizeKana(e.kana) === targetKana) return true;
+        if (targetKanji && targetKanji !== incoming.kana && e.kanji && e.kanji.trim() === targetKanji) return true;
+        return false;
+      }) || null;
+    }
+
+    function formatEntryCardHtml(entry) {
+      return `
+        <div class="jp font-black text-sm text-white">${escapeHtml(entry.scene || '🇯🇵')} ${escapeHtml(entry.kanji || entry.kana)} <span class="text-cyan-300 font-bold">(${escapeHtml(entry.kana)})</span></div>
+        <div class="text-slate-200">🇩🇪 ${escapeHtml(entry.de)} • 🇬🇧 ${escapeHtml(entry.en)}</div>
+        <div class="text-[11px] text-amber-200">🐴 ${escapeHtml(entry.bridge || '—')}</div>
+        <div class="text-[10px] text-slate-400">Liste: ${escapeHtml(entry.list)}</div>
+      `;
+    }
+
+    function processIncomingEntries(items, onFinish) {
+      const dupes = [];
+      let addedDirect = 0;
+
+      items.forEach(data => {
+        const existing = findDuplicateEntry(data);
+        if (existing) {
+          dupes.push({ existing, incoming: data });
+        } else {
+          store.entries.unshift({ ...data, id: uid('u') });
+          if (!store.lists.includes(data.list)) store.lists.unshift(data.list);
+          if (!store.activeLists.includes(data.list)) { store.activeLists.push(data.list); syncSelectedListsWithActive(data.list); }
+          addedDirect++;
+        }
+      });
+
+      if (dupes.length === 0) {
+        syncSelectedListsWithActive();
+        persist();
+        renderDecksTab();
+        if (typeof onFinish === 'function') onFinish({ added: addedDirect, updated: 0, skipped: 0 });
+        return;
+      }
+
+      runtime.dupQueue = dupes;
+      runtime.dupIdx = 0;
+      runtime.dupStats = { added: addedDirect, updated: 0, skipped: 0 };
+      runtime.dupOnFinish = onFinish;
+      showNextDuplicateDialog();
+    }
+
+    function showNextDuplicateDialog() {
+      if (runtime.dupIdx >= runtime.dupQueue.length) {
+        $('duplicateModal').classList.add('hidden');
+        syncSelectedListsWithActive();
+        persist();
+        renderDecksTab();
+        const stats = runtime.dupStats;
+        const cb = runtime.dupOnFinish;
+        runtime.dupQueue = [];
+        runtime.dupOnFinish = null;
+        if (typeof cb === 'function') cb(stats);
+        return;
+      }
+
+      const cur = runtime.dupQueue[runtime.dupIdx];
+      $('dupTitle').textContent = t('⚠️ Dublette erkannt', '⚠️ Duplicate detected');
+      $('dupProgress').textContent = `${runtime.dupIdx + 1} / ${runtime.dupQueue.length}`;
+      $('dupSubtitle').textContent = t(
+        'Ein Eintrag mit gleichem Kana oder Kanji existiert bereits in deiner Master-Datenbank. Was möchtest du tun?',
+        'An entry with the same Kana or Kanji already exists in your database. What would you like to do?'
+      );
+      $('dupExistingView').innerHTML = formatEntryCardHtml(cur.existing);
+      $('dupIncomingView').innerHTML = formatEntryCardHtml(cur.incoming);
+      const remaining = runtime.dupQueue.length - runtime.dupIdx;
+      const keepMoveBtn = $('dupKeepOldMoveBtn');
+      const keepAllBtn = $('dupKeepAllMoveBtn');
+      const sameList = cur.existing.list === cur.incoming.list;
+      if (keepMoveBtn) {
+        keepMoveBtn.classList.toggle('hidden', sameList);
+        keepMoveBtn.textContent = t(
+          `📂 In „${cur.incoming.list}“ übernehmen (alte Eselsbrücke behalten)`,
+          `📂 Move to “${cur.incoming.list}” (keep old mnemonic)`
+        );
+      }
+      if (keepAllBtn) {
+        keepAllBtn.classList.toggle('hidden', remaining <= 1 || sameList);
+        keepAllBtn.textContent = t(
+          `📂 Alle ${remaining} übernehmen (alte Eselsbrücken behalten)`,
+          `📂 Move all ${remaining} (keep old mnemonics)`
+        );
+      }
+      const skipAllBtn = $('dupSkipAllBtn');
+      if (skipAllBtn) {
+        skipAllBtn.classList.toggle('hidden', remaining <= 1);
+        skipAllBtn.textContent = t(`⏭️ Alle restlichen überspringen (${remaining})`, `⏭️ Skip all remaining (${remaining})`);
+      }
+      $('duplicateModal').classList.remove('hidden');
+    }
+
+    function keepOldAndMoveAllRemainingDuplicates() {
+      while (runtime.dupIdx < runtime.dupQueue.length) {
+        const cur = runtime.dupQueue[runtime.dupIdx];
+        if (cur) {
+          cur.existing.list = cur.incoming.list;
+          if (!cur.existing.readings && cur.incoming.readings) cur.existing.readings = cur.incoming.readings;
+          if (!store.lists.includes(cur.incoming.list)) store.lists.unshift(cur.incoming.list);
+          if (!store.activeLists.includes(cur.incoming.list)) { store.activeLists.push(cur.incoming.list); syncSelectedListsWithActive(cur.incoming.list); }
+          runtime.dupStats.updated++;
+        }
+        runtime.dupIdx++;
+      }
+      showNextDuplicateDialog();
+    }
+
+    function skipAllRemainingDuplicates() {
+      const remaining = Math.max(0, runtime.dupQueue.length - runtime.dupIdx);
+      runtime.dupStats.skipped += remaining;
+      runtime.dupIdx = runtime.dupQueue.length;
+      showNextDuplicateDialog();
+    }
+
+    function resolveCurrentDuplicate(action) {
+      const cur = runtime.dupQueue[runtime.dupIdx];
+      if (!cur) return;
+
+      if (action === 'keep_old_move') {
+        cur.existing.list = cur.incoming.list;
+        if (!cur.existing.readings && cur.incoming.readings) cur.existing.readings = cur.incoming.readings;
+        if (!store.lists.includes(cur.incoming.list)) store.lists.unshift(cur.incoming.list);
+        if (!store.activeLists.includes(cur.incoming.list)) { store.activeLists.push(cur.incoming.list); syncSelectedListsWithActive(cur.incoming.list); }
+        runtime.dupStats.updated++;
+      } else if (action === 'replace') {
+        Object.assign(cur.existing, cur.incoming, { id: cur.existing.id });
+        if (!store.lists.includes(cur.incoming.list)) store.lists.unshift(cur.incoming.list);
+        if (!store.activeLists.includes(cur.incoming.list)) { store.activeLists.push(cur.incoming.list); syncSelectedListsWithActive(cur.incoming.list); }
+        runtime.dupStats.updated++;
+      } else if (action === 'add_new') {
+        store.entries.unshift({ ...cur.incoming, id: uid('u') });
+        if (!store.lists.includes(cur.incoming.list)) store.lists.unshift(cur.incoming.list);
+        if (!store.activeLists.includes(cur.incoming.list)) { store.activeLists.push(cur.incoming.list); syncSelectedListsWithActive(cur.incoming.list); }
+        runtime.dupStats.added++;
+      } else {
+        runtime.dupStats.skipped++;
+      }
+
+      runtime.dupIdx++;
+      showNextDuplicateDialog();
+    }
+
+    /**
+     * ============================================================================
+     * 19b. WEBSITE-INTERNER GEMINI KI-IMPORT (INTERACTIONS API v1, STRUCTURED JSON)
+     * ============================================================================
+     */
+    const GEMINI_VOCAB_SCHEMA = {
+      type: 'object',
+      properties: {
+        entries: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              kana: { type: 'string', description: 'Japanese reading in Hiragana or Katakana (mandatory).' },
+              kanji: { type: 'string', description: 'Standard Kanji writing matching the exact same grammatical form as kana, or empty string if written only in Kana.' },
+              de: { type: 'string', description: 'Concise German meaning (mandatory, in German).' },
+              en: { type: 'string', description: 'Concise English meaning (mandatory, in English).' },
+              bridge: { type: 'string', description: 'Short catchy German/English phonetic keyword mnemonic connecting sound & meaning.' },
+              scene: { type: 'string', description: '1-2 fitting emojis.' },
+              readings: { type: 'string', description: 'MANDATORY when kanji is non-empty: Kun/On readings of the Kanji (e.g. すてる / シャ or しんちょう). Empty string if kanji is empty.' },
+              kanjiParts: {
+                type: 'array',
+                description: 'For every Kanji character used in "kanji": its concise German meaning and radical/component breakdown using "+" (e.g. {"char":"華","meaning":"Pracht / China","breakdown":"艹 Gras + 化 Wandel"}). Empty array if no Kanji.',
+                items: {
+                  type: 'object',
+                  properties: {
+                    char: { type: 'string', description: 'Single Kanji character.' },
+                    meaning: { type: 'string', description: 'Concise German meaning of this single Kanji.' },
+                    breakdown: { type: 'string', description: 'Radical/component parts separated by " + " (e.g. "扌 Hand + 舎 Hütte").' }
+                  },
+                  required: ['char', 'meaning', 'breakdown']
+                }
+              }
+            },
+            required: ['kana', 'kanji', 'de', 'en', 'bridge', 'scene', 'readings', 'kanjiParts']
+          }
+        }
+      },
+      required: ['entries']
+    };
+
+    function extractTextFromGeminiInteraction(data) {
+      if (!data) return '';
+      if (typeof data.output_text === 'string' && data.output_text.trim()) return data.output_text.trim();
+      const steps = Array.isArray(data.steps) ? data.steps : [];
+      for (let i = steps.length - 1; i >= 0; i--) {
+        const st = steps[i];
+        if (st && st.type === 'model_output' && Array.isArray(st.content)) {
+          const texts = st.content.filter(c => c && c.type === 'text' && typeof c.text === 'string').map(c => c.text);
+          if (texts.length > 0) return texts.join('').trim();
+        }
+      }
+      const outputs = Array.isArray(data.outputs) ? data.outputs : [];
+      for (let i = outputs.length - 1; i >= 0; i--) {
+        if (outputs[i] && typeof outputs[i].text === 'string' && outputs[i].text.trim()) return outputs[i].text.trim();
+      }
+      return '';
+    }
+
+    function syncAiKeyStatusUi() {
+      const hasKey = Boolean((store.settings.geminiApiKey || '').trim());
+      const pill = $('aiKeyStatusPill');
+      if (pill) {
+        pill.textContent = hasKey ? t('⚡ Gemini bereit', '⚡ Gemini ready') : t('⚙️ Key einrichten →', '⚙️ Set up key →');
+        pill.className = `px-2 py-0.5 rounded-full border text-[10px] font-black shrink-0 cursor-pointer ${
+          hasKey
+            ? 'bg-emerald-500/15 border-emerald-400/45 text-emerald-300'
+            : 'bg-amber-400/15 border-amber-400/45 text-amber-300'
+        }`;
+      }
+      const st = $('settingsGeminiStatus');
+      if (st) {
+        st.textContent = hasKey ? t('✓ Aktiv', '✓ Active') : t('Nicht aktiv', 'Not set');
+        st.className = `px-2 py-0.5 rounded-full text-[10px] font-black border ${
+          hasKey
+            ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-300'
+            : 'border-slate-700 bg-slate-950 text-slate-400'
+        }`;
+      }
+    }
+
+    function getAiFallbackChain() {
+      // Immer zuerst Gemini Helium – bei Auslastung/Timeout/Free-Tier-Limit Rückfall NUR auf starke Free-Tier-Modelle (kein Paid-Only, kein Flash-Lite!)
+      return ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash'];
+    }
+
+    function cleanMnemonicOutput(rawText, kana = '') {
+      let s = String(rawText || '').replace(/^["'„“]+|["'„“]+$/g, '').trim();
+      if (!s) return '';
+      const approxRomaji = kana ? kanaToApproxRomaji(kana).toLowerCase() : '';
+      // Entfernt versehentliches "Romaji – ..." oder "Kana: ..." am Anfang
+      const mLead = s.match(/^([^\s–—:-][^–—:]{0,28}?)\s*(?:\([^\)]{1,20}\))?\s*[–—:]\s+(.+)$/);
+      if (mLead) {
+        const head = mLead[1].trim().toLowerCase().replace(/[āīūēō]/g, c => ({ ā: 'a', ī: 'i', ū: 'u', ē: 'e', ō: 'o' }[c] || c));
+        const looksLikeWord = (kana && mLead[1].includes(kana))
+          || (approxRomaji && (head === approxRomaji || head.replace(/[\s'-]/g, '') === approxRomaji.replace(/ou/g, 'o')))
+          || (/^[a-zāīūēō\s'-]{2,20}$/i.test(mLead[1].trim()) && mLead[1].trim().split(/\s+/).length <= 2 && mLead[2].length >= 10);
+        if (looksLikeWord) s = mLead[2].trim();
+      }
+      // Entfernt angehängtes "(romaji)" am Ende
+      s = s.replace(/\s*\([a-zA-Zāīūēō\s'-]{2,24}\)([!?.]*)$/, '$1').trim();
+      if (s.startsWith('„') && s.length > 1) s = '„' + s[1].toUpperCase() + s.slice(2);
+      else if (s && /^[a-zäöü]/.test(s)) s = s[0].toUpperCase() + s.slice(1);
+      return s;
+    }
+
+    async function generateSingleMnemonicWithAi(kana, de, en = '', kanji = '', avoidText = '') {
+      const romaji = kanaToApproxRomaji(kana);
+      const avoidLine = avoidText ? `\nDo NOT repeat or closely paraphrase this previous mnemonic: "${avoidText}". Invent a completely different, genuinely clever sound pun!` : '';
+      const prompt = `Invent ONE super catchy, natural, witty phonetic keyword mnemonic (Eselsbrücke) for this Japanese word.
+
+Word: ${kana} (pronunciation: ${romaji})${kanji && kanji !== kana ? ` • Kanji: ${kanji}` : ''} • German: ${de}${en ? ` • English: ${en}` : ''}
+
+Strict Rules:
+- Start DIRECTLY with the short punchy German (or natural German/English mix) memory sentence — NEVER repeat "${romaji}" or "${kana}" at the beginning (NO "Romaji – ..." prefix!) and NEVER append "(${romaji})" at the end!
+- The sound pun must feel natural, vivid, and memorable (max 12 words, 1 single sentence).
+- FORBIDDEN: forced nonsense puns, boring definitions ("X bedeutet Y"), meta-talk ("Merke dir..."), or repeating the Japanese word.${avoidLine}
+
+Gold-standard examples:
+- しごと (Arbeit) -> "Schick Otto endlich zur Arbeit!"
+- ゆうめい (berühmt) -> "You may know him – weltberühmt!"
+- きのう (gestern) -> "Im Kino war ich doch gestern!"
+- おかね (Geld) -> "Oh, keine Knete mehr – kein Geld!"
+- あめ (Regen) -> "Am Ende nass – typisch Regen!"
+
+Output ONLY the single mnemonic sentence, no quotes, no prefix, no explanation.`;
+      const { text } = await callGeminiInteractions(prompt, false);
+      return cleanMnemonicOutput(text, kana);
+    }
+
+    function isRetryableGeminiError(status, msg) {
+      if (status === 408 || status === 429 || status === 500 || status === 502 || status === 503 || status === 504) return true;
+      const m = String(msg || '').toLowerCase();
+      return m.includes('high demand') || m.includes('overloaded') || m.includes('unavailable') || m.includes('temporarily') || m.includes('timeout') || m.includes('timed out') || m.includes('abort') || m.includes('try again');
+    }
+
+    function formatGeminiBusyReason(status, apiMsg, isTimeout) {
+      if (isTimeout) return t('Zeitüberschreitung nach 45 Sekunden', 'Timed out after 45 seconds');
+      const m = String(apiMsg || '').toLowerCase();
+      if (status === 503 || m.includes('high demand') || m.includes('overloaded') || m.includes('unavailable')) {
+        return t('Googles Server sind gerade stark ausgelastet (503)', 'Google servers are temporarily overloaded (503)');
+      }
+      if (status === 429 || m.includes('quota') || m.includes('rate') || m.includes('resource_exhausted') || m.includes('too many')) {
+        return t('Kurzzeit- oder Tageslimit erreicht (429)', 'Short-term or daily rate limit reached (429)');
+      }
+      if (status === 403 || status === 404) {
+        return t(`Modell aktuell nicht verfügbar (HTTP ${status})`, `Model currently unavailable (HTTP ${status})`);
+      }
+      return apiMsg ? String(apiMsg).slice(0, 110) : t('Modell antwortet gerade nicht', 'Model is not responding right now');
+    }
+
+    function askAiModelChoiceModal(reasonText) {
+      return new Promise(resolve => {
+        const modal = $('aiModelBusyModal');
+        const card = $('aiModelBusyCard');
+        const titleEl = $('aiBusyTitle');
+        const reasonEl = $('aiBusyReasonLabel');
+        const subEl = $('aiBusySubtext');
+        const switchBtn = $('aiBusySwitchBtn');
+        const retryBtn = $('aiBusyRetryBtn');
+        const laterBtn = $('aiBusyLaterBtn');
+        const closeBtn = $('aiBusyCloseBtn');
+        if (!modal || !switchBtn || !retryBtn || !laterBtn) {
+          resolve('fallback');
+          return;
+        }
+        if (titleEl) titleEl.textContent = t('⏳ Gemini Helium ist gerade ausgelastet', '⏳ Gemini Helium is currently busy');
+        if (reasonEl) reasonEl.textContent = reasonText || t('Googles Server sind gerade kurz ausgelastet', 'Google servers are temporarily busy');
+        if (subEl) subEl.textContent = t(
+          'Möchtest du direkt auf ein starkes Ersatzmodell wechseln oder später nochmal probieren? Deine Notizen bleiben erhalten.',
+          'Would you like to switch to a strong backup model right now, or try again later? Your notes stay intact.'
+        );
+        switchBtn.textContent = t('⚡ Modell wechseln (Hydrogen / Flash)', '⚡ Switch model (Hydrogen / Flash)');
+        retryBtn.textContent = t('🔄 Nochmal mit Helium versuchen', '🔄 Retry with Helium');
+        laterBtn.textContent = t('⏰ Später nochmal probieren', '⏰ Try again later');
+
+        let settled = false;
+        const finish = choice => {
+          if (settled) return;
+          settled = true;
+          modal.classList.add('hidden');
+          switchBtn.removeEventListener('click', onSwitch);
+          retryBtn.removeEventListener('click', onRetry);
+          laterBtn.removeEventListener('click', onLater);
+          if (closeBtn) closeBtn.removeEventListener('click', onLater);
+          modal.removeEventListener('click', onBackdrop);
+          document.removeEventListener('keydown', onKey);
+          resolve(choice);
+        };
+        const onSwitch = () => finish('fallback');
+        const onRetry = () => finish('retry');
+        const onLater = () => finish('later');
+        const onBackdrop = e => { if (e.target === modal || (card && !card.contains(e.target))) finish('later'); };
+        const onKey = e => { if (e.key === 'Escape') finish('later'); };
+
+        switchBtn.addEventListener('click', onSwitch);
+        retryBtn.addEventListener('click', onRetry);
+        laterBtn.addEventListener('click', onLater);
+        if (closeBtn) closeBtn.addEventListener('click', onLater);
+        modal.addEventListener('click', onBackdrop);
+        document.addEventListener('keydown', onKey);
+        modal.classList.remove('hidden');
+      });
+    }
+
+    async function fetchGeminiModelOnce(apiKey, model, inputText, useVocabSchema) {
+      const body = {
+        model,
+        store: false,
+        input: inputText
+      };
+      if (useVocabSchema) {
+        body.response_format = {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: GEMINI_VOCAB_SCHEMA
+        };
+      }
+
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timerId = controller ? setTimeout(() => controller.abort(), 45000) : null;
+
+      try {
+        const resp = await fetch('https://generativelanguage.googleapis.com/v1/interactions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          body: JSON.stringify(body),
+          signal: controller ? controller.signal : undefined
+        });
+        if (timerId) clearTimeout(timerId);
+
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          const apiMsg = (data && data.error && data.error.message) ? data.error.message : `HTTP ${resp.status}`;
+          const isBadKey = resp.status === 401 || /api[\s_-]*key.*invalid|invalid.*api[\s_-]*key|api_key_invalid/i.test(apiMsg);
+          return {
+            ok: false,
+            isBadKey,
+            status: resp.status,
+            apiMsg,
+            reasonLabel: formatGeminiBusyReason(resp.status, apiMsg, false)
+          };
+        }
+
+        const text = extractTextFromGeminiInteraction(data);
+        if (!text) {
+          return {
+            ok: false,
+            isBadKey: false,
+            status: 200,
+            apiMsg: t('Leere Antwort', 'Empty response'),
+            reasonLabel: t('Leere Antwort vom Modell', 'Empty response from model')
+          };
+        }
+        return { ok: true, text, usedModel: model };
+      } catch (err) {
+        if (timerId) clearTimeout(timerId);
+        const isTimeout = Boolean(err && err.name === 'AbortError');
+        const apiMsg = isTimeout ? 'Timeout (45s)' : String(err && err.message || err || 'Network error');
+        return {
+          ok: false,
+          isBadKey: false,
+          status: 0,
+          apiMsg,
+          reasonLabel: formatGeminiBusyReason(0, apiMsg, isTimeout)
+        };
+      }
+    }
+
+    async function callGeminiInteractions(inputText, useVocabSchema = true, onStatus = null) {
+      const apiKey = (store.settings.geminiApiKey || '').trim();
+      if (!apiKey) throw new Error(t('Kein Gemini API Key gespeichert.', 'No Gemini API key saved.'));
+      const chain = getAiFallbackChain();
+      const primaryModel = chain[0] || 'gemini-helium';
+      const fallbackModels = chain.slice(1);
+
+      // 1) Immer zuerst Gemini Helium versuchen – bei Auslastung entscheidet der Nutzer im Popup!
+      while (true) {
+        const res = await fetchGeminiModelOnce(apiKey, primaryModel, inputText, useVocabSchema);
+        if (res.ok) return { text: res.text, usedModel: res.usedModel };
+        if (res.isBadKey) {
+          throw new Error(t(`Ungültiger API Key (${res.apiMsg})`, `Invalid API key (${res.apiMsg})`));
+        }
+
+        const choice = await askAiModelChoiceModal(res.reasonLabel);
+        if (choice === 'retry') {
+          if (typeof onStatus === 'function') {
+            onStatus(t('🔄 Versuche nochmal mit Gemini Helium…', '🔄 Retrying with Gemini Helium…'));
+          }
+          continue;
+        }
+        if (choice === 'later') {
+          const cancelErr = new Error(t('Später nochmal probieren – deine Notizen bleiben erhalten.', 'Try again later — your notes are kept.'));
+          cancelErr.isUserCancelled = true;
+          throw cancelErr;
+        }
+        // choice === 'fallback' -> weiter zu den starken Ersatzmodellen
+        break;
+      }
+
+      // 2) Nutzer hat "Modell wechseln" gewählt -> starke Ersatzmodelle (Hydrogen -> 3.8 Flash -> 3.6 Flash)
+      let lastErr = null;
+      for (let i = 0; i < fallbackModels.length; i++) {
+        const model = fallbackModels[i];
+        if (typeof onStatus === 'function') {
+          onStatus(t(`⚡ Wechsle zu ${model}…`, `⚡ Switching to ${model}…`));
+        }
+        const res = await fetchGeminiModelOnce(apiKey, model, inputText, useVocabSchema);
+        if (res.ok) return { text: res.text, usedModel: res.usedModel };
+        if (res.isBadKey) {
+          throw new Error(t(`Ungültiger API Key (${res.apiMsg})`, `Invalid API key (${res.apiMsg})`));
+        }
+        lastErr = new Error(`${model}: ${res.apiMsg}`);
+        if (i < fallbackModels.length - 1) {
+          await new Promise(r => setTimeout(r, 350));
+        }
+      }
+      throw lastErr || new Error(t('Alle Modelle sind gerade ausgelastet – bitte später nochmal versuchen.', 'All models are currently busy — please try again later.'));
+    }
+
+    function getResolvedAiTargetList() {
+      if (runtime.aiTargetMode === 'new') {
+        return ($('aiNewListInput') ? $('aiNewListInput').value : '').trim();
+      }
+      return ($('aiTargetListSelect') ? $('aiTargetListSelect').value : '') || store.lists[0] || '';
+    }
+
+    function syncAiTargetModeUi() {
+      const isNew = runtime.aiTargetMode === 'new';
+      const newBtn = $('aiModeNewBtn');
+      const exBtn = $('aiModeExistingBtn');
+      const inp = $('aiNewListInput');
+      const sel = $('aiTargetListSelect');
+      const badge = $('aiResolvedTargetBadge');
+      if (newBtn) {
+        newBtn.className = `py-1.5 px-2 rounded-xl text-[11px] font-black cursor-pointer transition ${
+          isNew ? 'bg-indigo-400 text-slate-950' : 'bg-slate-950 border border-slate-800 text-slate-400'
+        }`;
+      }
+      if (exBtn) {
+        exBtn.className = `py-1.5 px-2 rounded-xl text-[11px] font-black cursor-pointer transition ${
+          !isNew ? 'bg-cyan-400 text-slate-950' : 'bg-slate-950 border border-slate-800 text-slate-400'
+        }`;
+      }
+      if (inp) inp.classList.toggle('hidden', !isNew);
+      if (sel) sel.classList.toggle('hidden', isNew);
+      if (badge) {
+        const target = getResolvedAiTargetList();
+        if (isNew) {
+          if (target) {
+            const exists = store.lists.includes(target);
+            badge.className = 'text-[11px] font-bold text-emerald-300 px-1';
+            badge.textContent = exists
+              ? t(`→ Ziel: „${target}“ (existiert bereits – wird ergänzt)`, `→ Target: “${target}” (exists — will append)`)
+              : t(`→ Ziel: „${target}“ (neue Liste wird erstellt)`, `→ Target: “${target}” (new list will be created)`);
+          } else {
+            badge.className = 'text-[11px] font-bold text-amber-300 px-1';
+            badge.textContent = t('→ Bitte Namen für die neue Liste oben eingeben', '→ Enter a name for the new list above');
+          }
+        } else {
+          badge.className = 'text-[11px] font-bold text-cyan-300 px-1';
+          badge.textContent = t(`→ Ziel: „${target}“ (bestehende Liste)`, `→ Target: “${target}” (existing list)`);
+        }
+      }
+      if (runtime.aiPreviewItems && runtime.aiPreviewItems.length > 0) renderAiPreviewList();
+    }
+
+    function renderAiPreviewList() {
+      const wrap = $('aiPreviewWrap');
+      const listEl = $('aiPreviewList');
+      const items = runtime.aiPreviewItems || [];
+      if (!items.length) {
+        wrap.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      const checkedCount = items.filter(it => it.selected).length;
+      const tgt = getResolvedAiTargetList();
+      $('aiPreviewTitle').textContent = t(`${checkedCount} von ${items.length} Einträgen ausgewählt`, `${checkedCount} of ${items.length} entries selected`);
+      $('aiConfirmImportBtn').textContent = tgt
+        ? t(`✓ ${checkedCount} Einträge in „${tgt}“ speichern`, `✓ Save ${checkedCount} entries to “${tgt}”`)
+        : t(`✓ ${checkedCount} Einträge importieren`, `✓ Import ${checkedCount} entries`);
+      $('aiConfirmImportBtn').disabled = checkedCount === 0;
+      $('aiConfirmImportBtn').classList.toggle('opacity-50', checkedCount === 0);
+
+      listEl.innerHTML = '';
+      items.forEach((it, idx) => {
+        const row = document.createElement('div');
+        row.className = `flex items-start gap-2 rounded-xl border p-2 transition ${
+          it.selected ? 'bg-slate-950/90 border-indigo-400/40' : 'bg-slate-950/40 border-slate-800 opacity-55'
+        }`;
+        const kanjiPart = (it.kanji && it.kanji !== it.kana) ? `<span class="text-white font-black">${escapeHtml(it.kanji)}</span> ` : '';
+        const readPart = it.readings ? `<span class="text-amber-300/90">• ${escapeHtml(it.readings)}</span>` : '';
+        const dupBadge = it.existingList
+          ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/35 text-[9px] font-black text-emerald-300">♻️ ${escapeHtml(it.existingList)}</span>`
+          : '';
+        const toggleBridgeBtn = (it.existingBridge && it.aiBridge && it.existingBridge !== it.aiBridge)
+          ? `<button type="button" class="ai-prev-toggle px-1.5 py-0.5 rounded-md bg-slate-800 text-[9px] font-black text-cyan-300 cursor-pointer shrink-0">${it.usingExistingBridge ? t('✨ KI-Text', '✨ AI text') : t('♻️ Alte', '♻️ Old')}</button>`
+          : '';
+        row.innerHTML = `
+          <input type="checkbox" ${it.selected ? 'checked' : ''} class="ai-prev-chk mt-1 accent-emerald-400 shrink-0 cursor-pointer" />
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex items-center gap-1.5 text-xs jp flex-wrap">
+              <span>${escapeHtml(it.scene || '🇯🇵')}</span>
+              ${kanjiPart}
+              <span class="text-cyan-300 font-bold">${escapeHtml(it.kana)}</span>
+              ${readPart}
+              ${dupBadge}
+            </div>
+            <div class="text-[11px] font-bold text-slate-200 truncate">🇩🇪 ${escapeHtml(it.de)} • 🇬🇧 ${escapeHtml(it.en)}</div>
+            <div class="flex items-center gap-1">
+              <input type="text" value="${escapeHtml(it.bridge)}" class="ai-prev-bridge flex-1 min-w-0 bg-slate-900 border border-slate-800 focus:border-amber-400 rounded-lg px-2 py-1 text-[11px] text-amber-100 focus:outline-none" />
+              ${toggleBridgeBtn}
+              <button type="button" class="ai-prev-dice px-1.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-[11px] cursor-pointer shrink-0" title="${t('Neue Eselsbrücke würfeln', 'Roll new mnemonic')}">🎲</button>
+            </div>
+          </div>
+        `;
+        row.querySelector('.ai-prev-chk').addEventListener('change', e => {
+          it.selected = e.target.checked;
+          renderAiPreviewList();
+        });
+        row.querySelector('.ai-prev-bridge').addEventListener('input', e => {
+          it.bridge = e.target.value;
+        });
+        const tBtn = row.querySelector('.ai-prev-toggle');
+        if (tBtn) {
+          tBtn.addEventListener('click', () => {
+            it.usingExistingBridge = !it.usingExistingBridge;
+            it.bridge = it.usingExistingBridge ? it.existingBridge : it.aiBridge;
+            renderAiPreviewList();
+          });
+        }
+        const dBtn = row.querySelector('.ai-prev-dice');
+        dBtn.addEventListener('click', async () => {
+          dBtn.disabled = true;
+          dBtn.textContent = '⏳';
+          try {
+            const fresh = await generateSingleMnemonicWithAi(it.kana, it.de, it.en, it.kanji, it.bridge);
+            if (fresh) {
+              it.aiBridge = fresh;
+              it.bridge = fresh;
+              it.usingExistingBridge = false;
+              renderAiPreviewList();
+            }
+          } catch (err) {
+            if (!(err && err.isUserCancelled)) {
+              triggerFeedback(false, err && err.message ? err.message : t('Fehler beim Würfeln', 'Generation failed'));
+            }
+          } finally {
+            dBtn.disabled = false;
+            dBtn.textContent = '🎲';
+          }
+        });
+        listEl.appendChild(row);
+      });
+    }
+
+    async function runAiNotesImport() {
+      if (runtime.aiBusy) return;
+      const apiKey = (store.settings.geminiApiKey || '').trim();
+      if (!apiKey) {
+        triggerFeedback(false, t('Bitte erst Gemini API Key in ⚙️ Einstellungen eingeben', 'Please set your Gemini API key in ⚙️ Settings first'));
+        switchTab('settings');
+        setTimeout(() => { if ($('settingsGeminiKey')) $('settingsGeminiKey').focus(); }, 180);
+        return;
+      }
+
+      const rawNotes = ($('aiNotesArea').value || '').trim();
+      if (!rawNotes) {
+        triggerFeedback(false, t('Bitte zuerst Unterrichtsnotizen einfügen', 'Please paste lesson notes first'));
+        $('aiNotesArea').focus();
+        return;
+      }
+
+      const btn = $('runAiNotesImportBtn');
+      const fb = $('aiImportFeedback');
+      runtime.aiBusy = true;
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      btn.textContent = t('⏳ KI arbeitet…', '⏳ Converting…');
+      fb.className = 'text-[11px] font-bold text-indigo-200 min-w-0 truncate';
+      fb.textContent = t('Extrahiere Vokabeln, Kanji, Lesungen & Eselsbrücken…', 'Extracting vocab, Kanji, readings & mnemonics…');
+
+      const prompt = `Extract Japanese vocabulary entries from these lesson notes for a Japanese learning app.
+
+Rules:
+- Extract individual words and short useful expressions. Ignore full grammar/example sentences.
+- Split paired words (e.g. いす / せき) into separate entries.
+- Use dictionary form for verbs CONSISTENTLY in BOTH "kana" AND "kanji" (e.g. kana "すてる", kanji "捨てる" — NEVER mix すてる with 捨てます!) unless the notes specifically teach a polite/conjugated expression.
+- "kana": Hiragana or Katakana reading (mandatory, clean, no spaces).
+- "kanji": Standard Kanji form if commonly written with Kanji (same conjugation as kana); otherwise "" (empty string for pure Kana / Katakana loanwords).
+- "readings": MANDATORY whenever "kanji" is non-empty (list main Kun/On readings of the Kanji, e.g. "すてる / シャ" or "しんちょう"). Must be "" if "kanji" is empty.
+- "kanjiParts": For every unique Kanji character in "kanji", return { char, meaning (German), breakdown (radicals joined with " + ", e.g. "扌 Hand + 舎 Hütte") }. Empty array [] if "kanji" is empty.
+- "de": Concise, UNAMBIGUOUS German meaning (mandatory, strictly German). Whenever a Japanese word has common synonyms or register/grammar distinctions, add a brief parenthetical hint so the learner knows exactly which word/form is asked — e.g. "(mein) Vater (bescheiden)", "Vater (höflich)", "heiß (Wetter)", "etw. öffnen (trans.)", "(locker)", "(ます-Form)".
+- "en": Concise, unambiguous English meaning (mandatory, strictly English — never repeat German here!), with matching parenthetical disambiguation when helpful.
+- "bridge": A PUNCHY, natural phonetic sound-alike keyword mnemonic (Eselsbrücke) linking the Japanese pronunciation directly to the meaning!
+  • Start DIRECTLY with the short vivid German (or natural German/English mix) memory sentence (max 12 words).
+  • NEVER repeat the Japanese word or Romaji at the start (NO "Romaji – ..." prefix!) and NEVER append "(romaji)" at the end — the word is already displayed above the card!
+  • FORBIDDEN: forced nonsense puns, boring definitions ("X bedeutet Y"), or meta phrases ("Merke dir...").
+  • Gold-standard examples:
+    - しごと (Arbeit) -> "Schick Otto endlich zur Arbeit!"
+    - ゆうめい (berühmt) -> "You may know him – weltberühmt!"
+    - きのう (gestern) -> "Im Kino war ich doch gestern!"
+    - おかね (Geld) -> "Oh, keine Knete mehr – kein Geld!"
+    - あめ (Regen) -> "Am Ende nass – typisch Regen!"
+- "scene": 1-2 fitting emojis.
+
+Lesson notes:
+${rawNotes}`;
+
+      try {
+        const { text, usedModel } = await callGeminiInteractions(prompt, true, statusMsg => {
+          fb.className = 'text-[11px] font-bold text-amber-300 min-w-0 leading-snug';
+          fb.textContent = statusMsg;
+        });
+        const cleanJson = text.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+        const parsed = JSON.parse(cleanJson);
+        const rawList = Array.isArray(parsed.entries) ? parsed.entries : (Array.isArray(parsed) ? parsed : []);
+
+        const normalized = [];
+        rawList.forEach(item => {
+          const kana = String(item.kana || '').trim();
+          const de = String(item.de || item.en || '').trim();
+          if (!kana || !de) return;
+          const kanjiRaw = String(item.kanji || '').trim();
+          const hasKanji = Boolean(kanjiRaw && kanjiRaw !== kana && /[\u4e00-\u9faf]/.test(kanjiRaw));
+          const readings = hasKanji ? (String(item.readings || '').trim() || kana) : '';
+          const aiBridge = cleanMnemonicOutput(item.bridge || `${kana} = ${de}`, kana) || `${kana} = ${de}`;
+          const candidate = {
+            kana,
+            kanji: hasKanji ? kanjiRaw : kana
+          };
+          const existing = findDuplicateEntry(candidate);
+          const hasGoodExistingBridge = Boolean(existing && existing.bridge && existing.bridge.trim() && existing.bridge.trim() !== `${existing.kana} = ${existing.de}`);
+          const kanjiParts = Array.isArray(item.kanjiParts) ? item.kanjiParts : [];
+          if (!store.kanjiMeta) store.kanjiMeta = {};
+          kanjiParts.forEach(kp => {
+            const ch = String(kp && kp.char || '').trim();
+            const mean = String(kp && kp.meaning || '').trim();
+            const brk = String(kp && kp.breakdown || '').trim();
+            if (ch && /^[\u4e00-\u9faf]$/.test(ch) && mean && brk && !KANJI_COMPONENTS[ch]) {
+              store.kanjiMeta[ch] = [mean, brk];
+            }
+          });
+          normalized.push({
+            selected: true,
+            kana,
+            kanji: hasKanji ? kanjiRaw : kana,
+            de,
+            en: String(item.en || de).trim(),
+            bridge: hasGoodExistingBridge ? existing.bridge.trim() : aiBridge,
+            aiBridge,
+            existingBridge: hasGoodExistingBridge ? existing.bridge.trim() : '',
+            existingList: existing ? existing.list : '',
+            usingExistingBridge: hasGoodExistingBridge,
+            scene: String(item.scene || (existing && existing.scene) || '🇯🇵').trim() || '🇯🇵',
+            readings: readings || (existing && existing.readings) || '',
+            romaji: kanaToApproxRomaji(kana)
+          });
+        });
+
+        if (normalized.length === 0) {
+          throw new Error(t('Keine Vokabeln in den Notizen gefunden.', 'No vocabulary words found in notes.'));
+        }
+
+        runtime.aiPreviewItems = normalized;
+        renderAiPreviewList();
+        fb.className = 'text-[11px] font-bold text-emerald-300 min-w-0 leading-snug';
+        fb.textContent = t(`✨ ${normalized.length} Vokabeln bereit (${usedModel}) – unten prüfen & speichern!`, `✨ ${normalized.length} words ready (${usedModel}) — review & save below!`);
+      } catch (err) {
+        if (err && err.isUserCancelled) {
+          fb.className = 'text-[11px] font-bold text-slate-300 min-w-0 leading-snug';
+          fb.textContent = `⏸️ ${err.message}`;
+        } else {
+          fb.className = 'text-[11px] font-bold text-rose-300 min-w-0 leading-snug';
+          fb.textContent = `❌ ${err && err.message ? err.message : t('KI-Anfrage fehlgeschlagen', 'AI request failed')}`;
+        }
+      } finally {
+        runtime.aiBusy = false;
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+        btn.textContent = t('✨ Mit KI umwandeln', '✨ Convert with AI');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 19c. VOLLSTÄNDIGES BACKUP & AUTOMATISCHES BACKUP (DATEI + LOKALE SNAPSHOTS)
+     * ============================================================================
+     */
+    function buildFullBackupObject() {
+      return {
+        app: 'NihongoGames',
+        schemaVersion: 27,
+        exportedAt: new Date().toISOString(),
+        data: {
+          lists: store.lists,
+          entries: store.entries,
+          activeLists: store.activeLists,
+          srs: store.srs,
+          wordStages: store.wordStages,
+          tutorDone: store.tutorDone,
+          tutorProgress: store.tutorProgress,
+          tutorWeakWords: store.tutorWeakWords || {},
+          goshuinDates: store.goshuinDates || {},
+          kanjiMeta: store.kanjiMeta || {},
+          totalXp: store.totalXp,
+          dailyStreak: store.dailyStreak,
+          lastPlayDate: store.lastPlayDate,
+          listRecords: store.listRecords,
+          srsStats: store.srsStats,
+          lastTutorList: store.lastTutorList,
+          bestKanji: store.bestKanji,
+          bestMemory: store.bestMemory,
+          bestBingo: store.bestBingo,
+          bestBingoBlitz: store.bestBingoBlitz,
+          bestSnap: store.bestSnap,
+          bestMeteor: store.bestMeteor,
+          bestBamboo: store.bestBamboo || 0,
+          bestSumo: store.bestSumo || 0,
+          bestKoi: store.bestKoi || 0,
+          bestShinkansen: store.bestShinkansen || 0,
+          settings: {
+            ...store.settings,
+            geminiApiKey: ''
+          }
+        }
+      };
+    }
+
+    function loadAutoSnapshots() {
+      try {
+        const raw = localStorage.getItem(AUTO_BACKUP_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function saveAutoSnapshots(arr) {
+      let list = arr.slice(0, 5);
+      while (list.length > 0) {
+        try {
+          localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(list));
+          return true;
+        } catch (e) {
+          list = list.slice(0, -1);
+        }
+      }
+      return false;
+    }
+
+    function createLocalSnapshot(label = '') {
+      const snap = {
+        id: uid('bk'),
+        createdAt: Date.now(),
+        label: label || t('Auto-Sicherung', 'Auto Snapshot'),
+        entryCount: (store.entries || []).length,
+        listCount: (store.lists || []).length,
+        xp: store.totalXp || 0,
+        payload: buildFullBackupObject()
+      };
+      const existing = loadAutoSnapshots();
+      existing.unshift(snap);
+      saveAutoSnapshots(existing);
+      store.settings.lastAutoSnapAt = snap.createdAt;
+      persist();
+      return snap;
+    }
+
+    function formatShortDateTime(ts) {
+      if (!ts) return t('Noch nie', 'Never');
+      try {
+        const d = new Date(ts);
+        return d.toLocaleString(store.settings.lang === 'en' ? 'en-GB' : 'de-DE', {
+          day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit'
+        });
+      } catch (e) { return ''; }
+    }
+
+    function getAutoBackupIntervalMs() {
+      const mode = store.settings.autoBackupMode || 'daily';
+      if (mode === 'weekly') return 7 * 24 * 60 * 60 * 1000;
+      if (mode === 'daily') return 24 * 60 * 60 * 1000;
+      return 0;
+    }
+
+    function runAutoBackupCheck() {
+      const mode = store.settings.autoBackupMode || 'daily';
+      const intervalMs = getAutoBackupIntervalMs();
+      const now = Date.now();
+      const hasUserData = (store.totalXp || 0) > 0 || (store.lists || []).some(l => !DEFAULT_LISTS.includes(l)) || Object.keys(store.srs || {}).length > 0;
+
+      if (mode !== 'off' && intervalMs > 0 && hasUserData) {
+        if (!store.settings.lastAutoSnapAt || (now - store.settings.lastAutoSnapAt) >= intervalMs) {
+          createLocalSnapshot(t('Auto-Sicherung', 'Auto Snapshot'));
+        }
+      }
+
+      const banner = $('autoBackupDueBanner');
+      if (banner) {
+        const snoozed = (store.settings.backupSnoozeUntil || 0) > now;
+        const fileDue = mode !== 'off' && intervalMs > 0 && hasUserData && !snoozed &&
+          (!store.settings.lastFileBackupAt || (now - store.settings.lastFileBackupAt) >= intervalMs);
+        banner.classList.toggle('hidden', !fileDue);
+      }
+    }
+
+    function downloadFullBackupFile() {
+      const obj = buildFullBackupObject();
+      const json = JSON.stringify(obj, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const day = new Date().toISOString().slice(0, 10);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `NihongoGames-Backup-${day}.json`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 300);
+
+      store.settings.lastFileBackupAt = Date.now();
+      store.settings.backupSnoozeUntil = 0;
+      persist();
+      runAutoBackupCheck();
+      if (runtime.tab === 'settings') renderSettingsTab();
+      triggerFeedback(true, t('💾 Backup heruntergeladen ✓', '💾 Backup downloaded ✓'));
+    }
+
+    function applyRestoredBackup(rawObj) {
+      const src = (rawObj && rawObj.data && typeof rawObj.data === 'object') ? rawObj.data : rawObj;
+      if (!src || !Array.isArray(src.entries) || src.entries.length === 0) {
+        triggerFeedback(false, t('Ungültige Backup-Datei', 'Invalid backup file'));
+        return;
+      }
+
+      const keepApiKey = store.settings.geminiApiKey || '';
+      const restoredSettings = {
+        ...defaultSettings(),
+        ...(src.settings || {}),
+        gameErrorExplain: { ...defaultGameErrorExplain(), ...((src.settings && src.settings.gameErrorExplain) || {}) }
+      };
+      if (!restoredSettings.geminiApiKey && keepApiKey) restoredSettings.geminiApiKey = keepApiKey;
+
+      store.lists = Array.isArray(src.lists) && src.lists.length ? [...new Set(src.lists)] : [...new Set(src.entries.map(e => e.list).filter(Boolean))];
+      store.entries = syncBuiltinStandardReadings(src.entries, createDefaultMasterEntries());
+      store.activeLists = Array.isArray(src.activeLists) && src.activeLists.length ? src.activeLists.filter(l => store.lists.includes(l)) : [store.lists[0]];
+      if (store.activeLists.length === 0 && store.lists.length > 0) store.activeLists = [store.lists[0]];
+      store.srs = src.srs && typeof src.srs === 'object' ? src.srs : {};
+      store.wordStages = src.wordStages && typeof src.wordStages === 'object' ? src.wordStages : {};
+      store.tutorDone = src.tutorDone && typeof src.tutorDone === 'object' ? src.tutorDone : {};
+      store.tutorProgress = src.tutorProgress && typeof src.tutorProgress === 'object' ? src.tutorProgress : {};
+      store.tutorWeakWords = src.tutorWeakWords && typeof src.tutorWeakWords === 'object' ? src.tutorWeakWords : {};
+      store.goshuinDates = src.goshuinDates && typeof src.goshuinDates === 'object' ? src.goshuinDates : {};
+      store.kanjiMeta = src.kanjiMeta && typeof src.kanjiMeta === 'object' ? src.kanjiMeta : {};
+      store.totalXp = Number(src.totalXp) || 0;
+      store.dailyStreak = Number(src.dailyStreak) || 0;
+      store.lastPlayDate = src.lastPlayDate || '';
+      store.listRecords = src.listRecords && typeof src.listRecords === 'object' ? src.listRecords : {};
+      store.srsStats = src.srsStats && typeof src.srsStats === 'object' ? src.srsStats : { bestRating: 0, clearedTotal: 0, clearedRounds: 0, xp: 0 };
+      store.lastTutorList = src.lastTutorList || store.activeLists[0] || store.lists[0];
+      store.bestKanji = Number(src.bestKanji) || 0;
+      store.bestMemory = Number(src.bestMemory) || 0;
+      store.bestBingo = Number(src.bestBingo) || 0;
+      store.bestBingoBlitz = Number(src.bestBingoBlitz) || 0;
+      store.bestSnap = Number(src.bestSnap) || 0;
+      store.bestMeteor = Number(src.bestMeteor) || 0;
+      store.bestBamboo = Number(src.bestBamboo) || 0;
+      store.bestSumo = Number(src.bestSumo) || 0;
+      store.bestKoi = Number(src.bestKoi) || 0;
+      store.bestShinkansen = Number(src.bestShinkansen) || 0;
+      store.settings = restoredSettings;
+
+      syncSelectedListsWithActive();
+      persist();
+      applyLanguageUi();
+      syncAudioButtons();
+      syncInputModeUi();
+      renderSettingsTab();
+      updateRepeatBadges();
+      triggerFeedback(true, t(`💾 Backup wiederhergestellt (${store.entries.length} Wörter) ✓`, `💾 Backup restored (${store.entries.length} words) ✓`));
+    }
+
+    function renderAutoBackupList() {
+      const box = $('autoBackupList');
+      if (!box) return;
+      const snaps = loadAutoSnapshots();
+      box.innerHTML = '';
+      if (snaps.length === 0) {
+        box.innerHTML = `<div class="text-[11px] text-slate-500 py-1">${t('Noch keine lokalen Sicherungspunkte vorhanden.', 'No local snapshots saved yet.')}</div>`;
+        return;
+      }
+      snaps.forEach(sn => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 bg-slate-950/90 border border-slate-800 rounded-xl px-2.5 py-2';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-[11px] font-bold text-slate-200 truncate">${escapeHtml(formatShortDateTime(sn.createdAt))} • ${escapeHtml(sn.label || 'Auto')}</div>
+            <div class="text-[10px] text-slate-400 tabular-nums">${sn.listCount || 0} ${t('Listen', 'lists')} • ${sn.entryCount || 0} ${t('Wörter', 'words')} • ⚡ ${sn.xp || 0} XP</div>
+          </div>
+          <button type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500/20 text-[10px] font-black text-emerald-300 shrink-0 cursor-pointer">${t('Laden', 'Restore')}</button>
+        `;
+        row.querySelector('button').addEventListener('click', () => {
+          showConfirmModal(
+            t('💾 Sicherungspunkt laden?', '💾 Restore snapshot?'),
+            t(
+              `Sicherung vom ${formatShortDateTime(sn.createdAt)} (${sn.entryCount} Wörter, ${sn.xp} XP) wiederherstellen? Dein aktueller Stand wird ersetzt.`,
+              `Restore snapshot from ${formatShortDateTime(sn.createdAt)} (${sn.entryCount} words, ${sn.xp} XP)? Current state will be replaced.`
+            ),
+            t('Wiederherstellen', 'Restore'),
+            () => applyRestoredBackup(sn.payload)
+          );
+        });
+        box.appendChild(row);
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 20. SETTINGS TAB
+     * ============================================================================
+     */
+    function renderSettingsTab() {
+      const s = store.settings;
+      sfx.refreshVoices();
+
+      document.querySelectorAll('.sinpmode-pill').forEach(p => {
+        const on = p.dataset.sinpmode === s.inputMode;
+        p.className = `sinpmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-indigo-500 text-white' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      document.querySelectorAll('.cmode-pill').forEach(p => {
+        const on = p.dataset.cmode === s.correctionMode;
+        p.className = `cmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      $('correctionSecondsWrap').classList.toggle('opacity-45', s.correctionMode !== 'timed');
+      document.querySelectorAll('.csec-pill').forEach(p => {
+        const on = parseInt(p.dataset.csec, 10) === s.correctionSeconds;
+        p.className = `csec-pill py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      document.querySelectorAll('.lang-pill').forEach(p => {
+        const on = p.dataset.lang === s.lang;
+        p.className = `lang-pill py-2.5 rounded-xl text-sm font-extrabold cursor-pointer ${on ? 'bg-amber-400 text-slate-950' : 'bg-slate-950 text-slate-400 border-2 border-slate-800'}`;
+      });
+      const curTheme = s.theme === 'dark' ? 'dark' : 'light';
+      document.querySelectorAll('.theme-pill').forEach(p => {
+        const on = p.dataset.theme === curTheme;
+        p.className = `theme-pill py-2.5 rounded-xl text-sm font-extrabold cursor-pointer ${on ? 'btn-3d btn-3d-matcha' : 'bg-slate-950 text-slate-400 border-2 border-slate-800'}`;
+      });
+      if ($('themeModeHint')) {
+        $('themeModeHint').textContent = curTheme === 'dark' ? t('Dunkel (Nacht)', 'Dark (Night)') : t('Hell (Washi)', 'Light (Washi)');
+      }
+      const fSize = s.fontSize || 'normal';
+      document.querySelectorAll('.fontsize-pill').forEach(p => {
+        const on = p.dataset.fontsize === fSize;
+        const sizeCls = p.dataset.fontsize === 'xlarge' ? 'text-base' : (p.dataset.fontsize === 'large' ? 'text-sm' : 'text-xs');
+        p.className = `fontsize-pill py-2 rounded-xl ${sizeCls} font-extrabold cursor-pointer ${on ? 'bg-cyan-400 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      if ($('fontSizeHint')) {
+        $('fontSizeHint').textContent = fSize === 'xlarge' ? t('Extra Groß', 'Extra Large') : (fSize === 'large' ? t('Groß', 'Large') : 'Normal');
+      }
+      $('toggleSfxBtn').className = `py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-between cursor-pointer ${
+        s.soundEffects ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200' : 'bg-slate-950 border-slate-800 text-slate-400'
+      }`;
+      $('sfxStateLabel').textContent = s.soundEffects ? t('An', 'On') : t('Aus', 'Off');
+      $('toggleTtsBtn').className = `py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-between cursor-pointer ${
+        s.speechEnabled ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200' : 'bg-slate-950 border-slate-800 text-slate-400'
+      }`;
+      $('ttsStateLabel').textContent = s.speechEnabled ? t('An', 'On') : t('Aus', 'Off');
+      document.querySelectorAll('.ttsrate-pill').forEach(p => {
+        const on = Math.abs(parseFloat(p.dataset.ttsrate) - s.speechRate) < 0.05;
+        p.className = `ttsrate-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      if ($('settingsGeminiKey')) $('settingsGeminiKey').value = s.geminiApiKey || '';
+      const abMode = s.autoBackupMode || 'daily';
+      document.querySelectorAll('.autobackup-pill').forEach(p => {
+        const on = p.dataset.autobackup === abMode;
+        p.className = `autobackup-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-emerald-400 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      if ($('setSumAudio')) {
+        const fTag = fSize === 'xlarge' ? ' • A++' : (fSize === 'large' ? ' • A+' : '');
+        const tIcon = curTheme === 'dark' ? '🌙' : '☀️';
+        $('setSumAudio').textContent = `${tIcon} • ${(s.lang || 'de').toUpperCase()}${fTag} • ${s.speechEnabled ? '🔊' : '🔇'}`;
+      }
+      if ($('setSumInput')) {
+        const kbdTxt = s.inputMode === 'jp' ? t('📱 JP', '📱 JP') : '⌨️ App';
+        const corrTxt = s.correctionMode === 'timed' ? `⏱️ ${s.correctionSeconds}s` : t('👆 Manuell', '👆 Manual');
+        $('setSumInput').textContent = `${kbdTxt} • ${corrTxt}`;
+      }
+      if ($('setSumBackup')) {
+        const modeTxt = abMode === 'off' ? t('Aus', 'Off') : (abMode === 'weekly' ? t('Wöchentlich', 'Weekly') : t('Täglich', 'Daily'));
+        $('setSumBackup').textContent = `Auto: ${modeTxt}`;
+      }
+      if ($('backupLastSavedLabel')) {
+        $('backupLastSavedLabel').textContent = `${t('Letztes Datei-Backup', 'Last file backup')}: ${formatShortDateTime(s.lastFileBackupAt)}`;
+      }
+      renderAutoBackupList();
+      syncAiKeyStatusUi();
+      syncAudioButtons();
+    }
+
+    /**
+     * ============================================================================
+     * 21. EVENT-VERKNÜPFUNGEN
+     * ============================================================================
+     */
+    $('brandHomeBtn').addEventListener('click', () => {
+      runtime.tutorBriefCallback = null;
+      runtime.tutorIntroAfter = null;
+      runtime.tutorContext = null;
+      switchTab('tutor');
+      if ($('tabTutor')) $('tabTutor').scrollTop = 0;
+    });
+    document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    $('decksIconBtn').addEventListener('click', () => {
+      if (runtime.tab === 'decks') switchTab(runtime.prevTab || 'tutor');
+      else switchTab('decks');
+    });
+    $('decksCloseBtn').addEventListener('click', () => switchTab(runtime.prevTab || 'tutor'));
+    $('settingsBtn').addEventListener('click', () => {
+      if (runtime.tab === 'settings') switchTab(runtime.prevTab || 'tutor');
+      else switchTab('settings');
+    });
+    $('settingsCloseBtn').addEventListener('click', () => switchTab(runtime.prevTab || 'tutor'));
+    $('repeatBackBtn').addEventListener('click', () => switchTab(runtime.prevTab || 'play'));
+
+    $('tutorJumpListsBtn').addEventListener('click', () => switchTab('decks'));
+    $('tutorSelectAllActiveBtn').addEventListener('click', () => {
+      runtime.tutorSelectedLists = [...getActiveListNames()];
+      renderTutorTab();
+    });
+    $('decksSearchInput').addEventListener('input', renderDecksTab);
+
+    // Settings
+    if ($('settingsOpenKanaBtn')) $('settingsOpenKanaBtn').addEventListener('click', () => $('kanaModal').classList.remove('hidden'));
+    if ($('snapKanaHelpBtn')) $('snapKanaHelpBtn').addEventListener('click', () => $('kanaModal').classList.remove('hidden'));
+    document.querySelectorAll('.sinpmode-pill').forEach(p => p.addEventListener('click', () => { store.settings.inputMode = p.dataset.sinpmode; persist(); syncInputModeUi(); renderSettingsTab(); }));
+    document.querySelectorAll('.cmode-pill').forEach(p => p.addEventListener('click', () => { store.settings.correctionMode = p.dataset.cmode; persist(); renderSettingsTab(); }));
+    document.querySelectorAll('.csec-pill').forEach(p => p.addEventListener('click', () => { store.settings.correctionSeconds = parseInt(p.dataset.csec, 10); store.settings.correctionMode = 'timed'; persist(); renderSettingsTab(); }));
+    document.querySelectorAll('.lang-pill').forEach(p => p.addEventListener('click', () => {
+      store.settings.lang = p.dataset.lang;
+      persist();
+      applyLanguageUi();
+      renderSettingsTab();
+    }));
+    document.querySelectorAll('.fontsize-pill').forEach(p => p.addEventListener('click', () => {
+      store.settings.fontSize = p.dataset.fontsize;
+      persist();
+      applyFontSizeUi();
+      renderSettingsTab();
+    }));
+    document.querySelectorAll('.theme-pill').forEach(p => p.addEventListener('click', () => {
+      store.settings.theme = p.dataset.theme === 'dark' ? 'dark' : 'light';
+      persist();
+      applyThemeUi();
+      renderSettingsTab();
+    }));
+    if ($('themeToggleBtn')) {
+      $('themeToggleBtn').addEventListener('click', () => {
+        store.settings.theme = store.settings.theme === 'dark' ? 'light' : 'dark';
+        persist();
+        applyThemeUi();
+        if (runtime.tab === 'settings') renderSettingsTab();
+      });
+    }
+    $('copyImportPromptBtn').addEventListener('click', () => {
+      const text = $('settingsImportPromptText').value;
+      const done = () => triggerFeedback(true, t('Import-Prompt kopiert ✓', 'Import prompt copied ✓'));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          $('settingsImportPromptText').select();
+          try { document.execCommand('copy'); } catch (e) {}
+          done();
+        });
+      } else {
+        $('settingsImportPromptText').select();
+        try { document.execCommand('copy'); } catch (e) {}
+        done();
+      }
+    });
+    $('toggleSfxBtn').addEventListener('click', () => {
+      store.settings.soundEffects = !store.settings.soundEffects;
+      if (!store.settings.soundEffects) sfx.stopAmbience();
+      persist();
+      renderSettingsTab();
+      if (store.settings.soundEffects) sfx.hit(2);
+    });
+    $('toggleTtsBtn').addEventListener('click', () => { store.settings.speechEnabled = !store.settings.speechEnabled; persist(); renderSettingsTab(); if (store.settings.speechEnabled) sfx.speak('こんにちは'); });
+    document.querySelectorAll('.ttsrate-pill').forEach(p => p.addEventListener('click', () => { store.settings.speechRate = parseFloat(p.dataset.ttsrate); persist(); renderSettingsTab(); }));
+    $('testSfxBtn').addEventListener('click', () => { sfx.unlock(); sfx.bingo(); });
+    $('testTtsBtn').addEventListener('click', () => { sfx.unlock(); sfx.speak('こんにちは、がんばりましょう', true); });
+
+    // Gemini API Key Settings
+    $('toggleGeminiKeyVisBtn').addEventListener('click', () => {
+      const inp = $('settingsGeminiKey');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+    $('clearGeminiKeyBtn').addEventListener('click', () => {
+      store.settings.geminiApiKey = '';
+      $('settingsGeminiKey').value = '';
+      $('settingsGeminiFeedback').classList.add('hidden');
+      persist();
+      syncAiKeyStatusUi();
+      triggerFeedback(true, t('API Key entfernt', 'API key removed'));
+    });
+    $('saveGeminiKeyBtn').addEventListener('click', () => {
+      const val = ($('settingsGeminiKey').value || '').trim();
+      store.settings.geminiApiKey = val;
+      persist();
+      syncAiKeyStatusUi();
+      const fb = $('settingsGeminiFeedback');
+      fb.classList.remove('hidden');
+      fb.className = 'text-[11px] font-bold text-emerald-300';
+      fb.textContent = val
+        ? t('✓ Key lokal gespeichert – du kannst jetzt unter 📚 Listen direkt Notizen umwandeln!', '✓ Key saved locally — you can now convert notes under 📚 Lists!')
+        : t('Key geleert.', 'Key cleared.');
+      triggerFeedback(true, val ? t('Key gespeichert ✓', 'Key saved ✓') : t('Key geleert', 'Key cleared'));
+    });
+    $('testGeminiKeyBtn').addEventListener('click', async () => {
+      const val = ($('settingsGeminiKey').value || '').trim();
+      if (val) { store.settings.geminiApiKey = val; persist(); syncAiKeyStatusUi(); }
+      const fb = $('settingsGeminiFeedback');
+      fb.classList.remove('hidden');
+      fb.className = 'text-[11px] font-bold text-indigo-300';
+      fb.textContent = t('⏳ Verbindung zu Gemini wird geprüft…', '⏳ Testing Gemini connection…');
+      try {
+        const { text: reply, usedModel } = await callGeminiInteractions('Reply with only: OK', false, statusMsg => {
+          fb.className = 'text-[11px] font-bold text-amber-300';
+          fb.textContent = statusMsg;
+        });
+        fb.className = 'text-[11px] font-bold text-emerald-300';
+        fb.textContent = t(`✓ Verbindung erfolgreich (${usedModel}): ${reply.slice(0, 24)}`, `✓ Connection OK (${usedModel}): ${reply.slice(0, 24)}`);
+      } catch (err) {
+        if (err && err.isUserCancelled) {
+          fb.className = 'text-[11px] font-bold text-slate-300';
+          fb.textContent = t('⏸️ Test abgebrochen – probiere es später einfach nochmal.', '⏸️ Test cancelled — try again later.');
+        } else {
+          fb.className = 'text-[11px] font-bold text-rose-300';
+          fb.textContent = `❌ ${err && err.message ? err.message : t('Verbindung fehlgeschlagen', 'Connection failed')}`;
+        }
+      }
+    });
+
+    // KI-Import Events in 📚 Listen
+    $('aiKeyStatusPill').addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      switchTab('settings');
+      if ($('secSettingsAi')) $('secSettingsAi').open = true;
+      setTimeout(() => { if ($('settingsGeminiKey')) $('settingsGeminiKey').focus(); }, 180);
+    });
+    $('aiModeNewBtn').addEventListener('click', () => { runtime.aiTargetMode = 'new'; syncAiTargetModeUi(); $('aiNewListInput').focus(); });
+    $('aiModeExistingBtn').addEventListener('click', () => { runtime.aiTargetMode = 'existing'; syncAiTargetModeUi(); });
+    $('aiNewListInput').addEventListener('input', syncAiTargetModeUi);
+    $('aiTargetListSelect').addEventListener('change', syncAiTargetModeUi);
+
+    // Backup & Auto-Backup Events
+    $('downloadFullBackupBtn').addEventListener('click', downloadFullBackupFile);
+    $('autoBackupDueSaveBtn').addEventListener('click', downloadFullBackupFile);
+    $('autoBackupDueDismissBtn').addEventListener('click', () => {
+      store.settings.backupSnoozeUntil = Date.now() + 24 * 60 * 60 * 1000;
+      persist();
+      $('autoBackupDueBanner').classList.add('hidden');
+    });
+    $('uploadFullBackupBtn').addEventListener('click', () => $('backupFileInput').click());
+    $('backupFileInput').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          const src = (parsed && parsed.data) ? parsed.data : parsed;
+          const cnt = Array.isArray(src && src.entries) ? src.entries.length : 0;
+          const xp = Number(src && src.totalXp) || 0;
+          if (!cnt) throw new Error('empty');
+          showConfirmModal(
+            t('📤 Backup wiederherstellen?', '📤 Restore backup?'),
+            t(
+              `Datei „${file.name}“ enthält ${cnt} Wörter und ${xp} XP. Dein aktueller Stand auf diesem Gerät wird ersetzt (dein Gemini API Key bleibt erhalten).`,
+              `File “${file.name}” contains ${cnt} words and ${xp} XP. Your current state on this device will be replaced (your Gemini API key stays intact).`
+            ),
+            t('Wiederherstellen', 'Restore'),
+            () => applyRestoredBackup(parsed)
+          );
+        } catch (err) {
+          triggerFeedback(false, t('Backup-Datei konnte nicht gelesen werden', 'Could not read backup file'));
+        }
+      };
+      reader.readAsText(file);
+    });
+    document.querySelectorAll('.autobackup-pill').forEach(p => p.addEventListener('click', () => {
+      store.settings.autoBackupMode = p.dataset.autobackup;
+      persist();
+      runAutoBackupCheck();
+      renderSettingsTab();
+    }));
+    $('createSnapshotNowBtn').addEventListener('click', () => {
+      createLocalSnapshot(t('Manueller Snapshot', 'Manual Snapshot'));
+      renderSettingsTab();
+      triggerFeedback(true, t('📸 Sicherungspunkt gespeichert ✓', '📸 Snapshot saved ✓'));
+    });
+    $('runAiNotesImportBtn').addEventListener('click', runAiNotesImport);
+    $('aiDiscardPreviewBtn').addEventListener('click', () => {
+      runtime.aiPreviewItems = [];
+      renderAiPreviewList();
+      $('aiImportFeedback').textContent = '';
+    });
+    $('aiConfirmImportBtn').addEventListener('click', () => {
+      const chosen = (runtime.aiPreviewItems || []).filter(it => it.selected);
+      if (!chosen.length) return;
+      const targetList = getResolvedAiTargetList();
+      if (!targetList) {
+        triggerFeedback(false, t('Bitte zuerst einen Namen für die neue Liste eingeben!', 'Please enter a name for the new list first!'));
+        if ($('aiNewListInput')) $('aiNewListInput').focus();
+        return;
+      }
+      if (!store.lists.includes(targetList)) store.lists.unshift(targetList);
+      if (!store.activeLists.includes(targetList)) store.activeLists.push(targetList);
+      syncSelectedListsWithActive(targetList);
+      persist();
+
+      const payload = chosen.map(({ selected, aiBridge, existingBridge, existingList, usingExistingBridge, ...rest }) => ({ ...rest, list: targetList }));
+      processIncomingEntries(payload, stats => {
+        runtime.aiPreviewItems = [];
+        renderAiPreviewList();
+        $('aiNotesArea').value = '';
+        if (runtime.aiTargetMode === 'new') $('aiNewListInput').value = '';
+        syncAiTargetModeUi();
+        const msg = `+${stats.added} ${t('neu', 'added')}${stats.updated ? ` • ${stats.updated} ${t('geändert', 'updated')}` : ''}${stats.skipped ? ` • ${stats.skipped} ${t('übersprungen', 'skipped')}` : ''} → „${targetList}“`;
+        $('aiImportFeedback').className = 'text-[11px] font-bold text-emerald-300 min-w-0 leading-snug';
+        $('aiImportFeedback').textContent = msg;
+        triggerFeedback(true, msg);
+      });
+    });
+
+    $('restoreDefaultsBtn').addEventListener('click', () => {
+      showConfirmModal(
+        'JLPT-N5-Standardsets wiederherstellen?',
+        'Fehlende JLPT-N5-Sets aus Japanese.app werden wieder hinzugefügt. Deine eigenen Listen, Notizen und Lernfortschritte bleiben erhalten.',
+        'Wiederherstellen',
+        () => {
+          const customLists = store.lists.filter(l => !DEFAULT_LISTS.includes(l));
+          store.lists = [...customLists, ...DEFAULT_LISTS];
+          const defAll = createDefaultMasterEntries();
+          defAll.forEach(de => {
+            const ex = store.entries.find(e => e.id === de.id);
+            if (!ex) store.entries.push(de);
+            else if (de.readings && (!ex.readings || !String(ex.readings).trim())) ex.readings = de.readings;
+          });
+          if (store.activeLists.length === 0) store.activeLists = [DEFAULT_LISTS[0]];
+          syncSelectedListsWithActive();
+          persist();
+          triggerFeedback(true, 'JLPT-N5-Sets wiederhergestellt');
+        }
+      );
+    });
+
+    // Korrektur & Modals (Klick außerhalb schließt!)
+    $('corrContinueBtn').addEventListener('click', () => closeCorrection(false));
+    $('correctionOverlay').addEventListener('click', e => { if (e.target === $('correctionOverlay')) closeCorrection(false); });
+    $('memCorrContinueBtn').addEventListener('click', () => closeCorrection(false));
+    $('memoryGrid').addEventListener('click', e => {
+      if (runtime.activeGame === 'memory' && runtime.correctionOpen) { e.stopPropagation(); e.preventDefault(); closeCorrection(false); }
+    }, true);
+    $('dupKeepOldMoveBtn').addEventListener('click', () => resolveCurrentDuplicate('keep_old_move'));
+    $('dupKeepAllMoveBtn').addEventListener('click', keepOldAndMoveAllRemainingDuplicates);
+    $('dupReplaceBtn').addEventListener('click', () => resolveCurrentDuplicate('replace'));
+    $('dupAddNewBtn').addEventListener('click', () => resolveCurrentDuplicate('add_new'));
+    $('dupSkipBtn').addEventListener('click', () => resolveCurrentDuplicate('skip'));
+    $('dupSkipAllBtn').addEventListener('click', skipAllRemainingDuplicates);
+    $('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+    $('confirmModal').addEventListener('click', e => { if (e.target === $('confirmModal')) closeConfirmModal(); });
+    $('confirmOkBtn').addEventListener('click', () => { const cb = runtime.confirmCallback; closeConfirmModal(); if (typeof cb === 'function') cb(); });
+
+    // Tutor Intro (Stufe 1 Hören & Stufe 5 Kanji-Bausteine)
+    $('tIntroQuitBtn').addEventListener('click', () => switchTab('tutor'));
+    $('tIntroPlayBtn').addEventListener('click', () => {
+      sfx.unlock();
+      const e = runtime.tutorIntroQueue[runtime.tutorIntroIdx];
+      if (e) sfx.speak(e.kana, true, 'ja-JP');
+    });
+    $('tIntroSlowBtn').addEventListener('click', () => {
+      sfx.unlock();
+      const e = runtime.tutorIntroQueue[runtime.tutorIntroIdx];
+      if (e) sfx.speak(e.kana, true, 'ja-JP', 0.65);
+    });
+    $('tIntroPrevBtn').addEventListener('click', () => {
+      if (runtime.tutorIntroIdx > 0) { runtime.tutorIntroIdx--; renderTutorIntroCard(); }
+    });
+    $('tIntroNextBtn').addEventListener('click', () => {
+      runtime.tutorIntroIdx++;
+      renderTutorIntroCard();
+    });
+
+    // Kurze 1-Karten-Spieleinführung
+    $('tBriefCancelBtn').addEventListener('click', () => { runtime.tutorBriefCallback = null; switchTab('tutor'); });
+    $('tBriefStartBtn').addEventListener('click', () => {
+      sfx.unlock();
+      const cb = runtime.tutorBriefCallback;
+      runtime.tutorBriefCallback = null;
+      if (typeof cb === 'function') cb();
+    });
+
+    // Memory Done
+    $('memDoneTutorNextBtn').addEventListener('click', advanceCurrentTutorSession);
+    $('memDoneReplayBtn').addEventListener('click', () => {
+      if (runtime.tutorContext) startTutorSession(runtime.tutorContext.lists, { blockIdx: runtime.tutorContext.blockIdx, stepIdx: runtime.tutorContext.stepIdx });
+      else launchMemory();
+    });
+    $('memDoneHomeBtn').addEventListener('click', () => switchTab(runtime.tutorContext ? 'tutor' : 'play'));
+
+    // Spiel-Setup
+    document.querySelectorAll('.setup-trigger').forEach(btn => btn.addEventListener('click', () => openGameSetup(btn.dataset.openSetup)));
+    $('setupBackBtn').addEventListener('click', () => switchTab('play'));
+    $('setupJumpListsBtn').addEventListener('click', () => switchTab('decks'));
+    $('setupSelectAllActiveBtn').addEventListener('click', () => {
+      runtime.gameSelectedLists = [...getActiveListNames()];
+      openGameSetup(runtime.setupGame);
+    });
+    $('launchConfiguredGameBtn').addEventListener('click', launchConfiguredGame);
+
+    document.querySelectorAll('.diff-pill').forEach(p => p.addEventListener('click', () => { store.settings.difficulty = p.dataset.diff; persist(); openGameSetup(runtime.setupGame); }));
+    document.querySelectorAll('.gerr-pill').forEach(p => p.addEventListener('click', () => {
+      if (!store.settings.gameErrorExplain) store.settings.gameErrorExplain = defaultGameErrorExplain();
+      store.settings.gameErrorExplain[runtime.setupGame] = (p.dataset.gerr === 'on');
+      persist();
+      openGameSetup(runtime.setupGame);
+    }));
+    document.querySelectorAll('.jpdisp-pill').forEach(p => p.addEventListener('click', () => { store.settings.jpDisplay = p.dataset.jpdisp; persist(); openGameSetup(runtime.setupGame); }));
+    document.querySelectorAll('.pdisp-pill').forEach(p => p.addEventListener('click', () => { store.settings.promptDisplay = p.dataset.pdisp; persist(); openGameSetup(runtime.setupGame); }));
+    document.querySelectorAll('.inpmode-pill').forEach(p => p.addEventListener('click', () => { store.settings.inputMode = p.dataset.inpmode; persist(); syncInputModeUi(); openGameSetup(runtime.setupGame); }));
+    document.querySelectorAll('.source-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.source = p.dataset.source; openGameSetup(runtime.setupGame); }));
+    document.querySelectorAll('.kspeed-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.kanjiSpeed = parseInt(p.dataset.kspeed, 10); openGameSetup('kanji'); }));
+    document.querySelectorAll('.kdir-pill').forEach(p => p.addEventListener('click', () => {
+      store.settings.sushiDirection = p.dataset.kdir === 'rtl' ? 'rtl' : 'ltr';
+      persist();
+      openGameSetup('kanji');
+    }));
+    if ($('kcOrderModeBtn')) {
+      $('kcOrderModeBtn').addEventListener('click', () => {
+        sfx.unlock();
+        const order = ['both', 'read', 'audio'];
+        const cur = getSushiOrderMode();
+        const next = order[(order.indexOf(cur) + 1) % order.length];
+        store.settings.sushiOrderMode = next;
+        persist();
+        updateSushiOrderModeUi();
+        if (runtime.activeGame === 'kanji') renderKanjiOrderCard(next !== 'read');
+      });
+    }
+    if ($('kcFlipDirBtn')) {
+      $('kcFlipDirBtn').addEventListener('click', () => {
+        store.settings.sushiDirection = getSushiDirection() === 'rtl' ? 'ltr' : 'rtl';
+        persist();
+        syncKanjiOrientationAndBelt();
+      });
+    }
+    window.addEventListener('resize', () => {
+      syncVisualViewport();
+      if (runtime.activeGame === 'kanji') syncKanjiOrientationAndBelt();
+    });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        syncVisualViewport();
+        if (runtime.activeGame === 'kanji') syncKanjiOrientationAndBelt();
+      }, 220);
+    });
+    document.querySelectorAll('.mpairs-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.memoryPairs = parseInt(p.dataset.mpairs, 10); openGameSetup('memory'); }));
+    document.querySelectorAll('.brule-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.bingoRule = p.dataset.brule; openGameSetup('bingo'); }));
+    document.querySelectorAll('.bmode-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.bingoMode = p.dataset.bmode; openGameSetup('bingo'); }));
+    document.querySelectorAll('.bsize-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.bingoSize = parseInt(p.dataset.bsize, 10); openGameSetup('bingo'); }));
+    document.querySelectorAll('.smode-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.snapMode = p.dataset.smode; openGameSetup('snap'); }));
+    document.querySelectorAll('.stimer-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.snapTimerEnabled = (p.dataset.stimer === 'on'); openGameSetup('snap'); }));
+    document.querySelectorAll('.mspeed-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.meteorSpeed = parseFloat(p.dataset.mspeed); openGameSetup('meteor'); }));
+    document.querySelectorAll('.mprog-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.meteorProgression = p.dataset.mprogression; openGameSetup('meteor'); }));
+    document.querySelectorAll('.mlen-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.meteorLength = p.dataset.mlen; openGameSetup('meteor'); }));
+    document.querySelectorAll('.shintimer-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.shinTimerEnabled = p.dataset.shintimer === 'on'; openGameSetup('shinkansen'); }));
+    $('bamHintBtn').addEventListener('click', useBambooHint);
+    $('bamUndoBtn').addEventListener('click', () => {
+      if (runtime.activeGame !== 'bamboo' || runtime.bamLock || runtime.bamPicked.length === 0) return;
+      const last = runtime.bamPicked.pop();
+      if (last) last.used = false;
+      renderBambooBoard();
+    });
+    $('shinTrueBtn').addEventListener('click', () => handleShinkansenAnswer(true));
+    $('shinFalseBtn').addEventListener('click', () => handleShinkansenAnswer(false));
+
+    // Einheitlicher Repeat-Stapel (immer ALLE fälligen Einträge aus allen Listen, unabhängig von der Listenauswahl)
+    function launchRepeatGame(gameType) {
+      if (getDueEntries().length === 0) {
+        triggerFeedback(false, 'Aktuell keine fälligen Einträge im Repeat-Stapel');
+        return;
+      }
+      runtime.tutorContext = null;
+      runtime.cfg.source = 'due_only';
+      if (gameType === 'kanji') launchKanjiCatch();
+      else if (gameType === 'memory') launchMemory();
+      else if (gameType === 'bingo') launchBingo();
+      else if (gameType === 'snap') launchSnap();
+      else if (gameType === 'meteor') launchMeteor();
+    }
+    $('hubRepeatBtn').addEventListener('click', () => switchTab('repeat'));
+    $('tutorRepeatQuickBtn').addEventListener('click', () => switchTab('repeat'));
+    $('repeatStartKanjiBtn').addEventListener('click', () => launchRepeatGame('kanji'));
+    $('repeatStartMemoryBtn').addEventListener('click', () => launchRepeatGame('memory'));
+    $('repeatStartBingoBtn').addEventListener('click', () => launchRepeatGame('bingo'));
+    $('repeatStartSnapBtn').addEventListener('click', () => launchRepeatGame('snap'));
+    $('repeatStartMeteorBtn').addEventListener('click', () => launchRepeatGame('meteor'));
+
+    // Header Controls
+    $('hudQuitBtn').addEventListener('click', () => endSession(false));
+    $('muteToggleBtn').addEventListener('click', () => {
+      sfx.unlock();
+      const anyOn = store.settings.soundEffects || store.settings.speechEnabled;
+      store.settings.soundEffects = !anyOn;
+      store.settings.speechEnabled = !anyOn;
+      if (anyOn) {
+        sfx.stopAmbience();
+        try { sfx.audioEl.pause(); } catch (e) {}
+        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      persist();
+      syncAudioButtons();
+      if (runtime.tab === 'settings') renderSettingsTab();
+      if (!anyOn) sfx.hit(2);
+    });
+    if ($('openGoshuinBtn')) $('openGoshuinBtn').addEventListener('click', openGoshuinModal);
+    if ($('dojoPanoramaWrap')) $('dojoPanoramaWrap').addEventListener('click', openGoshuinModal);
+    if ($('tutorTrophiesBadge')) $('tutorTrophiesBadge').addEventListener('click', openGoshuinModal);
+    if ($('closeGoshuinModalBtn')) $('closeGoshuinModalBtn').addEventListener('click', closeGoshuinModal);
+    if ($('goshuinModal')) $('goshuinModal').addEventListener('click', e => { if (e.target === $('goshuinModal')) closeGoshuinModal(); });
+    $('closeKanaModalBtn').addEventListener('click', () => $('kanaModal').classList.add('hidden'));
+    $('kanaModal').addEventListener('click', e => { if (e.target === $('kanaModal')) $('kanaModal').classList.add('hidden'); });
+
+    // Lernen
+    $('learnCompleteTutorStepBtn').addEventListener('click', () => {
+      if (runtime.tutorContext) {
+        store.tutorDone[`${runtime.tutorContext.key}::learn`] = true;
+        if (runtime.tutorContext.lists.length > 0) store.lastTutorList = runtime.tutorContext.lists[0];
+        persist();
+        triggerFeedback(true, 'Weiter im Tutor ✓');
+        advanceCurrentTutorSession();
+        return;
+      }
+      switchTab('tutor');
+    });
+    $('learnListFilter').addEventListener('change', e => { runtime.learnFilter = e.target.value; runtime.learnIndex = 0; renderLearnTab(); });
+    $('learnCardViewBtn').addEventListener('click', () => setLearnViewMode('card'));
+    $('learnGridViewBtn').addEventListener('click', () => setLearnViewMode('list'));
+    $('lcPrevBtn').addEventListener('click', () => { runtime.learnIndex--; renderLearnTab(); });
+    $('lcNextBtn').addEventListener('click', () => { runtime.learnIndex++; renderLearnTab(); });
+    $('lcAudioBtn').addEventListener('click', () => { sfx.unlock(); const e = getLearnFilteredEntries()[runtime.learnIndex]; if (e) sfx.speak(e.kana, true, 'ja-JP'); });
+    $('lcDueNowBtn').addEventListener('click', () => { const e = getLearnFilteredEntries()[runtime.learnIndex]; if (e) { recordSrsReview(e.id, false, 8000); renderLearnTab(); } });
+    $('lcEditNoteBtn').addEventListener('click', () => {
+      const e = getLearnFilteredEntries()[runtime.learnIndex];
+      if (!e) return;
+      $('lcNoteInput').value = e.bridge || '';
+      $('lcBridge').classList.add('hidden');
+      $('lcNoteEditor').classList.remove('hidden');
+      $('lcNoteInput').focus();
+    });
+    $('lcNoteCancelBtn').addEventListener('click', () => { $('lcNoteEditor').classList.add('hidden'); $('lcBridge').classList.remove('hidden'); });
+    $('lcNoteSaveBtn').addEventListener('click', () => {
+      const e = getLearnFilteredEntries()[runtime.learnIndex];
+      if (!e) return;
+      e.bridge = $('lcNoteInput').value.trim() || `${e.kana} = ${e.de}`;
+      persist();
+      renderLearnTab();
+      triggerFeedback(true, 'Notiz gespeichert');
+    });
+
+    // Einheitliche Listen & Import
+    $('selectFirst3ListsBtn').addEventListener('click', () => {
+      store.activeLists = store.lists.slice(0, 3);
+      runtime.tutorSelectedLists = [...store.activeLists];
+      runtime.gameSelectedLists = [...store.activeLists];
+      persist();
+      renderDecksTab();
+    });
+    $('selectAllListsBtn').addEventListener('click', () => {
+      store.activeLists = [...store.lists];
+      runtime.tutorSelectedLists = [...store.activeLists];
+      runtime.gameSelectedLists = [...store.activeLists];
+      persist();
+      renderDecksTab();
+    });
+    $('clearAllListsBtn').addEventListener('click', () => {
+      store.activeLists = [];
+      runtime.tutorSelectedLists = [];
+      runtime.gameSelectedLists = [];
+      persist();
+      renderDecksTab();
+    });
+    $('createListBtn').addEventListener('click', () => {
+      const name = $('newListNameInput').value.trim();
+      if (!name || getAllListNames().includes(name)) return;
+      store.lists.unshift(name);
+      store.activeLists.push(name);
+      syncSelectedListsWithActive(name);
+      $('newListNameInput').value = '';
+      persist();
+      renderDecksTab();
+      $('addTargetListSelect').value = name;
+      $('bulkTargetListSelect').value = name;
+      triggerFeedback(true, `Liste „${name}“ erstellt`);
+    });
+    $('addTargetListSelect').addEventListener('change', e => {
+      $('bulkTargetListSelect').value = e.target.value;
+      if ($('aiTargetListSelect')) $('aiTargetListSelect').value = e.target.value;
+    });
+    $('bulkTargetListSelect').addEventListener('change', e => {
+      $('addTargetListSelect').value = e.target.value;
+      if ($('aiTargetListSelect')) $('aiTargetListSelect').value = e.target.value;
+    });
+    $('aiTargetListSelect').addEventListener('change', e => {
+      $('addTargetListSelect').value = e.target.value;
+      $('bulkTargetListSelect').value = e.target.value;
+    });
+
+    $('uniKanji').addEventListener('input', syncAddReadingRequired);
+    $('uniReadings').addEventListener('input', syncAddReadingRequired);
+    $('unifiedAddForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const kana = $('uniKana').value.trim();
+      const kanjiRaw = $('uniKanji').value.trim();
+      const kanji = kanjiRaw || kana;
+      const readings = $('uniReadings').value.trim();
+      const de = $('uniDe').value.trim();
+      const en = $('uniEn').value.trim() || de;
+      const bridge = $('uniBridge').value.trim();
+      const scene = $('uniEmoji').value.trim() || '🇯🇵';
+      const list = $('addTargetListSelect').value || store.lists[0];
+      if (!kana || !de) return;
+      if (kanjiRaw && kanjiRaw !== kana && !readings) {
+        syncAddReadingRequired();
+        $('uniReadings').focus();
+        triggerFeedback(false, t('Bei Kanji ist die Lesung Pflicht!', 'Kanji reading is mandatory!'));
+        return;
+      }
+
+      processIncomingEntries([{
+        kana, kanji, de, en, scene,
+        bridge: bridge || `${kana} = ${de}`,
+        readings: kanjiRaw ? readings : '',
+        romaji: kanaToApproxRomaji(kana),
+        list
+      }], stats => {
+        e.target.reset();
+        syncAddReadingRequired();
+        $('addTargetListSelect').value = list;
+        if (stats.added > 0) triggerFeedback(true, t('Eintrag gespeichert', 'Entry saved'));
+        else if (stats.updated > 0) triggerFeedback(true, t('Eintrag aktualisiert', 'Entry updated'));
+      });
+    });
+
+    $('loadSampleCsvBtn').addEventListener('click', () => {
+      $('bulkImportArea').value =
+        "あめ;飴;Bonbon;candy;Süßes Bonbon im Regen (ame)!;🍬;あめ\n" +
+        "さくら;桜;Kirschblüte;cherry blossom;Sack voll rosa Kirschblüten (sakura)!;🌸;さくら / オウ\n" +
+        "ねこ;;Katze;cat;Neckisch schnurrt die Katze (neko)!;🐱;";
+    });
+
+    $('runBulkImportBtn').addEventListener('click', () => {
+      const raw = $('bulkImportArea').value.trim();
+      if (!raw) return;
+      const targetList = $('bulkTargetListSelect').value || $('addTargetListSelect').value || store.lists[0];
+      const parsed = [];
+
+      if (raw.startsWith('[') || raw.startsWith('{')) {
+        try {
+          const obj = JSON.parse(raw);
+          const arr = Array.isArray(obj) ? obj : (Array.isArray(obj.entries) ? obj.entries : [...(obj.words || []), ...(obj.kanji || [])]);
+          arr.forEach(item => {
+            const kana = (item.kana || item.r || '').trim();
+            const kanjiRaw = (item.kanji || item.k || '').trim();
+            const de = (item.de || item.m || item.en || '').trim();
+            const en = (item.en || de).trim();
+            const readings = (item.readings || item.reading || (kanjiRaw && kanjiRaw !== kana ? kana : '')).trim();
+            if (kana && de) {
+              parsed.push({
+                kana, kanji: kanjiRaw || kana, de, en,
+                scene: item.scene || '🇯🇵',
+                bridge: item.bridge || item.ex || `${kana} = ${de}`,
+                readings,
+                romaji: item.romaji || kanaToApproxRomaji(kana),
+                list: item.list || targetList
+              });
+            }
+          });
+        } catch (err) {
+          $('importFeedback').textContent = t('Ungültiges JSON', 'Invalid JSON');
+          return;
+        }
+      } else {
+        raw.split(/\r?\n/).forEach(line => {
+          const tLine = line.trim();
+          if (!tLine) return;
+          const sep = tLine.includes(';') ? ';' : (tLine.includes('\t') ? '\t' : ',');
+          const parts = tLine.split(sep).map(s => s.trim());
+          if (parts.length >= 3 && parts[0]) {
+            const [kana, kanjiRaw, de, en, bridge, scene, readingsRaw] = parts;
+            const hasKanji = Boolean(kanjiRaw && kanjiRaw !== kana);
+            parsed.push({
+              kana, kanji: kanjiRaw || kana, de, en: en || de,
+              scene: scene || '🇯🇵',
+              bridge: bridge || `${kana} = ${de}`,
+              readings: hasKanji ? (readingsRaw || kana) : (readingsRaw || ''),
+              romaji: kanaToApproxRomaji(kana),
+              list: targetList
+            });
+          }
+        });
+      }
+
+      if (parsed.length === 0) { $('importFeedback').textContent = t('Keine gültigen Zeilen erkannt', 'No valid rows detected'); return; }
+
+      processIncomingEntries(parsed, stats => {
+        $('bulkImportArea').value = '';
+        const msg = `+${stats.added} neu${stats.updated ? ` • ${stats.updated} geändert` : ''}${stats.skipped ? ` • ${stats.skipped} übersprungen` : ''}`;
+        $('importFeedback').textContent = msg;
+        triggerFeedback(true, msg);
+        setTimeout(() => { $('importFeedback').textContent = ''; }, 3500);
+      });
+    });
+
+    $('exportJsonBtn').addEventListener('click', () => {
+      $('bulkImportArea').value = JSON.stringify({ lists: store.lists, entries: store.entries }, null, 2);
+      $('bulkImportArea').select();
+      try { document.execCommand('copy'); } catch (e) {}
+      $('importFeedback').textContent = 'Backup-JSON kopiert';
+      setTimeout(() => { $('importFeedback').textContent = ''; }, 2500);
+    });
+
+    // Spiel-Inputs (eingebaute App-Tastatur + optionale Handy-Tastatur)
+    function toggleQuickInputMode(inputEl) {
+      store.settings.inputMode = store.settings.inputMode === 'jp' ? 'romaji' : 'jp';
+      persist();
+      syncInputModeUi();
+      if (inputEl) {
+        if (store.settings.inputMode === 'jp') inputEl.focus();
+        else inputEl.blur();
+      }
+    }
+    $('snapModeToggleBtn').addEventListener('click', () => toggleQuickInputMode($('snapInput')));
+    $('meteorModeToggleBtn').addEventListener('click', () => toggleQuickInputMode($('meteorInput')));
+    $('bingoSpeakBtn').addEventListener('click', () => {
+      sfx.unlock();
+      if (!runtime.bingoTarget) return;
+      if (activeBingoMode() === 'audio') sfx.speak(runtime.bingoTarget.kana, true, 'ja-JP');
+      else sfx.speakPrompt(runtime.bingoTarget, true);
+    });
+
+    $('snapInput').addEventListener('compositionstart', () => { runtime.isComposing = true; });
+    $('snapInput').addEventListener('compositionend', () => { runtime.isComposing = false; checkSnapAnswerNow(false); });
+    $('snapInput').addEventListener('input', () => checkSnapAnswerNow(false));
+    $('snapInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !runtime.isComposing) { e.preventDefault(); checkSnapAnswerNow(true); } });
+    $('snapClearBtn').addEventListener('click', () => {
+      const keep = store.settings.inputMode === 'jp' ? '' : getSnapLockedPrefix();
+      $('snapInput').value = keep;
+      if (store.settings.inputMode !== 'jp') $('snapBuffer').textContent = '—';
+      updateSnapKanaSlots(keep, false);
+      if (store.settings.inputMode === 'jp') $('snapInput').focus();
+    });
+    $('snapCheckBtn').addEventListener('click', () => checkSnapAnswerNow(true));
+    $('snapHintBtn').addEventListener('click', useSnapHint);
+    $('snapSkipBtn').addEventListener('click', () => {
+      if (!runtime.snapLock && !runtime.correctionOpen) {
+        const typedNow = $('snapInput').value.trim();
+        failSnapRound(
+          typedNow ? `${t('Eingabe', 'Input')}: „${typedNow}“` : t('Keine Eingabe (Lösung angesehen)', 'No input (solution viewed)'),
+          true, 1, 15, typedNow
+        );
+      }
+    });
+    $('snapAudioBtn').addEventListener('click', () => {
+      sfx.unlock();
+      if (!runtime.snapTarget) return;
+      if (activeSnapMode() === 'reverse') sfx.speak(runtime.snapTarget.kana, true, 'ja-JP');
+      else sfx.speakPrompt(runtime.snapTarget, true);
+    });
+    $('snapEmoji').addEventListener('click', () => {
+      sfx.unlock();
+      if (runtime.snapTarget && activeSnapMode() === 'reverse') sfx.speak(runtime.snapTarget.kana, true, 'ja-JP');
+    });
+
+    $('meteorInput').addEventListener('compositionstart', () => { runtime.isComposing = true; });
+    $('meteorInput').addEventListener('compositionend', () => { runtime.isComposing = false; checkMeteorAnswerNow(false, true); });
+    $('meteorInput').addEventListener('input', () => { if ($('meteorInput').value.length > 0) sfx.stop(); checkMeteorAnswerNow(false); });
+    $('meteorInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !runtime.isComposing) { e.preventDefault(); checkMeteorAnswerNow(true); } });
+    $('meteorHintBtn').addEventListener('click', useMeteorHint);
+    $('meteorClearBtn').addEventListener('click', () => {
+      $('meteorInput').value = '';
+      $('meteorBuffer').textContent = '—';
+      checkMeteorAnswerNow(false);
+      if (store.settings.inputMode === 'jp') $('meteorInput').focus();
+    });
+    $('meteorArena').addEventListener('pointerdown', () => {
+      if (runtime.activeGame === 'meteor' && !runtime.correctionOpen && store.settings.inputMode === 'jp') $('meteorInput').focus();
+    });
+
+    // Hardware-Tastatur-Unterstützung (Mac / iPad / Bluetooth) im App-Tastatur-Modus
+    document.addEventListener('keydown', e => {
+      if (store.settings.inputMode === 'jp' || runtime.correctionOpen) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (!$('kanaModal').classList.contains('hidden') || !$('duplicateModal').classList.contains('hidden') || !$('confirmModal').classList.contains('hidden') || !$('entryEditModal').classList.contains('hidden')) return;
+
+      const ae = document.activeElement;
+      if (ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || (ae.tagName === 'INPUT' && ae.id !== 'snapInput' && ae.id !== 'meteorInput'))) return;
+
+      const inSnapTyping = runtime.activeGame === 'snap' && !$('gameSnap').classList.contains('hidden') && !$('snapInputDock').classList.contains('hidden');
+      const inMeteor = runtime.activeGame === 'meteor' && !$('gameMeteor').classList.contains('hidden') && runtime.meteorOn;
+      if (!inSnapTyping && !inMeteor) return;
+
+      const targetGame = inSnapTyping ? 'snap' : 'meteor';
+      if (/^[a-zA-Z-]$/.test(e.key)) {
+        e.preventDefault();
+        handleVirtualRomajiKey(targetGame, e.key.toLowerCase());
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        handleVirtualRomajiKey(targetGame, '⌫');
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (targetGame === 'snap') checkSnapAnswerNow(true);
+        else checkMeteorAnswerNow(true);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        if (targetGame === 'snap') {
+          const keep = getSnapLockedPrefix();
+          $('snapInput').value = keep;
+          $('snapBuffer').textContent = '—';
+          updateSnapKanaSlots(keep, false);
+        } else {
+          $('meteorInput').value = '';
+          $('meteorBuffer').textContent = '—';
+          checkMeteorAnswerNow(false);
+        }
+      }
+    });
+
+    // Listen-Detailansicht & Wort-Editor Events
+    $('deckDetailBackBtn').addEventListener('click', closeDeckDetail);
+    $('deckDetailSearchInput').addEventListener('input', renderDeckDetail);
+    $('deckDetailAddWordBtn').addEventListener('click', () => openEntryEditor(null, runtime.inspectedList));
+    $('deckDetailToggleActiveBtn').addEventListener('click', () => {
+      const listName = runtime.inspectedList;
+      if (!listName) return;
+      let addedList = null;
+      if (store.activeLists.includes(listName)) {
+        store.activeLists = store.activeLists.filter(x => x !== listName);
+      } else {
+        store.activeLists.push(listName);
+        addedList = listName;
+      }
+      syncSelectedListsWithActive(addedList);
+      persist();
+      renderDeckDetail();
+    });
+    $('entryEditCloseBtn').addEventListener('click', closeEntryEditor);
+    $('editEntryCancelBtn').addEventListener('click', closeEntryEditor);
+    $('entryEditModal').addEventListener('click', e => { if (e.target === $('entryEditModal')) closeEntryEditor(); });
+    $('entryEditBody').addEventListener('focusin', e => {
+      setTimeout(() => {
+        syncVisualViewport();
+        if (e.target && typeof e.target.scrollIntoView === 'function') {
+          e.target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+      }, 180);
+    });
+
+    $('editEntryKanji').addEventListener('input', syncEditReadingRequired);
+    $('editEntryReading').addEventListener('input', syncEditReadingRequired);
+    $('editEntryGenBridgeBtn').addEventListener('click', async () => {
+      const apiKey = (store.settings.geminiApiKey || '').trim();
+      if (!apiKey) {
+        triggerFeedback(false, t('Bitte zuerst Gemini API Key in ⚙️ Einstellungen eingeben', 'Please set Gemini API key in ⚙️ Settings first'));
+        return;
+      }
+      const kana = ($('editEntryKana').value || '').trim();
+      const de = ($('editEntryDe').value || '').trim();
+      const en = ($('editEntryEn').value || '').trim();
+      const kanji = ($('editEntryKanji').value || '').trim();
+      if (!kana || !de) {
+        triggerFeedback(false, t('Bitte erst Kana & Deutsch ausfüllen', 'Please fill Kana & German first'));
+        return;
+      }
+      const btn = $('editEntryGenBridgeBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ …';
+      try {
+        const fresh = await generateSingleMnemonicWithAi(kana, de, en, kanji, $('editEntryBridge').value.trim());
+        if (fresh) {
+          $('editEntryBridge').value = fresh;
+          triggerFeedback(true, t('🎲 Neue Eselsbrücke erstellt ✓', '🎲 New mnemonic created ✓'));
+        }
+      } catch (err) {
+        if (!(err && err.isUserCancelled)) {
+          triggerFeedback(false, err && err.message ? err.message : t('KI-Fehler', 'AI error'));
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = t('🎲 KI-Eselsbrücke', '🎲 AI Mnemonic');
+      }
+    });
+    $('entryEditForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const kana = $('editEntryKana').value.trim();
+      const kanjiRaw = $('editEntryKanji').value.trim();
+      const de = $('editEntryDe').value.trim();
+      const en = $('editEntryEn').value.trim();
+      const scene = $('editEntryEmoji').value.trim() || '🇯🇵';
+      const readings = $('editEntryReading').value.trim();
+      const bridge = $('editEntryBridge').value.trim();
+      const list = $('editEntryList').value || runtime.inspectedList || store.lists[0];
+      if (!kana || !de) return;
+      if (kanjiRaw && kanjiRaw !== kana && !readings) {
+        syncEditReadingRequired();
+        $('editEntryReading').focus();
+        triggerFeedback(false, t('Bei Kanji ist die Lesung Pflicht!', 'Kanji reading is mandatory!'));
+        return;
+      }
+
+      if (runtime.editingEntryId) {
+        const entry = store.entries.find(x => x.id === runtime.editingEntryId);
+        if (entry) {
+          entry.kana = kana;
+          entry.kanji = kanjiRaw || '';
+          entry.de = de;
+          entry.en = en || de;
+          entry.scene = scene;
+          entry.readings = kanjiRaw ? readings : '';
+          delete entry.reading;
+          entry.bridge = bridge;
+          entry.list = list;
+          entry.romaji = kanaToApproxRomaji(kana);
+          persist();
+          closeEntryEditor();
+          renderDecksTab();
+          triggerFeedback(true, t('Eintrag gespeichert ✓', 'Entry saved ✓'));
+        }
+      } else {
+        const incoming = {
+          kana,
+          kanji: kanjiRaw || '',
+          de,
+          en: en || de,
+          scene,
+          readings: kanjiRaw ? readings : '',
+          bridge,
+          list,
+          romaji: kanaToApproxRomaji(kana)
+        };
+        closeEntryEditor();
+        processIncomingEntries([incoming], stats => {
+          renderDecksTab();
+          if (stats.added > 0) triggerFeedback(true, t('Wort hinzugefügt ✓', 'Word added ✓'));
+          else if (stats.updated > 0) triggerFeedback(true, t('Wort aktualisiert ✓', 'Word updated ✓'));
+        });
+      }
+    });
+
+    $('editEntryDeleteBtn').addEventListener('click', () => {
+      const targetId = runtime.editingEntryId;
+      const entry = targetId ? store.entries.find(x => x.id === targetId) : null;
+      if (!entry) return;
+      showConfirmModal(
+        t('🗑️ Eintrag löschen?', '🗑️ Delete entry?'),
+        t(
+          `Möchtest du „${entry.kanji || entry.kana} (${entry.de})“ wirklich aus der Liste „${entry.list}“ entfernen?`,
+          `Delete “${entry.kanji || entry.kana} (${entry.en || entry.de})” from “${entry.list}”?`
+        ),
+        t('Löschen', 'Delete'),
+        () => {
+          store.entries = store.entries.filter(x => x.id !== targetId);
+          delete store.srs[targetId];
+          delete store.wordStages[targetId];
+          persist();
+          closeEntryEditor();
+          renderDecksTab();
+          triggerFeedback(true, t('Eintrag gelöscht', 'Entry deleted'));
+        }
+      );
+    });
+
+    // Game Over Buttons
+    $('overTutorNextBtn').addEventListener('click', advanceCurrentTutorSession);
+    $('overRepeatDueBtn').addEventListener('click', () => {
+      runtime.tutorContext = null;
+      runtime.cfg.source = 'due_only';
+      launchConfiguredGame();
+    });
+    $('overReplayBtn').addEventListener('click', () => {
+      if (runtime.tutorContext) startTutorSession(runtime.tutorContext.lists, { blockIdx: runtime.tutorContext.blockIdx, stepIdx: runtime.tutorContext.stepIdx });
+      else launchConfiguredGame();
+    });
+    $('overHomeBtn').addEventListener('click', () => switchTab(runtime.tutorContext ? 'tutor' : 'play'));
+
+    // iOS Wisch-Schutz
+    function armBackGuard() { try { if (!history.state || !history.state.n5guard) history.pushState({ n5guard: true }, ''); } catch (e) {} }
+    let toastTimer = null;
+    function showBackToast(text) {
+      let t = $('backToast');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'backToast';
+        t.className = 'px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-100 shadow-lg pointer-events-none';
+        document.body.appendChild(t);
+      }
+      t.textContent = text; t.style.opacity = '1';
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.opacity = '0'; }, 1800);
+    }
+    document.addEventListener('pointerdown', armBackGuard, true);
+    window.addEventListener('popstate', () => {
+      if (!$('goshuinModal').classList.contains('hidden')) { closeGoshuinModal(); armBackGuard(); return; }
+      if (!$('kanaModal').classList.contains('hidden')) { $('kanaModal').classList.add('hidden'); armBackGuard(); return; }
+      if (!$('duplicateModal').classList.contains('hidden')) { armBackGuard(); return; }
+      if (!$('confirmModal').classList.contains('hidden')) { closeConfirmModal(); armBackGuard(); return; }
+      if (!$('entryEditModal').classList.contains('hidden')) { closeEntryEditor(); armBackGuard(); return; }
+      if (runtime.correctionOpen) { closeCorrection(false); armBackGuard(); return; }
+      if (runtime.tab === 'decks' && runtime.inspectedList) { closeDeckDetail(); armBackGuard(); return; }
+      const onHome = runtime.tab === 'tutor' && !$('tabTutor').classList.contains('hidden');
+      if (!onHome) { switchTab('tutor'); armBackGuard(); return; }
+      showBackToast('Nochmal wischen, um die App zu verlassen');
+    });
+
+    mountRomajiKeyboard('snapRomajiKbd', 'snap');
+    mountRomajiKeyboard('meteorRomajiKbd', 'meteor');
+    applyLanguageUi();
+    syncAudioButtons();
+    syncInputModeUi();
+    switchTab('tutor');
