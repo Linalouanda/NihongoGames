@@ -14,15 +14,15 @@ const UPCOMING_REGIONS_PREVIEW = [
   { id: 'okinawa',  jp: '沖縄',   icon: '🌺', de: 'Okinawa',            en: 'Okinawa' }
 ];
 
-// 4 Japanische Jahreszeiten (四季) + Himmelslaternen:
-// Jedes Extra lässt sich ENTWEDER durch Streak (kostenlos!) ODER durch Koban-Münzen freischalten!
+// 6 Ninja Wetter-Jutsu (忍術 · 4 Jahreszeiten + 2 Nacht-Jutsu):
+// Jedes Jutsu lässt sich ENTWEDER durch Disziplin-Streak (kostenlos!) ODER durch Koban-Münzen meistern!
 const POSTCARD_EXTRAS = [
-  { id: 'spring',   group: 'season', icon: '🌸', streakReq: 3,  cost: 150, de: 'Frühling (春)',   en: 'Spring (春)' },
-  { id: 'summer',   group: 'season', icon: '🌻', streakReq: 5,  cost: 250, de: 'Sommer (夏)',     en: 'Summer (夏)' },
-  { id: 'autumn',   group: 'season', icon: '🍁', streakReq: 7,  cost: 380, de: 'Herbst (秋)',     en: 'Autumn (秋)' },
-  { id: 'winter',   group: 'season', icon: '❄️', streakReq: 10, cost: 500, de: 'Winter (冬)',     en: 'Winter (冬)' },
-  { id: 'hanabi',   group: 'addon',  icon: '🎆', streakReq: 12, cost: 550, de: 'Hanabi-Feuerwerk', en: 'Hanabi Fireworks' },
-  { id: 'lanterns', group: 'addon',  icon: '🏮', streakReq: 14, cost: 650, de: 'Himmelslaternen', en: 'Sky Lanterns' }
+  { id: 'spring',   group: 'season', icon: '🌸', streakReq: 3,  cost: 150, de: 'Sakura-Jutsu (春)',       en: 'Sakura Jutsu (春)' },
+  { id: 'summer',   group: 'season', icon: '🌻', streakReq: 5,  cost: 250, de: 'Glühwürmchen-Jutsu (夏)', en: 'Firefly Jutsu (夏)' },
+  { id: 'autumn',   group: 'season', icon: '🍁', streakReq: 7,  cost: 380, de: 'Herbstwind-Jutsu (秋)',   en: 'Autumn Wind Jutsu (秋)' },
+  { id: 'winter',   group: 'season', icon: '❄️', streakReq: 10, cost: 500, de: 'Schnee-Jutsu (冬)',       en: 'Snow Jutsu (冬)' },
+  { id: 'hanabi',   group: 'addon',  icon: '🎆', streakReq: 12, cost: 550, de: 'Hanabi-Jutsu (花火)',     en: 'Hanabi Jutsu (花火)' },
+  { id: 'lanterns', group: 'addon',  icon: '🏮', streakReq: 14, cost: 650, de: 'Laternen-Jutsu (天灯)',   en: 'Lantern Jutsu (天灯)' }
 ];
 
 function getJapanRegions() {
@@ -312,7 +312,7 @@ function togglePostcardExtra(extraId) {
     meta.spentKoban = (meta.spentKoban || 0) + ex.cost;
     meta.ownedExtras.push(extraId);
     if (typeof sfx !== 'undefined' && sfx && typeof sfx.hit === 'function') sfx.hit(3);
-    if (typeof triggerFeedback === 'function') triggerFeedback(true, `${ex.icon} ${t(ex.de, ex.en)} ✓`);
+    if (typeof triggerFeedback === 'function') triggerFeedback(true, `${ex.icon} ${t(ex.de, ex.en)} ${t('gemeistert ✓', 'mastered ✓')}`);
   }
 
   // Bei Jahreszeiten ist immer max. 1 gleichzeitig aktiv (Schalter an/aus)
@@ -445,6 +445,7 @@ function renderGoshuinModal() {
     if ($('goshuinModalSub')) $('goshuinModalSub').textContent = `${reg.icon} ${isEn ? reg.en : reg.de} • 🔥 ${sync.stats.streak} • 🪙 ${sync.stats.kobanBalance}`;
     if ($('goshuinDojoHeading')) $('goshuinDojoHeading').textContent = t('🚅 Shinkansen-Reiseroute', '🚅 Shinkansen Route');
     if ($('goshuinTrophyTotal')) $('goshuinTrophyTotal').textContent = `🪙 ${sync.stats.kobanBalance}`;
+    if ($('goshuinExtrasHeading')) $('goshuinExtrasHeading').textContent = t('🌀 Wetter-Jutsu (忍術 · 🔥 / 🪙)', '🌀 Weather Jutsu (忍術 · 🔥 / 🪙)');
     if ($('goshuinStampsHeading')) $('goshuinStampsHeading').textContent = `${reg.icon} ${isEn ? reg.en : reg.de} (${t('Postkarten-Souvenirs', 'Postcard Souvenirs')})`;
     if ($('goshuinStampTotal')) $('goshuinStampTotal').textContent = `${regState.count} / ${regState.total}`;
 
