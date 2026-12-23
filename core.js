@@ -830,7 +830,7 @@
         if (this.sampleLoading.has(name)) return this.sampleLoading.get(name);
         const ctx = this.ensureCtx();
         if (!ctx) return Promise.resolve(null);
-        const p = fetch(`sounds/${name}.mp3?v=72`)
+        const p = fetch(`sounds/${name}.mp3?v=73`)
           .then(res => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.arrayBuffer();
@@ -1737,7 +1737,7 @@ Lesson notes:
         lblSpeechSpeed: 'Sprechtempo:', guideTitle: '📖 Anleitung & Import-Prompt',
         guideSysTitle: '🧭 3-Phasen-Tutor, Listen & KI-Import', guideGamesTitle: '🎮 Spiele, grüne Kana-Slots & Backup',
         guidePromptTitle: '📋 Externer Import-Prompt (optional)',
-        guidePromptIntro: 'Falls du deine Notizen lieber extern in ChatGPT/Gemini umwandelst: Prompt kopieren, Notizen einfügen und unter 📚 Listen → Massen-Import einfügen.',
+        guidePromptIntro: 'Falls du deine Notizen lieber extern in ChatGPT / Claude o. Ä. umwandelst: Prompt kopieren, Notizen einfügen und unter 📚 Listen → Massen-Import einfügen.',
         restoreTitle: 'JLPT-N5-Standardsets wiederherstellen',
         restoreSub: 'Stellt gelöschte Standard-Sets wieder her (eigene Listen bleiben erhalten).',
         kanjiCatchLine: 'Fang-Linie', memPairsLbl: 'Paare', memMovesLbl: 'Züge',
@@ -1850,7 +1850,7 @@ Lesson notes:
         lblSpeechSpeed: 'Speech speed:', guideTitle: '📖 Guide & Import Prompt',
         guideSysTitle: '🧭 3-Phase Tutor, Lists & AI Import', guideGamesTitle: '🎮 Games, Green Kana Slots & Backup',
         guidePromptTitle: '📋 External Import Prompt (optional)',
-        guidePromptIntro: 'If you prefer converting notes externally in ChatGPT/Gemini: copy this prompt, paste notes, and import under 📚 Lists → Bulk Import.',
+        guidePromptIntro: 'If you prefer converting notes externally in ChatGPT / Claude etc.: copy this prompt, paste notes, and import under 📚 Lists → Bulk Import.',
         restoreTitle: 'Restore JLPT N5 Default Sets',
         restoreSub: 'Restores deleted default sets (your custom lists stay intact).',
         kanjiCatchLine: 'Catch Line', memPairsLbl: 'Pairs', memMovesLbl: 'Moves',

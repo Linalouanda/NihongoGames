@@ -11,7 +11,7 @@
  * ============================================================================ */
 
 (function () {
-  const INTRO_ASSET_V = '72';
+  const INTRO_ASSET_V = '73';
 
   const STORY_SLIDES = [
     {
