@@ -1589,7 +1589,9 @@
     html:not(.theme-dark) #dojoPanoramaWrap .bg-slate-950\/70,
     html:not(.theme-dark) #dojoPanoramaWrap .bg-slate-950\/75 { background-color: rgba(15, 23, 42, 0.72) !important; }
     html:not(.theme-dark) #dojoPanoramaWrap #openGoshuinBtn,
-    html:not(.theme-dark) #dojoPanoramaWrap #openGoshuinBtn * { color: #ffffff !important; }
+    html:not(.theme-dark) #dojoPanoramaWrap #openGoshuinBtn *,
+    html:not(.theme-dark) #openGoshuinBtn,
+    html:not(.theme-dark) #openGoshuinBtn * { color: #ffffff !important; }
     html:not(.theme-dark) #dojoStationHeader {
       background-color: #ffffff !important;
       border-bottom-color: var(--border-main) !important;

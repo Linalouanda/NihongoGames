@@ -11,15 +11,15 @@
   <meta name="apple-mobile-web-app-title" content="頑張RUN" />
   <meta name="theme-color" content="#faf7f0" id="metaThemeColor" />
   <meta name="referrer" content="no-referrer" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=67" />
-  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=67" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=68" />
+  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=68" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=67" />
+  <link rel="stylesheet" href="styles.css?v=68" />
 </head>
 <body class="arcade-bg select-none">
 
@@ -33,7 +33,7 @@
       <!-- Außerhalb von Spielen: Ruhige Marken-Leiste -->
       <div id="topNavTabs" class="flex-1 min-w-0 flex items-center justify-between gap-2">
         <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 min-w-0 text-left cursor-pointer active:scale-95 transition rounded-xl pr-2" title="Zurück zum Hauptmenü">
-          <img src="logo-mark.png?v=67" alt="頑張RUN" onerror="this.outerHTML='<span class=&quot;w-9 h-9 rounded-xl bg-slate-900 border-2 border-rose-500/50 flex items-center justify-center text-xl shrink-0&quot;>🥷</span>'" class="w-9 h-9 rounded-xl border border-slate-700/80 object-cover shrink-0 shadow-sm" />
+          <img src="logo-mark.png?v=68" alt="頑張RUN" onerror="this.outerHTML='<span class=&quot;w-9 h-9 rounded-xl bg-slate-900 border-2 border-rose-500/50 flex items-center justify-center text-xl shrink-0&quot;>🥷</span>'" class="w-9 h-9 rounded-xl border border-slate-700/80 object-cover shrink-0 shadow-sm" />
           <div class="leading-tight shrink-0">
             <div class="font-black text-lg text-white tracking-tight whitespace-nowrap pr-1.5"><span class="jp">頑張</span><span class="text-rose-500 italic inline-block pr-1">RUN</span></div>
           </div>
@@ -90,38 +90,27 @@
           </div>
         </div>
 
-        <!-- GROSSES LEBENDIGES POSTKARTEN-PANORAMA (95% freie Sicht – nur 2 ruhige Pills!) -->
-        <div id="dojoPanoramaWrap" class="relative w-full h-[250px] sm:h-[290px] overflow-hidden cursor-pointer select-none" title="Reisebuch öffnen">
+        <!-- GROSSES LEBENDIGES POSTKARTEN-PANORAMA (100% PUR – KEINE FREMDEN ELEMENTE IM BILD!) -->
+        <div id="dojoPanoramaWrap" class="relative w-full h-[255px] sm:h-[295px] overflow-hidden cursor-pointer select-none" title="Reisebuch öffnen">
           <div id="dojoSvgHost" class="absolute inset-0 w-full h-full"></div>
+        </div>
 
-          <!-- Nur Streak & Koban links, Reisebuch-Icon rechts -->
-          <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 z-10">
-            <div class="flex items-center gap-1.5">
-              <span class="px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-xs border border-amber-400/40 text-amber-200 text-xs font-black tabular-nums" id="tutorStreakBadge">🔥 0</span>
-              <button type="button" id="tutorXpBadge" class="px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-xs border border-amber-300/45 text-amber-200 text-xs font-black tabular-nums cursor-pointer active:scale-95 transition" title="Koban & Jahreszeiten">🪙 0</button>
-              <span id="tutorTrophiesBadge" class="hidden">0</span>
-            </div>
-            <button id="openGoshuinBtn" type="button" class="w-9 h-9 rounded-full bg-rose-600/90 border border-rose-300/50 text-sm font-black text-white flex items-center justify-center cursor-pointer active:scale-95 transition shadow-md" title="Reisebuch & Jahreszeiten">📖</button>
+        <!-- 3 GROSSE, KLARE KACHELN UNTER DER POSTKARTE: Streak • Koban • Reisebuch -->
+        <div class="px-3.5 pt-3 pb-2.5 border-b border-slate-800/60">
+          <span id="tutorTrophiesBadge" class="hidden">0</span>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="tutorStreakBadge" class="py-2.5 px-2 rounded-2xl bg-slate-950/75 border border-amber-400/35 text-amber-300 text-base font-black tabular-nums flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition" title="Tages-Streak & Jahreszeiten">🔥 0</button>
+            <button type="button" id="tutorXpBadge" class="py-2.5 px-2 rounded-2xl bg-slate-950/75 border border-amber-300/40 text-amber-200 text-base font-black tabular-nums flex items-center justify-center gap-1 cursor-pointer active:scale-95 transition" title="Koban-Münzen & Shop">🪙 0</button>
+            <button type="button" id="openGoshuinBtn" class="py-2.5 px-2 rounded-2xl bg-rose-600/90 border border-rose-400/50 text-white text-base font-black tabular-nums flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition shadow-sm" title="Reisebuch öffnen">
+              <span>📖</span>
+              <span id="goshuinBtnLabel">0/10</span>
+            </button>
           </div>
         </div>
 
-        <!-- 10 Souvenirs & Orte dieser Region direkt unter der Postkarte (antippen für Funfact & Aufgabe!) -->
-        <div id="dojoTravelBookStrip" class="px-3 py-2.5 border-b border-slate-800/60">
-          <div id="dojoMiniStampsGrid" class="grid grid-cols-5 gap-1.5"></div>
-        </div>
-
-        <!-- Nahtlos angedockte Missions-Steuerung (auf das Wesentliche reduziert!) -->
-        <div class="p-4 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span id="tutorHeroTrophyPill" class="px-2 py-0.5 rounded-full border text-xs font-black shrink-0">🌱</span>
-              <h1 id="tutorHeroTitle" class="text-lg sm:text-xl font-black text-white leading-tight truncate">JLPT N5 • Set 01</h1>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span id="tutorOverallProgress" class="text-sm font-black text-emerald-400 tabular-nums">0%</span>
-              <button id="tutorJumpListsBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 text-base flex items-center justify-center cursor-pointer active:scale-95 transition" title="Listen">📜</button>
-            </div>
-          </div>
+        <!-- Nahtlos angedockte Missions-Steuerung (umgekehrte Reihenfolge: erst Play-Button, dann Balken, dann Name & %) -->
+        <div class="p-3.5 space-y-2.5">
+          <button id="tutorHeroActionBtn" type="button" class="w-full py-3.5 px-5 btn-3d btn-3d-matcha font-black text-xl tracking-wide flex items-center justify-center gap-2 cursor-pointer">🥷 ▶</button>
 
           <div class="flex items-center gap-2.5">
             <div class="flex-1 h-2.5 bg-slate-950/90 rounded-full overflow-hidden border border-slate-800">
@@ -130,7 +119,16 @@
             <span id="tutorHeroSub" class="text-[11px] text-slate-400 font-black tabular-nums shrink-0">1/13</span>
           </div>
 
-          <button id="tutorHeroActionBtn" type="button" class="w-full py-3.5 px-5 btn-3d btn-3d-matcha font-black text-xl tracking-wide flex items-center justify-center gap-2 cursor-pointer">🥷 ▶</button>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="tutorHeroTrophyPill" class="px-2 py-0.5 rounded-full border text-xs font-black shrink-0">🌱</span>
+              <h1 id="tutorHeroTitle" class="text-base sm:text-lg font-black text-white leading-tight truncate">JLPT N5 • Set 01</h1>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="tutorOverallProgress" class="text-sm font-black text-emerald-400 tabular-nums">0%</span>
+              <button id="tutorJumpListsBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700 text-sm flex items-center justify-center cursor-pointer active:scale-95 transition" title="Listen">📜</button>
+            </div>
+          </div>
 
           <!-- Kompakte Listen-Auswahl NUR wenn 2+ Listen aktiv (Alle / Keine fest ganz oben!) -->
           <div id="tutorMultiListRow" class="hidden space-y-2 pt-1">
@@ -1125,7 +1123,7 @@
         </div>
       </details>
 
-      <div class="text-center text-xs font-bold text-slate-400 pb-2">頑張RUN • v67</div>
+      <div class="text-center text-xs font-bold text-slate-400 pb-2">頑張RUN • v68</div>
     </section>
 
     <!-- ==================== SPIEL 1: KAITEN-SUSHI LAUFBAND (CLEAN & MINIMAL!) ==================== -->
@@ -2118,11 +2116,11 @@
     </div>
   </div>
 
-  <script src="core.js?v=67"></script>
-  <script src="regions/tokyo.js?v=67"></script>
-  <script src="regions/chubu.js?v=67"></script>
-  <script src="regions/kansai.js?v=67"></script>
-  <script src="dojo.js?v=67"></script>
-  <script src="games.js?v=67"></script>
+  <script src="core.js?v=68"></script>
+  <script src="regions/tokyo.js?v=68"></script>
+  <script src="regions/chubu.js?v=68"></script>
+  <script src="regions/kansai.js?v=68"></script>
+  <script src="dojo.js?v=68"></script>
+  <script src="games.js?v=68"></script>
 </body>
 </html>

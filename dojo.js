@@ -374,40 +374,10 @@ function renderDojoSanctuary() {
       host.innerHTML = activeReg.renderPostcard(regState.unlockedSet, extrasSvg);
     }
 
-    // 3. Nur 2 ultra-ruhige Pills auf der Postkarte: Streak & Koban links, Reisebuch rechts
+    // 3. Die 3 großen Kacheln unter der Postkarte (Streak • Koban • Reisebuch)
     if ($('tutorStreakBadge')) $('tutorStreakBadge').textContent = `🔥 ${sync.stats.streak}`;
     if ($('tutorXpBadge')) $('tutorXpBadge').textContent = `🪙 ${sync.stats.kobanBalance}`;
-
-    // 4. Die 10 Souvenir- & Stempel-Kacheln (5×2) direkt unter der Postkarte!
-    const miniGrid = $('dojoMiniStampsGrid');
-    if (miniGrid) {
-      miniGrid.innerHTML = '';
-      activeReg.stamps.forEach(st => {
-        const isUnlocked = regState.unlockedSet.has(st.id);
-        const isNext = regState.nextStamp && regState.nextStamp.id === st.id;
-        const pct = isUnlocked ? 100 : (typeof st.pct === 'function' ? st.pct(sync.stats) : 0);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.title = `${st.placeDe} — ${st.reqDe}`;
-        btn.className = `relative rounded-xl py-1.5 px-1 border flex flex-col items-center justify-center gap-0.5 cursor-pointer active:scale-95 transition overflow-hidden ${
-          isUnlocked
-            ? 'goshuin-mini-unlocked border-amber-400/70 shadow-xs'
-            : isNext
-              ? 'bg-slate-900/90 border-emerald-400/75 text-slate-200'
-              : 'bg-slate-950/60 border-slate-800/80 text-slate-500 opacity-75'
-        }`;
-        btn.innerHTML = `
-          <span class="text-lg leading-none ${isUnlocked ? '' : 'grayscale opacity-50'}">${st.souvenir}</span>
-          <span class="jp text-[9px] font-black leading-none truncate max-w-full ${isUnlocked ? 'text-rose-700' : 'text-slate-400'}">${escapeHtml(st.kanji)}</span>
-          ${isUnlocked
-            ? `<span class="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-rose-500"></span>`
-            : `<span class="absolute bottom-0 inset-x-0 h-0.5 bg-slate-800"><span class="block h-full bg-emerald-400" style="width:${pct}%"></span></span>`
-          }
-        `;
-        btn.addEventListener('click', () => openGoshuinModal(activeReg.id));
-        miniGrid.appendChild(btn);
-      });
-    }
+    if ($('goshuinBtnLabel')) $('goshuinBtnLabel').textContent = `${regState.count}/${regState.total}`;
   } catch (err) {
     console.warn('[Dojo] renderDojoSanctuary fallback:', err);
   }
@@ -637,6 +607,7 @@ function renderGoshuinModal() {
     const byId = id => document.getElementById(id);
     if (byId('openGoshuinBtn')) byId('openGoshuinBtn').addEventListener('click', e => { e.stopPropagation(); openGoshuinModal(); });
     if (byId('dojoPanoramaWrap')) byId('dojoPanoramaWrap').addEventListener('click', () => openGoshuinModal());
+    if (byId('tutorStreakBadge')) byId('tutorStreakBadge').addEventListener('click', () => openGoshuinModal());
     if (byId('tutorXpBadge')) byId('tutorXpBadge').addEventListener('click', e => { e.stopPropagation(); openGoshuinModal(); });
     if (byId('dojoStageCenterBtn')) byId('dojoStageCenterBtn').addEventListener('click', () => openGoshuinModal());
     if (byId('dojoPrevRegionBtn')) byId('dojoPrevRegionBtn').addEventListener('click', e => { e.stopPropagation(); stepActiveRegion(-1); });
