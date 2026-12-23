@@ -1955,3 +1955,125 @@
 
     ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+
+    /* ==================== SENSEI INTRO & SPOTLIGHT-TOUR ==================== */
+    @keyframes senseiBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3.5px); }
+    }
+    .sensei-bob { animation: senseiBob 3.2s ease-in-out infinite; }
+
+    @keyframes senseiScarf {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(6deg); }
+    }
+    .sensei-scarf {
+      animation: senseiScarf 2.1s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: right center;
+    }
+
+    @keyframes senseiBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.12); }
+    }
+    .sensei-eyes {
+      animation: senseiBlink 4.6s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    @keyframes senseiTalk {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1.65); }
+    }
+    .sensei-mouth {
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scaleY(0.45);
+    }
+    .is-speaking .sensei-mouth {
+      animation: senseiTalk 0.24s ease-in-out infinite;
+    }
+
+    @keyframes senseiWaveBar {
+      0%, 100% { height: 28%; opacity: 0.55; }
+      50% { height: 100%; opacity: 1; }
+    }
+    .sensei-wave i {
+      display: block;
+      width: 2.5px;
+      height: 30%;
+      border-radius: 9999px;
+      background: #fbbf24;
+      opacity: 0.45;
+    }
+    .is-speaking .sensei-wave i {
+      animation: senseiWaveBar 0.55s ease-in-out infinite;
+    }
+    .is-speaking .sensei-wave i:nth-child(2) { animation-delay: 0.12s; }
+    .is-speaking .sensei-wave i:nth-child(3) { animation-delay: 0.24s; }
+    .is-speaking .sensei-wave i:nth-child(4) { animation-delay: 0.36s; }
+
+    @keyframes senseiShinkansen {
+      0% { transform: translateX(-82px); }
+      100% { transform: translateX(210px); }
+    }
+    .sensei-shinkansen { animation: senseiShinkansen 4.8s linear infinite; }
+
+    @keyframes senseiStampPop {
+      0% { transform: scale(1.8) rotate(-14deg); opacity: 0; }
+      30%, 82% { transform: scale(1) rotate(-6deg); opacity: 1; }
+      100% { transform: scale(0.95) rotate(-6deg); opacity: 0.9; }
+    }
+    .sensei-stamp-pop {
+      animation: senseiStampPop 3.6s ease-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .sensei-spotlight-box {
+      position: fixed;
+      z-index: 86;
+      border-radius: 18px;
+      border: 2.5px solid #fbbf24;
+      box-shadow: 0 0 0 9999px rgba(7, 11, 24, 0.78), 0 0 26px rgba(251, 191, 36, 0.55);
+      transition: left 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                  width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.25s ease;
+    }
+
+    /* Light-Mode Schutz: Sensei-Dojo-Modal & Tour-Blase bleiben immer klar im warmen Nacht-Dojo-Kontrast */
+    html:not(.theme-dark) #senseiIntroModal .sensei-modal-card,
+    html:not(.theme-dark) #senseiTourOverlay .sensei-tour-card {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: rgba(251, 191, 36, 0.65) !important;
+    }
+    html:not(.theme-dark) #senseiIntroModal .bg-slate-950,
+    html:not(.theme-dark) #senseiTourOverlay .bg-slate-950 { background-color: #020617 !important; }
+    html:not(.theme-dark) #senseiIntroModal .bg-slate-950\/80,
+    html:not(.theme-dark) #senseiTourOverlay .bg-slate-950\/80 { background-color: rgba(2, 6, 23, 0.84) !important; }
+    html:not(.theme-dark) #senseiIntroModal .bg-slate-800,
+    html:not(.theme-dark) #senseiTourOverlay .bg-slate-800,
+    html:not(.theme-dark) #senseiTourOverlay .bg-slate-800\/80 { background-color: #1e293b !important; }
+    html:not(.theme-dark) #senseiIntroModal .text-white,
+    html:not(.theme-dark) #senseiTourOverlay .text-white { color: #ffffff !important; }
+    html:not(.theme-dark) #senseiIntroModal .text-slate-100,
+    html:not(.theme-dark) #senseiTourOverlay .text-slate-100 { color: #f1f5f9 !important; }
+    html:not(.theme-dark) #senseiIntroModal .text-slate-200,
+    html:not(.theme-dark) #senseiTourOverlay .text-slate-200 { color: #e2e8f0 !important; }
+    html:not(.theme-dark) #senseiIntroModal .text-slate-300,
+    html:not(.theme-dark) #senseiTourOverlay .text-slate-300 { color: #cbd5e1 !important; }
+    html:not(.theme-dark) #senseiIntroModal .text-slate-400,
+    html:not(.theme-dark) #senseiTourOverlay .text-slate-400 { color: #94a3b8 !important; }
+    html:not(.theme-dark) #senseiIntroModal .text-amber-300,
+    html:not(.theme-dark) #senseiTourOverlay .text-amber-300 { color: #fcd34d !important; }
+    html:not(.theme-dark) #senseiIntroModal .text-cyan-200,
+    html:not(.theme-dark) #senseiTourOverlay .text-cyan-200 { color: #a5f3fc !important; }
+    html:not(.theme-dark) #senseiIntroModal .text-rose-400 { color: #fb7185 !important; }
+    html:not(.theme-dark) #senseiIntroModal .border-slate-700,
+    html:not(.theme-dark) #senseiIntroModal .border-slate-700\/80,
+    html:not(.theme-dark) #senseiTourOverlay .border-slate-700 { border-color: #334155 !important; }

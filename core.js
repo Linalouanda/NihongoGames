@@ -830,7 +830,7 @@
         if (this.sampleLoading.has(name)) return this.sampleLoading.get(name);
         const ctx = this.ensureCtx();
         if (!ctx) return Promise.resolve(null);
-        const p = fetch(`sounds/${name}.mp3?v=70`)
+        const p = fetch(`sounds/${name}.mp3?v=71`)
           .then(res => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.arrayBuffer();
@@ -1711,6 +1711,9 @@ Lesson notes:
         bulkTitle: 'Massen-Import / Export', bulkTargetLabel: 'Ziel-Liste:',
         bulkFormatPrefix: 'Format:', bulkFormatSuffix: '(oder JSON)',
         settingsTitle: '⚙️ Einstellungen & Anleitung', settingsSub: 'Audio, Tastatur, KI-Import, Backup & Anleitung',
+        settingsIntroTitle: 'Sensei-Einführung & App-Tour',
+        settingsIntroSub: 'Geschichte & Erklärung aller Funktionen mit Stimme neu starten',
+        btnReplayIntro: '🎬 Intro & Tour', btnReplayTour: '🧭 Nur App-Tour',
         lblUiLang: 'Sprache der App',
         settingsInputCorrTitle: '⌨️ Tastatur & Korrekturen',
         settingsBackupTitle: '💾 Backup & Daten',
@@ -1821,6 +1824,9 @@ Lesson notes:
         bulkTitle: 'Bulk Import / Export', bulkTargetLabel: 'Target List:',
         bulkFormatPrefix: 'Format:', bulkFormatSuffix: '(or JSON)',
         settingsTitle: '⚙️ Settings & Guide', settingsSub: 'Audio, keyboard, AI import, backup & guide',
+        settingsIntroTitle: 'Sensei Intro & App Tour',
+        settingsIntroSub: 'Replay the dojo story & guided walkthrough with voiceover',
+        btnReplayIntro: '🎬 Intro & Tour', btnReplayTour: '🧭 Tour Only',
         lblUiLang: 'App Language',
         settingsInputCorrTitle: '⌨️ Keyboard & Corrections',
         settingsBackupTitle: '💾 Backup & Data',
