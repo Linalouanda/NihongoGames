@@ -826,7 +826,27 @@
         }
       }
       // 9) Shinkansen: japanische Bahnhofsmelodie + leichtes Express-Zischen!
+      // 9) Shinkansen / JR-Zug: authentische japanische Tür-Öffnen & Tür-Schließen Geräusche!
+      trainDoorOpen() {
+        if (!store.settings.soundEffects) return;
+        // Klassischer sanfter japanischer Bahnhof-Ankunftsgong (Pin-Pon!) + pneumatisches Zischen & Gleiten
+        this.beep(659.25, 659.25, 0.14, 'sine', 0.13, 0);
+        this.beep(523.25, 523.25, 0.18, 'sine', 0.12, 0.14);
+        this.noiseBurst(0.16, 2600, 1400, 0.08, 'highpass', 1.2, 0.18);
+        this.noiseBurst(0.28, 900, 520, 0.06, 'bandpass', 2.0, 0.24);
+      }
+      trainDoorClose() {
+        if (!store.settings.soundEffects) return;
+        // Typisches japanisches JR-Türschließ-Signal (Pin-Pon, Pin-Pon!) + pneumatisches Zischen + Schloss-Klack
+        this.beep(880, 880, 0.08, 'sine', 0.12, 0);
+        this.beep(659.25, 659.25, 0.09, 'sine', 0.11, 0.09);
+        this.beep(880, 880, 0.08, 'sine', 0.12, 0.20);
+        this.beep(659.25, 659.25, 0.09, 'sine', 0.11, 0.29);
+        this.noiseBurst(0.26, 1100, 480, 0.07, 'bandpass', 1.8, 0.30);
+        this.noiseBurst(0.08, 280, 120, 0.16, 'lowpass', 1.1, 0.54);
+      }
       shinkansenChime() {
+        // Heller japanischer JR-Erfolgsgong (Aussteigen geschafft!)
         this.beep(659.25, 659.25, 0.10, 'sine', 0.13, 0);
         this.beep(830.61, 830.61, 0.10, 'sine', 0.13, 0.08);
         this.beep(987.77, 987.77, 0.14, 'sine', 0.14, 0.16);
@@ -1522,7 +1542,7 @@ Lesson notes:
         setupMeteorLen: '📏 Wortlänge', meteorLenAll: '📚 Alle Wörter', meteorLenShort: '⚡ Nur kurze (≤ 5 Kana)',
         setupShinPace: '🚅 Express-Tempo', shinTimed: '⚡ Express (5s)',
         bamBuildLbl: '🎍 Dein Bambushalm', koiPromptLbl: 'Fange den richtigen Koi',
-        shinQuestionLbl: '🚉 Nächster Halt • 次の駅', btnFalse: '🪑 Sitzenbleiben', btnTrue: '🚪 Aussteigen!',
+        shinQuestionLbl: '🚉 Bahnsteig • ホーム', btnFalse: 'Tür zu • Sitzenbleiben', btnTrue: '🚪 Aussteigen!',
         setupPickLists: 'Listen wählen',
         decksHeaderTitle: '📚 Listen & Datenbank', decksHeaderSub: 'Liste antippen zum Bearbeiten • ☑ zum Aktivieren',
         decksActiveLabel: 'Aktive Listen', decksRowHint: '☑ Aktivieren • Name tippen zum Öffnen • 🗑️ Löschen',
@@ -1630,7 +1650,7 @@ Lesson notes:
         setupMeteorLen: '📏 Word Length', meteorLenAll: '📚 All Words', meteorLenShort: '⚡ Short only (≤ 5 Kana)',
         setupShinPace: '🚅 Express Pace', shinTimed: '⚡ Express (5s)',
         bamBuildLbl: '🎍 Your Bamboo Stalk', koiPromptLbl: 'Catch the matching Koi',
-        shinQuestionLbl: '🚉 Next Station • 次の駅', btnFalse: '🪑 Stay Seated', btnTrue: '🚪 Get Off!',
+        shinQuestionLbl: '🚉 Platform • ホーム', btnFalse: 'Close Door • Stay Seated', btnTrue: '🚪 Get Off!',
         setupPickLists: 'Choose Lists',
         decksHeaderTitle: '📚 Lists & Database', decksHeaderSub: 'Tap a list to edit words • ☑ to activate',
         decksActiveLabel: 'Active Lists', decksRowHint: '☑ Activate • Tap name to open • 🗑️ Delete',
@@ -1992,7 +2012,6 @@ Lesson notes:
       runtime.activeViewId = viewId;
       if (viewId === 'gameBamboo') sfx.startAmbience('bamboo');
       else if (viewId === 'gameKoi') sfx.startAmbience('koi');
-      else if (viewId === 'gameShinkansen') sfx.startAmbience('shinkansen');
       else sfx.stopAmbience();
       updateTutorProgressStrip();
     }
@@ -2031,6 +2050,28 @@ Lesson notes:
       badge.classList.toggle('hidden', totalDue === 0);
       $('tutorDueCount').textContent = totalDue;
       $('tutorRepeatQuickBtn').classList.toggle('hidden', totalDue === 0);
+    }
+
+    // Dynamische Schriftgröße für alle Anzeigetafeln, damit lange Begriffe die Tafel nie sprengen!
+    function setFittedBoardText(el, text, isJp = false) {
+      if (!el) return;
+      const str = String(text || '');
+      el.textContent = str;
+      const len = [...str].length;
+      const sizeClasses = ['text-xs', 'text-sm', 'text-base', 'text-lg', 'text-xl', 'text-2xl', 'text-3xl', 'text-4xl', 'text-5xl',
+        'sm:text-sm', 'sm:text-base', 'sm:text-lg', 'sm:text-xl', 'sm:text-2xl', 'sm:text-3xl', 'sm:text-4xl', 'sm:text-5xl'];
+      el.classList.remove(...sizeClasses);
+      if (isJp) {
+        if (len <= 3) el.classList.add('text-3xl', 'sm:text-4xl');
+        else if (len <= 6) el.classList.add('text-2xl', 'sm:text-3xl');
+        else if (len <= 10) el.classList.add('text-xl', 'sm:text-2xl');
+        else el.classList.add('text-base', 'sm:text-lg');
+      } else {
+        if (len <= 10) el.classList.add('text-2xl', 'sm:text-3xl');
+        else if (len <= 18) el.classList.add('text-xl', 'sm:text-2xl');
+        else if (len <= 28) el.classList.add('text-base', 'sm:text-lg');
+        else el.classList.add('text-sm', 'sm:text-base');
+      }
     }
 
     function updateHud() {
@@ -2120,6 +2161,7 @@ Lesson notes:
       sfx.stopAmbience();
       if (runtime.snapTimer) { clearInterval(runtime.snapTimer); runtime.snapTimer = null; }
       if (runtime.shinTimer) { clearInterval(runtime.shinTimer); runtime.shinTimer = null; }
+      if (runtime.shinDoorTimer) { clearTimeout(runtime.shinDoorTimer); runtime.shinDoorTimer = null; }
       if (runtime.memResetTimer) { clearTimeout(runtime.memResetTimer); runtime.memResetTimer = null; }
       runtime.memPendingResetFn = null;
       if (runtime.bingoBlitzInterval) { clearInterval(runtime.bingoBlitzInterval); runtime.bingoBlitzInterval = null; }
@@ -3493,7 +3535,7 @@ Lesson notes:
       p2_kana_kanji:    { icon: '🎴', de: ['Hanafuda: Kana ↔ Kanji',      'Jetzt kommen die Kanji! Verknüpfe deine Kana-Wörter mit ihren Kanji.'],  en: ['Hanafuda: Kana ↔ Kanji',   'Now Kanji enter! Match each Kana reading with its Kanji.'] },
       p2_sumo:          { icon: '🤼', de: ['Sumo-Kampf: Kanji-Duell',     'Schiebe deinen Gegner im Dohyo mit jeder richtigen Kanji-Bedeutung raus!'], en: ['Sumo Match: Kanji Duel',   'Push your rival out of the Dohyo with every right Kanji!'] },
       p2_kanji_meaning: { icon: '🀄', de: ['Kanji ↔ Bedeutung',           'Erkenne die Kanji ohne Kana-Hilfe – ohne Zeitdruck.'],                   en: ['Kanji ↔ Meaning',          'Recognize each Kanji without Kana — untimed.'] },
-      p3_shinkansen:    { icon: '🚅', de: ['Shinkansen: Zielbahnhof',     'Unten steht deine Fahrkarte – steig am richtigen Bahnhof aus oder bleib sitzen!'], en: ['Shinkansen: Next Stop',     'Check your ticket below — get off at the right station or stay seated!'] },
+      p3_shinkansen:    { icon: '🚅', de: ['Shinkansen: Ausstiegstür',    'Unten ist dein Ticket – wenn die Schiebetür aufgeht: Mitte tippen zum Aussteigen oder roten Tür-zu-Knopf drücken!'], en: ['Shinkansen: Sliding Doors', 'Check your ticket below — when the doors open, tap the platform to get off or press Close Door!'] },
       p3_kanji_catch:   { icon: '🍣', de: ['Sushi-Band: Schnell-Lesen',   'Unten siehst du deine Bestellung (+ Audio) – schnapp dir blitzschnell den richtigen Teller vom laufenden Band!'], en: ['Sushi Belt: Speed Reading', 'Check your order at the bottom (+ audio) — grab the right plate off the moving belt fast!'] },
       p3_meteor:        { icon: '🥷', de: ['Ninja-Springen: Mix',         'Kana, Bedeutung & Kanji gemischt – springe rechtzeitig aufs nächste Dach!'], en: ['Roof Jump: Mix',         'Kana, meaning & Kanji mixed — leap to the next roof in time!'] }
     };

@@ -354,6 +354,96 @@
     html:not(.theme-dark) #shinTicketCard .text-white { color: #fffbeb !important; }
     html:not(.theme-dark) #shinTicketCard .text-amber-300,
     html:not(.theme-dark) #shinTicketCard .text-amber-200 { color: #fde68a !important; }
+    /* Ruhiger Shinkansen-Innenraum + echte japanische Schiebetüren! */
+    .shin-cabin-bg {
+      background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
+    }
+    html.theme-dark .shin-cabin-bg {
+      background: linear-gradient(180deg, #1b2a36 0%, #111c24 100%);
+    }
+    .shin-door-frame {
+      background: #0f172a;
+      border: 5px solid #475569;
+      box-shadow: inset 0 0 0 3px #1e293b;
+    }
+    .shin-platform-bg {
+      background:
+        linear-gradient(180deg, #dbeafe 0%, #eff6ff 55%, #e2e8f0 55%, #cbd5e1 100%);
+    }
+    html.theme-dark .shin-platform-bg {
+      background:
+        linear-gradient(180deg, #1e3a5f 0%, #24476e 55%, #334155 55%, #1e293b 100%);
+    }
+    html:not(.theme-dark) #shinDisplayCard { background-color: #ffffff !important; }
+    html:not(.theme-dark) #shinDisplayCard #shinTopJp { color: #0f172a !important; }
+    html:not(.theme-dark) #shinDisplayCard #shinTopSub { color: #047857 !important; }
+    html.theme-dark #shinDisplayCard { background-color: #ffffff !important; }
+    html.theme-dark #shinDisplayCard #shinTopJp { color: #0f172a !important; }
+    html.theme-dark #shinDisplayCard #shinTopSub { color: #047857 !important; }
+    .shin-door {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50.5%;
+      background: linear-gradient(90deg, #cbd5e1 0%, #f1f5f9 50%, #cbd5e1 100%);
+      border-top: 2px solid #94a3b8;
+      z-index: 30;
+      transition: transform 0.42s cubic-bezier(0.25, 0.9, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      box-shadow: 0 0 18px rgba(15, 23, 42, 0.45);
+    }
+    html.theme-dark .shin-door {
+      background: linear-gradient(90deg, #334155 0%, #475569 50%, #334155 100%);
+      border-color: #64748b;
+    }
+    .shin-door-left {
+      left: 0;
+      border-right: 3px solid #334155;
+      transform: translateX(0%);
+    }
+    .shin-door-right {
+      right: 0;
+      border-left: 3px solid #334155;
+      transform: translateX(0%);
+    }
+    #shinDoorStage.doors-open .shin-door-left {
+      transform: translateX(-89%);
+      pointer-events: none;
+    }
+    #shinDoorStage.doors-open .shin-door-right {
+      transform: translateX(89%);
+      pointer-events: none;
+    }
+    .shin-door-window {
+      width: 68%;
+      height: 46%;
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(148, 163, 184, 0.45), rgba(30, 41, 59, 0.65));
+      border: 3px solid #475569;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35);
+      margin-bottom: 12px;
+    }
+    .shin-door-stripe {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+      background: repeating-linear-gradient(45deg, #facc15 0px, #facc15 7px, #1e293b 7px, #1e293b 14px);
+      opacity: 0.9;
+    }
+    .shin-door-badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.8);
+      color: #f8fafc !important;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+    }
 
     /* Klare Kaiten-Sushi Keramik-Teller: maximal kontrastreich & blitzschnell lesbar! */
     .sushi-plate {
