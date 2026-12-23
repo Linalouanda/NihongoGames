@@ -2696,7 +2696,7 @@
         </div>
       </details>
 
-      <div class="text-center text-xs font-bold text-slate-400 pb-2">NihongoGames • v44</div>
+      <div class="text-center text-xs font-bold text-slate-400 pb-2">NihongoGames • v45</div>
     </section>
 
     <!-- ==================== SPIEL 1: KANJI CATCH (EINHEITLICH AUF LISTEN-EINTRÄGEN!) ==================== -->
@@ -6972,28 +6972,6 @@ Lesson notes:
           };
           launchShinkansen(lists);
         } else if (step.id === 'p3_kanji_catch') {
-          const mixPool = isGrandFinale
-            ? shuffleCopy(allEntries).slice(0, Math.min(12, allEntries.length))
-            : (unlockedEntries.length <= 10 ? unlockedEntries : [...blockEntries, ...unlockedEntries.filter(e => !blockEntries.includes(e)).sort(() => Math.random() - 0.5).slice(0, 4)]);
-          runtime.tutorContext = {
-            ...baseCtx,
-            poolEntries: mixPool,
-            introducedEntries: isGrandFinale ? allEntries : unlockedEntries,
-            overrides: {
-              jpDisplay: 'both',
-              promptDisplay: store.settings.lang === 'en' ? 'en' : 'de',
-              kanjiCatchMixed: true,
-              kanjiSpeed: 1,
-              difficulty: 'medium',
-              quietAudio: true,
-              goalCount: Math.min(8, mixPool.length)
-            }
-          };
-          launchKanjiCatch(lists);
-        } else {
-          // p3_meteor (Ninja-Springen Mix)
-          const mixPool = isGrandFinale
-            ? shuffleCopy(allEntries).slice(0, Math.min(12, allEntries.length))
           const mixPool = isGrandFinale
             ? shuffleCopy(allEntries).slice(0, Math.min(12, allEntries.length))
             : (unlockedEntries.length <= 10 ? unlockedEntries : [...blockEntries, ...unlockedEntries.filter(e => !blockEntries.includes(e)).sort(() => Math.random() - 0.5).slice(0, 4)]);
