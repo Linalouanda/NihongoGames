@@ -5032,10 +5032,19 @@ ${rawNotes}`;
     }
     if ($('tutorRankingToggleBtn')) {
       $('tutorRankingToggleBtn').addEventListener('click', () => {
-        const panel = $('tutorRankingPanel');
-        if (!panel) return;
-        panel.classList.toggle('hidden');
         renderTutorRankings();
+        const modal = $('rankingModal');
+        if (modal) modal.classList.remove('hidden');
+      });
+    }
+    if ($('closeRankingModalBtn')) {
+      $('closeRankingModalBtn').addEventListener('click', () => {
+        if ($('rankingModal')) $('rankingModal').classList.add('hidden');
+      });
+    }
+    if ($('rankingModal')) {
+      $('rankingModal').addEventListener('click', e => {
+        if (e.target === $('rankingModal')) $('rankingModal').classList.add('hidden');
       });
     }
     $('decksSearchInput').addEventListener('input', renderDecksTab);
@@ -5924,6 +5933,11 @@ ${rawNotes}`;
     }
     document.addEventListener('pointerdown', armBackGuard, true);
     window.addEventListener('popstate', () => {
+      if ($('rankingModal') && !$('rankingModal').classList.contains('hidden')) {
+        $('rankingModal').classList.add('hidden');
+        armBackGuard();
+        return;
+      }
       if ($('goshuinModal') && !$('goshuinModal').classList.contains('hidden')) {
         if (typeof closeGoshuinModal === 'function') closeGoshuinModal();
         else $('goshuinModal').classList.add('hidden');

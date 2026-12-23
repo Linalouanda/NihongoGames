@@ -830,7 +830,7 @@
         if (this.sampleLoading.has(name)) return this.sampleLoading.get(name);
         const ctx = this.ensureCtx();
         if (!ctx) return Promise.resolve(null);
-        const p = fetch(`sounds/${name}.mp3?v=71`)
+        const p = fetch(`sounds/${name}.mp3?v=72`)
           .then(res => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.arrayBuffer();
@@ -3999,20 +3999,21 @@ Lesson notes:
       }
 
       rows.sort((a, b) => b.rating - a.rating);
-      const summaryTag = $('tutorRankSummaryTag');
-      if (summaryTag) {
-        const isOpen = $('tutorRankingPanel') && !$('tutorRankingPanel').classList.contains('hidden');
-        const arrow = isOpen ? '▴' : '▾';
-        summaryTag.textContent = rows.length > 0 ? `${rows[0].rating} ★ ${arrow}` : arrow;
-      }
+      if ($('rankingModalTitle')) $('rankingModalTitle').textContent = t('Bestleistungen', 'Personal Records');
+      if ($('rankingModalSub')) $('rankingModalSub').textContent = t('Deine Rekorde & Pokale', 'Your records & trophies');
+      if ($('rankingModalStreak')) $('rankingModalStreak').textContent = `🔥 ${store.dailyStreak || 0}`;
+      if ($('rankingModalKoban')) $('rankingModalKoban').textContent = `🪙 ${typeof getKobanBalance === 'function' ? getKobanBalance() : (store.totalXp || 0)}`;
+      if ($('rankingModalTrophies')) $('rankingModalTrophies').textContent = `👹 ${countMasteredLists()}`;
+      if ($('rankingModalTrophiesLbl')) $('rankingModalTrophiesLbl').textContent = t('Gemeistert', 'Mastered');
+      if ($('rankingModalSoon')) $('rankingModalSoon').textContent = t('👥 Mitglieder-Rangliste folgt bald!', '👥 Member leaderboard coming soon!');
 
       if (rows.length === 0) {
-        box.innerHTML = `<div class="text-[11px] text-slate-400 text-center py-1.5">${t('Spiele eine Runde, um Rekorde zu sammeln 🏆', 'Play a round to start setting records 🏆')}</div>`;
+        box.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">${t('Spiele eine Runde, um Rekorde zu sammeln 🏆', 'Play a round to start setting records 🏆')}</div>`;
         return;
       }
 
       const medals = ['🥇', '🥈', '🥉'];
-      rows.slice(0, 6).forEach((r, idx) => {
+      rows.slice(0, 12).forEach((r, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = `w-full rounded-xl border px-3 py-2 flex items-center justify-between gap-2 text-left transition cursor-pointer ${
@@ -4033,6 +4034,7 @@ Lesson notes:
           </div>
         `;
         btn.addEventListener('click', () => {
+          if ($('rankingModal')) $('rankingModal').classList.add('hidden');
           if (r.isSrs) switchTab('repeat');
           else if (r.playable) startTutorSession([r.key], null);
         });
@@ -4049,9 +4051,9 @@ Lesson notes:
       const container = $('tutorLessonsList');
       container.innerHTML = '';
 
-      $('tutorStreakBadge').textContent = `🔥 ${store.dailyStreak || 0}`;
-      $('tutorXpBadge').textContent = `🪙 ${typeof getKobanBalance === 'function' ? getKobanBalance() : (store.totalXp || 0)}`;
-      $('tutorTrophiesBadge').textContent = `👹 ${countMasteredLists()}`;
+      if ($('tutorStreakBadge')) $('tutorStreakBadge').textContent = `🔥 ${store.dailyStreak || 0}`;
+      if ($('tutorXpBadge')) $('tutorXpBadge').textContent = `🪙 ${typeof getKobanBalance === 'function' ? getKobanBalance() : (store.totalXp || 0)}`;
+      if ($('tutorTrophiesBadge')) $('tutorTrophiesBadge').textContent = `👹 ${countMasteredLists()}`;
 
       const multiRow = $('tutorMultiListRow');
       const selectAllBtn = $('tutorSelectAllActiveBtn');
