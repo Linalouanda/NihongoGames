@@ -640,6 +640,12 @@
         this.ambienceKind = null;
         this.ambienceNodes = null;
         this.ambienceSeq = 0;
+        this.ambienceBaseVol = 0.05;
+        this.activeSfx = [];
+        this.pendingSfxTimers = [];
+        this.isSpeaking = false;
+        this.speakDuckGuard = null;
+        this.bentoToggle = 0;
         this.isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         this.audioEl = new Audio();
         this.audioEl.preload = 'auto';
@@ -770,14 +776,61 @@
           src.stop(now + dur + 0.03);
         } catch (e) {}
       }
-      // ==================== ECHTE MP3-SOUNDS (効果音ラボ • sounds/*.mp3) ====================
+      // ==================== ECHTE MP3-SOUNDS (SUBTIL, KEIN ÜBERLAPPEN, STIMME HAT PRIORITÄT!) ====================
+      setSpeaking(flag) {
+        this.isSpeaking = Boolean(flag);
+        clearTimeout(this.speakDuckGuard);
+        if (this.isSpeaking) {
+          this.speakDuckGuard = setTimeout(() => this.setSpeaking(false), 4000);
+        }
+        // Ambience sofort leise ducken, solange gesprochen wird (Stimme hat immer Vorrang!)
+        try {
+          if (this.ctx && this.ambienceNodes && this.ambienceNodes.master) {
+            const now = this.ctx.currentTime;
+            const target = this.isSpeaking ? Math.max(0.004, this.ambienceBaseVol * 0.25) : this.ambienceBaseVol;
+            this.ambienceNodes.master.gain.cancelScheduledValues(now);
+            this.ambienceNodes.master.gain.setValueAtTime(Math.max(0.0001, this.ambienceNodes.master.gain.value), now);
+            this.ambienceNodes.master.gain.linearRampToValueAtTime(target, now + (this.isSpeaking ? 0.08 : 0.35));
+          }
+          // Laufende SFX beim Einsetzen der Stimme sanft abblenden
+          if (this.isSpeaking && this.ctx && this.activeSfx.length > 0) {
+            const now = this.ctx.currentTime;
+            this.activeSfx.forEach(item => {
+              try {
+                if (item.gain) {
+                  item.gain.gain.cancelScheduledValues(now);
+                  item.gain.gain.setValueAtTime(Math.max(0.0001, item.gain.gain.value), now);
+                  item.gain.exponentialRampToValueAtTime(Math.max(0.0008, item.vol * 0.32), now + 0.06);
+                }
+              } catch (e) {}
+            });
+          }
+        } catch (e) {}
+      }
+      stopAllSfx() {
+        this.pendingSfxTimers.forEach(t => clearTimeout(t));
+        this.pendingSfxTimers = [];
+        const items = this.activeSfx.splice(0);
+        const ctx = this.ctx;
+        items.forEach(item => {
+          try {
+            if (ctx && item.gain) {
+              const now = ctx.currentTime;
+              item.gain.gain.cancelScheduledValues(now);
+              item.gain.gain.setValueAtTime(Math.max(0.0001, item.gain.gain.value), now);
+              item.gain.exponentialRampToValueAtTime(0.0005, now + 0.035);
+            }
+            setTimeout(() => { try { item.src.stop(); } catch (e) {} }, 45);
+          } catch (e) {}
+        });
+      }
       loadSample(name) {
         if (!name || this.sampleMissing.has(name)) return Promise.resolve(null);
         if (this.sampleBuffers.has(name)) return Promise.resolve(this.sampleBuffers.get(name));
         if (this.sampleLoading.has(name)) return this.sampleLoading.get(name);
         const ctx = this.ensureCtx();
         if (!ctx) return Promise.resolve(null);
-        const p = fetch(`sounds/${name}.mp3?v=61`)
+        const p = fetch(`sounds/${name}.mp3?v=63`)
           .then(res => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.arrayBuffer();
@@ -805,159 +858,189 @@
       }
       preloadGameSamples(viewId) {
         const map = {
-          gameKanji: ['sushi_order', 'sushi_plate', 'sushi_welcome', 'sushi_shout1', 'sushi_shout2', 'sushi_shout3', 'ui_miss'],
+          gameKanji: ['sushi_plate', 'sushi_welcome', 'sushi_shout1', 'sushi_shout2', 'sushi_shout3', 'ui_miss'],
           gameShinkansen: ['jr_door_open', 'jr_door_close', 'jr_chime', 'ui_miss'],
           gameBingo: ['vending_coin', 'vending_can', 'ui_hit', 'ui_miss'],
           gameSnap: ['bento_open', 'bento_eat', 'bento_munch', 'ui_key', 'ui_miss'],
           gameBamboo: ['bamboo_clack', 'bamboo_water', 'ui_miss'],
           gameSumo: ['sumo_hyoshigi', 'sumo_slap', 'sumo_drum', 'sumo_cheer', 'ui_miss'],
           gameKoi: ['koi_splash', 'ui_miss'],
-          gameMeteor: ['ninja_whoosh', 'ninja_step', 'ui_key', 'ui_miss'],
+          gameMeteor: ['ninja_whoosh', 'ui_key', 'ui_miss'],
           gameMemory: ['hanafuda_flip', 'hanafuda_match', 'ui_miss']
         };
         if (map[viewId]) this.preloadSamples(map[viewId]);
       }
       playSample(name, opts = {}, fallbackFn = null) {
         if (!store.settings.soundEffects) return;
+        const { vol = 0.25, rate = 1.0, delay = 0, maxDur = 0, layer = false, skipIfSpeaking = false } = opts;
+        if (skipIfSpeaking && this.isSpeaking) return;
         const ctx = this.ensureCtx();
         if (!ctx) return;
-        const { vol = 0.65, rate = 1.0, delay = 0, maxDur = 0 } = opts;
-        const trigger = (buf) => {
-          if (!buf || !store.settings.soundEffects) {
-            if (typeof fallbackFn === 'function') fallbackFn();
-            return;
-          }
-          try {
-            const now = ctx.currentTime + delay;
-            const src = ctx.createBufferSource();
-            src.buffer = buf;
-            src.playbackRate.setValueAtTime(Math.max(0.5, Math.min(2.0, rate)), now);
-            const gain = ctx.createGain();
-            gain.gain.setValueAtTime(vol, now);
-            src.connect(gain);
-            gain.connect(ctx.destination);
-            src.start(now);
-            if (maxDur > 0 && buf.duration > maxDur) {
-              const fadeStart = now + Math.max(0.05, maxDur - 0.18);
-              gain.gain.setValueAtTime(vol, fadeStart);
-              gain.gain.exponentialRampToValueAtTime(0.0008, now + maxDur);
-              src.stop(now + maxDur + 0.03);
+
+        const runNow = () => {
+          if (!store.settings.soundEffects) return;
+          if (skipIfSpeaking && this.isSpeaking) return;
+          const trigger = (buf) => {
+            if (!buf || !store.settings.soundEffects) {
+              if (typeof fallbackFn === 'function') fallbackFn();
+              return;
             }
-          } catch (e) {}
+            if (skipIfSpeaking && this.isSpeaking) return;
+            try {
+              if (!layer) this.stopAllSfx();
+              const now = ctx.currentTime;
+              const effVol = this.isSpeaking ? vol * 0.52 : vol;
+              const src = ctx.createBufferSource();
+              src.buffer = buf;
+              src.playbackRate.setValueAtTime(Math.max(0.5, Math.min(2.0, rate)), now);
+              const gain = ctx.createGain();
+              gain.gain.setValueAtTime(effVol, now);
+              src.connect(gain);
+              gain.connect(ctx.destination);
+              const entry = { src, gain, vol: effVol };
+              this.activeSfx.push(entry);
+              src.onended = () => {
+                const idx = this.activeSfx.indexOf(entry);
+                if (idx >= 0) this.activeSfx.splice(idx, 1);
+              };
+              src.start(now);
+              if (maxDur > 0 && buf.duration > maxDur) {
+                const fadeStart = now + Math.max(0.05, maxDur - 0.14);
+                gain.gain.setValueAtTime(effVol, fadeStart);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + maxDur);
+                src.stop(now + maxDur + 0.03);
+              }
+            } catch (e) {}
+          };
+          if (this.sampleBuffers.has(name)) {
+            trigger(this.sampleBuffers.get(name));
+          } else if (this.sampleMissing.has(name)) {
+            if (typeof fallbackFn === 'function') fallbackFn();
+          } else {
+            this.loadSample(name).then(buf => {
+              if (buf) trigger(buf);
+              else if (typeof fallbackFn === 'function') fallbackFn();
+            });
+          }
         };
-        if (this.sampleBuffers.has(name)) {
-          trigger(this.sampleBuffers.get(name));
-        } else if (this.sampleMissing.has(name)) {
-          if (typeof fallbackFn === 'function') fallbackFn();
+
+        if (delay > 0) {
+          const tid = setTimeout(() => {
+            this.pendingSfxTimers = this.pendingSfxTimers.filter(t => t !== tid);
+            runNow();
+          }, Math.round(delay * 1000));
+          this.pendingSfxTimers.push(tid);
         } else {
-          this.loadSample(name).then(buf => {
-            if (buf) trigger(buf);
-            else if (typeof fallbackFn === 'function') fallbackFn();
-          });
+          runNow();
         }
       }
 
-      // 1) Bento Box: Holzdeckel öffnen & süßes "Paku!"-Schmatzen / Knuspern!
+      // 1) Bento Box: 1× Holzdeckel beim Start; beim Treffer sanftes, süßes "Paku!" / Knuspern (kein Überlappen!)
       bentoOpen() {
-        this.playSample('bento_open', { vol: 0.55 }, () => this.beep(320, 240, 0.07, 'sine', 0.08));
+        this.playSample('bento_open', { vol: 0.22, maxDur: 0.50, skipIfSpeaking: true });
       }
       bentoEat() {
-        this.playSample('bento_eat', { vol: 0.65 }, () => this.beep(520, 680, 0.10, 'sine', 0.10));
-        this.playSample('bento_munch', { vol: 0.58, delay: 0.16, maxDur: 0.68 });
+        // Abwechslungsreich & subtil: mal kurzes süßes "Paku!", mal sanftes Knuspern – nie beides gleichzeitig
+        this.bentoToggle = (this.bentoToggle + 1) % 2;
+        if (this.bentoToggle === 1) {
+          this.playSample('bento_eat', { vol: 0.26, maxDur: 0.55 }, () => this.beep(520, 680, 0.09, 'sine', 0.06));
+        } else {
+          this.playSample('bento_munch', { vol: 0.22, maxDur: 0.48 }, () => this.beep(520, 680, 0.09, 'sine', 0.06));
+        }
       }
       slurp() { this.bentoEat(); }
 
-      // 2) Getränkeautomat (Jihanki): echte Münze & Dosen-Klackern im Fach!
+      // 2) Getränkeautomat (Jihanki): dezenter Münzeinwurf beim Start & kurzes, knackiges Dosen-Klack!
       vendingCoin() {
-        this.playSample('vending_coin', { vol: 0.55 }, () => this.beep(1200, 1480, 0.07, 'sine', 0.08));
+        this.playSample('vending_coin', { vol: 0.22, maxDur: 0.55, skipIfSpeaking: true });
       }
       vendingDispense() {
-        this.playSample('vending_can', { vol: 0.62, maxDur: 1.05 }, () => this.beep(260, 180, 0.12, 'triangle', 0.12));
+        this.playSample('vending_can', { vol: 0.24, maxDur: 0.58 }, () => this.beep(260, 180, 0.10, 'triangle', 0.08));
       }
 
-      // 3) Bambuswald: echtes Shishi-odoshi & klares Wasserplätschern
+      // 3) Bambuswald: kurzes, sauberes Shishi-odoshi & sanftes Wasser (überlappt nie!)
       bambooClack(step = 0) {
-        const rates = [0.92, 0.98, 1.04, 1.10, 1.16, 1.22, 1.28];
-        this.playSample('bamboo_clack', { vol: 0.60, rate: rates[step % rates.length], maxDur: 0.65 }, () => this.beep(480, 420, 0.08, 'triangle', 0.10));
+        const rates = [0.94, 1.0, 1.06, 1.12, 1.18, 1.24, 1.30];
+        this.playSample('bamboo_clack', { vol: 0.22, rate: rates[step % rates.length], maxDur: 0.34 }, () => this.beep(480, 420, 0.07, 'triangle', 0.06));
       }
       bambooWaterFlow() {
-        this.playSample('bamboo_water', { vol: 0.55, maxDur: 1.35 });
-        this.playSample('bamboo_clack', { vol: 0.55, delay: 0.25, maxDur: 0.75 });
+        this.playSample('bamboo_water', { vol: 0.22, maxDur: 0.90 });
+        this.playSample('bamboo_clack', { vol: 0.20, delay: 0.22, maxDur: 0.45, layer: true });
       }
 
-      // 4) Koi-Teich: echtes weiches Wasser-Platsch / Blubb (ポチャン)
+      // 4) Koi-Teich: sanftes, dezentes Wasser-Blubb (ポチャン)
       koiSplash() {
-        this.playSample('koi_splash', { vol: 0.68 }, () => this.beep(420, 680, 0.10, 'sine', 0.10));
+        this.playSample('koi_splash', { vol: 0.26, maxDur: 0.65 }, () => this.beep(420, 680, 0.09, 'sine', 0.06));
       }
 
-      // 5) Sushi-Band (Kaitenzushi): Restaurant-Rufe ("いらっしゃいませ！", "毎度ありがとうございます！"), Bestell-"Pin!" & Porzellanteller!
+      // 5) Sushi-Band: sanftes Keramik-Klackern; "いらっしゃいませ！" 1× beim Start, seltene fröhliche Rufe nur wenn keine Stimme läuft!
       sushiWelcome() {
-        this.playSample('sushi_welcome', { vol: 0.62 });
+        this.playSample('sushi_welcome', { vol: 0.28, skipIfSpeaking: true });
       }
       sushiOrderPing() {
-        this.playSample('sushi_order', { vol: 0.42 }, () => this.beep(1046, 1318, 0.09, 'sine', 0.07));
+        // Bewusst stumm gelassen, damit die gesprochene Bestellung 100% klar & ohne Piepton davor bleibt!
       }
       sushiGrab(streak = 1) {
-        const rate = 1.0 + Math.min(streak, 6) * 0.025;
-        this.playSample('sushi_plate', { vol: 0.72, rate }, () => this.beep(660, 880, 0.09, 'sine', 0.10));
-        if (streak > 0 && streak % 3 === 0) {
+        const rate = 1.0 + Math.min(streak, 6) * 0.02;
+        this.playSample('sushi_plate', { vol: 0.24, rate, maxDur: 0.45 }, () => this.beep(660, 880, 0.08, 'sine', 0.06));
+        if (streak > 0 && streak % 5 === 0) {
           const shouts = ['sushi_shout1', 'sushi_shout3', 'sushi_shout2'];
-          const pick = shouts[Math.floor(streak / 3 - 1) % shouts.length];
-          this.playSample(pick, { vol: 0.58, delay: 0.18 });
+          const pick = shouts[Math.floor(streak / 5 - 1) % shouts.length];
+          this.playSample(pick, { vol: 0.26, delay: 0.22, layer: true, skipIfSpeaking: true });
         }
       }
 
-      // 6) Hanafuda: echtes Karten-Umblättern & echte japanische Koto-Harfe!
+      // 6) Hanafuda: zartes Karten-Blättern & sanfte Koto-Harfe
       cardFlip() {
-        this.playSample('hanafuda_flip', { vol: 0.58 });
+        this.playSample('hanafuda_flip', { vol: 0.20, maxDur: 0.28 });
       }
       kotoMatch() {
-        this.playSample('hanafuda_match', { vol: 0.62 }, () => this.beep(523, 784, 0.16, 'triangle', 0.10));
+        this.playSample('hanafuda_match', { vol: 0.25, maxDur: 1.0 }, () => this.beep(523, 784, 0.14, 'triangle', 0.07));
       }
 
-      // 7) Ninja über Dächer: echtes Wind-Rauschen (Jump) & präzises Dach-Aufkommen!
+      // 7) Ninja über Dächer: ruhiges Tippen + leichter Wind-Sprung beim Wort-Treffer!
       ninjaRoofStep() {
-        this.playSample('ninja_step', { vol: 0.45 });
+        // Bewusst stumm pro einzelnem Buchstaben, damit Tippen ruhig bleibt
       }
       shurikenThrow() {
-        this.playSample('ninja_whoosh', { vol: 0.62 });
-        this.playSample('ninja_step', { vol: 0.50, delay: 0.18 });
+        this.playSample('ninja_whoosh', { vol: 0.25, maxDur: 0.55 });
       }
 
-      // 8) Sumo-Kampf: echte Hyoshigi-Holzklapper, echtes Klatschen (Pachi!), echte Taiko-Trommel & Jubel!
+      // 8) Sumo-Kampf: Hyoshigi 1× am Start; beim Stoß bewusstes Duo aus Slap + Taiko-Trommel!
       sumoHyoshigi() {
-        this.playSample('sumo_hyoshigi', { vol: 0.58 });
+        this.playSample('sumo_hyoshigi', { vol: 0.24, maxDur: 0.65, skipIfSpeaking: true });
       }
       sumoDrum(isWin = false) {
-        this.playSample('sumo_slap', { vol: 0.65 });
-        this.playSample('sumo_drum', { vol: isWin ? 0.72 : 0.55, delay: 0.06, maxDur: isWin ? 1.5 : 0.95 });
+        this.playSample('sumo_slap', { vol: 0.28, maxDur: 0.35 });
+        this.playSample('sumo_drum', { vol: isWin ? 0.34 : 0.28, delay: 0.06, maxDur: isWin ? 1.25 : 0.80, layer: true });
       }
 
-      // 9) JR Shinkansen Tür: Yamanote Pin-Pon-Gong + echtes Zugtür-Öffnen / Druckluft-Zischen!
-      jrBellNote(freq, delay, dur = 0.15, vol = 0.10) {
-        this.beep(freq, freq, dur, 'sine', vol, delay);
-        this.beep(freq * 2, freq * 2, dur * 0.5, 'sine', vol * 0.22, delay);
+      // 9) JR Shinkansen Tür: dezenter Yamanote-Gong + sanftes Zugtür-Öffnen / Schließen!
+      jrBellNote(freq, delay, dur = 0.13, vol = 0.048) {
+        const eff = this.isSpeaking ? vol * 0.45 : vol;
+        this.beep(freq, freq, dur, 'sine', eff, delay);
+        this.beep(freq * 2, freq * 2, dur * 0.45, 'sine', eff * 0.18, delay);
       }
       trainDoorOpen() {
         if (!store.settings.soundEffects) return;
-        const beats = [0, 0.24, 0.48];
+        const beats = [0, 0.22];
         beats.forEach(t0 => {
-          this.jrBellNote(783.99, t0, 0.10, 0.095);
-          this.jrBellNote(659.25, t0 + 0.10, 0.12, 0.085);
+          this.jrBellNote(783.99, t0, 0.09, 0.05);
+          this.jrBellNote(659.25, t0 + 0.09, 0.11, 0.045);
         });
-        this.playSample('jr_door_open', { vol: 0.52, delay: 0.12, maxDur: 1.5 });
+        this.playSample('jr_door_open', { vol: 0.20, delay: 0.10, maxDur: 0.85 });
       }
       trainDoorClose() {
         if (!store.settings.soundEffects) return;
-        const beats = [0, 0.20, 0.40];
+        const beats = [0, 0.19];
         beats.forEach(t0 => {
-          this.jrBellNote(880.00, t0, 0.085, 0.095);
-          this.jrBellNote(659.25, t0 + 0.085, 0.11, 0.085);
+          this.jrBellNote(880.00, t0, 0.08, 0.05);
+          this.jrBellNote(659.25, t0 + 0.08, 0.10, 0.045);
         });
-        this.playSample('jr_door_close', { vol: 0.50, delay: 0.26, maxDur: 1.2 });
+        this.playSample('jr_door_close', { vol: 0.19, delay: 0.20, maxDur: 0.78 });
       }
       shinkansenChime() {
-        this.playSample('jr_chime', { vol: 0.58 }, () => this.beep(659, 987, 0.14, 'sine', 0.10));
+        this.playSample('jr_chime', { vol: 0.24, maxDur: 0.68 }, () => this.beep(659, 987, 0.12, 'sine', 0.07));
       }
       gameHit(game, streak = 1) {
         if (game === 'snap') { this.bentoEat(); return; }
@@ -972,16 +1055,17 @@
         this.hit(streak);
       }
 
-      // Echte, sanfte Hintergrund-Atmosphäre aus echten MP3-Aufnahmen (Bambus, Koi, Nachtwind & Sushi-Restaurant!)
+      // Flüsterleise echte Natur-/Restaurant-Atmosphäre (duckt sich automatisch bei Sprache weg!)
       startAmbience(kind) {
         const fileMap = { bamboo: 'amb_bamboo', koi: 'amb_koi', ninja: 'amb_ninja', sushi: 'amb_sushi' };
-        const volMap  = { bamboo: 0.15,         koi: 0.14,      ninja: 0.12,        sushi: 0.19 };
+        const volMap  = { bamboo: 0.055,        koi: 0.050,     ninja: 0.045,       sushi: 0.060 };
         const sampleName = fileMap[kind];
         if (!store.settings.soundEffects || !sampleName) { this.stopAmbience(); return; }
         if (this.ambienceKind === kind && this.ambienceNodes) return;
         this.stopAmbience();
         const mySeq = ++this.ambienceSeq;
         this.ambienceKind = kind;
+        this.ambienceBaseVol = volMap[kind] || 0.05;
         this.loadSample(sampleName).then(buf => {
           if (!buf || mySeq !== this.ambienceSeq || this.ambienceKind !== kind || !store.settings.soundEffects) return;
           const ctx = this.ensureCtx();
@@ -992,8 +1076,9 @@
             src.buffer = buf;
             src.loop = true;
             const master = ctx.createGain();
+            const targetVol = this.isSpeaking ? this.ambienceBaseVol * 0.25 : this.ambienceBaseVol;
             master.gain.setValueAtTime(0.0001, now);
-            master.gain.linearRampToValueAtTime(volMap[kind] || 0.14, now + 0.9);
+            master.gain.linearRampToValueAtTime(targetVol, now + 1.0);
             src.connect(master);
             master.connect(ctx.destination);
             src.start(now);
@@ -1018,27 +1103,28 @@
         setTimeout(() => { try { src.stop(); } catch (e) {} }, 250);
       }
 
-      // 10) Sumo-Publikum: echter Applaus & Jubel!
+      // 10) Sumo-Publikum: subtiler, warmer Arena-Jubel
       crowdApplause() {
-        this.playSample('sumo_cheer', { vol: 0.55, maxDur: 2.2 });
+        this.playSample('sumo_cheer', { vol: 0.25, maxDur: 1.55, layer: true });
       }
       // 11) Dach-Ninja: sanfter Fall-Ton
       ninjaFall() {
-        this.playSample('ui_miss', { vol: 0.55, rate: 0.85 }, () => this.beep(320, 140, 0.22, 'sine', 0.10));
+        this.playSample('ui_miss', { vol: 0.22, rate: 0.88, maxDur: 0.45 }, () => this.beep(280, 140, 0.16, 'sine', 0.06));
       }
-      // 12) Sanfter Tastenklick
+      // 12) Flüsterleiser Tastenklick (unterbricht nie aktive Effekte oder Stimme!)
       keyTick() {
-        this.playSample('ui_key', { vol: 0.28 }, () => this.beep(780, 620, 0.02, 'sine', 0.03));
+        if (this.isSpeaking || this.activeSfx.length > 0) return;
+        this.playSample('ui_key', { vol: 0.075, maxDur: 0.12, layer: true, skipIfSpeaking: true });
       }
       hit(streak = 1) {
         const rate = 1.0 + Math.min(streak, 8) * 0.02;
-        this.playSample('ui_hit', { vol: 0.58, rate }, () => this.beep(520, 780, 0.11, 'sine', 0.10));
+        this.playSample('ui_hit', { vol: 0.24, rate, maxDur: 0.55 }, () => this.beep(520, 780, 0.09, 'sine', 0.06));
       }
       bingo() {
-        this.playSample('jr_chime', { vol: 0.60 }, () => this.beep(523, 784, 0.14, 'sine', 0.12));
+        this.playSample('jr_chime', { vol: 0.25, maxDur: 0.75 }, () => this.beep(523, 784, 0.12, 'sine', 0.08));
       }
       miss() {
-        this.playSample('ui_miss', { vol: 0.52 }, () => this.beep(220, 150, 0.15, 'sine', 0.10));
+        this.playSample('ui_miss', { vol: 0.22, maxDur: 0.45 }, () => this.beep(220, 150, 0.12, 'sine', 0.06));
       }
       cleanTtsText(text) {
         return String(text || '').replace(/[（(][^）)]*[）)]/g, '').trim() || String(text || '').trim();
@@ -1050,6 +1136,7 @@
       }
       stop() {
         this.speakSeq++;
+        this.setSpeaking(false);
         clearTimeout(this.speakTimer);
         clearTimeout(this.startGuardTimer);
         clearTimeout(this.pendingDoneTimer);
@@ -1157,6 +1244,7 @@
           return;
         }
         const seq = ++this.speakSeq;
+        this.setSpeaking(true);
         clearTimeout(this.speakTimer);
         clearTimeout(this.startGuardTimer);
         const low = String(langCode || 'ja-JP').toLowerCase();
@@ -1168,7 +1256,10 @@
           if (doneCalled) return;
           doneCalled = true;
           clearTimeout(this.startGuardTimer);
-          if (seq === this.speakSeq && typeof onDone === 'function') onDone();
+          if (seq === this.speakSeq) {
+            this.setSpeaking(false);
+            if (typeof onDone === 'function') onDone();
+          }
         };
 
         try {
@@ -2082,6 +2173,7 @@ Lesson notes:
       }
       document.body.classList.toggle('meteor-compact', viewId === 'gameMeteor');
       runtime.activeViewId = viewId;
+      sfx.stopAllSfx();
       sfx.preloadGameSamples(viewId);
       if (viewId === 'gameBamboo') sfx.startAmbience('bamboo');
       else if (viewId === 'gameKoi') sfx.startAmbience('koi');

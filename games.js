@@ -353,7 +353,6 @@
 
       $('kanjiArena').querySelectorAll('.kc-tile').forEach(el => el.remove());
       showOnlyView('gameKanji');
-      sfx.sushiWelcome();
       syncKanjiOrientationAndBelt();
       renderSushiPlateStack();
       updateHud();
@@ -1420,7 +1419,7 @@
       runtime.snapOrigTokens = tokenizeKanaWord(String(runtime.snapTarget.kana || '').trim());
       runtime.snapLockedCount = 0;
       runtime.promptShownAt = Date.now();
-      sfx.bentoOpen();
+      if (runtime.solved === 0) sfx.bentoOpen();
       updateHud();
       const target = runtime.snapTarget;
       const syls = tokenizeKanaWord(target.kana).length;
@@ -1433,9 +1432,10 @@
       const hideSnapAudio = (sMode !== 'reverse' && pDisp === 'visual');
       $('snapAudioBtn').classList.toggle('hidden', hideSnapAudio);
 
-      $('snapCard').classList.remove('anim-pop', 'anim-shake');
-      void $('snapCard').offsetWidth;
-      $('snapCard').classList.add('anim-pop');
+      const snapPromptEl = $('snapPromptCard') || $('snapCard');
+      snapPromptEl.classList.remove('anim-pop', 'anim-shake');
+      void snapPromptEl.offsetWidth;
+      snapPromptEl.classList.add('anim-pop');
 
       if (sMode === 'reverse') {
         $('snapKanaSlots').classList.add('hidden');
@@ -1597,9 +1597,10 @@
       } else {
         if (!runtime.isComposing) updateSnapKanaSlots(currentVal, false);
         if (fromSubmit && currentVal.trim()) {
-          $('snapCard').classList.remove('anim-shake');
-          void $('snapCard').offsetWidth;
-          $('snapCard').classList.add('anim-shake');
+          const sp = $('snapPromptCard') || $('snapCard');
+          sp.classList.remove('anim-shake');
+          void sp.offsetWidth;
+          sp.classList.add('anim-shake');
           showHintToast(t('Rot markierte Kana korrigieren oder 💡 nutzen', 'Fix red Kana or tap 💡'));
         }
       }
@@ -1698,7 +1699,7 @@
         speak: targetEntry.kana
       }, explain ? `${targetEntry.de} = ${targetEntry.kana}` : '', lifeCost);
 
-      $('snapCard').classList.add('anim-shake');
+      ($('snapPromptCard') || $('snapCard')).classList.add('anim-shake');
 
       if (!explain) {
         setTimeout(() => {
