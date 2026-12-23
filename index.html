@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>NihongoGames • Japanisch spielend lernen</title>
+  <title>頑張RUN • Japanisch spielend lernen</title>
 
-  <!-- iPhone Safari Full-Screen Web App Meta Tags & Onigiri App-Logo -->
+  <!-- iPhone Safari Full-Screen Web App Meta Tags & 頑張RUN App-Logo -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="NihongoGames" />
+  <meta name="apple-mobile-web-app-title" content="頑張RUN" />
   <meta name="theme-color" content="#faf7f0" id="metaThemeColor" />
   <meta name="referrer" content="no-referrer" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=33" />
-  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=33" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=56" />
+  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=56" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=51" />
+  <link rel="stylesheet" href="styles.css?v=56" />
 </head>
 <body class="arcade-bg select-none">
 
@@ -33,10 +33,9 @@
       <!-- Außerhalb von Spielen: Ruhige Marken-Leiste -->
       <div id="topNavTabs" class="flex-1 min-w-0 flex items-center justify-between gap-2">
         <button id="brandHomeBtn" type="button" class="flex items-center gap-2 min-w-0 text-left cursor-pointer active:scale-95 transition rounded-xl pr-1" title="Zurück zum Hauptmenü">
-          <img src="apple-touch-icon.png?v=33" alt="NihongoGames" onerror="this.outerHTML='<span class=&quot;w-9 h-9 rounded-xl bg-emerald-500/15 border-2 border-emerald-400/40 flex items-center justify-center text-xl shrink-0&quot;>🍙</span>'" class="w-9 h-9 rounded-xl border-2 border-emerald-500/40 object-cover shrink-0 shadow-sm" />
+          <img src="apple-touch-icon.png?v=56" alt="頑張RUN" onerror="this.outerHTML='<span class=&quot;w-9 h-9 rounded-xl bg-slate-900 border-2 border-rose-500/50 flex items-center justify-center text-xl shrink-0&quot;>🥷</span>'" class="w-9 h-9 rounded-xl border border-slate-700/80 object-cover shrink-0 shadow-sm" />
           <div class="min-w-0 leading-tight">
-            <div class="font-black text-base text-white truncate">NihongoGames</div>
-            <div class="text-[11px] font-bold text-slate-400 truncate" data-i18n="brandTagline">Ninja-Dojo • Japanisch</div>
+            <div class="font-black text-base text-white truncate tracking-tight"><span class="jp">頑張</span><span class="text-rose-500 italic">RUN</span></div>
           </div>
         </button>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -71,110 +70,99 @@
       <span id="tutorStripTotal" class="text-emerald-300 tabular-nums shrink-0 whitespace-nowrap">Gesamt 0%</span>
     </div>
 
-    <!-- ==================== TAB 1: NINJA-MISSION (TUTOR IM DUOLINGO-STIL) ==================== -->
-    <section id="tabTutor" class="flex-1 scroll-area p-4 sm:p-5 max-w-2xl w-full mx-auto space-y-4">
-      <!-- 1) EINE klare, luftige Ninja-Missions-Karte -->
-      <div id="tutorHeroCard" class="card-3d p-5 space-y-4 shadow-sm">
-        <div class="flex items-center justify-between gap-2 text-xs font-black">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 tabular-nums" id="tutorStreakBadge">🔥 0</span>
-            <span class="px-2.5 py-1 rounded-full bg-cyan-400/15 border border-cyan-400/40 text-cyan-300 tabular-nums" id="tutorXpBadge">⚡ 0 XP</span>
-            <button type="button" id="tutorTrophiesBadge" class="px-2.5 py-1 rounded-full bg-indigo-400/15 border border-indigo-400/40 text-indigo-200 tabular-nums cursor-pointer hover:brightness-110 transition" title="Stempelbuch & Dojo öffnen">🏆 0</button>
+    <!-- ==================== TAB 1: GROSSER WACHSENDER DOJO-GARTEN (ALLES INTEGRIERT, MINIMALER TEXT!) ==================== -->
+    <section id="tabTutor" class="flex-1 scroll-area p-3 sm:p-4 max-w-2xl w-full mx-auto space-y-3">
+      <!-- EINE große, integrierte Dojo-Garten-Karte -->
+      <div id="tutorHeroCard" class="card-3d overflow-hidden shadow-md">
+        <!-- GROSSES LEBENDIGES JAPAN-GARTEN-PANORAMA (wächst mit deinen Pokalen!) -->
+        <div id="dojoPanoramaWrap" class="relative w-full h-[270px] sm:h-[315px] overflow-hidden cursor-pointer select-none" title="Dojo & Stempelbuch">
+          <div id="dojoSvgHost" class="absolute inset-0 w-full h-full"></div>
+
+          <!-- Obere schwebende Status-Pills direkt im Garten-Himmel (nur Icons & Zahlen!) -->
+          <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 z-10">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-xs border border-amber-400/40 text-amber-200 text-xs font-black tabular-nums" id="tutorStreakBadge">🔥 0</span>
+              <span class="px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-xs border border-cyan-400/40 text-cyan-200 text-xs font-black tabular-nums" id="tutorXpBadge">⚡ 0</span>
+              <button type="button" id="tutorTrophiesBadge" class="px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-xs border border-indigo-300/45 text-white text-xs font-black tabular-nums cursor-pointer active:scale-95 transition" title="Stempelbuch">🏆 0</button>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="dojoRankPill" class="px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-xs border border-amber-400/40 text-xs font-black text-amber-200 jp">見習い</span>
+              <button id="openGoshuinBtn" type="button" class="px-2.5 py-1 rounded-full bg-rose-600/90 border border-rose-300/50 text-xs font-black text-white flex items-center gap-1 cursor-pointer active:scale-95 transition shadow-md">
+                <span>⛩️</span>
+                <span id="goshuinBtnLabel" class="tabular-nums">0/12</span>
+              </button>
+            </div>
           </div>
-          <span id="tutorHeroTrophyPill" class="px-2.5 py-1 rounded-full border text-xs font-black">🥷</span>
+
+          <!-- Untere dezente Garten-Leiste (nur Symbole + nächstes Pokal-Ziel) -->
+          <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 z-10 pointer-events-none">
+            <div class="px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-xs border border-white/15 text-xs font-black text-white flex items-center gap-1.5">
+              <span id="dojoStageIcon">🎋</span>
+              <span id="dojoStageCounter" class="text-emerald-300 tabular-nums">1/7</span>
+            </div>
+            <span id="dojoNextUnlockLabel" class="px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-xs border border-white/15 text-xs font-black text-amber-200 tabular-nums">1 🏆 → 🏮</span>
+          </div>
+
+          <!-- Feiner goldener XP-Rang-Fortschritt direkt am unteren Gartenrand -->
+          <div class="absolute bottom-0 inset-x-0 h-1 bg-slate-950/50 z-10">
+            <div id="dojoRankBar" class="h-full transition-all duration-300" style="width: 6%; background: linear-gradient(90deg, #f59e0b, #fde047);"></div>
+          </div>
         </div>
 
-        <div class="flex items-center gap-3.5">
-          <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border-2 border-emerald-400/40 flex items-center justify-center text-3xl shrink-0">🥷</div>
-          <div class="flex-1 min-w-0 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <h1 id="tutorHeroTitle" class="text-xl font-black text-white leading-snug truncate">JLPT N5 • Set 01</h1>
-              <span id="tutorOverallProgress" class="text-sm font-black text-emerald-400 tabular-nums shrink-0">0%</span>
+        <!-- Nahtlos angedockte Missions-Steuerung (auf das Wesentliche reduziert!) -->
+        <div class="p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="tutorHeroTrophyPill" class="px-2 py-0.5 rounded-full border text-xs font-black shrink-0">🌱</span>
+              <h1 id="tutorHeroTitle" class="text-lg sm:text-xl font-black text-white leading-tight truncate">JLPT N5 • Set 01</h1>
             </div>
-            <div class="w-full h-3 bg-slate-950/90 rounded-full overflow-hidden border border-slate-800">
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="tutorOverallProgress" class="text-sm font-black text-emerald-400 tabular-nums">0%</span>
+              <button id="tutorJumpListsBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 text-base flex items-center justify-center cursor-pointer active:scale-95 transition" title="Listen">📜</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <div class="flex-1 h-2.5 bg-slate-950/90 rounded-full overflow-hidden border border-slate-800">
               <div id="tutorHeroProgressBar" class="h-full rounded-full transition-all" style="width: 0%; background: linear-gradient(90deg, #58cc02, #22c55e);"></div>
             </div>
-            <div class="flex items-center justify-between gap-2">
-              <p id="tutorHeroSub" class="text-xs text-slate-300 font-bold truncate">0 Einträge</p>
-              <button id="tutorJumpListsBtn" type="button" class="text-xs font-extrabold text-cyan-300 hover:underline shrink-0 cursor-pointer" data-i18n="btnListsIcon">📜 Listen</button>
-            </div>
+            <span id="tutorHeroSub" class="text-[11px] text-slate-400 font-black tabular-nums shrink-0">1/13</span>
           </div>
-        </div>
 
-        <button id="tutorHeroActionBtn" type="button" class="w-full py-3.5 px-5 btn-3d btn-3d-matcha font-black text-lg tracking-wide cursor-pointer">🥷 Mission starten ▶</button>
+          <button id="tutorHeroActionBtn" type="button" class="w-full py-3.5 px-5 btn-3d btn-3d-matcha font-black text-xl tracking-wide flex items-center justify-center gap-2 cursor-pointer">🥷 ▶</button>
 
-        <!-- Kompakte Listen-Auswahl unter dem Spielen-Button -->
-        <div id="tutorMultiListRow" class="hidden flex flex-wrap items-center gap-1.5 pt-1 max-h-32 overflow-y-auto pr-0.5">
-          <div id="tutorLessonsList" class="flex flex-wrap gap-1.5"></div>
-          <button id="tutorSelectAllActiveBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-cyan-300 cursor-pointer" data-i18n="btnAll">Alle</button>
-        </div>
-      </div>
-
-      <!-- 1b) Dein wachsendes Ninja-Dojo & Goshuin-Stempelbuch (Pokale bauen dein Dojo aus!) -->
-      <div id="dojoSanctuaryCard" class="card-3d overflow-hidden shadow-sm">
-        <!-- Lebendiges Japan-Panorama (wächst sichtbar mit jedem Pokal!) -->
-        <div id="dojoPanoramaWrap" class="relative w-full h-[126px] sm:h-[140px] overflow-hidden cursor-pointer select-none" title="Dojo & Stempelbuch ansehen">
-          <div id="dojoSvgHost" class="absolute inset-0 w-full h-full"></div>
-          <div class="absolute top-2 left-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/70 backdrop-blur-[2px] border border-white/15 text-[11px] font-black text-white flex items-center gap-1.5">
-            <span id="dojoStageIcon">🎋</span>
-            <span id="dojoStageName">Bambus-Platz</span>
+          <!-- Kompakte Listen-Auswahl NUR wenn 2+ Listen aktiv -->
+          <div id="tutorMultiListRow" class="hidden flex flex-wrap items-center gap-1.5 pt-0.5 max-h-28 overflow-y-auto pr-0.5">
+            <div id="tutorLessonsList" class="flex flex-wrap gap-1.5"></div>
+            <button id="tutorSelectAllActiveBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-cyan-300 cursor-pointer" data-i18n="btnAll">Alle</button>
           </div>
-          <div id="dojoRankPill" class="absolute top-2 right-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/70 backdrop-blur-[2px] border border-amber-400/40 text-[11px] font-black text-amber-200 jp">見習い Minarai</div>
-          <div class="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between gap-2">
-            <span id="dojoNextUnlockLabel" class="px-2.5 py-0.5 rounded-full bg-slate-950/75 backdrop-blur-[2px] border border-white/15 text-[10px] font-extrabold text-slate-200 truncate">Noch 1 🏆 → 🏮 Steinlaternen</span>
-            <span id="dojoStageCounter" class="px-2 py-0.5 rounded-full bg-slate-950/75 border border-white/15 text-[10px] font-black text-emerald-300 tabular-nums shrink-0">Stufe 1/7</span>
-          </div>
-        </div>
-        <!-- Untere Leiste: Shinobi-Rang XP-Fortschritt + Stempelbuch-Button -->
-        <div class="px-4 py-3 flex items-center justify-between gap-3">
-          <div class="flex-1 min-w-0 space-y-1">
-            <div class="flex items-center justify-between gap-2 text-[11px] font-extrabold">
-              <span id="dojoRankProgressLabel" class="text-slate-300 truncate">Rang: 見習い Minarai</span>
-              <span id="dojoRankXpLabel" class="text-cyan-300 tabular-nums shrink-0">0 / 150 XP</span>
-            </div>
-            <div class="w-full h-2 bg-slate-950/85 rounded-full overflow-hidden border border-slate-800">
-              <div id="dojoRankBar" class="h-full rounded-full transition-all duration-300" style="width: 6%; background: linear-gradient(90deg, #f59e0b, #fbbf24);"></div>
-            </div>
-          </div>
-          <button id="openGoshuinBtn" type="button" class="shrink-0 px-3 py-2 rounded-xl btn-3d btn-3d-torii text-xs font-black flex items-center gap-1.5 cursor-pointer">
-            <span>⛩️</span>
-            <span id="goshuinBtnLabel">Stempel 0/12</span>
-          </button>
         </div>
       </div>
 
       <!-- Dezentes 1-Klick-Banner, wenn ein automatisches Datei-Backup fällig ist -->
-      <div id="autoBackupDueBanner" class="hidden card-3d px-4 py-3 flex items-center justify-between gap-2.5">
-        <div class="min-w-0">
-          <div class="text-sm font-black text-emerald-300 truncate" data-i18n="autoBackupDueTitle">💾 Automatisches Backup fällig</div>
-          <div id="autoBackupDueSub" class="text-xs text-slate-300 truncate" data-i18n="autoBackupDueSub">Fortschritte & Vokabeln jetzt als Datei sichern</div>
-        </div>
+      <div id="autoBackupDueBanner" class="hidden card-3d px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="text-xs font-black text-emerald-300 truncate" data-i18n="autoBackupDueTitle">💾 Backup fällig</div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="autoBackupDueSaveBtn" type="button" class="px-3 py-2 rounded-xl btn-3d btn-3d-matcha text-xs font-black cursor-pointer" data-i18n="btnSave">Speichern</button>
-          <button id="autoBackupDueDismissBtn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">✕</button>
+          <button id="autoBackupDueSaveBtn" type="button" class="px-3 py-1.5 rounded-xl btn-3d btn-3d-matcha text-xs font-black cursor-pointer" data-i18n="btnSave">Speichern</button>
+          <button id="autoBackupDueDismissBtn" type="button" class="px-2 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">✕</button>
         </div>
       </div>
 
-      <!-- 2) Onsen-Wiederholung (Repeat-Stapel mit 2x Bonus-XP) -->
-      <button id="tutorRepeatQuickBtn" type="button" class="hidden w-full card-3d px-4 py-3.5 flex items-center justify-between gap-3 transition cursor-pointer">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="w-12 h-12 rounded-2xl bg-amber-400/20 border-2 border-amber-400/40 flex items-center justify-center text-2xl shrink-0">♨️</span>
-          <div class="text-left min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-base font-black text-amber-300" data-i18n="repeatStackTitle">Onsen-Wiederholung</span>
-              <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">⚡ 2× XP</span>
-            </div>
-            <div class="text-xs text-slate-400 font-bold"><span id="tutorDueCount">0</span> <span data-i18n="repeatDueBonus">fällig • Warm auffrischen</span></div>
-          </div>
+      <!-- Kompakte Onsen-Wiederholung (nur sichtbar wenn fällig) -->
+      <button id="tutorRepeatQuickBtn" type="button" class="hidden w-full card-3d px-4 py-3 flex items-center justify-between gap-3 transition cursor-pointer">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-2xl shrink-0">♨️</span>
+          <span class="text-sm font-black text-amber-300 tabular-nums"><span id="tutorDueCount">0</span></span>
+          <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">2× XP</span>
         </div>
-        <span class="text-sm font-black text-amber-300 shrink-0" data-i18n="btnGoArrow">Los →</span>
+        <span class="text-base font-black text-amber-300 shrink-0">▶</span>
       </button>
 
-      <!-- 3) Kompakte aufklappbare Rangliste & Rekorde -->
-      <details id="tutorRankingCard" class="card-3d p-4 group">
+      <!-- Minimal aufklappbare Rekorde -->
+      <details id="tutorRankingCard" class="card-3d px-4 py-3 group">
         <summary class="flex items-center justify-between gap-2 cursor-pointer">
-          <span class="text-sm font-black text-amber-300" data-i18n="recordsTitle">🏆 Dojo-Rekorde & Rangliste</span>
-          <span id="tutorRankSummaryTag" class="text-xs font-bold text-slate-400" data-i18n="btnExpand">Aufklappen ▾</span>
+          <span class="text-sm font-black text-amber-300">🏆</span>
+          <span id="tutorRankSummaryTag" class="text-xs font-bold text-slate-400">▾</span>
         </summary>
         <div id="tutorRankingList" class="space-y-2 pt-3"></div>
       </details>
@@ -1111,62 +1099,55 @@
         </div>
       </details>
 
-      <div class="text-center text-xs font-bold text-slate-400 pb-2">NihongoGames • v51</div>
+      <div class="text-center text-xs font-bold text-slate-400 pb-2">頑張RUN • v56</div>
     </section>
 
-    <!-- ==================== SPIEL 1: KAITEN-SUSHI LAUFBAND (HOCHFORMAT & QUERFORMAT • DAUERBAND) ==================== -->
-    <section id="gameKanji" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-2xl w-full mx-auto p-2.5 sm:p-3 gap-2.5 relative">
-      <!-- Kompakte Theken-Steuerleiste über dem Band -->
-      <div class="shrink-0 flex items-center justify-between gap-2 px-1">
-        <div class="flex items-center gap-1.5 min-w-0">
-          <span id="kcCatBadge" class="text-[11px] font-extrabold text-slate-400 truncate">Kaiten-Sushi</span>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="kcOrderModeBtn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-black text-cyan-300 cursor-pointer" title="Bestell-Modus wechseln">🔊 + 📖</button>
-          <button id="kcFlipDirBtn" type="button" class="px-2 py-1 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-black text-amber-300 cursor-pointer" title="Band-Richtung umkehren">R ← L</button>
-        </div>
+    <!-- ==================== SPIEL 1: KAITEN-SUSHI LAUFBAND (CLEAN & MINIMAL!) ==================== -->
+    <section id="gameKanji" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-2xl w-full mx-auto p-2.5 sm:p-3 gap-2 relative">
+      <!-- Minimale Icon-Steuerung über dem Band -->
+      <div class="shrink-0 flex items-center justify-end gap-1.5 px-1">
+        <span id="kcCatBadge" class="hidden"></span>
+        <button id="kcOrderModeBtn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-black text-cyan-300 cursor-pointer" title="Bestell-Modus">🔊+📖</button>
+        <button id="kcFlipDirBtn" type="button" class="px-2 py-1 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-black text-amber-300 cursor-pointer" title="Richtung">R ← L</button>
       </div>
 
-      <!-- Durchgehend laufendes Kaiten-Sushi-Band (immer Teller im Blick, kein Handy-Drehen nötig!) -->
+      <!-- Durchgehend laufendes Kaiten-Sushi-Band -->
       <div id="kanjiArena" class="sushi-arena flex-1 min-h-0 relative w-full rounded-2xl border-4 border-amber-800/65 overflow-hidden shadow-inner">
         <div class="absolute inset-x-0 top-0 h-2.5 bg-amber-950/35 pointer-events-none z-10"></div>
         <div class="absolute inset-x-0 bottom-0 h-2.5 bg-amber-950/35 pointer-events-none z-10"></div>
-        <!-- Dezente Auslauf-Zone an der Kante (statt verwirrender Fang-Linie!) -->
         <div id="kcExitGlow" class="sushi-exit-fade-left absolute inset-y-0 left-0 w-10 pointer-events-none z-10"></div>
-        <!-- Integrierte Bestell-Ansage mitten im Sichtfeld (verschwindet nach ~1s sanft) -->
+        <!-- Integrierte Bestell-Ansage (nur das Wort, ohne Fülltext!) -->
         <div id="kcOrderCallout" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-30 p-3">
           <div class="sushi-callout-box px-5 py-3 rounded-2xl bg-slate-950/92 border-2 border-amber-400/80 shadow-[0_12px_32px_rgba(0,0,0,0.65)] text-center max-w-[88%]">
-            <div class="text-[10px] font-black uppercase tracking-widest text-amber-300">🍣 Bestellung</div>
-            <div id="kcCalloutMain" class="text-2xl sm:text-3xl font-black text-white leading-tight mt-0.5">sagen</div>
+            <div id="kcCalloutMain" class="text-2xl sm:text-3xl font-black text-white leading-tight">sagen</div>
           </div>
         </div>
       </div>
 
-      <!-- UNTEN: Deine Bestellung am Tresen ("注文 • Deine Bestellung") -->
-      <div id="kcPromptCard" class="shrink-0 card-3d px-3.5 py-3 flex items-center justify-between gap-3 shadow-lg">
-        <button id="kcAudioBtn" type="button" class="w-12 h-12 rounded-2xl bg-cyan-500/15 border-2 border-cyan-400/50 text-cyan-300 flex items-center justify-center text-2xl shrink-0 cursor-pointer active:scale-95 transition" title="Nochmal anhören">🔊</button>
+      <!-- UNTEN: Clean Bestellung (nur 🔊 + Wort + Teller-Stapel!) -->
+      <div id="kcPromptCard" class="shrink-0 card-3d px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-lg">
+        <button id="kcAudioBtn" type="button" class="w-11 h-11 rounded-2xl bg-cyan-500/15 border-2 border-cyan-400/50 text-cyan-300 flex items-center justify-center text-xl shrink-0 cursor-pointer active:scale-95 transition" title="Anhören">🔊</button>
         <div class="flex-1 min-w-0 text-left">
-          <div class="text-[10px] font-black uppercase tracking-wider text-amber-400 leading-none mb-1" id="kcOrderHeader">🍣 Deine Bestellung • ご注文</div>
+          <div id="kcOrderHeader" class="hidden"></div>
           <div class="flex items-center gap-2 min-w-0">
             <span id="kcExtraHint" class="text-2xl leading-none shrink-0"></span>
-            <span id="kcMainPrompt" class="text-xl sm:text-2xl font-black text-white leading-tight truncate">sagen</span>
+            <span id="kcMainPrompt" class="text-xl sm:text-2xl font-black text-white leading-tight break-words">sagen</span>
           </div>
-          <div id="kcSubPrompt" class="text-xs font-bold text-slate-400 truncate mt-0.5">Schnapp den passenden Teller!</div>
+          <div id="kcSubPrompt" class="hidden"></div>
         </div>
-        <!-- Gestapelte gegessene Teller (Kura-Sushi-Gefühl!) -->
-        <div class="shrink-0 flex flex-col items-center justify-center px-2.5 py-1.5 rounded-xl bg-slate-950/75 border border-slate-800 min-w-[52px]">
-          <div id="kcPlateStack" class="flex flex-col-reverse items-center gap-[2px] min-h-[18px] justify-start"></div>
+        <div class="shrink-0 flex flex-col items-center justify-center px-2.5 py-1.5 rounded-xl bg-slate-950/75 border border-slate-800 min-w-[50px]">
+          <div id="kcPlateStack" class="flex flex-col-reverse items-center gap-[2px] min-h-[16px] justify-start"></div>
           <span id="kcPlateCount" class="text-[10px] font-black text-amber-300 tabular-nums mt-0.5">0 🍽️</span>
         </div>
       </div>
     </section>
 
-    <!-- ==================== SPIEL 2: MEMORY ==================== -->
+    <!-- ==================== SPIEL 2: MEMORY (CLEAN!) ==================== -->
     <section id="gameMemory" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-2xl w-full mx-auto p-2.5 sm:p-3 gap-2">
-      <div class="shrink-0 bg-slate-900/95 border border-slate-800 rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 text-xs font-black">
-        <span class="text-emerald-300">🃏 <span data-i18n="memPairsLbl">Paare</span>: <span id="memPairsLabel">0 / 6</span></span>
-        <span id="memModeBadge" class="hidden px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-black truncate"></span>
-        <span class="text-slate-400 shrink-0"><span data-i18n="memMovesLbl">Züge</span>: <span id="memMovesLabel" class="text-white">0</span></span>
+      <div class="shrink-0 bg-slate-900/95 border border-slate-800 rounded-2xl px-3.5 py-1.5 flex items-center justify-between gap-2 text-xs font-black">
+        <span class="text-emerald-300 tabular-nums">🎴 <span id="memPairsLabel">0 / 6</span></span>
+        <span id="memModeBadge" class="hidden"></span>
+        <span class="text-slate-400 shrink-0 tabular-nums">↻ <span id="memMovesLabel" class="text-white">0</span></span>
       </div>
 
       <div id="memoryGrid" class="hanafuda-table flex-1 min-h-0 scroll-area grid grid-cols-3 sm:grid-cols-4 gap-1.5 sm:gap-2 content-start"></div>
@@ -1210,11 +1191,11 @@
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[10px] font-black uppercase tracking-wider text-amber-300" id="bingoStatusTag" data-i18n="bingoTargetWord">Gesuchtes Wort</span>
+                <span class="hidden" id="bingoStatusTag"></span>
                 <span id="bingoBlitzTimerBadge" class="hidden px-2 py-0.5 rounded-full bg-rose-500 text-white text-xs font-black tabular-nums">⏱️ 60s</span>
                 <span id="bingoBlitzCountBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-500 text-white text-xs font-black tabular-nums">0 ✓</span>
               </div>
-              <div id="bingoCallerText" class="text-2xl sm:text-3xl font-black text-white truncate mt-0.5 leading-tight">sagen</div>
+              <div id="bingoCallerText" class="text-2xl sm:text-3xl font-black text-white break-words leading-tight">sagen</div>
             </div>
           </div>
           <button id="bingoSpeakBtn" type="button" class="w-11 h-11 rounded-xl btn-3d btn-3d-yuzu flex items-center justify-center shrink-0 cursor-pointer" title="Anhören"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
@@ -1223,13 +1204,11 @@
         <!-- Beleuchtetes Glas-Schaufenster mit echten Getränkedosen & Flaschen -->
         <div id="bingoGrid" class="jihanki-window flex-1 min-h-0 rounded-2xl p-2 grid grid-cols-3 gap-2 content-center"></div>
 
-        <!-- Echtes Ausgabefach: hier fällt das richtige Getränk sichtbar raus! -->
-        <div class="shrink-0 h-12 rounded-xl bg-slate-950/85 border-2 border-white/25 flex items-center justify-between px-3 text-[10px] font-black text-white/85 tracking-wider shadow-inner relative overflow-hidden">
+        <!-- Echtes Ausgabefach (clean ohne Fülltext) -->
+        <div class="shrink-0 h-11 rounded-xl bg-slate-950/85 border-2 border-white/25 flex items-center justify-center px-3 text-[11px] font-black text-white/85 shadow-inner relative overflow-hidden">
           <div id="bingoDispenserTray" class="flex items-center gap-2 min-w-0">
             <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-            <span class="opacity-75 truncate">とりだし口 • Ausgabefach</span>
           </div>
-          <span class="px-2 py-0.5 rounded bg-white/10 text-[9px] shrink-0">¥100–¥150</span>
         </div>
       </div>
     </section>
@@ -1249,7 +1228,7 @@
           </button>
           <div id="snapEmoji" class="text-3xl leading-none mb-0.5"></div>
           <div id="snapPromptText" class="text-2xl sm:text-3xl font-black text-white leading-tight px-8">sagen</div>
-          <div id="snapSubText" class="text-[11px] text-slate-400 mt-0.5">to say • 2 Kana</div>
+          <div id="snapSubText" class="hidden"></div>
           <div id="snapKanaSlots" class="hidden flex flex-wrap items-center justify-center gap-1 mt-1.5 max-w-full"></div>
         </div>
 
@@ -1313,8 +1292,8 @@
           <path d="M74 170 Q178 66 258 160" stroke="url(#moonSlashGrad)" stroke-width="1.4" fill="none" stroke-linecap="round" opacity="0.6"/>
         </svg>
 
-        <div class="absolute top-1.5 left-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/70 backdrop-blur-[2px] border border-slate-400/25 text-[10px] font-black uppercase tracking-wider text-slate-200 z-20" id="meteorWaveLabel">Dach 1</div>
-        <div class="absolute top-1.5 right-2.5 px-2.5 py-0.5 rounded-full bg-slate-950/70 backdrop-blur-[2px] border border-slate-400/25 text-[10px] font-bold text-cyan-300 truncate max-w-[175px] z-20" id="meteorStatusLabel">Tippe zum Springen!</div>
+        <div class="absolute top-1.5 left-2.5 px-2 py-0.5 rounded-full bg-slate-950/60 border border-slate-400/20 text-[10px] font-black text-slate-200 z-20 tabular-nums" id="meteorWaveLabel">1</div>
+        <div class="hidden" id="meteorStatusLabel"></div>
 
         <!-- Realistische Schatten-Silhouette: Athletischer Shinobi fliegt durch die Mondnacht (gesteuert durch jedes grüne Kana!) -->
         <div id="ninjaRunner" class="ninja-airborne absolute z-20 pointer-events-none" style="left: 20%; top: 55%; transform: translate(-50%, -50%);">
@@ -1433,7 +1412,7 @@
             <span id="bamEmoji" class="text-3xl leading-none shrink-0"></span>
             <div class="min-w-0">
               <div id="bamPromptText" class="text-2xl sm:text-3xl font-black text-white leading-tight break-words">sagen</div>
-              <div id="bamSubText" class="text-[11px] font-bold text-slate-400 truncate">Bambusrinnen legen</div>
+              <div id="bamSubText" class="hidden"></div>
             </div>
           </div>
           <button id="bamAudioBtn" type="button" class="w-10 h-10 rounded-xl bg-slate-900 border-2 border-slate-800 text-slate-200 flex items-center justify-center shrink-0 cursor-pointer" title="Anhören">
@@ -1454,7 +1433,6 @@
                   <path d="M16 11 L43 17" stroke="#A3E635" stroke-width="1.4" opacity="0.7"/>
                   <path d="M24 14 L43 18.5" stroke="#38BDF8" stroke-width="2.8" stroke-linecap="round"/>
                 </svg>
-                <span class="text-[10px] font-black text-emerald-900 dark:text-emerald-200 leading-none">水源 ↓</span>
               </div>
               <div class="flex items-center gap-1">
                 <button id="bamHintBtn" type="button" class="px-1.5 py-0.5 rounded-lg bg-amber-400/25 border border-amber-500/50 text-[10px] font-black text-amber-800 cursor-pointer" data-i18n="btnPlusKana">+1</button>
@@ -1517,9 +1495,9 @@
         <div class="absolute top-2.5 left-4 flex gap-1.5 pointer-events-none z-10"><span class="w-2.5 h-5 rounded-b-full bg-emerald-500 border border-black/30"></span><span class="w-2.5 h-5 rounded-b-full bg-rose-500 border border-black/30"></span></div>
         <div class="absolute top-2.5 right-4 flex gap-1.5 pointer-events-none z-10"><span class="w-2.5 h-5 rounded-b-full bg-slate-100 border border-black/30"></span><span class="w-2.5 h-5 rounded-b-full bg-slate-900 border border-white/30"></span></div>
 
-        <!-- Status-Leiste ganz oben in der Arena -->
-        <div class="relative z-10 flex items-center justify-between gap-2 mt-1">
-          <span class="px-2.5 py-0.5 rounded-full bg-black/55 border border-amber-500/30 text-amber-200 text-[11px] font-black truncate" id="sumoStatusLabel">土俵 • Hakkeyoi!</span>
+        <!-- Minimale Status-Leiste oben rechts -->
+        <div class="relative z-10 flex items-center justify-end gap-2 mt-1">
+          <span class="hidden" id="sumoStatusLabel"></span>
           <span class="px-2.5 py-0.5 rounded-full bg-black/55 border border-amber-500/30 text-amber-100 text-[11px] font-black tabular-nums shrink-0" id="sumoRoundLabel">0</span>
         </div>
 
@@ -1590,8 +1568,6 @@
             <div class="w-[84%] mx-auto h-11 rounded-t-2xl bg-gradient-to-b from-[#f3d9a4] to-[#c79a53] border-t-4 border-x-4 border-amber-700 shadow-xl relative">
               <div class="absolute left-[46%] top-2 bottom-2 w-1 bg-white/85 rounded-full"></div>
               <div class="absolute left-[54%] top-2 bottom-2 w-1 bg-white/85 rounded-full"></div>
-              <span class="absolute left-2 bottom-1 text-[9px] font-black text-rose-900/80 uppercase">OUT</span>
-              <span class="absolute right-2 bottom-1 text-[9px] font-black text-emerald-900/80 uppercase">RING OUT</span>
             </div>
           </div>
         </div>
@@ -1608,9 +1584,9 @@
           <div class="flex-1 min-w-0 flex items-center justify-center gap-2.5 text-center pl-8">
             <span id="koiEmoji" class="text-3xl leading-none shrink-0"></span>
             <div class="min-w-0">
-              <div class="text-[10px] font-black uppercase tracking-wider text-sky-300 leading-none" id="koiPromptLabel" data-i18n="koiPromptLbl">Fange den richtigen Koi</div>
-              <div id="koiPromptText" class="text-2xl sm:text-3xl font-black text-white leading-tight break-words mt-0.5">sagen</div>
-              <div id="koiPromptSub" class="text-[11px] font-bold text-slate-300 truncate"></div>
+              <div class="hidden" id="koiPromptLabel"></div>
+              <div id="koiPromptText" class="text-2xl sm:text-3xl font-black text-white leading-tight break-words">sagen</div>
+              <div id="koiPromptSub" class="hidden"></div>
             </div>
           </div>
           <button id="koiAudioBtn" type="button" class="w-11 h-11 rounded-xl btn-3d btn-3d-noren flex items-center justify-center shrink-0 cursor-pointer" title="Anhören"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
@@ -1623,48 +1599,123 @@
       </div>
     </section>
 
-    <!-- ==================== SPIEL 9: SHINKANSEN AUSSTIEGSTÜR (SCHIEBETÜREN + BAHNSTEIG + ROTER TÜR-ZU-KNOPF!) ==================== -->
-    <section id="gameShinkansen" class="shin-cabin-bg hidden flex-1 flex flex-col justify-between overflow-hidden w-full max-w-lg mx-auto p-2.5 sm:p-3 gap-2">
-      <!-- Obere ruhige Zug-LED-Anzeige über der Tür (kein beweglicher Hintergrund!) -->
-      <div class="shrink-0 rounded-2xl bg-slate-950/92 border-2 border-slate-700/80 px-3 py-2 space-y-1.5 shadow-md">
-        <div class="flex items-center justify-between gap-2 text-xs font-black">
-          <span id="shinStationBar" class="text-sky-300 truncate">🚅 新幹線 • Tokaido Line</span>
-          <span id="shinSpeedBadge" class="px-2 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black shrink-0">🚪 Tür offen</span>
-        </div>
-        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+    <!-- ==================== SPIEL 9: SHINKANSEN AUSSTIEGSTÜR (SCHIEBETÜREN + JAPANISCHER BAHNSTEIG + KIPPU-TICKET + RUNDER TÜR-KNOPF!) ==================== -->
+    <section id="gameShinkansen" class="shin-cabin-bg hidden flex-1 flex flex-col justify-between overflow-hidden w-full max-w-lg mx-auto p-2.5 sm:p-3 gap-2.5">
+      <!-- Ultracleaner LED-Timer-Streifen über der Schiebetür (kein unnötiger Text!) -->
+      <div class="shrink-0 rounded-xl bg-slate-950/90 border border-slate-700/80 px-2.5 py-1.5 flex items-center gap-2 shadow-sm">
+        <span id="shinStationBar" class="hidden"></span>
+        <span id="shinSpeedBadge" class="text-xs font-black text-emerald-300 shrink-0">🚪</span>
+        <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
           <div id="shinTimerBar" class="h-full bg-amber-300 transition-all duration-75" style="width: 100%"></div>
         </div>
       </div>
 
-      <!-- MITTE: Echte Shinkansen-Schiebetüren – dahinter der Bahnsteig mit JR-Schild (Tippen in die Mitte = Aussteigen!) -->
+      <!-- MITTE: Echte Shinkansen-Schiebetüren – dahinter ein liebevoller japanischer Bahnsteig (Tippen in die offene Tür = Aussteigen!) -->
       <div id="shinDoorStage" class="shin-door-frame flex-1 min-h-0 relative w-full rounded-3xl overflow-hidden flex items-stretch justify-center shadow-xl">
-        <!-- BAHNSTEIG DRAUSSEN (sichtbar sobald die Türen auffahren! Klick in die Mitte = Aussteigen!) -->
-        <div id="shinPlatformExitBtn" role="button" tabindex="0" class="shin-platform-bg relative w-full h-full flex flex-col items-center justify-between p-4 sm:p-5 cursor-pointer select-none active:brightness-95 transition">
-          <!-- Dezenter Bahnsteig-Himmel & Dachkante -->
-          <div class="w-full flex items-center justify-between gap-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-slate-900/75 text-emerald-300 text-[10px] font-black uppercase tracking-wider" data-i18n="shinQuestionLbl">🚉 Bahnsteig • ホーム</span>
-            <button id="shinAudioBtn" type="button" class="w-10 h-10 rounded-xl bg-slate-900/90 border border-slate-600 text-amber-300 flex items-center justify-center cursor-pointer active:scale-95 transition relative z-20" title="Bahnhof anhören">
+        <!-- BAHNSTEIG DRAUSSEN (Klick anywhere in der offenen Tür = Aussteigen!) -->
+        <div id="shinPlatformExitBtn" role="button" tabindex="0" class="relative w-full h-full flex flex-col items-center justify-between p-3.5 sm:p-4 cursor-pointer select-none active:brightness-95 transition overflow-hidden">
+          <!-- Liebevoll gestaltete japanische Bahnsteig-Szene (Himmel, Mount Fuji, Bahnsteigdach, Bank, Automat, gelbe点字ブロック) -->
+          <svg class="absolute inset-0 w-full h-full pointer-events-none z-0" viewBox="0 0 360 320" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="platSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38BDF8"/>
+                <stop offset="52%" stop-color="#BAE6FD"/>
+                <stop offset="100%" stop-color="#FEF3C7"/>
+              </linearGradient>
+              <linearGradient id="platFloor" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#CBD5E1"/>
+                <stop offset="100%" stop-color="#94A3B8"/>
+              </linearGradient>
+            </defs>
+            <!-- Himmel & weiche Wolken -->
+            <rect width="360" height="225" fill="url(#platSky)"/>
+            <g fill="#FFFFFF" opacity="0.72">
+              <ellipse cx="64" cy="96" rx="34" ry="11"/><ellipse cx="86" cy="92" rx="22" ry="9"/>
+              <ellipse cx="294" cy="84" rx="38" ry="11"/><ellipse cx="272" cy="80" rx="20" ry="8"/>
+            </g>
+            <!-- Ferner Mount Fuji & sanfte Stadt-Silhouette -->
+            <path d="M116 196 L176 122 L192 122 L252 196 Z" fill="#64748B" opacity="0.55"/>
+            <path d="M176 122 L192 122 L205 140 L194 136 L184 143 L174 136 L163 140 Z" fill="#F8FAFC" opacity="0.9"/>
+            <g fill="#94A3B8" opacity="0.45">
+              <rect x="8" y="156" width="26" height="42"/><rect x="38" y="144" width="22" height="54"/>
+              <rect x="292" y="148" width="24" height="50"/><rect x="320" y="138" width="32" height="60"/>
+            </g>
+            <!-- Bahnsteig-Dachkonstruktion (ホーム屋根) mit Stahlträgern & warmen Lampen -->
+            <path d="M0 0 H360 V36 L342 46 H18 L0 36 Z" fill="#334155"/>
+            <rect x="0" y="34" width="360" height="5" fill="#1E293B"/>
+            <rect x="52" y="39" width="44" height="5" rx="2" fill="#FEF08A" opacity="0.9"/>
+            <rect x="264" y="39" width="44" height="5" rx="2" fill="#FEF08A" opacity="0.9"/>
+            <!-- Bahnsteig-Pfeiler links & rechts + grünes Ausgangsschild (出口) -->
+            <rect x="20" y="39" width="12" height="175" fill="#475569"/>
+            <rect x="328" y="39" width="12" height="175" fill="#475569"/>
+            <rect x="20" y="114" width="12" height="24" fill="#10B981"/>
+            <rect x="328" y="114" width="12" height="24" fill="#10B981"/>
+            <!-- Kleines grünes JR-Ausgangsschild links unter dem Dach -->
+            <rect x="42" y="48" width="42" height="16" rx="3" fill="#059669" stroke="#ECFDF5" stroke-width="1"/>
+            <text x="63" y="59.5" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="900">出口 ↑</text>
+            <!-- Japanische Bahnhofsuhr rechts -->
+            <circle cx="304" cy="56" r="9.5" fill="#FFFFFF" stroke="#334155" stroke-width="2"/>
+            <line x1="304" y1="56" x2="304" y2="50.5" stroke="#0F172A" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="304" y1="56" x2="308.5" y2="56" stroke="#0F172A" stroke-width="1.4" stroke-linecap="round"/>
+            <!-- Niedrige Bahnsteig-Absperrung (Geländer) im Hintergrund -->
+            <line x1="32" y1="184" x2="328" y2="184" stroke="#64748B" stroke-width="3"/>
+            <line x1="32" y1="196" x2="328" y2="196" stroke="#64748B" stroke-width="2"/>
+            <!-- Kleine rote Getränkeautomat-Silhouette rechts & grüne Sitzbank links -->
+            <rect x="282" y="162" width="32" height="52" rx="3" fill="#DC2626" stroke="#991B1B" stroke-width="1.5"/>
+            <rect x="287" y="168" width="22" height="20" rx="1.5" fill="#E0F2FE"/>
+            <rect x="287" y="194" width="22" height="7" rx="1" fill="#1E293B"/>
+            <rect x="44" y="196" width="52" height="8" rx="2" fill="#047857"/>
+            <rect x="50" y="204" width="4" height="10" fill="#334155"/><rect x="86" y="204" width="4" height="10" fill="#334155"/>
+            <!-- Perspektivischer gefliester Bahnsteig-Boden -->
+            <polygon points="0,212 360,212 360,320 0,320" fill="url(#platFloor)"/>
+            <g stroke="#64748B" stroke-width="1" opacity="0.32">
+              <line x1="90" y1="212" x2="40" y2="320"/><line x1="180" y1="212" x2="180" y2="320"/><line x1="270" y1="212" x2="320" y2="320"/>
+              <line x1="0" y1="244" x2="360" y2="244"/><line x1="0" y1="278" x2="360" y2="278"/>
+            </g>
+            <!-- Authentische gelbe japanische Leitlinie (点字ブロック) direkt an der Bahnsteigkante -->
+            <rect x="0" y="286" width="360" height="16" fill="#FACC15"/>
+            <g fill="#CA8A04" opacity="0.65">
+              <circle cx="18" cy="294" r="2.2"/><circle cx="38" cy="294" r="2.2"/><circle cx="58" cy="294" r="2.2"/><circle cx="78" cy="294" r="2.2"/>
+              <circle cx="98" cy="294" r="2.2"/><circle cx="118" cy="294" r="2.2"/><circle cx="138" cy="294" r="2.2"/><circle cx="158" cy="294" r="2.2"/>
+              <circle cx="178" cy="294" r="2.2"/><circle cx="198" cy="294" r="2.2"/><circle cx="218" cy="294" r="2.2"/><circle cx="238" cy="294" r="2.2"/>
+              <circle cx="258" cy="294" r="2.2"/><circle cx="278" cy="294" r="2.2"/><circle cx="298" cy="294" r="2.2"/><circle cx="318" cy="294" r="2.2"/><circle cx="338" cy="294" r="2.2"/>
+            </g>
+            <rect x="0" y="302" width="360" height="18" fill="#475569"/>
+          </svg>
+
+          <!-- Audio-Knopf dezent oben rechts am Bahnsteig -->
+          <div class="relative z-10 w-full flex items-center justify-end pt-1">
+            <button id="shinAudioBtn" type="button" class="w-10 h-10 rounded-xl bg-slate-900/85 border border-white/25 text-amber-300 flex items-center justify-center cursor-pointer active:scale-95 transition shadow-md" title="Bahnhof anhören">
               <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
             </button>
           </div>
 
-          <!-- Authentisches japanisches JR-Bahnhofsschild am Bahnsteig -->
-          <div id="shinDisplayCard" class="w-[92%] max-w-xs rounded-2xl bg-white border-2 border-slate-300 shadow-[0_10px_28px_rgba(15,23,42,0.35)] overflow-hidden text-center">
-            <div class="h-2.5 bg-gradient-to-r from-emerald-600 via-emerald-500 to-sky-600"></div>
-            <div class="px-3 py-3.5 space-y-1">
-              <div id="shinTopJp" class="jp text-3xl sm:text-4xl font-black text-slate-900 leading-tight break-words">食べる</div>
-              <div id="shinTopSub" class="jp text-sm sm:text-base font-bold text-emerald-700 min-h-[20px]">たべる</div>
+          <!-- Hängendes authentisches JR-Bahnhofsschild (駅名標) an 2 Stahlstangen -->
+          <div class="relative z-10 w-[86%] max-w-[270px] flex flex-col items-center -mt-3">
+            <div class="w-[72%] flex justify-between pointer-events-none -mb-0.5">
+              <span class="w-1.5 h-3.5 bg-slate-600 rounded-t"></span>
+              <span class="w-1.5 h-3.5 bg-slate-600 rounded-t"></span>
             </div>
-            <div class="h-2 bg-emerald-600/90 flex items-center justify-center">
-              <span class="w-8 h-1 rounded-full bg-white/85"></span>
+            <div id="shinDisplayCard" class="w-full rounded-2xl bg-white border-2 border-slate-300 shadow-[0_10px_28px_rgba(15,23,42,0.38)] overflow-hidden text-center">
+              <div class="h-2.5 bg-gradient-to-r from-emerald-600 via-emerald-500 to-sky-600"></div>
+              <div class="px-3 py-3 space-y-0.5">
+                <div id="shinTopJp" class="jp text-3xl sm:text-4xl font-black text-slate-900 leading-tight break-words">食べる</div>
+                <div id="shinTopSub" class="jp text-sm sm:text-base font-bold text-emerald-700 min-h-[18px]">たべる</div>
+              </div>
+              <div class="h-2 bg-emerald-600/90 flex items-center justify-center">
+                <span class="w-9 h-1 rounded-full bg-white/90"></span>
+              </div>
             </div>
           </div>
 
-          <!-- Klare Aussteigen-Aufforderung direkt am Bahnsteig-Boden -->
-          <div class="flex flex-col items-center gap-1.5 w-full">
-            <span id="shinStationHint" class="px-4 py-1.5 rounded-full bg-emerald-500 text-slate-950 text-xs sm:text-sm font-black shadow-md">🚪 Hier tippen zum Aussteigen!</span>
-            <!-- Gelbe japanische Bahnsteig-Leitlinie (点字ブロック) -->
-            <div class="w-full h-2.5 rounded-full bg-amber-400/90 border border-amber-600/40"></div>
+          <!-- Rein visueller, pulsierender Aussteigen-Pfeil (OHNE Text – intuitiv zum Reindrücken!) -->
+          <div class="relative z-10 flex items-center justify-center pb-2 pointer-events-none">
+            <div class="shin-exit-arrow-btn w-14 h-14 rounded-full bg-emerald-500/92 border-3 border-white shadow-[0_6px_20px_rgba(16,185,129,0.55)] flex items-center justify-center">
+              <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 15 12 9 18 15"/>
+                <polyline points="6 20 12 14 18 20" opacity="0.65"/>
+              </svg>
+            </div>
           </div>
         </div>
 
@@ -1681,25 +1732,23 @@
         </div>
       </div>
 
-      <!-- ROTER TÜR-ZU-KNOPF (Sitzenbleiben & weiterfahren!) -->
-      <button id="shinFalseBtn" type="button" class="shrink-0 w-full py-3 btn-3d btn-3d-torii font-black text-base sm:text-lg flex items-center justify-center gap-2 cursor-pointer shadow-md">
-        <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/20 border border-white/40 text-sm jp">閉</span>
-        <span data-i18n="btnFalse">Tür zu • Sitzenbleiben</span>
-      </button>
-
-      <!-- UNTEN: DEINE SHINKANSEN-FAHRKARTE (bleibt ruhig stehen bis zum Zielbahnhof!) -->
-      <div id="shinTicketCard" class="shin-ticket shrink-0 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-3 shadow-lg">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="text-2xl shrink-0">🎫</span>
-          <div class="min-w-0 text-left">
-            <div class="text-[10px] font-black uppercase tracking-wider text-amber-300 leading-none" id="shinTicketLabel">Aussteigen bei • 降車駅</div>
-            <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
-              <span id="shinBottomEmoji" class="text-2xl leading-none shrink-0"></span>
-              <span id="shinBottomMeaning" class="text-xl sm:text-2xl font-black text-white leading-tight break-words">essen</span>
-            </div>
+      <!-- UNTEN: Clean Papier-Fahrkarte (links) + Runder roter Metall-Türknopf (rechts) – maximal puristisch! -->
+      <div class="shrink-0 flex items-stretch gap-3">
+        <div id="shinTicketCard" class="shin-kippu-ticket flex-1 min-w-0 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-md relative">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <span class="text-2xl leading-none shrink-0">🎫</span>
+            <span id="shinTicketLabel" class="hidden"></span>
+            <span id="shinBottomEmoji" class="text-xl leading-none shrink-0"></span>
+            <span id="shinBottomMeaning" class="text-xl sm:text-2xl font-black text-slate-900 leading-tight break-words">essen</span>
           </div>
+          <span id="shinTicketStopPill" class="shrink-0 border-l-2 border-dashed border-amber-800/25 pl-2.5 text-xs font-black text-amber-900/75 tabular-nums">#1</span>
         </div>
-        <span id="shinTicketStopPill" class="px-2 py-1 rounded-lg bg-amber-400/20 border border-amber-400/45 text-[10px] font-black text-amber-200 tabular-nums shrink-0">Halt 1</span>
+
+        <div class="shin-door-panel shrink-0 rounded-2xl p-1.5 flex items-center justify-center shadow-lg">
+          <button id="shinFalseBtn" type="button" class="shin-red-round-btn w-[64px] h-[64px] rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition" title="Tür schließen • Sitzenbleiben">
+            <span class="jp text-2xl font-black text-white leading-none drop-shadow">閉</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -1999,7 +2048,8 @@
     </div>
   </div>
 
-  <script src="core.js?v=51"></script>
-  <script src="games.js?v=51"></script>
+  <script src="core.js?v=56"></script>
+  <script src="dojo.js?v=56"></script>
+  <script src="games.js?v=56"></script>
 </body>
 </html>

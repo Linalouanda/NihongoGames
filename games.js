@@ -289,9 +289,7 @@
       const mode = getSushiOrderMode();
       const btn = $('kcOrderModeBtn');
       if (btn) {
-        btn.textContent = mode === 'both'
-          ? '🔊 + 📖'
-          : (mode === 'read' ? t('📖 Nur Lesen', '📖 Read Only') : t('👂 Nur Hören', '👂 Audio Only'));
+        btn.textContent = mode === 'both' ? '🔊+📖' : (mode === 'read' ? '📖' : '👂');
       }
     }
 
@@ -989,7 +987,7 @@
       buildNewBingoBoard();
       const dispTray = $('bingoDispenserTray');
       if (dispTray) {
-        dispTray.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span><span class="opacity-75 truncate">とりだし口 • ${t('Ausgabefach', 'Dispense chute')}</span>`;
+        dispTray.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>`;
       }
       runtime.sessionGoalTotal = isBlitz ? 0 : runtime.bingoCells.length;
       if (activeBingoMode() !== 'text') sfx.prefetchEntries(runtime.bingoCells.map(c => c.entry), activeBingoMode() === 'both');
@@ -2178,7 +2176,7 @@
         ninja.classList.add('ninja-airborne');
       }
       renderNinjaMoonlitScene(performance.now());
-      $('meteorWaveLabel').textContent = activeMeteorProgression() === 'constant' ? t('Konstant', 'Constant') : t('Dach 1', 'Roof 1');
+      $('meteorWaveLabel').textContent = `${runtime.meteorWave}`;
       $('meteorStatusLabel').textContent = t('Tippe zum Fliegen!', 'Type to soar!');
 
       const inp = $('meteorInput');
@@ -2371,9 +2369,7 @@
             runtime.promptShownAt = m.spawnedAt;
             runtime.meteorBlasted++;
             runtime.meteorWave = 1 + Math.floor(runtime.meteorBlasted / 5);
-            $('meteorWaveLabel').textContent = activeMeteorProgression() === 'constant'
-              ? `${t('Konstant', 'Constant')} • ${runtime.meteorBlasted}`
-              : `${t('Dach', 'Roof')} ${runtime.meteorWave}`;
+            $('meteorWaveLabel').textContent = `${runtime.meteorWave}`;
             handleEntrySuccess(m.entry, 25, 4200, '', Boolean(m.usedHint));
             // Bewusst KEINE Sprachausgabe bei Meteor Defense, damit nichts beim Tippen ablenkt!
 
@@ -2925,8 +2921,8 @@
       if (statusTxt && $('sumoStatusLabel')) $('sumoStatusLabel').textContent = statusTxt;
       if ($('sumoRoundLabel')) {
         $('sumoRoundLabel').textContent = runtime.sumoWins > 0
-          ? `🏆 ${runtime.sumoWins}× ${t('Sieg', 'Win')}`
-          : `${t('Position', 'Push')} ${runtime.sumoPos >= 0 ? '+' : ''}${runtime.sumoPos}`;
+          ? `🏆 ${runtime.sumoWins}`
+          : `${runtime.sumoPos >= 0 ? '+' : ''}${runtime.sumoPos}`;
       }
     }
 
@@ -3312,9 +3308,7 @@
       const stage = $('shinDoorStage');
       if (stage) stage.classList.toggle('doors-open', Boolean(open));
       if ($('shinSpeedBadge')) {
-        $('shinSpeedBadge').textContent = open
-          ? t('🚪 Tür offen', '🚪 Doors Open')
-          : t('🔒 Tür schließt…', '🔒 Closing…');
+        $('shinSpeedBadge').textContent = open ? '🚪' : '🔒';
       }
     }
 
@@ -3409,12 +3403,9 @@
       setFittedBoardText($('shinTopJp'), showKanji ? station.kanji : station.kana, true);
       $('shinTopSub').textContent = (jpDisp === 'both' && showKanji) ? station.kana : '';
       $('shinAudioBtn').onclick = ev => { ev.stopPropagation(); sfx.unlock(); sfx.speak(station.kana, true, 'ja-JP'); };
-      if ($('shinTicketStopPill')) $('shinTicketStopPill').textContent = `${t('Halt', 'Stop')} ${runtime.shinStopCount}`;
-      if ($('shinStationHint')) {
-        $('shinStationHint').textContent = t('🚪 Hier tippen zum Aussteigen!', '🚪 Tap here to get off!');
-      }
+      if ($('shinTicketStopPill')) $('shinTicketStopPill').textContent = `#${runtime.shinStopCount}`;
 
-      const lines = ['東海道新幹線 • Tokaido', '山手線 • Yamanote', '中央線 • Chuo', '京浜東北線 • Keihin'];
+      const lines = ['山手線 • Yamanote Line', '東海道新幹線 • Tokaido', '中央線 • Chuo Line', '京浜東北線 • Keihin'];
       $('shinStationBar').textContent = `🚅 ${lines[(runtime.solved || 0) % lines.length]}`;
 
       // Türen fahren mit echtem japanischem Tür-Öffnen-Klang auf!
@@ -4655,7 +4646,7 @@ ${rawNotes}`;
      */
     function buildFullBackupObject() {
       return {
-        app: 'NihongoGames',
+        app: 'GanbaRUN',
         schemaVersion: 27,
         exportedAt: new Date().toISOString(),
         data: {
@@ -4668,6 +4659,7 @@ ${rawNotes}`;
           tutorProgress: store.tutorProgress,
           tutorWeakWords: store.tutorWeakWords || {},
           goshuinDates: store.goshuinDates || {},
+          dojoMeta: store.dojoMeta || {},
           kanjiMeta: store.kanjiMeta || {},
           totalXp: store.totalXp,
           dailyStreak: store.dailyStreak,
@@ -4778,7 +4770,7 @@ ${rawNotes}`;
       const day = new Date().toISOString().slice(0, 10);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `NihongoGames-Backup-${day}.json`;
+      a.download = `GanbaRUN-Backup-${day}.json`;
       document.body.appendChild(a);
       a.click();
       setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 300);
@@ -4816,6 +4808,7 @@ ${rawNotes}`;
       store.tutorProgress = src.tutorProgress && typeof src.tutorProgress === 'object' ? src.tutorProgress : {};
       store.tutorWeakWords = src.tutorWeakWords && typeof src.tutorWeakWords === 'object' ? src.tutorWeakWords : {};
       store.goshuinDates = src.goshuinDates && typeof src.goshuinDates === 'object' ? src.goshuinDates : {};
+      store.dojoMeta = src.dojoMeta && typeof src.dojoMeta === 'object' ? src.dojoMeta : {};
       store.kanjiMeta = src.kanjiMeta && typeof src.kanjiMeta === 'object' ? src.kanjiMeta : {};
       store.totalXp = Number(src.totalXp) || 0;
       store.dailyStreak = Number(src.dailyStreak) || 0;
@@ -5389,11 +5382,7 @@ ${rawNotes}`;
       if (runtime.tab === 'settings') renderSettingsTab();
       if (!anyOn) sfx.hit(2);
     });
-    if ($('openGoshuinBtn')) $('openGoshuinBtn').addEventListener('click', openGoshuinModal);
-    if ($('dojoPanoramaWrap')) $('dojoPanoramaWrap').addEventListener('click', openGoshuinModal);
-    if ($('tutorTrophiesBadge')) $('tutorTrophiesBadge').addEventListener('click', openGoshuinModal);
-    if ($('closeGoshuinModalBtn')) $('closeGoshuinModalBtn').addEventListener('click', closeGoshuinModal);
-    if ($('goshuinModal')) $('goshuinModal').addEventListener('click', e => { if (e.target === $('goshuinModal')) closeGoshuinModal(); });
+    // Dojo/Goshuin-Events werden eigenständig in dojo.js registriert
     $('closeKanaModalBtn').addEventListener('click', () => $('kanaModal').classList.add('hidden'));
     $('kanaModal').addEventListener('click', e => { if (e.target === $('kanaModal')) $('kanaModal').classList.add('hidden'); });
 
@@ -5875,7 +5864,12 @@ ${rawNotes}`;
     }
     document.addEventListener('pointerdown', armBackGuard, true);
     window.addEventListener('popstate', () => {
-      if (!$('goshuinModal').classList.contains('hidden')) { closeGoshuinModal(); armBackGuard(); return; }
+      if ($('goshuinModal') && !$('goshuinModal').classList.contains('hidden')) {
+        if (typeof closeGoshuinModal === 'function') closeGoshuinModal();
+        else $('goshuinModal').classList.add('hidden');
+        armBackGuard();
+        return;
+      }
       if (!$('kanaModal').classList.contains('hidden')) { $('kanaModal').classList.add('hidden'); armBackGuard(); return; }
       if (!$('duplicateModal').classList.contains('hidden')) { armBackGuard(); return; }
       if (!$('confirmModal').classList.contains('hidden')) { closeConfirmModal(); armBackGuard(); return; }

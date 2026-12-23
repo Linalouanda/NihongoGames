@@ -445,6 +445,7 @@
             tutorProgress: p.tutorProgress || {},
             tutorWeakWords: p.tutorWeakWords || {},
             goshuinDates: (p.goshuinDates && typeof p.goshuinDates === 'object') ? p.goshuinDates : {},
+            dojoMeta: (p.dojoMeta && typeof p.dojoMeta === 'object') ? p.dojoMeta : {},
             kanjiMeta: (p.kanjiMeta && typeof p.kanjiMeta === 'object') ? p.kanjiMeta : {},
             totalXp: p.totalXp || 0,
             dailyStreak: p.dailyStreak || 0,
@@ -509,6 +510,7 @@
             tutorDone: {},
             tutorProgress: {},
             goshuinDates: {},
+            dojoMeta: {},
             totalXp: 0,
             dailyStreak: 0,
             lastPlayDate: '',
@@ -535,6 +537,7 @@
         tutorDone: {},
         tutorProgress: {},
         goshuinDates: {},
+        dojoMeta: {},
         totalXp: 0,
         dailyStreak: 0,
         lastPlayDate: '',
@@ -826,24 +829,32 @@
         }
       }
       // 9) Shinkansen: japanische Bahnhofsmelodie + leichtes Express-Zischen!
-      // 9) Shinkansen / JR-Zug: authentische japanische Tür-Öffnen & Tür-Schließen Geräusche!
+      // 9) JR East Yamanote-Linie (E231/E235): legendärer 3-fach "Pin-Pon!"-Türgong + pneumatisches Türzischen!
+      jrBellNote(freq, delay, dur = 0.16, vol = 0.13) {
+        this.beep(freq, freq, dur, 'sine', vol, delay);
+        this.beep(freq * 2, freq * 2, dur * 0.55, 'sine', vol * 0.28, delay);
+      }
       trainDoorOpen() {
         if (!store.settings.soundEffects) return;
-        // Klassischer sanfter japanischer Bahnhof-Ankunftsgong (Pin-Pon!) + pneumatisches Zischen & Gleiten
-        this.beep(659.25, 659.25, 0.14, 'sine', 0.13, 0);
-        this.beep(523.25, 523.25, 0.18, 'sine', 0.12, 0.14);
-        this.noiseBurst(0.16, 2600, 1400, 0.08, 'highpass', 1.2, 0.18);
-        this.noiseBurst(0.28, 900, 520, 0.06, 'bandpass', 2.0, 0.24);
+        // Klassischer JR East Yamanote 3-Takt-Türgong (G5 -> E5, 3x "Pin-Pon! Pin-Pon! Pin-Pon!") + sanftes Druckluft-Gleiten
+        const beats = [0, 0.25, 0.50];
+        beats.forEach(t0 => {
+          this.jrBellNote(783.99, t0, 0.11, 0.13);        // G5 (Sol)
+          this.jrBellNote(659.25, t0 + 0.10, 0.14, 0.11); // E5 (Mi)
+        });
+        this.noiseBurst(0.14, 2400, 1200, 0.06, 'highpass', 1.2, 0.16);
+        this.noiseBurst(0.32, 850, 480, 0.055, 'bandpass', 2.0, 0.24);
       }
       trainDoorClose() {
         if (!store.settings.soundEffects) return;
-        // Typisches japanisches JR-Türschließ-Signal (Pin-Pon, Pin-Pon!) + pneumatisches Zischen + Schloss-Klack
-        this.beep(880, 880, 0.08, 'sine', 0.12, 0);
-        this.beep(659.25, 659.25, 0.09, 'sine', 0.11, 0.09);
-        this.beep(880, 880, 0.08, 'sine', 0.12, 0.20);
-        this.beep(659.25, 659.25, 0.09, 'sine', 0.11, 0.29);
-        this.noiseBurst(0.26, 1100, 480, 0.07, 'bandpass', 1.8, 0.30);
-        this.noiseBurst(0.08, 280, 120, 0.16, 'lowpass', 1.1, 0.54);
+        // Zügiger JR East Yamanote Türschließ-Gong (3x "Pin-Pon!" etwas schneller) + Luftdruck-Gleiten + Schloss-Klack
+        const beats = [0, 0.21, 0.42];
+        beats.forEach(t0 => {
+          this.jrBellNote(880.00, t0, 0.09, 0.13);        // A5
+          this.jrBellNote(659.25, t0 + 0.09, 0.12, 0.11); // E5
+        });
+        this.noiseBurst(0.28, 950, 440, 0.065, 'bandpass', 1.8, 0.34);
+        this.noiseBurst(0.08, 260, 110, 0.16, 'lowpass', 1.1, 0.60);
       }
       shinkansenChime() {
         // Heller japanischer JR-Erfolgsgong (Aussteigen geschafft!)
@@ -1418,7 +1429,7 @@
     const t = (de, en) => (store.settings.lang === 'en' ? en : de);
 
     const IMPORT_PROMPTS = {
-      de: `Erstelle aus meinen Japanisch-Lektionsnotizen eine Import-Liste für NihongoGames.
+      de: `Erstelle aus meinen Japanisch-Lektionsnotizen eine Import-Liste für 頑張RUN.
 
 Gib ausschließlich den fertigen Textblock aus – ohne Einleitung, Überschrift, Erklärung oder Markdown-Codeblock.
 
@@ -1438,7 +1449,7 @@ Regeln:
 
 Lektionsnotizen:
 [NOTIZEN HIER EINFÜGEN]`,
-      en: `Create an import list for NihongoGames from my Japanese lesson notes.
+      en: `Create an import list for 頑張RUN from my Japanese lesson notes.
 
 Output ONLY the final plain-text block — no intro, heading, explanation, or markdown code block.
 
@@ -1521,8 +1532,8 @@ Lesson notes:
         hubBambooTitle: 'Bambuswald', hubBambooSub: 'Kana-Silben zusammenbauen',
         hubSumoTitle: 'Sumo-Kampf', hubSumoSub: 'Duell im Dohyo-Ring',
         hubKoiTitle: 'Koi-Teich', hubKoiSub: 'Schwimmende Kois fangen',
-        hubShinkansenTitle: 'Shinkansen', hubShinkansenSub: 'Blitz-Check ⭕ / ❌',
-        hubMeteorTitle: 'Shuriken-Abwehr', hubMeteorSub: 'Wellen abwehren • Kurze Wörter wählbar',
+        hubShinkansenTitle: 'Shinkansen', hubShinkansenSub: 'Aussteigen oder Tür zu',
+        hubMeteorTitle: 'Ninja-Springen', hubMeteorSub: 'Springe von Dach zu Dach • Tempo wählbar',
         hubMasteredLabel: 'Langzeit-Gemeistert',
         setupDiffTitle: 'Schwierigkeit (Ähnlichkeit)', diffEasy: '🟢 Leicht', diffMedium: '🟡 Mittel', diffHard: '🔴 Schwer',
         setupErrTitle: 'Bei Fehler (dieses Spiel)', errExplainOn: '📖 Mit Fehler-Erklärung', errExplainOff: '🔴 Nur rotes Licht',
@@ -1542,7 +1553,7 @@ Lesson notes:
         setupMeteorLen: '📏 Wortlänge', meteorLenAll: '📚 Alle Wörter', meteorLenShort: '⚡ Nur kurze (≤ 5 Kana)',
         setupShinPace: '🚅 Express-Tempo', shinTimed: '⚡ Express (5s)',
         bamBuildLbl: '🎍 Dein Bambushalm', koiPromptLbl: 'Fange den richtigen Koi',
-        shinQuestionLbl: '🚉 Bahnsteig • ホーム', btnFalse: 'Tür zu • Sitzenbleiben', btnTrue: '🚪 Aussteigen!',
+        shinQuestionLbl: '🚉 Bahnsteig • ホーム', btnFalse: 'Tür zu', btnTrue: '🚪 Aussteigen!',
         setupPickLists: 'Listen wählen',
         decksHeaderTitle: '📚 Listen & Datenbank', decksHeaderSub: 'Liste antippen zum Bearbeiten • ☑ zum Aktivieren',
         decksActiveLabel: 'Aktive Listen', decksRowHint: '☑ Aktivieren • Name tippen zum Öffnen • 🗑️ Löschen',
@@ -1629,8 +1640,8 @@ Lesson notes:
         hubBambooTitle: 'Bamboo Grove', hubBambooSub: 'Build words from Kana tiles',
         hubSumoTitle: 'Sumo Match', hubSumoSub: 'Duel in the Dohyo ring',
         hubKoiTitle: 'Koi Pond', hubKoiSub: 'Catch swimming Koi fish',
-        hubShinkansenTitle: 'Shinkansen', hubShinkansenSub: 'Express check ⭕ / ❌',
-        hubMeteorTitle: 'Shuriken Defense', hubMeteorSub: 'Defend waves • Short words option',
+        hubShinkansenTitle: 'Shinkansen', hubShinkansenSub: 'Step off or close door',
+        hubMeteorTitle: 'Ninja Jump', hubMeteorSub: 'Leap across rooftops • Pace selectable',
         hubMasteredLabel: 'Long-term Mastered',
         setupDiffTitle: 'Difficulty (Similarity)', diffEasy: '🟢 Easy', diffMedium: '🟡 Medium', diffHard: '🔴 Hard',
         setupErrTitle: 'On Mistake (this game)', errExplainOn: '📖 Error Explanation', errExplainOff: '🔴 Red Flash Only',
@@ -1650,7 +1661,7 @@ Lesson notes:
         setupMeteorLen: '📏 Word Length', meteorLenAll: '📚 All Words', meteorLenShort: '⚡ Short only (≤ 5 Kana)',
         setupShinPace: '🚅 Express Pace', shinTimed: '⚡ Express (5s)',
         bamBuildLbl: '🎍 Your Bamboo Stalk', koiPromptLbl: 'Catch the matching Koi',
-        shinQuestionLbl: '🚉 Platform • ホーム', btnFalse: 'Close Door • Stay Seated', btnTrue: '🚪 Get Off!',
+        shinQuestionLbl: '🚉 Platform • ホーム', btnFalse: 'Close', btnTrue: '🚪 Get Off!',
         setupPickLists: 'Choose Lists',
         decksHeaderTitle: '📚 Lists & Database', decksHeaderSub: 'Tap a list to edit words • ☑ to activate',
         decksActiveLabel: 'Active Lists', decksRowHint: '☑ Activate • Tap name to open • 🗑️ Delete',
@@ -2718,437 +2729,8 @@ Lesson notes:
       return count;
     }
 
-    const SHINOBI_RANKS = [
-      { minXp: 0,    jp: '見習い', name: 'Minarai', de: 'Lehrling',        en: 'Apprentice' },
-      { minXp: 150,  jp: '下忍',   name: 'Genin',   de: 'Schattenläufer',  en: 'Shadow Runner' },
-      { minXp: 450,  jp: '中忍',   name: 'Chūnin',  de: 'Dachspringer',    en: 'Roof Leaper' },
-      { minXp: 1000, jp: '上忍',   name: 'Jōnin',   de: 'Meister-Shinobi', en: 'Master Shinobi' },
-      { minXp: 2200, jp: '影',     name: 'Kage',    de: 'Schattenmeister', en: 'Shadow Master' },
-      { minXp: 4200, jp: '先生',   name: 'Sensei',  de: 'Großmeister',     en: 'Grandmaster' }
-    ];
-
-    const DOJO_STAGES = [
-      { minTrophies: 0,  icon: '🎋', de: 'Bambus-Platz',          en: 'Bamboo Clearing' },
-      { minTrophies: 1,  icon: '🏮', de: 'Steinlaternen',         en: 'Stone Lanterns' },
-      { minTrophies: 2,  icon: '⛩️', de: 'Rotes Torii-Tor',       en: 'Vermilion Torii' },
-      { minTrophies: 3,  icon: '🌸', de: 'Sakura-Garten',         en: 'Sakura Garden' },
-      { minTrophies: 5,  icon: '🎏', de: 'Koi-Teich & Brücke',    en: 'Koi Pond & Bridge' },
-      { minTrophies: 7,  icon: '🗻', de: 'Pagode & Mount Fuji',   en: 'Pagoda & Mt. Fuji' },
-      { minTrophies: 10, icon: '🏯', de: 'Goldenes Mond-Dojo',    en: 'Golden Moon Dojo' }
-    ];
-
-    const GOSHUIN_STAMPS = [
-      {
-        id: 'tokio', kanji: '東京', hanko: '浅草', cityDe: 'Tokio • Asakusa', cityEn: 'Tokyo • Asakusa',
-        factDe: 'Am Sensō-ji schwenkt man Weihrauch für einen klaren Kopf beim Lernen.',
-        factEn: 'At Sensō-ji, visitors waft incense for clarity and wisdom.',
-        reqDe: 'Erste Runde abschließen (≥ 50 XP)', reqEn: 'Finish first round (≥ 50 XP)',
-        check: s => s.xp >= 50 || s.plays >= 1,
-        progress: s => `${Math.min(50, s.xp)}/50 XP`
-      },
-      {
-        id: 'kamakura', kanji: '鎌倉', hanko: '大仏', cityDe: 'Kamakura', cityEn: 'Kamakura',
-        factDe: 'Alte Samurai-Hauptstadt am Meer – Heimat des Großen Buddha.',
-        factEn: 'Ancient coastal samurai capital and home of the Great Buddha.',
-        reqDe: '1 Pokal verdienen (25 % einer Liste)', reqEn: 'Earn 1 Trophy (25% of a list)',
-        check: s => s.trophies >= 1,
-        progress: s => `${Math.min(1, s.trophies)}/1 🏆`
-      },
-      {
-        id: 'hakone', kanji: '箱根', hanko: '温泉', cityDe: 'Hakone • Onsen', cityEn: 'Hakone • Onsen',
-        factDe: 'Berühmt für dampfende Vulkan-Quellen mit Blick auf den Fuji.',
-        factEn: 'Famous for steaming volcanic hot springs overlooking Mt. Fuji.',
-        reqDe: '3 Tage Streak oder 10 Repeat-Wörter', reqEn: '3-day streak or 10 Repeat words',
-        check: s => s.streak >= 3 || s.srsMastered >= 10,
-        progress: s => `🔥 ${Math.min(3, s.streak)}/3`
-      },
-      {
-        id: 'fuji', kanji: '富士', hanko: '霊峰', cityDe: 'Mount Fuji', cityEn: 'Mount Fuji',
-        factDe: 'Mit 3.776 m Japans höchster Gipfel – ein Symbol für Ausdauer.',
-        factEn: 'Japan’s highest peak at 3,776 m — timeless symbol of perseverance.',
-        reqDe: '2 Pokale verdienen', reqEn: 'Earn 2 Trophies',
-        check: s => s.trophies >= 2,
-        progress: s => `${Math.min(2, s.trophies)}/2 🏆`
-      },
-      {
-        id: 'kyoto', kanji: '京都', hanko: '稲荷', cityDe: 'Kyoto • Fushimi Inari', cityEn: 'Kyoto • Fushimi Inari',
-        factDe: 'Tausende leuchtend rote Torii-Tore winden sich den Berg hinauf.',
-        factEn: 'Thousands of vermilion torii gates wind up the sacred mountain.',
-        reqDe: '3 Pokale verdienen', reqEn: 'Earn 3 Trophies',
-        check: s => s.trophies >= 3,
-        progress: s => `${Math.min(3, s.trophies)}/3 🏆`
-      },
-      {
-        id: 'nara', kanji: '奈良', hanko: '鹿苑', cityDe: 'Nara • Tempelpark', cityEn: 'Nara • Temple Park',
-        factDe: 'Hier verbeugen sich die zutraulichen Hirsche höflich für Kekse.',
-        factEn: 'Friendly deer bow politely here for traditional rice crackers.',
-        reqDe: '1 Liste auf 100 % meistern', reqEn: 'Master 1 list to 100%',
-        check: s => s.masteredLists >= 1,
-        progress: s => `${Math.min(1, s.masteredLists)}/1 👑`
-      },
-      {
-        id: 'osaka', kanji: '大阪', hanko: '名城', cityDe: 'Osaka • Burg', cityEn: 'Osaka • Castle',
-        factDe: '„Kuidaore“ – Osaka gilt als die fröhliche Küche Japans.',
-        factEn: 'Known as Japan’s vibrant kitchen — famous for street food & warmth.',
-        reqDe: 'Rang 中忍 Chūnin (450 XP)', reqEn: 'Reach Chūnin rank (450 XP)',
-        check: s => s.xp >= 450,
-        progress: s => `${Math.min(450, s.xp)}/450 XP`
-      },
-      {
-        id: 'miyajima', kanji: '宮島', hanko: '厳島', cityDe: 'Miyajima • Torii', cityEn: 'Miyajima • Torii',
-        factDe: 'Bei Flut scheint das große rote Torii direkt auf dem Meer zu schweben.',
-        factEn: 'At high tide, the grand torii appears to float on the sea.',
-        reqDe: '5 Pokale verdienen', reqEn: 'Earn 5 Trophies',
-        check: s => s.trophies >= 5,
-        progress: s => `${Math.min(5, s.trophies)}/5 🏆`
-      },
-      {
-        id: 'kanazawa', kanji: '金沢', hanko: '兼六', cityDe: 'Kanazawa • Garten', cityEn: 'Kanazawa • Garden',
-        factDe: 'Kenroku-en zählt zu den drei schönsten Landschaftsgärten Japans.',
-        factEn: 'Kenroku-en is celebrated as one of Japan’s three finest gardens.',
-        reqDe: 'Rang 上忍 Jōnin (1000 XP)', reqEn: 'Reach Jōnin rank (1000 XP)',
-        check: s => s.xp >= 1000,
-        progress: s => `${Math.min(1000, s.xp)}/1000 XP`
-      },
-      {
-        id: 'nikko', kanji: '日光', hanko: '東照', cityDe: 'Nikkō • Goldschrein', cityEn: 'Nikkō • Golden Shrine',
-        factDe: 'Versteckt in uralten Zedernwäldern glänzt der Schrein in Blattgold.',
-        factEn: 'Tucked in ancient cedar forests, shimmering with gold leaf.',
-        reqDe: '7 Pokale verdienen', reqEn: 'Earn 7 Trophies',
-        check: s => s.trophies >= 7,
-        progress: s => `${Math.min(7, s.trophies)}/7 🏆`
-      },
-      {
-        id: 'sapporo', kanji: '札幌', hanko: '北星', cityDe: 'Sapporo • Hokkaido', cityEn: 'Sapporo • Hokkaido',
-        factDe: 'Im Winter verwandelt das Schneefest die Stadt in Eiskunst.',
-        factEn: 'Every winter, giant illuminated snow sculptures fill the city.',
-        reqDe: '7 Tage Streak oder 3 Listen 100 %', reqEn: '7-day streak or 3 lists at 100%',
-        check: s => s.streak >= 7 || s.masteredLists >= 3,
-        progress: s => `🔥 ${Math.min(7, s.streak)}/7`
-      },
-      {
-        id: 'okinawa', kanji: '沖縄', hanko: '琉球', cityDe: 'Okinawa • Ryūkyū', cityEn: 'Okinawa • Ryūkyū',
-        factDe: 'Südsee-Inselkette mit türkisblauem Wasser – Ziel der Großmeister.',
-        factEn: 'Subtropical turquoise islands — the final sanctuary of masters.',
-        reqDe: '10 Pokale verdienen', reqEn: 'Earn 10 Trophies',
-        check: s => s.trophies >= 10,
-        progress: s => `${Math.min(10, s.trophies)}/10 🏆`
-      }
-    ];
-
-    function getShinobiRankInfo(xp = store.totalXp || 0) {
-      let idx = 0;
-      for (let i = 0; i < SHINOBI_RANKS.length; i++) {
-        if (xp >= SHINOBI_RANKS[i].minXp) idx = i;
-      }
-      const cur = SHINOBI_RANKS[idx];
-      const next = SHINOBI_RANKS[idx + 1] || null;
-      const pct = next
-        ? Math.max(4, Math.min(100, Math.round(((xp - cur.minXp) / (next.minXp - cur.minXp)) * 100)))
-        : 100;
-      return { idx, cur, next, pct, xp };
-    }
-
-    function getDojoStageInfo(trophies = countEarnedTrophies()) {
-      let idx = 0;
-      for (let i = 0; i < DOJO_STAGES.length; i++) {
-        if (trophies >= DOJO_STAGES[i].minTrophies) idx = i;
-      }
-      const cur = DOJO_STAGES[idx];
-      const next = DOJO_STAGES[idx + 1] || null;
-      return { idx, cur, next, trophies, total: DOJO_STAGES.length };
-    }
-
-    function getGoshuinStatsSnapshot() {
-      const plays = Object.values(store.listRecords || {}).reduce((sum, r) => sum + (r && r.plays ? r.plays : 0), 0);
-      const srsMastered = Object.values(store.srs || {}).filter(r => r && r.streak >= 2).length;
-      return {
-        xp: store.totalXp || 0,
-        trophies: countEarnedTrophies(),
-        masteredLists: countMasteredLists(),
-        streak: store.dailyStreak || 0,
-        plays,
-        srsMastered
-      };
-    }
-
-    function syncGoshuinProgress() {
-      if (!store.goshuinDates || typeof store.goshuinDates !== 'object') store.goshuinDates = {};
-      const stats = getGoshuinStatsSnapshot();
-      const today = new Date().toISOString().slice(0, 10);
-      const newlyUnlocked = [];
-      GOSHUIN_STAMPS.forEach(st => {
-        if (st.check(stats) && !store.goshuinDates[st.id]) {
-          store.goshuinDates[st.id] = today;
-          newlyUnlocked.push(st);
-        }
-      });
-      if (newlyUnlocked.length > 0) persist();
-      const unlockedCount = GOSHUIN_STAMPS.filter(st => Boolean(store.goshuinDates[st.id]) || st.check(stats)).length;
-      return { newlyUnlocked, unlockedCount, total: GOSHUIN_STAMPS.length, stats };
-    }
-
-    function buildDojoSvgMarkup(stageIdx) {
-      const skyTop = stageIdx >= 6 ? '#0f172a' : (stageIdx >= 5 ? '#1e1b4b' : (stageIdx >= 3 ? '#1e293b' : '#132a2e'));
-      const skyMid = stageIdx >= 6 ? '#312e81' : (stageIdx >= 5 ? '#6d28d9' : (stageIdx >= 3 ? '#475569' : '#1f4e54'));
-      const skyBot = stageIdx >= 6 ? '#f59e0b' : (stageIdx >= 5 ? '#fb923c' : (stageIdx >= 3 ? '#fda4af' : '#7dd3a8'));
-
-      return `
-        <svg class="w-full h-full block" viewBox="0 0 420 145" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <linearGradient id="dojoSkyG" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${skyTop}"/>
-              <stop offset="56%" stop-color="${skyMid}"/>
-              <stop offset="100%" stop-color="${skyBot}" stop-opacity="0.72"/>
-            </linearGradient>
-            <radialGradient id="dojoSunMoon" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#FFFBEB" stop-opacity="0.95"/>
-              <stop offset="55%" stop-color="#FDE68A" stop-opacity="0.45"/>
-              <stop offset="100%" stop-color="#FDE68A" stop-opacity="0"/>
-            </radialGradient>
-            <radialGradient id="dojoLanternHalo" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#FDE047" stop-opacity="0.88"/>
-              <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="dojoGroundG" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#1e4620"/>
-              <stop offset="100%" stop-color="#0f2914"/>
-            </linearGradient>
-          </defs>
-
-          <rect width="420" height="145" fill="url(#dojoSkyG)"/>
-          <circle cx="305" cy="40" r="46" fill="url(#dojoSunMoon)"/>
-          <circle cx="305" cy="40" r="17" fill="#FEF9C3" opacity="0.92"/>
-          ${stageIdx >= 5 ? `
-            <g fill="#F8FAFC" opacity="0.7">
-              <circle cx="48" cy="22" r="1.1"/><circle cx="112" cy="18" r="0.9"/><circle cx="186" cy="26" r="1.2"/>
-              <circle cx="244" cy="16" r="1"/><circle cx="368" cy="24" r="1.1"/><circle cx="394" cy="42" r="0.9"/>
-            </g>
-          ` : ''}
-
-          ${stageIdx >= 5 ? `
-            <g>
-              <path d="M188 108 L266 36 L284 36 L362 108 Z" fill="#1e293b" opacity="0.88"/>
-              <path d="M266 36 L284 36 L300 54 L288 50 L275 58 L262 50 L250 54 Z" fill="#F8FAFC" opacity="0.95"/>
-              <g fill="#0f172a" opacity="0.92">
-                <rect x="61" y="34" width="2" height="10"/>
-                <path d="M51 47 L62 42 L73 47 Z"/><rect x="56" y="47" width="12" height="6"/>
-                <path d="M49 56 L62 51 L75 56 Z"/><rect x="55" y="56" width="14" height="6"/>
-                <path d="M47 65 L62 60 L77 65 Z"/><rect x="54" y="65" width="16" height="7"/>
-                <path d="M45 75 L62 70 L79 75 Z"/><rect x="53" y="75" width="18" height="8"/>
-                <path d="M42 86 L62 80 L82 86 Z"/><rect x="51" y="86" width="22" height="20"/>
-              </g>
-            </g>
-          ` : `
-            <path d="M0 98 Q95 66 205 88 Q315 62 420 92 L420 145 L0 145 Z" fill="#0f252b" opacity="0.58"/>
-          `}
-
-          ${stageIdx >= 6 ? `
-            <g>
-              <rect x="290" y="72" width="66" height="34" fill="#1e293b"/>
-              <path d="M280 74 Q323 64 366 74 L356 80 L290 80 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="1"/>
-              <rect x="302" y="58" width="42" height="16" fill="#1e293b"/>
-              <path d="M292 60 Q323 50 354 60 L344 65 L302 65 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="1"/>
-              <rect x="311" y="84" width="24" height="12" rx="1.5" fill="#FEF08A" opacity="0.9"/>
-              <rect x="314" y="64" width="18" height="8" rx="1" fill="#FDE047" opacity="0.88"/>
-              <g class="dojo-sky-lantern"><rect x="132" y="64" width="7" height="9" rx="2" fill="#FDE047"/></g>
-              <g class="dojo-sky-lantern" style="animation-delay:-2.1s;"><rect x="234" y="54" width="6" height="8" rx="2" fill="#FDBA74"/></g>
-              <g class="dojo-sky-lantern" style="animation-delay:-4.2s;"><rect x="372" y="62" width="7" height="9" rx="2" fill="#FEF08A"/></g>
-            </g>
-          ` : ''}
-
-          <g stroke="#15803d" stroke-linecap="round" opacity="0.82">
-            <line x1="16" y1="125" x2="12" y2="28" stroke-width="4.5"/>
-            <line x1="28" y1="125" x2="31" y2="38" stroke-width="3.6"/>
-            <line x1="398" y1="125" x2="402" y2="32" stroke-width="4.5"/>
-            <line x1="386" y1="125" x2="382" y2="44" stroke-width="3.4"/>
-          </g>
-          <path d="M0 104 Q110 95 210 102 Q315 109 420 100 L420 145 L0 145 Z" fill="url(#dojoGroundG)"/>
-
-          ${stageIdx >= 4 ? `
-            <g>
-              <ellipse cx="298" cy="128" rx="68" ry="15" fill="#0369a1" stroke="#38bdf8" stroke-width="1.2" opacity="0.92"/>
-              <ellipse cx="292" cy="127" rx="54" ry="9" fill="#0ea5e9" opacity="0.32"/>
-              <ellipse cx="276" cy="128" rx="6" ry="2.2" fill="#fb923c"/>
-              <ellipse cx="318" cy="131" rx="5.5" ry="2" fill="#fef08a"/>
-              <path d="M250 122 Q298 102 346 122" stroke="#dc2626" stroke-width="5" fill="none" stroke-linecap="round"/>
-              <path d="M254 115 Q298 96 342 115" stroke="#ef4444" stroke-width="2" fill="none" stroke-linecap="round"/>
-              <line x1="274" y1="112" x2="274" y2="105" stroke="#b91c1c" stroke-width="2"/>
-              <line x1="298" y1="108" x2="298" y2="101" stroke="#b91c1c" stroke-width="2"/>
-              <line x1="322" y1="112" x2="322" y2="105" stroke="#b91c1c" stroke-width="2"/>
-            </g>
-          ` : ''}
-
-          ${stageIdx >= 1 ? `
-            <g>
-              <ellipse cx="144" cy="134" rx="14" ry="4.5" fill="#94a3b8" opacity="0.8"/>
-              <ellipse cx="168" cy="125" rx="11" ry="3.8" fill="#cbd5e1" opacity="0.85"/>
-              <ellipse cx="192" cy="117" rx="9" ry="3.2" fill="#94a3b8" opacity="0.8"/>
-              <circle cx="114" cy="96" r="17" fill="url(#dojoLanternHalo)" class="dojo-lamp-glow"/>
-              <rect x="110" y="102" width="8" height="17" fill="#64748b"/>
-              <rect x="106" y="117" width="16" height="4" rx="1" fill="#475569"/>
-              <rect x="107" y="92" width="14" height="10" rx="1" fill="#475569"/>
-              <rect x="110" y="94" width="8" height="6" rx="1" fill="#FEF08A"/>
-              <path d="M102 93 L114 84 L126 93 Z" fill="#64748b"/>
-            </g>
-          ` : `
-            <ellipse cx="184" cy="122" rx="14" ry="6" fill="#475569"/>
-            <ellipse cx="204" cy="126" rx="9" ry="4.5" fill="#64748b"/>
-          `}
-
-          ${stageIdx >= 2 ? `
-            <g>
-              <rect x="174" y="70" width="7" height="48" fill="#dc2626"/>
-              <rect x="218" y="70" width="7" height="48" fill="#dc2626"/>
-              <rect x="172" y="113" width="11" height="6" rx="1" fill="#1e293b"/>
-              <rect x="216" y="113" width="11" height="6" rx="1" fill="#1e293b"/>
-              <rect x="166" y="80" width="67" height="5.5" rx="2" fill="#b91c1c"/>
-              <path d="M158 68 Q199 74 241 68 L237 75 Q199 79 162 75 Z" fill="#ef4444"/>
-              <path d="M156 66 Q199 72 243 66 L241 70 Q199 75 158 70 Z" fill="#1e293b"/>
-              <rect x="195" y="73" width="9" height="9" rx="1" fill="#1e293b" stroke="#fbbf24" stroke-width="1"/>
-            </g>
-          ` : ''}
-
-          ${stageIdx >= 3 ? `
-            <g>
-              <path d="M88 124 Q92 102 84 82 Q76 70 64 66 M86 92 Q102 82 114 74" stroke="#451a03" stroke-width="5.5" fill="none" stroke-linecap="round"/>
-              <circle cx="68" cy="64" r="18" fill="#fbcfe8" opacity="0.92"/>
-              <circle cx="88" cy="58" r="21" fill="#f9a8d4" opacity="0.92"/>
-              <circle cx="108" cy="68" r="16" fill="#fbcfe8" opacity="0.9"/>
-              <circle cx="78" cy="74" r="15" fill="#f472b6" opacity="0.72"/>
-              <ellipse class="dojo-petal" cx="96" cy="66" rx="3" ry="1.8" fill="#fbcfe8"/>
-              <ellipse class="dojo-petal" style="animation-delay:-1.7s;" cx="122" cy="54" rx="2.6" ry="1.6" fill="#f9a8d4"/>
-              <ellipse class="dojo-petal" style="animation-delay:-3.4s;" cx="74" cy="58" rx="2.8" ry="1.7" fill="#fce7f3"/>
-            </g>
-          ` : ''}
-        </svg>
-      `;
-    }
-
-    function renderDojoSanctuary() {
-      const sync = syncGoshuinProgress();
-      const stageInfo = getDojoStageInfo(sync.stats.trophies);
-      const rankInfo = getShinobiRankInfo(sync.stats.xp);
-
-      const host = $('dojoSvgHost');
-      if (host) host.innerHTML = buildDojoSvgMarkup(stageInfo.idx);
-      if ($('dojoStageIcon')) $('dojoStageIcon').textContent = stageInfo.cur.icon;
-      if ($('dojoStageName')) $('dojoStageName').textContent = store.settings.lang === 'en' ? stageInfo.cur.en : stageInfo.cur.de;
-      if ($('dojoStageCounter')) $('dojoStageCounter').textContent = `${t('Stufe', 'Level')} ${stageInfo.idx + 1}/${stageInfo.total}`;
-      if ($('dojoRankPill')) $('dojoRankPill').textContent = `${rankInfo.cur.jp} ${rankInfo.cur.name}`;
-
-      const nextLbl = $('dojoNextUnlockLabel');
-      if (nextLbl) {
-        if (stageInfo.next) {
-          const rem = Math.max(1, stageInfo.next.minTrophies - stageInfo.trophies);
-          const nextName = store.settings.lang === 'en' ? stageInfo.next.en : stageInfo.next.de;
-          nextLbl.textContent = t(
-            `Noch ${rem} 🏆 → ${stageInfo.next.icon} ${nextName}`,
-            `${rem} more 🏆 → ${stageInfo.next.icon} ${nextName}`
-          );
-        } else {
-          nextLbl.textContent = t('✨ Dein Dojo ist voll ausgebaut!', '✨ Your Dojo is fully built!');
-        }
-      }
-
-      if ($('dojoRankProgressLabel')) {
-        $('dojoRankProgressLabel').textContent = `${t('Rang', 'Rank')}: ${rankInfo.cur.jp} ${rankInfo.cur.name} (${store.settings.lang === 'en' ? rankInfo.cur.en : rankInfo.cur.de})`;
-      }
-      if ($('dojoRankXpLabel')) {
-        $('dojoRankXpLabel').textContent = rankInfo.next
-          ? `${rankInfo.xp} / ${rankInfo.next.minXp} XP`
-          : `${rankInfo.xp} XP ★`;
-      }
-      if ($('dojoRankBar')) $('dojoRankBar').style.width = `${rankInfo.pct}%`;
-      if ($('goshuinBtnLabel')) $('goshuinBtnLabel').textContent = `${t('Stempel', 'Stamps')} ${sync.unlockedCount}/${sync.total}`;
-    }
-
-    function openGoshuinModal() {
-      const modal = $('goshuinModal');
-      if (!modal) return;
-      renderGoshuinModal();
-      modal.classList.remove('hidden');
-    }
-
-    function closeGoshuinModal() {
-      const modal = $('goshuinModal');
-      if (modal) modal.classList.add('hidden');
-    }
-
-    function renderGoshuinModal() {
-      const sync = syncGoshuinProgress();
-      const stageInfo = getDojoStageInfo(sync.stats.trophies);
-      const isEn = store.settings.lang === 'en';
-
-      if ($('goshuinModalTitle')) $('goshuinModalTitle').textContent = t('Goshuin-Stempelbuch', 'Goshuin Stamp Book');
-      if ($('goshuinModalSub')) $('goshuinModalSub').textContent = t('Pokale bauen dein Dojo aus & stempeln deine Japan-Reise', 'Trophies build your Dojo & stamp your journey across Japan');
-      if ($('goshuinDojoHeading')) $('goshuinDojoHeading').textContent = t('🏯 Dein Dojo-Ausbau (Pokale)', '🏯 Your Dojo Growth (Trophies)');
-      if ($('goshuinTrophyTotal')) $('goshuinTrophyTotal').textContent = `🏆 ${stageInfo.trophies}`;
-      if ($('goshuinStampsHeading')) $('goshuinStampsHeading').textContent = t('🔖 Japan-Stempel (御朱印)', '🔖 Japan Stamps (御朱印)');
-      if ($('goshuinStampTotal')) $('goshuinStampTotal').textContent = `${sync.unlockedCount} / ${sync.total}`;
-
-      const stepsWrap = $('goshuinDojoSteps');
-      if (stepsWrap) {
-        stepsWrap.innerHTML = '';
-        DOJO_STAGES.forEach((st, idx) => {
-          const unlocked = stageInfo.trophies >= st.minTrophies;
-          const isCur = idx === stageInfo.idx;
-          const chip = document.createElement('div');
-          chip.className = `shrink-0 rounded-xl px-2.5 py-2 border text-center min-w-[78px] ${
-            isCur
-              ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-              : unlocked
-                ? 'bg-slate-900 border-amber-400/45 text-amber-200'
-                : 'bg-slate-950/70 border-slate-800 text-slate-500 opacity-65'
-          }`;
-          chip.innerHTML = `
-            <div class="text-xl leading-none">${unlocked ? st.icon : '🔒'}</div>
-            <div class="text-[10px] font-black mt-1 leading-tight truncate">${escapeHtml(isEn ? st.en : st.de)}</div>
-            <div class="text-[9px] font-bold opacity-80 mt-0.5 tabular-nums">${st.minTrophies} 🏆</div>
-          `;
-          stepsWrap.appendChild(chip);
-        });
-      }
-
-      const grid = $('goshuinStampGrid');
-      if (grid) {
-        grid.innerHTML = '';
-        GOSHUIN_STAMPS.forEach(st => {
-          const dateStr = store.goshuinDates && store.goshuinDates[st.id];
-          const unlocked = Boolean(dateStr) || st.check(sync.stats);
-          const card = document.createElement('div');
-          if (unlocked) {
-            const dispDate = dateStr ? dateStr.split('-').reverse().join('.') : '';
-            card.className = 'goshuin-card-unlocked rounded-2xl p-3 flex flex-col justify-between gap-2 shadow-sm';
-            card.innerHTML = `
-              <div class="flex items-start justify-between gap-1.5">
-                <div class="min-w-0">
-                  <div class="jp text-2xl font-black leading-none">${escapeHtml(st.kanji)}</div>
-                  <div class="text-[11px] font-black mt-1 leading-tight">${escapeHtml(isEn ? st.cityEn : st.cityDe)}</div>
-                </div>
-                <div class="goshuin-hanko px-1.5 py-1 rounded-md text-[10px] font-black shrink-0">${escapeHtml(st.hanko)}</div>
-              </div>
-              <p class="goshuin-sub text-[10px] font-semibold leading-snug">${escapeHtml(isEn ? st.factEn : st.factDe)}</p>
-              ${dispDate ? `<div class="text-[9px] font-extrabold opacity-65 tabular-nums">✓ ${escapeHtml(dispDate)}</div>` : ''}
-            `;
-          } else {
-            card.className = 'rounded-2xl p-3 bg-slate-950/70 border-2 border-dashed border-slate-800 flex flex-col justify-between gap-2 opacity-80';
-            card.innerHTML = `
-              <div class="flex items-start justify-between gap-1.5">
-                <div class="min-w-0">
-                  <div class="jp text-2xl font-black text-slate-600 leading-none">${escapeHtml(st.kanji)}</div>
-                  <div class="text-[11px] font-black text-slate-400 mt-1 leading-tight">${escapeHtml(isEn ? st.cityEn : st.cityDe)}</div>
-                </div>
-                <span class="text-sm shrink-0 opacity-70">🔒</span>
-              </div>
-              <div class="text-[10px] font-bold text-slate-400 leading-snug">${escapeHtml(isEn ? st.reqEn : st.reqDe)}</div>
-              <div class="text-[10px] font-black text-cyan-400/85 tabular-nums">${escapeHtml(st.progress(sync.stats))}</div>
-            `;
-          }
-          grid.appendChild(card);
-        });
-      }
-    }
+    // Dojo-Garten, Shinobi-Ränge & Goshuin-Stempelbuch liegen separat in dojo.js
+    // (eigenständig erweiterbar, ohne Spiele oder Vokabellisten zu beeinflussen).
 
     function updateDailyStreakNow() {
       const today = new Date().toISOString().slice(0, 10);
@@ -3228,7 +2810,7 @@ Lesson notes:
 
       store.totalXp = (store.totalXp || 0) + xpEarned;
       persist();
-      const goshuin = syncGoshuinProgress();
+      const goshuin = typeof syncGoshuinProgress === 'function' ? syncGoshuinProgress() : { newlyUnlocked: [] };
       return { rating, xpEarned, isNewRecord, isSrs, clearedSrs, label, newStamps: goshuin.newlyUnlocked };
     }
 
@@ -4295,7 +3877,7 @@ Lesson notes:
       container.innerHTML = '';
 
       $('tutorStreakBadge').textContent = `🔥 ${store.dailyStreak || 0}`;
-      $('tutorXpBadge').textContent = `⚡ ${store.totalXp || 0} XP`;
+      $('tutorXpBadge').textContent = `⚡ ${store.totalXp || 0}`;
       $('tutorTrophiesBadge').textContent = `🏆 ${countEarnedTrophies()}`;
 
       const multiRow = $('tutorMultiListRow');
@@ -4310,7 +3892,7 @@ Lesson notes:
         !hasMultiple ? 'hidden' : (allSelected ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-300' : 'bg-slate-950 border-slate-800 text-slate-300')
       }`;
 
-      renderDojoSanctuary();
+      if (typeof renderDojoSanctuary === 'function') renderDojoSanctuary();
       if (activeLists.length === 0) {
         $('tutorOverallProgress').textContent = '0%';
         $('tutorHeroProgressBar').style.width = '0%';
@@ -4339,16 +3921,13 @@ Lesson notes:
 
       $('tutorOverallProgress').textContent = `${pct}%`;
       $('tutorHeroProgressBar').style.width = `${pct}%`;
-      $('tutorHeroTrophyPill').textContent = `${trophy.icon} ${trophy.name}`;
-      $('tutorHeroTrophyPill').className = `px-2 py-0.5 rounded-full border text-[11px] font-black ${trophy.cls}`;
+      $('tutorHeroTrophyPill').textContent = trophy.icon;
+      $('tutorHeroTrophyPill').className = `px-2 py-0.5 rounded-full border text-xs font-black shrink-0 ${trophy.cls}`;
       $('tutorHeroTitle').textContent = selLabel;
-      const blockInfo = blocks.length > 1
-        ? `${t('Block', 'Block')} ${curBlockIdx + 1}/${blocks.length} · ${t('Schritt', 'Step')} ${curStepNum}/${curBlockSteps}`
-        : `${t('Schritt', 'Step')} ${curStepNum}/${curBlockSteps} (${selEntries.length} ${t('Wörter', 'words')})`;
-      $('tutorHeroSub').textContent = rec && rec.bestRating > 0
-        ? `${blockInfo} • 🏆 ${rec.bestRating} ★`
-        : `${blockInfo} • ${t('Nächster Pokal ab 25%', 'Next trophy at 25%')}`;
-      $('tutorHeroActionBtn').textContent = pct > 0 ? t('🥷 Mission fortsetzen ▶', '🥷 Continue Mission ▶') : t('🥷 Mission starten ▶', '🥷 Start Mission ▶');
+      $('tutorHeroSub').textContent = blocks.length > 1
+        ? `${curBlockIdx + 1}/${blocks.length} · ${curStepNum}/${curBlockSteps}`
+        : `${curStepNum}/${curBlockSteps}`;
+      $('tutorHeroActionBtn').textContent = '🥷 ▶';
       $('tutorHeroActionBtn').onclick = () => startTutorSession(selected, null);
 
       // Kompakte Listen-Pills NUR wenn 2+ Listen aktiv sind (sonst keine Dopplung!)
