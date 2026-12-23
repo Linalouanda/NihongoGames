@@ -241,15 +241,19 @@ window.JAPAN_REGIONS.push({
           </g>
         ` : ''}
 
-        <!-- 10) Kanazawa Kenroku-en Kotoji-Steinlaterne & Gold-Kois — UNTEN RECHTS, 100% FREI! -->
+        <!-- 10) Kanazawa Kenroku-en Kotoji-Steinlaterne, Kiefer & Gold-Kois — UNTEN RECHTS, 100% FREI! -->
         ${has('cb_kanazawa') ? `
           <g>
-            <ellipse cx="282" cy="232" rx="8" ry="3" fill="#fb923c"/><ellipse cx="322" cy="238" rx="7" ry="2.6" fill="#fde047"/>
-            <g transform="translate(352, 198)">
+            <ellipse cx="278" cy="232" rx="8.5" ry="3.2" fill="#fb923c"/><ellipse cx="318" cy="239" rx="7.5" ry="2.8" fill="#fde047"/>
+            <g transform="translate(342, 198)">
               <path d="M12 18 L6 42 M20 18 L28 42" stroke="#94a3b8" stroke-width="4.5" stroke-linecap="round"/>
               <rect x="9" y="10" width="14" height="10" rx="1.5" fill="#cbd5e1"/>
               <rect x="12" y="12" width="8" height="6" fill="#FEF08A" class="dojo-lamp-glow"/>
               <path d="M2 11 L16 0 L30 11 Z" fill="#64748b"/>
+              <!-- Kleine japanische Garten-Kiefer rechts neben der Laterne -->
+              <rect x="44" y="22" width="5" height="22" rx="2" fill="#78350f"/>
+              <ellipse cx="46" cy="20" rx="16" ry="7" fill="#15803d"/>
+              <ellipse cx="42" cy="13" rx="12" ry="6" fill="#16a34a"/>
             </g>
           </g>
         ` : ''}

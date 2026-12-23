@@ -260,25 +260,25 @@ window.JAPAN_REGIONS.push({
           </g>
         ` : ''}
 
-        <!-- 8) Meiji-Schrein Wald-Hain & Torii — GANZ RECHTS (x=354..416), 100% FREI! -->
+        <!-- 8) Meiji-Schrein Wald-Hain & Torii — GANZ RECHTS (x=354..418), 100% FREI! -->
         ${has('tk_meiji') ? `
           <g>
             <g fill="#14532d" opacity="0.95">
-              <circle cx="364" cy="158" r="16"/><circle cx="384" cy="152" r="20"/><circle cx="406" cy="156" r="18"/>
+              <circle cx="364" cy="158" r="17"/><circle cx="386" cy="150" r="22"/><circle cx="408" cy="156" r="19"/>
             </g>
-            <g transform="translate(362, 134)">
-              <rect x="8" y="8" width="4.5" height="26" fill="#92400e"/>
-              <rect x="30" y="8" width="4.5" height="26" fill="#92400e"/>
-              <rect x="4" y="13" width="34" height="3.5" fill="#b45309"/>
-              <path d="M1 7 Q21 12 41 7 L39 12 Q21 16 3 12 Z" fill="#d97706"/>
+            <g transform="translate(358, 128)">
+              <rect x="10" y="10" width="5" height="30" fill="#92400e"/>
+              <rect x="34" y="10" width="5" height="30" fill="#92400e"/>
+              <rect x="5" y="16" width="39" height="4" fill="#b45309"/>
+              <path d="M1 9 Q24.5 14 48 9 L45 14 Q24.5 18 4 14 Z" fill="#d97706"/>
             </g>
           </g>
         ` : ''}
 
         <!-- Tokio-Bucht / Sumida-Fluss -->
         <rect x="0" y="168" width="420" height="92" fill="url(#tkRiver)"/>
-        <g fill="#FEF9C3" opacity="0.24">
-          <ellipse cx="294" cy="196" rx="30" ry="2.8"/><ellipse cx="288" cy="212" rx="22" ry="2.2"/><ellipse cx="298" cy="228" rx="15" ry="1.8"/>
+        <g fill="#FEF9C3" opacity="0.22">
+          <ellipse cx="294" cy="192" rx="30" ry="2.6"/><ellipse cx="288" cy="206" rx="22" ry="2"/><ellipse cx="296" cy="218" rx="14" ry="1.6"/>
         </g>
 
         <!-- 5) RAINBOW BRIDGE (Odaiba — elegant über der mittleren Bucht, Pylone genau neben Tower & Skytree!) -->
@@ -312,9 +312,9 @@ window.JAPAN_REGIONS.push({
           </g>
         ` : ''}
 
-        <!-- 6) Yakatabune-Laternenboot — schwimmt frei im unteren Mittelwasser (x=172..246, y=216..240) -->
+        <!-- 6) Yakatabune-Laternenboot — schwimmt gleichmäßig in der Mitte (x=170..248, y=214..238) -->
         ${has('tk_sumida') ? `
-          <g transform="translate(-40, 8)">
+          <g transform="translate(-44, 6)">
             <g class="pc-boat" transform="translate(224, 210)">
               <path d="M0 10 L10 18 H68 L78 10 Z" fill="#451a03"/>
               <rect x="14" y="0" width="48" height="11" rx="2" fill="#78350f"/>
@@ -327,9 +327,17 @@ window.JAPAN_REGIONS.push({
           </g>
         ` : ''}
 
-        <!-- Ufer-Promenade links & rechts (schlank im Vordergrund, lässt volles Wasser in der Mitte!) -->
-        <path d="M0 210 Q96 208 152 228 L152 260 L0 260 Z" fill="#1e293b"/>
-        <path d="M312 224 Q366 210 420 206 L420 260 L312 260 Z" fill="#1e293b"/>
+        <!-- Symmetrische Ufer-Promenade links & rechts mit feinem Geländer & warmen Kai-Laternen -->
+        <path d="M0 212 Q92 210 152 228 L152 260 L0 260 Z" fill="#1e293b"/>
+        <path d="M276 228 Q340 210 420 208 L420 260 L276 260 Z" fill="#1e293b"/>
+        <path d="M0 212 Q92 210 152 228" fill="none" stroke="#475569" stroke-width="1.6"/>
+        <path d="M276 228 Q340 210 420 208" fill="none" stroke="#475569" stroke-width="1.6"/>
+        <!-- Kleine warme Ufer-Poller/Laterne rechts-mitte, damit das Ufer immer lebendig wirkt -->
+        <g transform="translate(284, 206)">
+          <rect x="5" y="10" width="2.4" height="16" fill="#475569"/>
+          <circle cx="6.2" cy="8.5" r="3.4" fill="#FEF08A" class="dojo-lamp-glow"/>
+          <circle cx="6.2" cy="8.5" r="7" fill="#FDE68A" opacity="0.2"/>
+        </g>
 
         <!-- 1) Asakusa Kaminarimon-Tor — UNTEN LINKS IM VORDERGRUND (y=184..252, UNTER dem Kaiserpalast!) -->
         ${has('tk_asakusa') ? `
@@ -366,19 +374,31 @@ window.JAPAN_REGIONS.push({
           </g>
         ` : ''}
 
-        <!-- 7) TSUKIJI FISCHMARKT-STAND — UNTEN RECHTS AM KAI (x=328..406, 100% FREI!) -->
+        <!-- 7) TSUKIJI FISCHMARKT — GROSSZÜGIGER KAI-STAND UNTEN RECHTS (x=302..412, perfekt ausbalanciert zu links!) -->
         ${has('tk_tsukiji') ? `
-          <g transform="translate(328, 202)">
-            <rect x="4" y="16" width="68" height="32" rx="2" fill="#78350f"/>
-            <rect x="0" y="8" width="76" height="10" rx="2" fill="#1d4ed8"/>
-            <rect x="4" y="18" width="20" height="13" rx="1" fill="#1e3a8a"/>
-            <rect x="28" y="18" width="20" height="13" rx="1" fill="#1e3a8a"/>
-            <rect x="52" y="18" width="20" height="13" rx="1" fill="#1e3a8a"/>
-            <text x="38" y="28" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="900">魚</text>
-            <circle cx="14" cy="36" r="3" fill="#FEF08A" class="dojo-lamp-glow"/>
-            <rect x="22" y="34" width="44" height="12" rx="1.5" fill="#d97706" stroke="#92400e" stroke-width="1"/>
-            <ellipse cx="36" cy="39" rx="7" ry="2.6" fill="#93c5fd"/>
-            <ellipse cx="53" cy="39" rx="7" ry="2.6" fill="#cbd5e1"/>
+          <g transform="translate(302, 194)">
+            <!-- Holzbau mit geschwungenem Marktdach -->
+            <rect x="6" y="18" width="96" height="40" rx="2.5" fill="#78350f" stroke="#451a03" stroke-width="1"/>
+            <path d="M0 18 L10 8 H98 L108 18 Z" fill="#1d4ed8"/>
+            <rect x="4" y="17" width="100" height="4" fill="#1e40af"/>
+            <!-- 4 blaue Noren-Stoffbahnen mit 築地 & 魚 -->
+            <rect x="8" y="21" width="21" height="14" rx="1" fill="#1e3a8a"/>
+            <rect x="32" y="21" width="21" height="14" rx="1" fill="#1e3a8a"/>
+            <rect x="56" y="21" width="21" height="14" rx="1" fill="#1e3a8a"/>
+            <rect x="80" y="21" width="20" height="14" rx="1" fill="#1e3a8a"/>
+            <text x="18.5" y="31" text-anchor="middle" fill="#bfdbfe" font-size="8" font-weight="900">築</text>
+            <text x="42.5" y="31" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="900">魚</text>
+            <text x="66.5" y="31" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="900">市</text>
+            <text x="90" y="31" text-anchor="middle" fill="#bfdbfe" font-size="8" font-weight="900">場</text>
+            <!-- Warme Hängelaterne links & Holzkiste mit Thunfisch auf Eis -->
+            <ellipse cx="18" cy="44" rx="5.5" ry="7" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
+            <rect x="15" y="42" width="6" height="4" fill="#FEF08A"/>
+            <rect x="30" y="39" width="64" height="15" rx="2" fill="#d97706" stroke="#92400e" stroke-width="1"/>
+            <rect x="33" y="41" width="58" height="5" rx="1" fill="#e0f2fe" opacity="0.85"/>
+            <ellipse cx="48" cy="45" rx="10" ry="3.2" fill="#38bdf8"/>
+            <polygon points="38,45 34,42 34,48" fill="#0284c7"/>
+            <ellipse cx="74" cy="45" rx="10" ry="3.2" fill="#cbd5e1"/>
+            <polygon points="84,45 88,42 88,48" fill="#94a3b8"/>
           </g>
         ` : ''}
 
