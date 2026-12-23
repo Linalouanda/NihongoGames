@@ -147,84 +147,110 @@ window.JAPAN_REGIONS.push({
           <ellipse cx="90" cy="72" rx="46" ry="11"/><ellipse cx="330" cy="100" rx="42" ry="10"/>
         </g>
 
-        <!-- 4) Majestätischer Mount Fuji -->
+        <!-- 4) Majestätischer Mount Fuji — ZENTRAL, 100% FREI! -->
         ${has('cb_fuji') ? `
           <g>
-            <path d="M98 188 Q166 142 198 66 L226 66 Q258 142 326 188 Z" fill="#1e3a5f"/>
-            <path d="M198 66 L226 66 L246 106 L232 98 L212 110 L194 98 L178 106 Z" fill="#FFFFFF" opacity="0.97"/>
+            <path d="M116 176 Q172 132 198 58 L222 58 Q248 132 304 176 Z" fill="#1e3a5f"/>
+            <path d="M198 58 L222 58 L242 98 L228 90 L210 102 L192 90 L178 98 Z" fill="#FFFFFF" opacity="0.97"/>
           </g>
         ` : `
-          <path d="M98 188 Q166 148 198 84 L226 84 Q258 148 326 188 Z" fill="#334155" opacity="0.32"/>
+          <path d="M116 176 Q172 140 198 78 L222 78 Q248 140 304 176 Z" fill="#334155" opacity="0.32"/>
         `}
 
-        <!-- 6) Burg Matsumoto rechts am Horizont -->
+        <!-- 6) Burg Matsumoto — RECHTS AM HORIZONT (x=334..394), klar rechts vom Fuji! -->
         ${has('cb_matsumoto') ? `
           <g fill="#0f172a">
-            <rect x="332" y="142" width="44" height="30"/><path d="M324 144 L354 132 L384 144 Z"/>
-            <rect x="340" y="122" width="28" height="16"/><path d="M332 124 L354 112 L376 124 Z"/>
-            <rect x="346" y="106" width="16" height="10"/><path d="M340 108 L354 98 L368 108 Z"/>
-            <rect x="349" y="148" width="10" height="8" fill="#FEF08A" opacity="0.85"/>
+            <rect x="340" y="140" width="46" height="32"/><path d="M332 142 L363 130 L394 142 Z"/>
+            <rect x="348" y="120" width="30" height="16"/><path d="M340 122 L363 110 L386 122 Z"/>
+            <rect x="355" y="104" width="16" height="10"/><path d="M349 106 L363 96 L377 106 Z"/>
+            <rect x="358" y="146" width="10" height="8" fill="#FEF08A" opacity="0.88"/>
           </g>
         ` : ''}
 
-        <!-- 3) Kawaguchiko-See (mit Fuji-Spiegelung!) -->
+        <!-- 3) Kawaguchiko-See (mit klar sichtbarer Fuji-Spiegelung in der Mitte!) -->
         ${has('cb_kawaguchi') ? `
-          <rect x="0" y="182" width="420" height="78" fill="url(#cbLake)"/>
-          ${has('cb_fuji') ? `<path d="M148 186 L212 224 L276 186 Z" fill="#93c5fd" opacity="0.22"/>` : ''}
+          <rect x="0" y="176" width="420" height="84" fill="url(#cbLake)"/>
+          ${has('cb_fuji') ? `
+            <path d="M150 182 L210 228 L270 182 Z" fill="#93c5fd" opacity="0.24"/>
+            <path d="M194 216 L210 228 L226 216 Z" fill="#ffffff" opacity="0.22"/>
+          ` : ''}
         ` : `
-          <rect x="0" y="182" width="420" height="78" fill="#14532d"/>
+          <rect x="0" y="176" width="420" height="84" fill="#14532d"/>
         `}
 
-        <!-- 2) Grüne Shizuoka-Teefeld-Hügel -->
+        <!-- 2) Grüne Shizuoka-Teefeld-Terrassen LINKS & RECHTS (lassen den Spiegel-Fuji in der Mitte frei!) -->
         ${has('cb_shizuoka') ? `
-          <path d="M0 176 Q96 154 196 178 Q304 156 420 178 L420 206 L0 206 Z" fill="#16a34a"/>
-          <path d="M0 190 Q114 174 224 192 Q328 178 420 192 L420 214 L0 214 Z" fill="#15803d"/>
+          <g>
+            <path d="M0 162 Q64 150 144 178 L144 202 L0 202 Z" fill="#16a34a"/>
+            <path d="M0 176 Q58 166 130 192 L130 212 L0 212 Z" fill="#15803d"/>
+            <path d="M276 178 Q346 152 420 164 L420 202 L276 202 Z" fill="#16a34a"/>
+            <path d="M292 192 Q358 168 420 178 L420 212 L292 212 Z" fill="#15803d"/>
+          </g>
         ` : ''}
 
-        <!-- 7) Shirakawa-gō Strohdach-Häuschen -->
+        <!-- 5) Rote 5-stöckige Chureito-Pagode — GANZ LINKS (x=24..82, y=64..178) -->
+        ${has('cb_chureito') ? `
+          <g>
+            <rect x="52" y="64" width="2.4" height="14" fill="#facc15"/>
+            <path d="M39 82 L53 74 L67 82 Z" fill="#1e293b"/><rect x="45" y="82" width="16" height="8" fill="#dc2626"/>
+            <path d="M35 96 L53 88 L71 96 Z" fill="#1e293b"/><rect x="43" y="96" width="20" height="9" fill="#dc2626"/>
+            <path d="M32 111 L53 102 L74 111 Z" fill="#1e293b"/><rect x="41" y="111" width="24" height="10" fill="#dc2626"/>
+            <path d="M28 127 L53 117 L78 127 Z" fill="#1e293b"/><rect x="39" y="127" width="28" height="12" fill="#dc2626"/>
+            <path d="M24 145 L53 134 L82 145 Z" fill="#1e293b"/><rect x="37" y="145" width="32" height="32" fill="#dc2626"/>
+          </g>
+        ` : ''}
+
+        <!-- 8) Takayama Altstadt-Holztor mit schwingender Laterne — LINKS-MITTE AM UFER (x=96..134) -->
+        ${has('cb_takayama') ? `
+          <g transform="translate(94, 152)">
+            <rect x="6" y="10" width="4" height="30" fill="#78350f"/>
+            <rect x="30" y="10" width="4" height="30" fill="#78350f"/>
+            <path d="M0 10 L20 2 L40 10 L36 14 H4 Z" fill="#451a03"/>
+            <g class="pc-sway" style="transform-origin: 20px 14px;">
+              <rect x="16" y="14" width="8" height="13" rx="3" fill="#ef4444"/>
+              <rect x="17" y="17.5" width="6" height="6" fill="#FEF08A"/>
+            </g>
+          </g>
+        ` : ''}
+
+        <!-- 7) Shirakawa-gō Strohdach-Häuschen — RECHTS AM UFER-HÜGEL (x=284..332, y=162..200) -->
         ${has('cb_shirakawa') ? `
-          <g transform="translate(278, 174)">
+          <g transform="translate(284, 162)">
             <polygon points="0,24 22,0 44,24" fill="#b45309" stroke="#78350f" stroke-width="1.5"/>
             <rect x="7" y="24" width="30" height="14" fill="#fef3c7"/>
             <rect x="16" y="27" width="10" height="8" fill="#fde047"/>
           </g>
         ` : ''}
 
-        <!-- 5) Rote 5-stöckige Chureito-Pagode links -->
-        ${has('cb_chureito') ? `
-          <g>
-            <rect x="57" y="68" width="2.4" height="14" fill="#facc15"/>
-            <path d="M44 86 L58 78 L72 86 Z" fill="#1e293b"/><rect x="50" y="86" width="16" height="8" fill="#dc2626"/>
-            <path d="M40 100 L58 92 L76 100 Z" fill="#1e293b"/><rect x="48" y="100" width="20" height="9" fill="#dc2626"/>
-            <path d="M37 115 L58 106 L79 115 Z" fill="#1e293b"/><rect x="46" y="115" width="24" height="10" fill="#dc2626"/>
-            <path d="M33 131 L58 121 L83 131 Z" fill="#1e293b"/><rect x="44" y="131" width="28" height="12" fill="#dc2626"/>
-            <path d="M29 149 L58 138 L87 149 Z" fill="#1e293b"/><rect x="42" y="149" width="32" height="36" fill="#dc2626"/>
-          </g>
-        ` : ''}
-
-        <!-- 1) Hakone-Onsen mit sanft aufsteigendem Dampf -->
+        <!-- 1) Hakone-Onsen (unten links) & 9) Nagano-Schneeaffe im heißen Bad -->
         ${has('cb_hakone') ? `
-          <g transform="translate(16, 210)">
-            <ellipse cx="48" cy="24" rx="42" ry="14" fill="#38bdf8" stroke="#64748b" stroke-width="4"/>
-            <path class="pc-steam" d="M32 14 Q28 4 34 -4" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.65"/>
-            <path class="pc-steam" style="animation-delay:-1.2s;" d="M52 12 Q56 2 50 -8" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.65"/>
-            <path class="pc-steam" style="animation-delay:-2.3s;" d="M68 15 Q64 5 70 -3" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.6"/>
-            ${has('cb_nagano') ? `<circle cx="48" cy="18" r="6" fill="#92400e"/><circle cx="48" cy="17" r="4" fill="#fca5a5"/>` : ''}
+          <g transform="translate(14, 210)">
+            <ellipse cx="48" cy="24" rx="44" ry="15" fill="#38bdf8" stroke="#64748b" stroke-width="4.5"/>
+            <path class="pc-steam" d="M26 14 Q22 4 28 -4" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.65"/>
+            <path class="pc-steam" style="animation-delay:-1.2s;" d="M50 12 Q54 2 48 -8" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.65"/>
+            <path class="pc-steam" style="animation-delay:-2.3s;" d="M72 15 Q68 5 74 -3" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.6"/>
+            ${has('cb_nagano') ? `
+              <g transform="translate(48, 17)">
+                <circle cx="-8" cy="-1" r="2.8" fill="#92400e"/><circle cx="8" cy="-1" r="2.8" fill="#92400e"/>
+                <circle cx="0" cy="0" r="8" fill="#92400e"/>
+                <ellipse cx="0" cy="1" rx="5.5" ry="4.5" fill="#fda4af"/>
+                <circle cx="-2.2" cy="0.5" r="1" fill="#0f172a"/><circle cx="2.2" cy="0.5" r="1" fill="#0f172a"/>
+                <rect x="-5" y="-9.5" width="10" height="3.2" rx="1.2" fill="#ffffff"/>
+              </g>
+            ` : ''}
           </g>
         ` : ''}
 
-        <!-- 8) Takayama-Laterne & 10) Kanazawa Kenroku-en Kotoji-Laterne & Gold-Kois -->
-        ${has('cb_takayama') ? `
-          <g class="pc-sway" style="transform-origin: 118px 168px;">
-            <rect x="114" y="168" width="8" height="14" rx="3" fill="#ef4444"/><rect x="115" y="172" width="6" height="6" fill="#FEF08A"/>
-          </g>
-        ` : ''}
+        <!-- 10) Kanazawa Kenroku-en Kotoji-Steinlaterne & Gold-Kois — UNTEN RECHTS, 100% FREI! -->
         ${has('cb_kanazawa') ? `
           <g>
-            <ellipse cx="290" cy="226" rx="8" ry="3" fill="#fb923c"/><ellipse cx="332" cy="232" rx="7" ry="2.6" fill="#fde047"/>
-            <rect x="358" y="196" width="8" height="24" fill="#94a3b8"/>
-            <path d="M348 196 L362 186 L376 196 Z" fill="#64748b"/>
-            <rect x="359" y="198" width="6" height="6" fill="#FEF08A" class="dojo-lamp-glow"/>
+            <ellipse cx="282" cy="232" rx="8" ry="3" fill="#fb923c"/><ellipse cx="322" cy="238" rx="7" ry="2.6" fill="#fde047"/>
+            <g transform="translate(352, 198)">
+              <path d="M12 18 L6 42 M20 18 L28 42" stroke="#94a3b8" stroke-width="4.5" stroke-linecap="round"/>
+              <rect x="9" y="10" width="14" height="10" rx="1.5" fill="#cbd5e1"/>
+              <rect x="12" y="12" width="8" height="6" fill="#FEF08A" class="dojo-lamp-glow"/>
+              <path d="M2 11 L16 0 L30 11 Z" fill="#64748b"/>
+            </g>
           </g>
         ` : ''}
 

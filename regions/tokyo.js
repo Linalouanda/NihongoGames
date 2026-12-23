@@ -163,196 +163,200 @@ window.JAPAN_REGIONS.push({
 
         <!-- Himmel, Mond/Sonne & weiche Wolken -->
         <rect width="420" height="260" fill="url(#tkSky)"/>
-        <circle cx="316" cy="74" r="64" fill="url(#tkSun)"/>
-        <circle cx="316" cy="74" r="22" fill="#FEF9C3" opacity="0.95"/>
+        <circle cx="294" cy="54" r="56" fill="url(#tkSun)"/>
+        <circle cx="294" cy="54" r="20" fill="#FEF9C3" opacity="0.95"/>
 
         <g class="pc-cloud" fill="#FFFFFF" opacity="${isNight ? '0.14' : '0.24'}">
-          <ellipse cx="96" cy="76" rx="44" ry="11"/><ellipse cx="126" cy="72" rx="26" ry="9"/>
-          <ellipse cx="352" cy="102" rx="40" ry="10"/>
+          <ellipse cx="86" cy="56" rx="40" ry="10"/><ellipse cx="114" cy="52" rx="24" ry="8"/>
+          <ellipse cx="364" cy="74" rx="36" ry="9"/>
         </g>
 
         ${count >= 4 ? `
           <g fill="#F8FAFC" opacity="0.78">
-            <circle cx="48" cy="34" r="1.1"/><circle cx="116" cy="26" r="1"/><circle cx="192" cy="40" r="1.2"/>
-            <circle cx="252" cy="24" r="1"/><circle cx="372" cy="38" r="1.2"/><circle cx="396" cy="64" r="1"/>
+            <circle cx="42" cy="28" r="1.1"/><circle cx="116" cy="22" r="1"/><circle cx="192" cy="34" r="1.2"/>
+            <circle cx="252" cy="20" r="1"/><circle cx="372" cy="32" r="1.2"/><circle cx="398" cy="54" r="1"/>
           </g>
         ` : ''}
 
-        <!-- 10) Kaiserpalast (皇居) & Nijūbashi-Bogenbrücke (Edo-Burg-Wachburg auf Steinmauer!) -->
-        ${has('tk_kamakura') ? `
-          <g transform="translate(22, 114)">
-            <!-- Alte Edo-Steinmauer -->
-            <path d="M4 58 L14 34 H68 L78 58 Z" fill="#64748b" stroke="#334155" stroke-width="1.2"/>
-            <!-- Weißer Kaiserpalast-Turm (Fushimi Yagura) mit grünen Kupferdächern -->
-            <rect x="20" y="18" width="42" height="17" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
-            <path d="M12 20 Q41 11 70 20 L64 24 H18 Z" fill="#0f766e" stroke="#134e4a" stroke-width="0.8"/>
-            <rect x="28" y="6" width="26" height="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
-            <path d="M22 8 Q41 0 60 8 L55 11 H27 Z" fill="#0f766e" stroke="#134e4a" stroke-width="0.8"/>
-            <!-- Goldene Dachspitzen & Fenster -->
-            <circle cx="29" cy="3" r="1.4" fill="#facc15"/><circle cx="53" cy="3" r="1.4" fill="#facc15"/>
-            <rect x="36" y="23" width="10" height="7" rx="1" fill="#FEF08A" opacity="0.9"/>
-            <!-- Berühmte steinerne Nijūbashi-Doppelbogenbrücke -->
-            <path d="M2 58 H80 V66 H2 Z" fill="#94a3b8"/>
-            <path d="M10 66 A14 9 0 0 1 38 66 Z" fill="#1e3a5f"/>
-            <path d="M44 66 A14 9 0 0 1 72 66 Z" fill="#1e3a5f"/>
-          </g>
-        ` : ''}
-
-        <!-- 9) Tokyo Skytree am Horizont -->
-        ${has('tk_skytree') ? `
-          <g>
-            <path d="M342 174 L351 74 L355 74 L364 174 Z" fill="#cbd5e1" opacity="0.92"/>
-            <rect x="352" y="42" width="2" height="34" fill="#e2e8f0"/>
-            <rect x="346" y="106" width="14" height="5" rx="2" fill="#38bdf8"/>
-            <rect x="348" y="88" width="10" height="4" rx="2" fill="#7dd3fc"/>
-            <circle cx="353" cy="42" r="2.2" fill="#ef4444" class="dojo-lamp-glow"/>
-          </g>
-        ` : ''}
-
-        <!-- 3) Tokio-Abend-Skyline (Shibuya) -->
+        <!-- 3a) Tokio-Abend-Skyline (dezenter Hintergrund hinter der Mitte, verdeckt kein Wahrzeichen) -->
         ${has('tk_shibuya') ? `
-          <g fill="#1e293b" opacity="0.92">
-            <rect x="134" y="128" width="22" height="48"/><rect x="158" y="114" width="18" height="62"/>
-            <rect x="179" y="132" width="24" height="44"/><rect x="242" y="120" width="22" height="56"/>
-            <rect x="267" y="108" width="20" height="68"/><rect x="290" y="130" width="26" height="46"/>
+          <g fill="#1e293b" opacity="0.88">
+            <rect x="106" y="132" width="18" height="36"/><rect x="126" y="118" width="16" height="50"/>
+            <rect x="190" y="128" width="18" height="40"/><rect x="210" y="116" width="14" height="52"/>
+            <rect x="256" y="124" width="18" height="44"/><rect x="276" y="134" width="14" height="34"/>
             <g fill="#FDE68A" opacity="0.72">
-              <rect x="140" y="136" width="3" height="4"/><rect x="148" y="146" width="3" height="4"/>
-              <rect x="163" y="124" width="3" height="4"/><rect x="168" y="138" width="3" height="4"/>
-              <rect x="248" y="130" width="3" height="4"/><rect x="272" y="118" width="3" height="4"/>
-              <rect x="278" y="134" width="3" height="4"/><rect x="296" y="142" width="3" height="4"/>
+              <rect x="112" y="140" width="3" height="4"/><rect x="131" y="126" width="3" height="4"/>
+              <rect x="196" y="136" width="3" height="4"/><rect x="215" y="124" width="3" height="4"/>
+              <rect x="262" y="132" width="3" height="4"/><rect x="281" y="142" width="3" height="4"/>
             </g>
           </g>
         ` : `
-          <path d="M0 166 Q110 148 220 162 Q324 146 420 164 L420 185 L0 185 Z" fill="#0f172a" opacity="0.38"/>
+          <path d="M0 162 Q110 146 220 158 Q324 144 420 160 L420 174 L0 174 Z" fill="#0f172a" opacity="0.34"/>
         `}
 
-        <!-- 4) Tokyo Tower (rot-weiß mit blinkendem Leuchtfeuer!) -->
-        ${has('tk_tower') ? `
-          <g>
-            <path d="M204 174 L217 82 L223 82 L236 174 Z" fill="none" stroke="#ef4444" stroke-width="3.2"/>
-            <path d="M210 174 L218 112 L222 112 L230 174" fill="none" stroke="#f8fafc" stroke-width="2"/>
-            <rect x="211" y="124" width="18" height="6" rx="1.5" fill="#f8fafc" stroke="#ef4444" stroke-width="1.2"/>
-            <rect x="215" y="102" width="10" height="4.5" rx="1" fill="#f8fafc" stroke="#ef4444" stroke-width="1"/>
-            <line x1="220" y1="82" x2="220" y2="66" stroke="#f8fafc" stroke-width="2"/>
-            <circle cx="220" cy="65" r="2.6" fill="#fef08a" class="dojo-lamp-glow"/>
+        <!-- 10) Kaiserpalast (皇居) & Nijūbashi-Bogenbrücke — GANZ LINKS AM UFER, 100% FREI! -->
+        ${has('tk_kamakura') ? `
+          <g transform="translate(10, 102)">
+            <!-- Grüner Schlosspark-Hügel dahinter -->
+            <ellipse cx="44" cy="58" rx="44" ry="14" fill="#14532d" opacity="0.9"/>
+            <!-- Alte Edo-Steinmauer -->
+            <path d="M8 58 L16 36 H68 L76 58 Z" fill="#64748b" stroke="#334155" stroke-width="1.1"/>
+            <!-- Weißer Kaiserpalast-Turm (Fushimi Yagura) mit grünen Kupferdächern -->
+            <rect x="22" y="20" width="40" height="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.9"/>
+            <path d="M14 22 Q42 13 70 22 L64 26 H20 Z" fill="#0f766e" stroke="#134e4a" stroke-width="0.8"/>
+            <rect x="29" y="8" width="26" height="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="0.8"/>
+            <path d="M23 10 Q42 2 61 10 L56 13 H28 Z" fill="#0f766e" stroke="#134e4a" stroke-width="0.8"/>
+            <!-- Goldene Dachspitzen & Fenster -->
+            <circle cx="30" cy="5" r="1.4" fill="#facc15"/><circle cx="54" cy="5" r="1.4" fill="#facc15"/>
+            <rect x="37" y="25" width="10" height="7" rx="1" fill="#FEF08A" opacity="0.92"/>
+            <!-- Berühmte steinerne Nijūbashi-Doppelbogenbrücke -->
+            <path d="M4 58 H80 V66 H4 Z" fill="#94a3b8"/>
+            <path d="M12 66 A13 8 0 0 1 38 66 Z" fill="#1e3a5f"/>
+            <path d="M46 66 A13 8 0 0 1 72 66 Z" fill="#1e3a5f"/>
           </g>
         ` : ''}
 
-        <!-- 8) Meiji-Schrein Wald-Hain im Hintergrund rechts -->
+        <!-- 4) Tokyo Tower — MITTE-LINKS (x=154..186), komplett frei stehend! -->
+        ${has('tk_tower') ? `
+          <g>
+            <path d="M156 168 L167 74 L173 74 L184 168 Z" fill="none" stroke="#ef4444" stroke-width="3"/>
+            <path d="M161 168 L168 106 L172 106 L179 168" fill="none" stroke="#f8fafc" stroke-width="1.8"/>
+            <rect x="162" y="118" width="16" height="5.5" rx="1.5" fill="#f8fafc" stroke="#ef4444" stroke-width="1.2"/>
+            <rect x="165.5" y="96" width="9" height="4" rx="1" fill="#f8fafc" stroke="#ef4444" stroke-width="1"/>
+            <line x1="170" y1="74" x2="170" y2="58" stroke="#f8fafc" stroke-width="2"/>
+            <circle cx="170" cy="57" r="2.5" fill="#fef08a" class="dojo-lamp-glow"/>
+          </g>
+        ` : ''}
+
+        <!-- 9) Tokyo Skytree — MITTE-RECHTS (x=228..252), komplett frei stehend! -->
+        ${has('tk_skytree') ? `
+          <g>
+            <path d="M230 168 L238 68 L242 68 L250 168 Z" fill="#cbd5e1" opacity="0.94"/>
+            <rect x="239" y="38" width="2" height="32" fill="#e2e8f0"/>
+            <rect x="233" y="102" width="14" height="5" rx="2" fill="#38bdf8"/>
+            <rect x="235" y="84" width="10" height="4" rx="2" fill="#7dd3fc"/>
+            <circle cx="240" cy="38" r="2.2" fill="#ef4444" class="dojo-lamp-glow"/>
+          </g>
+        ` : ''}
+
+        <!-- 2) Tokio-Riesenrad (Big O) — RECHTS-MITTE (cx=312, cy=136), komplett frei! -->
+        ${has('tk_ueno') ? `
+          <g transform="translate(314, 134)">
+            <line x1="-15" y1="34" x2="-3" y2="2" stroke="#94a3b8" stroke-width="2.4"/>
+            <line x1="15" y1="34" x2="3" y2="2" stroke="#94a3b8" stroke-width="2.4"/>
+            <g class="pc-wheel">
+              <circle cx="0" cy="0" r="23" fill="none" stroke="#f8fafc" stroke-width="2.1" opacity="0.94"/>
+              <circle cx="0" cy="0" r="18" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.82"/>
+              <g stroke="#cbd5e1" stroke-width="0.9" opacity="0.65">
+                <line x1="0" y1="-23" x2="0" y2="23"/><line x1="-23" y1="0" x2="23" y2="0"/>
+                <line x1="-16" y1="-16" x2="16" y2="16"/><line x1="16" y1="-16" x2="-16" y2="16"/>
+              </g>
+              <circle cx="0" cy="-23" r="2.8" fill="#f43f5e"/><circle cx="23" cy="0" r="2.8" fill="#fde047"/>
+              <circle cx="0" cy="23" r="2.8" fill="#38bdf8"/><circle cx="-23" cy="0" r="2.8" fill="#a855f7"/>
+              <circle cx="16" cy="-16" r="2.5" fill="#22c55e"/><circle cx="16" cy="16" r="2.5" fill="#fb923c"/>
+              <circle cx="-16" cy="16" r="2.5" fill="#f472b6"/><circle cx="-16" cy="-16" r="2.5" fill="#facc15"/>
+            </g>
+            <circle cx="0" cy="0" r="3.6" fill="#1e293b" stroke="#f8fafc" stroke-width="1.4"/>
+          </g>
+        ` : ''}
+
+        <!-- 8) Meiji-Schrein Wald-Hain & Torii — GANZ RECHTS (x=354..416), 100% FREI! -->
         ${has('tk_meiji') ? `
-          <g fill="#14532d" opacity="0.92">
-            <circle cx="318" cy="166" r="18"/><circle cx="342" cy="162" r="22"/><circle cx="372" cy="166" r="20"/><circle cx="398" cy="162" r="22"/>
-            <rect x="364" y="148" width="4" height="24" fill="#92400e"/>
-            <rect x="384" y="148" width="4" height="24" fill="#92400e"/>
-            <path d="M358 148 Q376 152 394 148 L392 153 Q376 156 360 153 Z" fill="#b45309"/>
+          <g>
+            <g fill="#14532d" opacity="0.95">
+              <circle cx="364" cy="158" r="16"/><circle cx="384" cy="152" r="20"/><circle cx="406" cy="156" r="18"/>
+            </g>
+            <g transform="translate(362, 134)">
+              <rect x="8" y="8" width="4.5" height="26" fill="#92400e"/>
+              <rect x="30" y="8" width="4.5" height="26" fill="#92400e"/>
+              <rect x="4" y="13" width="34" height="3.5" fill="#b45309"/>
+              <path d="M1 7 Q21 12 41 7 L39 12 Q21 16 3 12 Z" fill="#d97706"/>
+            </g>
           </g>
         ` : ''}
 
         <!-- Tokio-Bucht / Sumida-Fluss -->
-        <rect x="0" y="174" width="420" height="86" fill="url(#tkRiver)"/>
-        <g fill="#FEF9C3" opacity="0.28">
-          <ellipse cx="316" cy="196" rx="34" ry="3"/><ellipse cx="310" cy="212" rx="26" ry="2.5"/><ellipse cx="322" cy="228" rx="18" ry="2"/>
+        <rect x="0" y="168" width="420" height="92" fill="url(#tkRiver)"/>
+        <g fill="#FEF9C3" opacity="0.24">
+          <ellipse cx="294" cy="196" rx="30" ry="2.8"/><ellipse cx="288" cy="212" rx="22" ry="2.2"/><ellipse cx="298" cy="228" rx="15" ry="1.8"/>
         </g>
 
-        <!-- 5) RAINBOW BRIDGE (Odaiba – weiße Doppeltürme, leuchtende Regenbogen-Kabel & fahrende Lichter!) -->
+        <!-- 5) RAINBOW BRIDGE (Odaiba — elegant über der mittleren Bucht, Pylone genau neben Tower & Skytree!) -->
         ${has('tk_rainbow') ? `
           <g>
-            <!-- Zwei markante weiße Hängebrücken-Pylone -->
-            <g stroke="#f8fafc" stroke-width="3.2" fill="none">
-              <line x1="154" y1="126" x2="154" y2="180"/><line x1="168" y1="126" x2="168" y2="180"/>
-              <line x1="154" y1="138" x2="168" y2="138"/><line x1="154" y1="154" x2="168" y2="154"/>
-              <line x1="274" y1="126" x2="274" y2="180"/><line x1="288" y1="126" x2="288" y2="180"/>
-              <line x1="274" y1="138" x2="288" y2="138"/><line x1="274" y1="154" x2="288" y2="154"/>
+            <!-- Zwei weiße Hängebrücken-Pylone bei x=138 & x=268 (keiner schneidet Tower 170 oder Skytree 240!) -->
+            <g stroke="#f8fafc" stroke-width="2.8" fill="none">
+              <line x1="134" y1="142" x2="134" y2="184"/><line x1="145" y1="142" x2="145" y2="184"/>
+              <line x1="134" y1="152" x2="145" y2="152"/><line x1="134" y1="164" x2="145" y2="164"/>
+              <line x1="264" y1="142" x2="264" y2="184"/><line x1="275" y1="142" x2="275" y2="184"/>
+              <line x1="264" y1="152" x2="275" y2="152"/><line x1="264" y1="164" x2="275" y2="164"/>
             </g>
-            <!-- Bunt beleuchtete Tragseile (Rainbow-Schimmer!) -->
-            <path d="M88 172 Q128 164 161 128 Q221 174 281 128 Q314 164 356 172" stroke="url(#rbGlow)" stroke-width="2.4" fill="none"/>
-            <g stroke="#e2e8f0" stroke-width="0.9" opacity="0.65">
-              <line x1="184" y1="146" x2="184" y2="171"/><line x1="204" y1="155" x2="204" y2="171"/>
-              <line x1="221" y1="158" x2="221" y2="171"/><line x1="238" y1="155" x2="238" y2="171"/>
-              <line x1="258" y1="146" x2="258" y2="171"/>
+            <!-- Bunte Regenbogen-Tragseile -->
+            <path d="M98 176 Q120 170 139.5 144 Q204.5 178 269.5 144 Q288 170 308 176" stroke="url(#rbGlow)" stroke-width="2.3" fill="none"/>
+            <g stroke="#e2e8f0" stroke-width="0.8" opacity="0.6">
+              <line x1="160" y1="155" x2="160" y2="176"/><line x1="182" y1="163" x2="182" y2="176"/>
+              <line x1="204.5" y1="166" x2="204.5" y2="176"/><line x1="227" y1="163" x2="227" y2="176"/>
+              <line x1="249" y1="155" x2="249" y2="176"/>
             </g>
-            <!-- Brückendeck + schimmernde Regenbogen-Reflexion im Wasser -->
-            <rect x="64" y="170" width="316" height="4.5" rx="1.5" fill="#e2e8f0"/>
-            <rect x="148" y="174.5" width="146" height="2" fill="url(#rbGlow)" opacity="0.85"/>
-            <rect x="162" y="182" width="118" height="3" rx="1.5" fill="url(#rbGlow)" opacity="0.28"/>
-            <g class="pc-train">
-              <rect x="0" y="165" width="38" height="5" rx="2" fill="#f8fafc"/>
-              <rect x="4" y="166.5" width="6" height="2" fill="#fde047"/><rect x="14" y="166.5" width="6" height="2" fill="#fde047"/><rect x="24" y="166.5" width="6" height="2" fill="#fde047"/>
-            </g>
-          </g>
-        ` : ''}
-
-        <!-- 6) Yakatabune-Laternenboot schaukelt sanft auf dem Wasser -->
-        ${has('tk_sumida') ? `
-          <g class="pc-boat" transform="translate(224, 210)">
-            <path d="M0 10 L10 18 H68 L78 10 Z" fill="#451a03"/>
-            <rect x="14" y="0" width="48" height="11" rx="2" fill="#78350f"/>
-            <path d="M10 1 L38 -6 L66 1 Z" fill="#1e293b"/>
-            <rect x="18" y="3" width="10" height="6" rx="1" fill="#FEF08A"/>
-            <rect x="33" y="3" width="10" height="6" rx="1" fill="#FEF08A"/>
-            <rect x="48" y="3" width="10" height="6" rx="1" fill="#FEF08A"/>
-            <circle cx="14" cy="4" r="3" fill="#ef4444"/><circle cx="62" cy="4" r="3" fill="#ef4444"/>
-          </g>
-        ` : ''}
-
-        <!-- Ufer-Promenade links & rechts -->
-        <path d="M0 186 Q94 180 154 206 L154 260 L0 260 Z" fill="#1e293b"/>
-        <path d="M312 222 Q368 206 420 202 L420 260 L312 260 Z" fill="#1e293b"/>
-
-        <!-- 1) Asakusa Kaminarimon-Tor mit schwingender roter Riesen-Laterne (雷門)! -->
-        ${has('tk_asakusa') ? `
-          <g>
-            <rect x="26" y="148" width="10" height="66" fill="#dc2626"/>
-            <rect x="108" y="148" width="10" height="66" fill="#dc2626"/>
-            <rect x="18" y="144" width="108" height="9" rx="2" fill="#b91c1c"/>
-            <path d="M10 144 Q72 126 134 144 L126 150 Q72 138 18 150 Z" fill="#1e293b"/>
-            <g class="pc-sway" style="transform-origin: 72px 153px;">
-              <ellipse cx="72" cy="174" rx="16" ry="20" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
-              <rect x="64" y="152" width="16" height="5" rx="1.5" fill="#1e293b"/>
-              <rect x="64" y="191" width="16" height="5" rx="1.5" fill="#1e293b"/>
-              <text x="72" y="179" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="900">雷</text>
-            </g>
-          </g>
-        ` : ''}
-
-        <!-- 2) Tokio-Riesenrad (Big O – langsam drehend mit leuchtenden Gondeln, passt zu allen 4 Jahreszeiten!) -->
-        ${has('tk_ueno') ? `
-          <g transform="translate(362, 134)">
-            <!-- Stützbeine -->
-            <line x1="-18" y1="42" x2="-4" y2="2" stroke="#94a3b8" stroke-width="2.6"/>
-            <line x1="18" y1="42" x2="4" y2="2" stroke="#94a3b8" stroke-width="2.6"/>
-            <!-- Langsam drehendes leuchtendes Riesenrad -->
-            <g class="pc-wheel">
-              <circle cx="0" cy="0" r="26" fill="none" stroke="#f8fafc" stroke-width="2.2" opacity="0.92"/>
-              <circle cx="0" cy="0" r="21" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.8"/>
-              <g stroke="#cbd5e1" stroke-width="0.9" opacity="0.65">
-                <line x1="0" y1="-26" x2="0" y2="26"/><line x1="-26" y1="0" x2="26" y2="0"/>
-                <line x1="-18" y1="-18" x2="18" y2="18"/><line x1="18" y1="-18" x2="-18" y2="18"/>
+            <!-- Brückendeck + Regenbogen-Spiegelung im Wasser -->
+            <rect x="92" y="175" width="224" height="4.2" rx="1.5" fill="#e2e8f0"/>
+            <rect x="134" y="179.2" width="141" height="2" fill="url(#rbGlow)" opacity="0.88"/>
+            <rect x="148" y="186" width="114" height="2.8" rx="1.4" fill="url(#rbGlow)" opacity="0.28"/>
+            <clipPath id="rbBridgeClip"><rect x="92" y="166" width="224" height="10"/></clipPath>
+            <g clip-path="url(#rbBridgeClip)">
+              <g class="pc-train">
+                <rect x="0" y="170.5" width="36" height="4.5" rx="2" fill="#f8fafc"/>
+                <rect x="4" y="172" width="5.5" height="1.8" fill="#fde047"/><rect x="13.5" y="172" width="5.5" height="1.8" fill="#fde047"/><rect x="23" y="172" width="5.5" height="1.8" fill="#fde047"/>
               </g>
-              <circle cx="0" cy="-26" r="3" fill="#f43f5e"/><circle cx="26" cy="0" r="3" fill="#fde047"/>
-              <circle cx="0" cy="26" r="3" fill="#38bdf8"/><circle cx="-26" cy="0" r="3" fill="#a855f7"/>
-              <circle cx="18" cy="-18" r="2.7" fill="#22c55e"/><circle cx="18" cy="18" r="2.7" fill="#fb923c"/>
-              <circle cx="-18" cy="18" r="2.7" fill="#f472b6"/><circle cx="-18" cy="-18" r="2.7" fill="#facc15"/>
             </g>
-            <circle cx="0" cy="0" r="4" fill="#1e293b" stroke="#f8fafc" stroke-width="1.5"/>
           </g>
         ` : ''}
 
-        <!-- 3b) HACHIKŌ-STATUE (treuer Akita-Hund auf seinem Steinsockel im Vordergrund!) -->
+        <!-- 6) Yakatabune-Laternenboot — schwimmt frei im unteren Mittelwasser (x=172..246, y=216..240) -->
+        ${has('tk_sumida') ? `
+          <g transform="translate(-40, 8)">
+            <g class="pc-boat" transform="translate(224, 210)">
+              <path d="M0 10 L10 18 H68 L78 10 Z" fill="#451a03"/>
+              <rect x="14" y="0" width="48" height="11" rx="2" fill="#78350f"/>
+              <path d="M10 1 L38 -6 L66 1 Z" fill="#1e293b"/>
+              <rect x="18" y="3" width="10" height="6" rx="1" fill="#FEF08A"/>
+              <rect x="33" y="3" width="10" height="6" rx="1" fill="#FEF08A"/>
+              <rect x="48" y="3" width="10" height="6" rx="1" fill="#FEF08A"/>
+              <circle cx="14" cy="4" r="3" fill="#ef4444"/><circle cx="62" cy="4" r="3" fill="#ef4444"/>
+            </g>
+          </g>
+        ` : ''}
+
+        <!-- Ufer-Promenade links & rechts (schlank im Vordergrund, lässt volles Wasser in der Mitte!) -->
+        <path d="M0 210 Q96 208 152 228 L152 260 L0 260 Z" fill="#1e293b"/>
+        <path d="M312 224 Q366 210 420 206 L420 260 L312 260 Z" fill="#1e293b"/>
+
+        <!-- 1) Asakusa Kaminarimon-Tor — UNTEN LINKS IM VORDERGRUND (y=184..252, UNTER dem Kaiserpalast!) -->
+        ${has('tk_asakusa') ? `
+          <g transform="translate(8, 182)">
+            <rect x="12" y="18" width="8" height="50" fill="#dc2626"/>
+            <rect x="74" y="18" width="8" height="50" fill="#dc2626"/>
+            <rect x="6" y="14" width="82" height="7.5" rx="2" fill="#b91c1c"/>
+            <path d="M0 14 Q47 0 94 14 L88 19 Q47 9 6 19 Z" fill="#0f172a"/>
+            <g class="pc-sway" style="transform-origin: 47px 21px;">
+              <ellipse cx="47" cy="39" rx="13" ry="16" fill="#ef4444" stroke="#991b1b" stroke-width="1.4"/>
+              <rect x="40" y="21" width="14" height="4.2" rx="1.2" fill="#1e293b"/>
+              <rect x="40" y="53" width="14" height="4.2" rx="1.2" fill="#1e293b"/>
+              <text x="47" y="43" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="900">雷</text>
+            </g>
+          </g>
+        ` : ''}
+
+        <!-- 3b) HACHIKŌ-STATUE — UNTEN MITTE-LINKS (x=108..144, klar rechts neben Kaminarimon!) -->
         ${has('tk_shibuya') ? `
-          <g transform="translate(114, 198)">
-            <!-- Steinsockel mit kleiner Plakette -->
+          <g transform="translate(108, 208)">
             <rect x="2" y="28" width="32" height="16" rx="2" fill="#475569" stroke="#94a3b8" stroke-width="1"/>
             <rect x="0" y="26" width="36" height="4" rx="1" fill="#64748b"/>
             <rect x="10" y="33" width="16" height="5" rx="1" fill="#fde68a" opacity="0.85"/>
-            <!-- Sitzender Akita-Hund Hachikō (Bronze mit warmem Schimmer) -->
-            <!-- Gerollter flauschiger Akita-Schwanz -->
             <path d="M9 24 C3 22 3 13 9 14" stroke="#b45309" stroke-width="4" fill="none" stroke-linecap="round"/>
-            <!-- Sitzender Körper & aufrechte Vorderpfoten -->
             <ellipse cx="16" cy="20" rx="7.5" ry="7" fill="#92400e" stroke="#f59e0b" stroke-width="0.9"/>
             <rect x="19" y="18" width="3.5" height="9" rx="1.5" fill="#b45309"/>
             <rect x="15" y="19" width="3.2" height="8" rx="1.5" fill="#92400e"/>
-            <!-- Kopf, Schnauze & spitze Akita-Ohren -->
             <circle cx="21" cy="11" r="6" fill="#b45309" stroke="#fbbf24" stroke-width="0.8"/>
             <polygon points="16.5,7 18,1 21,6" fill="#92400e" stroke="#fbbf24" stroke-width="0.6"/>
             <polygon points="21,6 24,1.5 25.5,7.5" fill="#b45309" stroke="#fbbf24" stroke-width="0.6"/>
@@ -362,18 +366,15 @@ window.JAPAN_REGIONS.push({
           </g>
         ` : ''}
 
-        <!-- 7) TSUKIJI FISCHMARKT-STAND (blauer Noren-Vorhang, 魚-Schild & Holzkisten am Kai!) -->
+        <!-- 7) TSUKIJI FISCHMARKT-STAND — UNTEN RECHTS AM KAI (x=328..406, 100% FREI!) -->
         ${has('tk_tsukiji') ? `
-          <g transform="translate(328, 192)">
-            <!-- Holzstand mit blauer Noren-Markise -->
+          <g transform="translate(328, 202)">
             <rect x="4" y="16" width="68" height="32" rx="2" fill="#78350f"/>
             <rect x="0" y="8" width="76" height="10" rx="2" fill="#1d4ed8"/>
-            <!-- 3 Noren-Stoffbahnen mit weißem Fisch-Kanji (魚) -->
             <rect x="4" y="18" width="20" height="13" rx="1" fill="#1e3a8a"/>
             <rect x="28" y="18" width="20" height="13" rx="1" fill="#1e3a8a"/>
             <rect x="52" y="18" width="20" height="13" rx="1" fill="#1e3a8a"/>
             <text x="38" y="28" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="900">魚</text>
-            <!-- Warme Markt-Lampe & frischer Fisch auf Eis in Holzkiste -->
             <circle cx="14" cy="36" r="3" fill="#FEF08A" class="dojo-lamp-glow"/>
             <rect x="22" y="34" width="44" height="12" rx="1.5" fill="#d97706" stroke="#92400e" stroke-width="1"/>
             <ellipse cx="36" cy="39" rx="7" ry="2.6" fill="#93c5fd"/>
