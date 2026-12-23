@@ -534,6 +534,7 @@
       runtime.kcOrderSeq = (runtime.kcOrderSeq || 0) + 1;
       runtime.kcTarget = nextEntryFromPool();
       runtime.promptShownAt = Date.now();
+      sfx.sushiOrderPing();
       renderKanjiOrderCard(true, isInitial);
 
       // FAIRNESS: Nur ein Teller, der gerade erst frisch am Band-Eingang ist (<= 22% zurückgelegt), zählt für diese Bestellung!
@@ -997,6 +998,7 @@
       runtime.sessionGoalTotal = isBlitz ? 0 : runtime.bingoCells.length;
       if (activeBingoMode() !== 'text') sfx.prefetchEntries(runtime.bingoCells.map(c => c.entry), activeBingoMode() === 'both');
       showOnlyView('gameBingo');
+      sfx.vendingCoin();
       updateHud();
       nextBingoCall();
 
@@ -1417,6 +1419,7 @@
       runtime.snapOrigTokens = tokenizeKanaWord(String(runtime.snapTarget.kana || '').trim());
       runtime.snapLockedCount = 0;
       runtime.promptShownAt = Date.now();
+      sfx.bentoOpen();
       updateHud();
       const target = runtime.snapTarget;
       const syls = tokenizeKanaWord(target.kana).length;
@@ -2361,6 +2364,7 @@
             m.maxMatchedTokens = matchedToks;
             m.fallRatio = Math.max(0, (m.fallRatio || 0) - 0.16);
             spawnNinjaBoostFx(m.arcProgress || m.targetArc, m.fallRatio);
+            if (!matchesJapaneseAnswer(rawVal, m.entry)) sfx.ninjaRoofStep();
           }
 
           if (matchesJapaneseAnswer(rawVal, m.entry)) {
@@ -2945,6 +2949,7 @@
       const e = runtime.sumoTarget;
       runtime.sumoLock = false;
       runtime.promptShownAt = Date.now();
+      if (runtime.solved === 0) sfx.sumoHyoshigi();
 
       const jpDisp = activeJpDisplay();
       const pDisp = activePromptDisplay();
