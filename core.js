@@ -1522,7 +1522,7 @@ Lesson notes:
         setupMeteorLen: '📏 Wortlänge', meteorLenAll: '📚 Alle Wörter', meteorLenShort: '⚡ Nur kurze (≤ 5 Kana)',
         setupShinPace: '🚅 Express-Tempo', shinTimed: '⚡ Express (5s)',
         bamBuildLbl: '🎍 Dein Bambushalm', koiPromptLbl: 'Fange den richtigen Koi',
-        shinQuestionLbl: 'Stimmt diese Verbindung?', btnFalse: 'Falsch', btnTrue: 'Stimmt!',
+        shinQuestionLbl: '🚉 Nächster Halt • 次の駅', btnFalse: '🪑 Sitzenbleiben', btnTrue: '🚪 Aussteigen!',
         setupPickLists: 'Listen wählen',
         decksHeaderTitle: '📚 Listen & Datenbank', decksHeaderSub: 'Liste antippen zum Bearbeiten • ☑ zum Aktivieren',
         decksActiveLabel: 'Aktive Listen', decksRowHint: '☑ Aktivieren • Name tippen zum Öffnen • 🗑️ Löschen',
@@ -1630,7 +1630,7 @@ Lesson notes:
         setupMeteorLen: '📏 Word Length', meteorLenAll: '📚 All Words', meteorLenShort: '⚡ Short only (≤ 5 Kana)',
         setupShinPace: '🚅 Express Pace', shinTimed: '⚡ Express (5s)',
         bamBuildLbl: '🎍 Your Bamboo Stalk', koiPromptLbl: 'Catch the matching Koi',
-        shinQuestionLbl: 'Does this pair match?', btnFalse: 'False', btnTrue: 'True!',
+        shinQuestionLbl: '🚉 Next Station • 次の駅', btnFalse: '🪑 Stay Seated', btnTrue: '🚪 Get Off!',
         setupPickLists: 'Choose Lists',
         decksHeaderTitle: '📚 Lists & Database', decksHeaderSub: 'Tap a list to edit words • ☑ to activate',
         decksActiveLabel: 'Active Lists', decksRowHint: '☑ Activate • Tap name to open • 🗑️ Delete',
@@ -2128,6 +2128,8 @@ Lesson notes:
       runtime.kcOn = false;
       if (runtime.kcRaf) { cancelAnimationFrame(runtime.kcRaf); runtime.kcRaf = null; }
       if (runtime.kcNextOrderTimer) { clearTimeout(runtime.kcNextOrderTimer); runtime.kcNextOrderTimer = null; }
+      if (runtime.kcCalloutTimer) { clearTimeout(runtime.kcCalloutTimer); runtime.kcCalloutTimer = null; }
+      if ($('kcOrderCallout')) $('kcOrderCallout').classList.add('hidden');
       runtime.koiOn = false;
       if (runtime.koiRaf) { cancelAnimationFrame(runtime.koiRaf); runtime.koiRaf = null; }
       clearTimeout(runtime.correctionTimer);
@@ -3491,7 +3493,7 @@ Lesson notes:
       p2_kana_kanji:    { icon: '🎴', de: ['Hanafuda: Kana ↔ Kanji',      'Jetzt kommen die Kanji! Verknüpfe deine Kana-Wörter mit ihren Kanji.'],  en: ['Hanafuda: Kana ↔ Kanji',   'Now Kanji enter! Match each Kana reading with its Kanji.'] },
       p2_sumo:          { icon: '🤼', de: ['Sumo-Kampf: Kanji-Duell',     'Schiebe deinen Gegner im Dohyo mit jeder richtigen Kanji-Bedeutung raus!'], en: ['Sumo Match: Kanji Duel',   'Push your rival out of the Dohyo with every right Kanji!'] },
       p2_kanji_meaning: { icon: '🀄', de: ['Kanji ↔ Bedeutung',           'Erkenne die Kanji ohne Kana-Hilfe – ohne Zeitdruck.'],                   en: ['Kanji ↔ Meaning',          'Recognize each Kanji without Kana — untimed.'] },
-      p3_shinkansen:    { icon: '🚅', de: ['Shinkansen: Blitz-Check',     'Stimmt das Paar? Rase mit 300 km/h Richtung Mount Fuji!'],               en: ['Shinkansen: Express Check','Does the pair match? Race at 300 km/h toward Mount Fuji!'] },
+      p3_shinkansen:    { icon: '🚅', de: ['Shinkansen: Zielbahnhof',     'Unten steht deine Fahrkarte – steig am richtigen Bahnhof aus oder bleib sitzen!'], en: ['Shinkansen: Next Stop',     'Check your ticket below — get off at the right station or stay seated!'] },
       p3_kanji_catch:   { icon: '🍣', de: ['Sushi-Band: Schnell-Lesen',   'Unten siehst du deine Bestellung (+ Audio) – schnapp dir blitzschnell den richtigen Teller vom laufenden Band!'], en: ['Sushi Belt: Speed Reading', 'Check your order at the bottom (+ audio) — grab the right plate off the moving belt fast!'] },
       p3_meteor:        { icon: '🥷', de: ['Ninja-Springen: Mix',         'Kana, Bedeutung & Kanji gemischt – springe rechtzeitig aufs nächste Dach!'], en: ['Roof Jump: Mix',         'Kana, meaning & Kanji mixed — leap to the next roof in time!'] }
     };

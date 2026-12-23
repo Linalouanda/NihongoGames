@@ -341,6 +341,19 @@
       animation: polePass 0.65s linear infinite;
       pointer-events: none;
     }
+    @keyframes shinStationSlide {
+      0%   { opacity: 0; transform: translateX(36px) scale(0.97); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    .shin-station-slide { animation: shinStationSlide 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .shin-ticket {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+      border: 2px solid rgba(251, 191, 36, 0.72) !important;
+      border-bottom-width: 4px !important;
+    }
+    html:not(.theme-dark) #shinTicketCard .text-white { color: #fffbeb !important; }
+    html:not(.theme-dark) #shinTicketCard .text-amber-300,
+    html:not(.theme-dark) #shinTicketCard .text-amber-200 { color: #fde68a !important; }
 
     /* Klare Kaiten-Sushi Keramik-Teller: maximal kontrastreich & blitzschnell lesbar! */
     .sushi-plate {
@@ -1425,10 +1438,23 @@
     html:not(.theme-dark) .bg-indigo-400 * {
       color: #0f172a !important;
     }
-    /* Dunkle Arena (Ninja-Springen, Dojo-Panorama & Sumo-Anzeigetafel) behält helle Schrift */
+    /* Dunkle Arena (Ninja-Springen, Dojo-Panorama, Sumo-Anzeigetafel, Sushi-Ansage & Koi-Tafel) behält helle Schrift */
     html:not(.theme-dark) #meteorArena .text-white,
     html:not(.theme-dark) #dojoPanoramaWrap .text-white,
+    html:not(.theme-dark) #kcOrderCallout .text-white,
+    html:not(.theme-dark) #koiArena .koi-pond-board .text-white,
     html:not(.theme-dark) #sumoPromptCard .sumo-scoreboard .text-amber-50 { color: #fffbeb !important; }
+    html:not(.theme-dark) #kcOrderCallout .sushi-callout-box {
+      background-color: rgba(15, 23, 42, 0.92) !important;
+      border-color: rgba(251, 191, 36, 0.85) !important;
+    }
+    html:not(.theme-dark) #kcOrderCallout .text-amber-300 { color: #fcd34d !important; }
+    html:not(.theme-dark) #koiArena .koi-pond-board {
+      background-color: rgba(15, 23, 42, 0.88) !important;
+      border-color: rgba(125, 211, 252, 0.7) !important;
+    }
+    html:not(.theme-dark) #koiArena .koi-pond-board .text-sky-300 { color: #7dd3fc !important; }
+    html:not(.theme-dark) #koiArena .koi-pond-board .text-slate-300 { color: #cbd5e1 !important; }
     html:not(.theme-dark) #sumoPromptCard .sumo-scoreboard {
       background-color: rgba(15, 23, 42, 0.93) !important;
       border-color: rgba(251, 191, 36, 0.78) !important;

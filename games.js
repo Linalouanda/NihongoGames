@@ -33,7 +33,7 @@
         bamboo: { icon: '🎍', title: t('Bambuswald', 'Bamboo Grove'), sub: t('Kana-Silben in richtiger Reihenfolge bauen', 'Assemble Kana syllables in order') },
         sumo: { icon: '🤼', title: t('Sumo-Kampf', 'Sumo Match'), sub: t('Schiebe deinen Gegner im Dohyo aus dem Ring', 'Push your rival out of the Dohyo ring') },
         koi: { icon: '🎏', title: t('Koi-Teich', 'Koi Pond'), sub: t('Fange den richtigen schwimmenden Koi-Karpfen', 'Catch the matching swimming Koi fish') },
-        shinkansen: { icon: '🚅', title: t('Shinkansen', 'Shinkansen Express'), sub: t('Blitz-Check: Stimmt das Paar? ⭕ oder ❌', 'Speed check: Does the pair match? ⭕ or ❌') },
+        shinkansen: { icon: '🚅', title: t('Shinkansen', 'Shinkansen Express'), sub: t('Zielbahnhof erkennen: 🚪 Aussteigen oder 🪑 Sitzenbleiben', 'Spot your stop: 🚪 Get Off or 🪑 Stay Seated') },
         meteor: { icon: '🥷', title: t('Ninja-Springen', 'Roof Jump'), sub: t('Springe von Dach zu Dach • Wortlänge & Tempo wählbar', 'Leap roof to roof • Word length & speed') }
       }[gameType];
 
@@ -251,13 +251,13 @@
       const arena = $('kanjiArena');
       const w = (arena && arena.clientWidth) || 360;
       const h = (arena && arena.clientHeight) || 340;
-      // 2 ruhige, übersichtliche Spuren mit viel Luft – kein überladenes Kanji-Gewusel!
-      const lanes = 2;
-      const padY = Math.max(16, Math.floor(h * 0.08));
+      // 3 übersichtliche Reihen im Hochformat (im sehr flachen Querformat automatisch 2)
+      const lanes = h >= 260 ? 3 : 2;
+      const padY = Math.max(12, Math.floor(h * 0.045));
       const laneH = (h - padY * 2) / lanes;
-      const tileH = Math.min(86, Math.max(58, Math.floor(laneH - 18)));
-      const tileW = Math.min(152, Math.max(112, Math.floor(Math.min(w * 0.38, tileH * 1.9))));
-      const slotSpacing = tileW + Math.max(72, Math.floor(w * 0.24));
+      const tileH = Math.min(82, Math.max(52, Math.floor(laneH - 12)));
+      const tileW = Math.min(148, Math.max(106, Math.floor(Math.min(w * 0.36, tileH * 1.9))));
+      const slotSpacing = tileW + Math.max(62, Math.floor(w * 0.20));
       const speedTable = [28, 42, 62, 86];
       const rawSpeed = speedTable[activeKanjiSpeed()] || 42;
       // Sanfter Einstieg bei den ersten 2 Tellern der Runde
@@ -336,6 +336,9 @@
       runtime.kcOrderSeq = 0;
       runtime.kcNeedTargetSpawn = false;
       runtime.kcNextOrderTimer = null;
+      runtime.kcCalloutTimer = null;
+      runtime.kcGraceUntil = 0;
+      runtime.kcFullPause = false;
       runtime.sessionGoalTotal = runtime.tutorContext
         ? ((runtime.tutorContext.overrides && runtime.tutorContext.overrides.goalCount) || Math.min(8, runtime.sessionPool.length))
         : (runtime.cfg.source === 'due_only' ? runtime.sessionPool.length : 0);
@@ -357,7 +360,24 @@
       runtime.kcRaf = requestAnimationFrame(stepKanjiLoop);
     }
 
-    function renderKanjiOrderCard(speakNow = true) {
+    function showKanjiOrderCallout(labelText, isFirst = false) {
+      const box = $('kcOrderCallout');
+      const main = $('kcCalloutMain');
+      if (!box || !main) return;
+      main.textContent = labelText || '';
+      box.classList.remove('hidden', 'anim-pop');
+      void box.offsetWidth;
+      box.classList.add('anim-pop');
+      const holdMs = isFirst ? 1050 : 850;
+      runtime.kcFullPause = isFirst;
+      runtime.kcGraceUntil = performance.now() + holdMs;
+      if (runtime.kcCalloutTimer) clearTimeout(runtime.kcCalloutTimer);
+      runtime.kcCalloutTimer = setTimeout(() => {
+        if ($('kcOrderCallout')) $('kcOrderCallout').classList.add('hidden');
+      }, holdMs);
+    }
+
+    function renderKanjiOrderCard(speakNow = true, isFirst = false) {
       const tEntry = runtime.kcTarget;
       if (!tEntry) return;
       const diff = activeDifficulty();
@@ -386,21 +406,26 @@
         audioBtn.onclick = () => { sfx.unlock(); sfx.speak(tEntry.kana, true, 'ja-JP'); };
       }
 
+      let calloutText = '';
       if (ov.kanjiCatchKanaPrompt && hasDistinctKanji(tEntry)) {
         $('kcExtraHint').textContent = tEntry.scene || '';
         $('kcMainPrompt').textContent = tEntry.kana;
         $('kcSubPrompt').textContent = `${meaningText} • ${t('Passendes Kanji greifen', 'Grab the matching Kanji')}`;
+        calloutText = `${tEntry.kana} (${meaningText})`;
       } else if (orderMode === 'audio') {
         $('kcExtraHint').textContent = '👂';
         $('kcMainPrompt').textContent = t('Hören & Zugreifen!', 'Listen & Grab!');
         $('kcSubPrompt').textContent = t('Tippe 🔊 zum Wiederholen', 'Tap 🔊 to replay');
+        calloutText = t('👂 Hören & Zugreifen!', '👂 Listen & Grab!');
       } else {
         const showEmoji = pDisp !== 'de' && pDisp !== 'en' && Boolean(tEntry.scene);
         $('kcExtraHint').textContent = showEmoji ? tEntry.scene : '';
-        $('kcMainPrompt').textContent = pDisp === 'visual' ? (tEntry.scene || '🇯🇵') : meaningText;
+        const disp = pDisp === 'visual' ? (tEntry.scene || '🇯🇵') : meaningText;
+        $('kcMainPrompt').textContent = disp;
         $('kcSubPrompt').textContent = runtime.kcWaveTileMode === 'kana'
           ? t('Passenden Kana-Teller schnappen', 'Grab the matching Kana plate')
           : t('Passenden japanischen Teller schnappen', 'Grab the matching Japanese plate');
+        calloutText = `${showEmoji ? tEntry.scene + ' ' : ''}${disp}`.trim();
       }
 
       const card = $('kcPromptCard');
@@ -409,6 +434,7 @@
         void card.offsetWidth;
         card.classList.add('anim-pop');
       }
+      showKanjiOrderCallout(calloutText, isFirst);
 
       if (speakNow && orderMode !== 'read') {
         sfx.speak(tEntry.kana, false, 'ja-JP');
@@ -483,7 +509,8 @@
       const usedIds = new Set([target.id]);
 
       for (let lane = 0; lane < m.lanes; lane++) {
-        const laneOffset = lane === targetLane ? 0 : Math.floor(m.slotSpacing * 0.48);
+        const lanePos = (lane - targetLane + m.lanes) % m.lanes;
+        const laneOffset = Math.floor(lanePos * (m.slotSpacing / m.lanes));
         for (let s = 0; s < slotsPerLane; s++) {
           const distFromEntry = laneOffset + s * m.slotSpacing + 12;
           const x = dir === 'rtl' ? (m.w - distFromEntry) : (distFromEntry - m.tileW);
@@ -504,7 +531,7 @@
       runtime.kcOrderSeq = (runtime.kcOrderSeq || 0) + 1;
       runtime.kcTarget = nextEntryFromPool();
       runtime.promptShownAt = Date.now();
-      renderKanjiOrderCard(true);
+      renderKanjiOrderCard(true, isInitial);
 
       // FAIRNESS: Nur ein Teller, der gerade erst frisch am Band-Eingang ist (<= 22% zurückgelegt), zählt für diese Bestellung!
       // Bereits halb vorbeigefahrene alte Ablenker-Teller werden NIE als unfairer Timeout gewertet!
@@ -620,6 +647,10 @@
 
       const m = getKanjiBeltMetrics();
       const dir = getSushiDirection();
+      // Kurze Lese-/Hör-Ansage: beim Start 1s Pause, bei neuer Bestellung sanftes Abbremsen (25%), damit nichts vorbeirauscht!
+      const inGrace = runtime.kcGraceUntil && ts < runtime.kcGraceUntil;
+      const moveFactor = inGrace ? (runtime.kcFullPause ? 0 : 0.25) : 1;
+      const moveDt = dt * moveFactor;
       let missedTarget = null;
 
       for (let i = runtime.kcTiles.length - 1; i >= 0; i--) {
@@ -627,7 +658,7 @@
         tile.dir = dir;
         tile.speed = m.baseSpeed;
         if (dir === 'rtl') {
-          tile.x -= tile.speed * dt;
+          tile.x -= tile.speed * moveDt;
           tile.el.style.transform = `translate(${tile.x}px, ${tile.y}px)`;
           if (tile.x + tile.w < 10) {
             const wasAssignedTarget = Boolean(runtime.kcTarget && tile.forOrderSeq === runtime.kcOrderSeq && tile.item.id === runtime.kcTarget.id);
@@ -638,7 +669,7 @@
             }
           }
         } else {
-          tile.x += tile.speed * dt;
+          tile.x += tile.speed * moveDt;
           tile.el.style.transform = `translate(${tile.x}px, ${tile.y}px)`;
           if (tile.x > m.w - 10) {
             const wasAssignedTarget = Boolean(runtime.kcTarget && tile.forOrderSeq === runtime.kcOrderSeq && tile.item.id === runtime.kcTarget.id);
@@ -967,8 +998,10 @@
       nextBingoCall();
 
       if (isBlitz) {
+        let blitzWarmup = 1; // 1 Sekunde Lese-Ansage vor dem 60s-Countdown
         runtime.bingoBlitzInterval = setInterval(() => {
           if (runtime.activeGame !== 'bingo' || runtime.correctionOpen) return;
+          if (blitzWarmup > 0) { blitzWarmup--; return; }
           runtime.bingoBlitzSec--;
           $('bingoBlitzTimerBadge').textContent = `⏱️ ${Math.max(0, runtime.bingoBlitzSec)}s`;
           updateHud();
@@ -991,6 +1024,13 @@
       const target = runtime.bingoTarget;
       const pDisp = activePromptDisplay();
       const bMode = activeBingoMode();
+
+      const callerCard = $('bingoCallerCard');
+      if (callerCard) {
+        callerCard.classList.remove('anim-pop');
+        void callerCard.offsetWidth;
+        callerCard.classList.add('anim-pop');
+      }
 
       $('bingoStatusTag').textContent = t('Gesuchtes Wort', 'Target Word');
       $('bingoSpeakBtn').classList.toggle('hidden', bMode === 'text' && (pDisp === 'visual' || isTutorQuietAudio()));
@@ -1484,10 +1524,12 @@
       if ($('snapBar')) $('snapBar').style.width = '100%';
       if (timedSnap) {
         let pct = 100;
+        let graceMs = 1100; // 1,1s Lese-Gnadenfrist, bevor die Zeit runterläuft
         const stepMs = 80;
         const totalMs = activeSnapMode() === 'reverse' ? 8500 : 14000;
         runtime.snapTimer = setInterval(() => {
           if (runtime.snapLock || runtime.correctionOpen || runtime.activeGame !== 'snap') return;
+          if (graceMs > 0) { graceMs -= stepMs; return; }
           pct -= (stepMs / totalMs) * 100;
           if ($('snapBar')) $('snapBar').style.width = `${Math.max(0, pct)}%`;
           if (pct <= 0) {
@@ -2163,42 +2205,48 @@
       const entry = nextEntryFromPool(new Set());
       const pDisp = activePromptDisplay();
 
-      // Ziel-Schild schwebt dezent oben rechts, damit Mond, Dächer & gesamte Flugbahn frei bleiben!
+      // Prominente zentrierte Mondlicht-Tafel oben in der Arena (sofort im Blickfeld!)
       const el = document.createElement('div');
-      el.className = 'meteor-item absolute right-2.5 top-8 rounded-2xl bg-slate-950/85 backdrop-blur-sm border border-slate-300/35 px-3 py-2 text-center shadow-[0_8px_24px_rgba(0,0,0,0.75)] z-20 max-w-[46%]';
+      el.className = 'meteor-item anim-pop absolute left-1/2 -translate-x-1/2 top-7 rounded-2xl bg-slate-950/90 backdrop-blur-sm border-2 border-cyan-300/60 px-4 py-2 text-center shadow-[0_10px_28px_rgba(0,0,0,0.8)] z-20 max-w-[82%] min-w-[140px]';
 
       const ov = (runtime.tutorContext && runtime.tutorContext.overrides) || {};
       let labelHtml = '';
+      let isKanjiOnlyPrompt = false;
       if (ov.meteorMixed) {
         const variants = hasDistinctKanji(entry) ? ['meaning', 'kanji'] : ['meaning'];
         const picked = variants[Math.floor(Math.random() * variants.length)];
         if (picked === 'kanji') {
-          labelHtml = `<span class="jp text-xl font-black text-amber-200 leading-tight">${escapeHtml(entry.kanji)}</span>`;
+          isKanjiOnlyPrompt = true;
+          labelHtml = `<span class="jp text-2xl sm:text-3xl font-black text-amber-200 leading-tight">${escapeHtml(entry.kanji)}</span>`;
         } else {
-          labelHtml = `<span class="text-sm sm:text-base font-black text-white leading-tight">${escapeHtml(store.settings.lang === 'en' ? entry.en : entry.de)}</span>`;
+          labelHtml = `<span class="text-lg sm:text-xl font-black text-white leading-tight">${escapeHtml(store.settings.lang === 'en' ? entry.en : entry.de)}</span>`;
         }
       } else {
         labelHtml = pDisp === 'visual'
-          ? `<span class="text-2xl leading-none">${escapeHtml(entry.scene || '')}</span>`
+          ? `<span class="text-3xl leading-none">${escapeHtml(entry.scene || '')}</span>`
           : pDisp === 'de'
-            ? `<span class="text-sm sm:text-base font-black text-white leading-tight">${escapeHtml(entry.de)}</span>`
+            ? `<span class="text-lg sm:text-xl font-black text-white leading-tight">${escapeHtml(entry.de)}</span>`
             : pDisp === 'en'
-              ? `<span class="text-sm sm:text-base font-black text-white leading-tight">${escapeHtml(entry.en)}</span>`
-              : `${entry.scene ? `<span class="text-base leading-none">${escapeHtml(entry.scene)}</span>` : ''}<span class="text-sm sm:text-base font-black text-white leading-tight">${escapeHtml(store.settings.lang === 'en' ? entry.en : entry.de)}</span>`;
+              ? `<span class="text-lg sm:text-xl font-black text-white leading-tight">${escapeHtml(entry.en)}</span>`
+              : `${entry.scene ? `<span class="text-xl leading-none">${escapeHtml(entry.scene)}</span>` : ''}<span class="text-lg sm:text-xl font-black text-white leading-tight">${escapeHtml(store.settings.lang === 'en' ? entry.en : entry.de)}</span>`;
       }
 
       el.innerHTML = `
-        <div class="flex items-center justify-center gap-1.5 flex-wrap">${labelHtml}</div>
-        <div class="m-prog jp text-xs font-black text-emerald-300 leading-tight min-h-[16px] mt-0.5"></div>
+        <div class="flex items-center justify-center gap-2 flex-wrap">${labelHtml}</div>
+        <div class="m-prog jp text-sm font-black text-emerald-300 leading-tight min-h-[18px] mt-0.5"></div>
       `;
 
-      // Fall-Tempo in der Luft (längere Wörter geben spürbar mehr Zeit + jedes grüne Kana hebt den Ninja wieder hoch!)
+      // Gesuchtes Wort (DE/EN) einmal ansagen – verrät die japanische Lösung nie!
+      if (!isKanjiOnlyPrompt && pDisp !== 'visual') {
+        sfx.speakPrompt(entry);
+      }
+
+      // Fall-Tempo in der Luft (längere Wörter geben spürbar mehr Zeit + 1,1s Lese-Ansage vor Fallbeginn!)
       const mult = activeMeteorSpeed() || 1.0;
       const tokLen = Math.max(1, tokenizeKanaWord(normalizeKana(entry.kana)).length);
       const lenFactor = tokLen <= 3 ? 1.0 : (tokLen <= 5 ? 0.72 : (tokLen <= 7 ? 0.54 : 0.42));
       const warmupFactor = runtime.meteorBlasted < 2 ? 0.76 : (runtime.meteorBlasted < 4 ? 0.88 : 1.0);
       const waveBonus = activeMeteorProgression() === 'constant' ? 0 : Math.min((runtime.meteorWave - 1) * 0.018, 0.10);
-      // fallSpeed: Anteil pro Sekunde bis zum Absturz (z.B. 0.12 -> ~8.3s Basiszeit, zzgl. Auftrieb pro grünem Kana!)
       const fallSpeed = Math.max(0.065, (0.125 + waveBonus) * mult * lenFactor * warmupFactor);
 
       const ninja = $('ninjaRunner');
@@ -2216,6 +2264,7 @@
         targetArc: 0.12,
         fallRatio: 0,
         fallSpeed,
+        graceMs: 1100,
         x: w * 0.68,
         y: 40,
         width: 120,
@@ -2421,9 +2470,13 @@
 
       for (let i = runtime.meteors.length - 1; i >= 0; i--) {
         const m = runtime.meteors[i];
-        // Weiches Gleiten auf die durch grüne Kana vorgegebene Flugposition + Schwerkraft über dem Abgrund
+        // Weiches Gleiten auf die durch grüne Kana vorgegebene Flugposition + 1,1s Lese-Gnadenfrist vor Schwerkraft!
         m.arcProgress = (m.arcProgress || 0.06) + ((m.targetArc || 0.12) - (m.arcProgress || 0.06)) * Math.min(1, dt * 8.5);
-        m.fallRatio = (m.fallRatio || 0) + (m.fallSpeed || 0.11) * dt;
+        if ((m.graceMs || 0) > 0) {
+          m.graceMs = Math.max(0, m.graceMs - dt * 1000);
+        } else {
+          m.fallRatio = (m.fallRatio || 0) + (m.fallSpeed || 0.11) * dt;
+        }
         if (ninja && !ninja.classList.contains('ninja-falling')) {
           positionAirborneNinja(m.arcProgress, m.fallRatio);
         }
@@ -2587,6 +2640,13 @@
       $('bamPromptText').textContent = pDisp === 'visual' ? '' : getMeaningForPrompt(e, pDisp);
       $('bamSubText').textContent = `${runtime.bamTokens.length} ${t('Bambusrinnen fürs Reisfeld legen', 'bamboo troughs to water the rice paddy')}`;
       $('bamAudioBtn').onclick = () => { sfx.unlock(); sfx.speak(e.kana, true, 'ja-JP'); };
+      const bamCard = $('bamPromptCard');
+      if (bamCard) {
+        bamCard.classList.remove('anim-pop');
+        void bamCard.offsetWidth;
+        bamCard.classList.add('anim-pop');
+      }
+      if (pDisp !== 'visual') sfx.speakPrompt(e);
       if ($('bamPipeChannel')) $('bamPipeChannel').classList.remove('is-flowing');
       if ($('bamPaddyWater1')) $('bamPaddyWater1').setAttribute('fill-opacity', '0.10');
       if ($('bamPaddyWater2')) $('bamPaddyWater2').setAttribute('fill-opacity', '0.06');
@@ -2885,6 +2945,12 @@
       const showJpPrompt = jpDisp === 'kanji' || (runtime.tutorContext && runtime.tutorContext.phase === 2);
 
       $('sumoAudioBtn').onclick = () => { sfx.unlock(); sfx.speak(e.kana, true, 'ja-JP'); };
+      const sumoBoard = document.querySelector('#sumoPromptCard .sumo-scoreboard');
+      if (sumoBoard) {
+        sumoBoard.classList.remove('anim-pop');
+        void sumoBoard.offsetWidth;
+        sumoBoard.classList.add('anim-pop');
+      }
       const sumoSub = $('sumoPromptSub');
       if (showJpPrompt) {
         $('sumoEmoji').textContent = '';
@@ -2898,7 +2964,7 @@
         $('sumoEmoji').textContent = showSc ? e.scene : '';
         $('sumoEmoji').classList.toggle('hidden', !showSc);
         const rawMeaning = pDisp === 'visual' ? '' : getMeaningForPrompt(e, pDisp);
-        // Begriff groß oben anzeigen, Klammer-Erklärung (falls vorhanden) sauber darunter – keine Fülltexte!
+        // Begriff groß auf der Arena-Tafel anzeigen, Klammer-Erklärung (falls vorhanden) sauber darunter
         const parenMatches = rawMeaning ? rawMeaning.match(/\([^)]+\)/g) : null;
         if (parenMatches && parenMatches.length > 0) {
           const cleanMain = rawMeaning.replace(/\s*\([^)]+\)/g, '').replace(/\s+,/g, ',').trim();
@@ -2911,6 +2977,7 @@
           sumoSub.textContent = '';
           sumoSub.classList.add('hidden');
         }
+        if (pDisp !== 'visual') sfx.speakPrompt(e);
       }
 
       const distractors = pickDistractors(e, getDistractorPool(), 3, activeDifficulty());
@@ -3078,6 +3145,13 @@
       $('koiPromptText').textContent = pDisp === 'visual' ? (e.scene || '') : getMeaningForPrompt(e, pDisp);
       $('koiPromptSub').textContent = pDisp === 'visual' ? t('Tippe den passenden schwimmenden Koi!', 'Tap the matching swimming Koi!') : (store.settings.lang === 'de' && e.en ? e.en : '');
       $('koiAudioBtn').onclick = () => { sfx.unlock(); sfx.speak(e.kana, true, 'ja-JP'); };
+      const koiBoard = $('koiPromptCard');
+      if (koiBoard) {
+        koiBoard.classList.remove('anim-pop');
+        void koiBoard.offsetWidth;
+        koiBoard.classList.add('anim-pop');
+      }
+      if (pDisp !== 'visual') sfx.speakPrompt(e);
 
       const arena = $('koiArena');
       arena.querySelectorAll('.koi-fish').forEach(el => el.remove());
@@ -3088,14 +3162,17 @@
       const items = shuffleCopy([e, ...distractors]);
       const aw = arena.clientWidth || 320;
       const ah = arena.clientHeight || 360;
-      const rowH = Math.max(66, Math.floor((ah - 24) / items.length));
+      // Kois schwimmen sauber unterhalb der integrierten Teichtafel!
+      const topSafeY = Math.max(92, (koiBoard ? koiBoard.offsetHeight + 18 : 96));
+      const swimH = Math.max(140, ah - topSafeY - 14);
+      const rowH = Math.max(54, Math.floor(swimH / items.length));
 
       items.forEach((item, idx) => {
         const label = jpDisp === 'kana' ? item.kana : (jpDisp === 'kanji' ? (item.kanji || item.kana) : (item.kanji && item.kanji !== item.kana ? `${item.kanji} · ${item.kana}` : item.kana));
         const fishW = Math.min(aw - 42, Math.max(114, Math.min(196, 54 + label.length * 14)));
         const fishH = 48;
         const x = 22 + Math.random() * Math.max(12, aw - fishW - 44);
-        const y = 14 + idx * rowH + Math.max(0, Math.min(10, (rowH - fishH) / 2));
+        const y = topSafeY + idx * rowH + Math.max(0, Math.min(10, (rowH - fishH) / 2));
         const vx = (Math.random() < 0.5 ? -1 : 1) * (24 + Math.random() * 20);
         const vy = (Math.random() < 0.5 ? -1 : 1) * (8 + Math.random() * 10);
 
@@ -3141,14 +3218,16 @@
       const arena = $('koiArena');
       const aw = arena.clientWidth || 320;
       const ah = arena.clientHeight || 360;
+      const koiBoard = $('koiPromptCard');
+      const minY = Math.max(92, (koiBoard ? koiBoard.offsetHeight + 18 : 96));
 
       runtime.koiFish.forEach(f => {
         f.x += f.vx * dt;
         f.y += f.vy * dt;
         if (f.x <= 22) { f.x = 22; f.vx = Math.abs(f.vx); }
         if (f.x + f.w >= aw - 22) { f.x = Math.max(22, aw - f.w - 22); f.vx = -Math.abs(f.vx); }
-        if (f.y <= 14) { f.y = 14; f.vy = Math.abs(f.vy); }
-        if (f.y + f.h >= ah - 14) { f.y = Math.max(14, ah - f.h - 14); f.vy = -Math.abs(f.vy); }
+        if (f.y <= minY) { f.y = minY; f.vy = Math.abs(f.vy); }
+        if (f.y + f.h >= ah - 14) { f.y = Math.max(minY, ah - f.h - 14); f.vy = -Math.abs(f.vy); }
         const nowLeft = f.vx < 0;
         if (nowLeft !== f.facingLeft) {
           f.facingLeft = nowLeft;
@@ -3221,7 +3300,7 @@
 
     /**
      * ============================================================================
-     * 18e. SPIEL 9: SHINKANSEN EXPRESS (BLITZ-ENTSCHEIDUNG ⭕ STIMMT / ❌ FALSCH)
+     * 18e. SPIEL 9: SHINKANSEN EXPRESS (ZIELBAHNHOF: 🚪 AUSSTEIGEN / 🪑 SITZENBLEIBEN!)
      * ============================================================================
      */
     function launchShinkansen(forcedList = null) {
@@ -3232,23 +3311,25 @@
       runtime.poolBag = [];
       runtime.lastPickedId = null;
       runtime.sessionGoalTotal = runtime.tutorContext
-        ? Math.min(10, Math.max(6, runtime.sessionPool.length))
+        ? Math.min(8, Math.max(5, runtime.sessionPool.length))
         : (runtime.cfg.source === 'due_only' ? runtime.sessionPool.length : 0);
       if (!isTutorQuietAudio()) sfx.prefetchEntries(runtime.sessionPool, false);
       runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
       runtime.responseTimes = []; runtime.sessionMistakes = [];
       runtime.shinLock = false;
       runtime.shinTarget = null;
-      runtime.shinShownMeaningEntry = null;
+      runtime.shinStationEntry = null;
+      runtime.shinStationQueue = [];
+      runtime.shinStopCount = 0;
       runtime.shinIsMatch = true;
       runtime.shinSpeed = 240;
 
       showOnlyView('gameShinkansen');
       updateHud();
-      nextShinkansenRound();
+      startNextShinkansenTicket();
     }
 
-    function nextShinkansenRound() {
+    function startNextShinkansenTicket() {
       if (runtime.activeGame !== 'shinkansen') return;
       clearInterval(runtime.shinTimer);
       if (runtime.tutorContext && runtime.solved >= runtime.sessionGoalTotal) { endSession(true); return; }
@@ -3257,41 +3338,85 @@
       const e = nextEntryFromPool();
       if (!e) { endSession(true); return; }
       runtime.shinTarget = e;
+      runtime.shinStopCount = 0;
+
+      // 0, 1 oder 2 falsche Bahnhöfe vor dem echten Zielbahnhof (unvorhersehbar, aber nie endlos!)
+      const distractors = pickDistractors(e, getDistractorPool(), 3, activeDifficulty());
+      const roll = Math.random();
+      const wrongCount = distractors.length === 0 ? 0 : (roll < 0.40 ? 0 : (roll < 0.80 ? Math.min(1, distractors.length) : Math.min(2, distractors.length)));
+      runtime.shinStationQueue = [...distractors.slice(0, wrongCount), e];
+
+      // Fahrkarte unten einmal klar anzeigen + ansagen (bleibt ruhig stehen, bis der Zielbahnhof erreicht ist!)
+      const pDisp = activePromptDisplay();
+      const showShinScene = pDisp !== 'de' && pDisp !== 'en' && Boolean(e.scene);
+      $('shinBottomEmoji').textContent = showShinScene ? e.scene : '';
+      $('shinBottomEmoji').classList.toggle('hidden', !showShinScene);
+      $('shinBottomMeaning').textContent = pDisp === 'visual' ? (e.scene || '🇯🇵') : getMeaningForPrompt(e, pDisp);
+      if ($('shinTicketLabel')) $('shinTicketLabel').textContent = t('Aussteigen bei • 降車駅', 'Get off at • 降車駅');
+
+      const ticket = $('shinTicketCard');
+      if (ticket) {
+        ticket.classList.remove('anim-pop');
+        void ticket.offsetWidth;
+        ticket.classList.add('anim-pop');
+      }
+      if (pDisp !== 'visual') sfx.speakPrompt(e);
+
+      nextShinkansenStation(true);
+    }
+
+    function nextShinkansenRound() {
+      startNextShinkansenTicket();
+    }
+
+    function nextShinkansenStation(isFirstStopOfTicket = false) {
+      if (runtime.activeGame !== 'shinkansen') return;
+      clearInterval(runtime.shinTimer);
+      if (!runtime.shinStationQueue || runtime.shinStationQueue.length === 0) {
+        startNextShinkansenTicket();
+        return;
+      }
+
+      const station = runtime.shinStationQueue.shift();
+      runtime.shinStationEntry = station;
+      runtime.shinIsMatch = Boolean(runtime.shinTarget && station.id === runtime.shinTarget.id);
       runtime.shinLock = false;
+      runtime.shinStopCount = (runtime.shinStopCount || 0) + 1;
       runtime.promptShownAt = Date.now();
 
-      const distractors = pickDistractors(e, getDistractorPool(), 2, activeDifficulty());
-      const makeTrue = distractors.length === 0 ? true : (Math.random() < 0.52);
-      runtime.shinIsMatch = makeTrue;
-      runtime.shinShownMeaningEntry = makeTrue ? e : distractors[0];
-
       const jpDisp = activeJpDisplay();
-      const pDisp = activePromptDisplay();
-      const showKanji = jpDisp !== 'kana' && hasDistinctKanji(e);
-      $('shinTopJp').textContent = showKanji ? e.kanji : e.kana;
-      $('shinTopSub').textContent = (jpDisp === 'both' && showKanji) ? e.kana : '';
-      const showShinScene = pDisp !== 'de' && pDisp !== 'en' && Boolean(runtime.shinShownMeaningEntry.scene);
-      $('shinBottomEmoji').textContent = showShinScene ? runtime.shinShownMeaningEntry.scene : '';
-      $('shinBottomEmoji').classList.toggle('hidden', !showShinScene);
-      $('shinBottomMeaning').textContent = pDisp === 'visual' ? '' : getMeaningForPrompt(runtime.shinShownMeaningEntry, pDisp);
-      $('shinAudioBtn').onclick = () => { sfx.unlock(); sfx.speak(e.kana, true, 'ja-JP'); };
+      const showKanji = jpDisp !== 'kana' && hasDistinctKanji(station);
+      $('shinTopJp').textContent = showKanji ? station.kanji : station.kana;
+      $('shinTopSub').textContent = (jpDisp === 'both' && showKanji) ? station.kana : '';
+      $('shinAudioBtn').onclick = () => { sfx.unlock(); sfx.speak(station.kana, true, 'ja-JP'); };
+      if ($('shinTicketStopPill')) $('shinTicketStopPill').textContent = `${t('Halt', 'Stop')} ${runtime.shinStopCount}`;
+      if ($('shinStationHint')) {
+        $('shinStationHint').textContent = t('Ist das dein Bahnhof? Aussteigen oder sitzenbleiben!', 'Is this your stop? Get off or stay seated!');
+      }
 
       const stations = ['東京', '品川', '新横浜', '小田原', '三島', '新富士'];
       const stIdx = Math.min(stations.length - 2, Math.floor(runtime.solved / 2));
       $('shinStationBar').textContent = `${stations[stIdx]} → ${stations[stIdx + 1]}`;
       $('shinSpeedBadge').textContent = `${Math.min(320, 240 + runtime.streak * 12)} km/h`;
-      const goal = runtime.sessionGoalTotal > 0 ? runtime.sessionGoalTotal : 10;
+
+      const goal = runtime.sessionGoalTotal > 0 ? runtime.sessionGoalTotal : 8;
       const ratio = Math.min(1, runtime.solved / Math.max(1, goal));
       const trainEl = $('shinTrainSprite');
       if (trainEl) {
         const trainPct = Math.min(68, Math.max(4, Math.round(ratio * 66)));
         trainEl.style.left = `${trainPct}%`;
       }
-      // Mount Fuji wächst majestätisch im Panorama immer näher heran!
       const fujiEl = $('shinFujiWrap');
       if (fujiEl) {
         const fujiScale = (0.55 + ratio * 1.05).toFixed(2);
         fujiEl.style.transform = `translateX(-50%) scale(${fujiScale})`;
+      }
+
+      const shinCard = $('shinDisplayCard');
+      if (shinCard) {
+        shinCard.classList.remove('shin-station-slide', 'anim-pop');
+        void shinCard.offsetWidth;
+        shinCard.classList.add('shin-station-slide');
       }
 
       const ov = (runtime.tutorContext && runtime.tutorContext.overrides) || {};
@@ -3300,8 +3425,11 @@
       bar.style.width = '100%';
       if (useTimer) {
         let left = 100;
+        // Beim allerersten Halt einer neuen Fahrkarte 1,3s Lese-Gnadenfrist, danach 0,9s pro Bahnhof!
+        let graceTicks = isFirstStopOfTicket ? 13 : 9;
         runtime.shinTimer = setInterval(() => {
           if (runtime.shinLock || runtime.correctionOpen || runtime.activeGame !== 'shinkansen') return;
+          if (graceTicks > 0) { graceTicks--; return; }
           left -= 2;
           bar.style.width = `${Math.max(0, left)}%`;
           if (left <= 0) {
@@ -3313,32 +3441,55 @@
       updateHud();
     }
 
-    function handleShinkansenAnswer(userSaysTrue) {
-      if (runtime.shinLock || runtime.correctionOpen || !runtime.shinTarget) return;
+    function handleShinkansenAnswer(userGetsOff) {
+      if (runtime.shinLock || runtime.correctionOpen || !runtime.shinTarget || !runtime.shinStationEntry) return;
       runtime.shinLock = true;
       clearInterval(runtime.shinTimer);
 
       const target = runtime.shinTarget;
-      const shown = runtime.shinShownMeaningEntry;
-      const isCorrect = userSaysTrue !== null && (userSaysTrue === runtime.shinIsMatch);
+      const station = runtime.shinStationEntry;
+      const isCorrect = userGetsOff !== null && (userGetsOff === runtime.shinIsMatch);
 
       if (isCorrect) {
-        handleEntrySuccess(target, 20, 2400);
-        setTimeout(() => { if (runtime.activeGame === 'shinkansen') nextShinkansenRound(); }, 340);
+        if (userGetsOff) {
+          // Richtig ausgestiegen am Zielbahnhof!
+          handleEntrySuccess(target, 25, 2800, t('🚪 Richtig ausgestiegen! ✓', '🚪 Right stop! ✓'));
+          if (!isTutorQuietAudio()) sfx.speak(target.kana, false, 'ja-JP');
+          setTimeout(() => { if (runtime.activeGame === 'shinkansen') startNextShinkansenTicket(); }, 460);
+        } else {
+          // Richtig sitzengeblieben – Zug fährt weiter zum nächsten Bahnhof (gleiche Fahrkarte!)
+          runtime.score += 10;
+          runtime.streak++;
+          runtime.maxStreak = Math.max(runtime.maxStreak, runtime.streak);
+          sfx.correct();
+          triggerFeedback(true, t('🪑 Gut! Weiterfahren…', '🪑 Good! Keep riding…'));
+          updateHud();
+          setTimeout(() => { if (runtime.activeGame === 'shinkansen') nextShinkansenStation(false); }, 340);
+        }
       } else {
         const explain = shouldExplainErrors('shinkansen');
-        const userLabel = userSaysTrue === null
-          ? t('Zeit abgelaufen', 'Time up')
-          : (userSaysTrue ? t('⭕ Stimmt gewählt (war aber falsch)', 'Picked ⭕ True (was false)') : t('❌ Falsch gewählt (stimmte aber!)', 'Picked ❌ False (was true!)'));
-        const correctMain = `${target.kanji || target.kana}${target.kanji && target.kanji !== target.kana ? ` (${target.kana})` : ''}`;
-        const reason = runtime.shinIsMatch
-          ? `${correctMain} = „${target.de}“ (${target.bridge || ''})`
-          : `${correctMain} bedeutet „${target.de}“ — „${shown.de}“ gehört zu ${shown.kana}!`;
+        const stationJp = `${station.kanji || station.kana}${station.kanji && station.kanji !== station.kana ? ` (${station.kana})` : ''}`;
+        const targetJp = `${target.kanji || target.kana}${target.kanji && target.kanji !== target.kana ? ` (${target.kana})` : ''}`;
+
+        let userLabel = '';
+        let reason = '';
+        if (userGetsOff === null) {
+          userLabel = t('⏱️ Zug abgefahren (zu spät)', '⏱️ Train departed (too slow)');
+          reason = runtime.shinIsMatch
+            ? t(`${targetJp} war dein Zielbahnhof („${target.de}“) – hier aussteigen!`, `${targetJp} was your stop (“${target.en}”) — get off here!`)
+            : t(`${stationJp} bedeutet „${station.de}“ – einfach sitzenbleiben!`, `${stationJp} means “${station.en}” — stay seated!`);
+        } else if (userGetsOff) {
+          userLabel = t(`🚪 Am falschen Bahnhof ausgestiegen: ${stationJp} („${station.de}“)`, `🚪 Got off at wrong stop: ${stationJp} (“${station.en}”)`);
+          reason = t(`${stationJp} bedeutet „${station.de}“. Dein Ziel „${target.de}“ ist ${targetJp}!`, `${stationJp} means “${station.en}”. Your stop “${target.en}” is ${targetJp}!`);
+        } else {
+          userLabel = t(`💨 Zielbahnhof verpasst! (${targetJp})`, `💨 Missed your stop! (${targetJp})`);
+          reason = t(`${targetJp} bedeutet „${target.de}“ – hier hättest du aussteigen müssen! ${target.bridge || ''}`, `${targetJp} means “${target.en}” — you should have gotten off here! ${target.bridge || ''}`);
+        }
 
         handleEntryFailure(target, {
           icon: target.scene || '🚅',
           userChoice: userLabel,
-          correctMain,
+          correctMain: targetJp,
           correctSub: `${target.de} • ${target.en}`,
           reason,
           speak: target.kana
@@ -3347,20 +3498,20 @@
         if (!explain) {
           setTimeout(() => {
             if (runtime.lives <= 0) endSession(false);
-            else if (runtime.activeGame === 'shinkansen') nextShinkansenRound();
+            else if (runtime.activeGame === 'shinkansen') startNextShinkansenTicket();
           }, 420);
           return;
         }
         showCorrectionModal({
-          title: t('🚅 Shinkansen-Check', '🚅 Shinkansen Check'),
+          title: userGetsOff ? t('🚪 Falscher Bahnhof!', '🚪 Wrong Station!') : t('💨 Bahnhof verpasst!', '💨 Missed Your Stop!'),
           userChoice: userLabel,
-          correctMain,
+          correctMain: targetJp,
           correctSub: `${target.de} • ${target.en}`,
           reason,
           speak: target.kana,
           onContinue: () => {
             if (runtime.lives <= 0) endSession(false);
-            else if (runtime.activeGame === 'shinkansen') nextShinkansenRound();
+            else if (runtime.activeGame === 'shinkansen') startNextShinkansenTicket();
           }
         });
       }
