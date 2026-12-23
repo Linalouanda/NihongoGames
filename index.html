@@ -368,16 +368,93 @@
       box-shadow: inset 0 0 0 2px rgba(56, 189, 248, 0.18);
     }
 
-    /* 4 neue Japan-Arenen: Bambuswald, Vollbild Sumo-Dohyo, Koi-Teich, fahrender Shinkansen */
-    .bamboo-arena {
+    /* Bambuswald: sanft im Wind wiegende Bambusstämme + Bambus-Wasserleitung (Kakehi) */
+    @keyframes bambooSway {
+      0%, 100% { transform: rotate(-1.6deg) translateX(0px); }
+      50%      { transform: rotate(1.8deg) translateX(4px); }
+    }
+    @keyframes bambooLeafDrift {
+      0%   { transform: translate(0, -10px) rotate(0deg); opacity: 0; }
+      20%  { opacity: 0.7; }
+      80%  { opacity: 0.55; }
+      100% { transform: translate(26px, 90px) rotate(35deg); opacity: 0; }
+    }
+    @keyframes waterStreamRun {
+      from { background-position: 0 0; }
+      to   { background-position: 48px 0; }
+    }
+    @keyframes steamRise {
+      0%   { transform: translateY(3px) scale(0.9); opacity: 0.25; }
+      50%  { transform: translateY(-4px) scale(1.08); opacity: 0.85; }
+      100% { transform: translateY(-10px) scale(1.15); opacity: 0; }
+    }
+    @keyframes drinkDropBounce {
+      0%   { transform: translateY(-34px) scale(0.75) rotate(-14deg); opacity: 0; }
+      55%  { transform: translateY(3px) scale(1.08) rotate(6deg); opacity: 1; }
+      78%  { transform: translateY(-4px) scale(0.98) rotate(-3deg); opacity: 1; }
+      100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes koiCatchRing {
+      0%   { transform: translate(-50%, -50%) scale(0.35); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+    }
+    .koi-catch-ring {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      border-radius: 9999px;
+      border: 3px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+      pointer-events: none;
+      z-index: 30;
+      animation: koiCatchRing 0.55s ease-out forwards;
+    }
+    .bamboo-forest-scene {
+      position: relative;
+      background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 48%, #86efac 100%);
+      border-radius: 26px;
+      border: 2.5px solid #22c55e;
+      overflow: hidden;
+    }
+    html.theme-dark .bamboo-forest-scene {
+      background: linear-gradient(180deg, #071e13 0%, #0d2b1b 52%, #113522 100%);
+      border-color: #166534;
+    }
+    .bamboo-stalk-bg {
+      position: absolute;
+      bottom: -10px;
+      top: -12px;
+      border-radius: 99px;
       background:
-        repeating-linear-gradient(90deg, rgba(22, 163, 74, 0.14) 0px, rgba(22, 163, 74, 0.14) 16px, transparent 16px, transparent 54px),
-        linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
+        repeating-linear-gradient(180deg, rgba(255,255,255,0.28) 0px, rgba(255,255,255,0.28) 3px, transparent 3px, transparent 54px),
+        linear-gradient(90deg, rgba(21,128,61,0.25) 0%, rgba(34,197,94,0.34) 45%, rgba(20,83,45,0.22) 100%);
+      transform-origin: bottom center;
+      animation: bambooSway 5.5s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bamboo-arena {
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(4px);
     }
     html.theme-dark .bamboo-arena {
+      background: rgba(12, 34, 23, 0.84);
+      backdrop-filter: blur(4px);
+    }
+    .bamboo-pipe-channel {
+      background: linear-gradient(180deg, rgba(20, 83, 45, 0.14) 0%, rgba(22, 163, 74, 0.12) 100%);
+      border: 2px solid #22c55e;
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .bamboo-pipe-channel.is-flowing {
       background:
-        repeating-linear-gradient(90deg, rgba(34, 197, 94, 0.10) 0px, rgba(34, 197, 94, 0.10) 16px, transparent 16px, transparent 54px),
-        linear-gradient(180deg, #0d2618 0%, #112e1e 100%);
+        repeating-linear-gradient(90deg, rgba(56, 189, 248, 0.55) 0px, rgba(186, 230, 253, 0.72) 14px, rgba(14, 165, 233, 0.50) 28px, rgba(56, 189, 248, 0.55) 48px),
+        linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%) !important;
+      background-size: 48px 100%, 100% 100%;
+      border-color: #0284c7 !important;
+      animation: waterStreamRun 0.45s linear infinite;
     }
     .bamboo-node {
       background: linear-gradient(180deg, #86efac 0%, #22c55e 28%, #16a34a 72%, #15803d 100%) !important;
@@ -386,26 +463,27 @@
       color: #ffffff !important;
       position: relative;
       box-shadow: inset 0 2px 0 rgba(255,255,255,0.45);
+      overflow: hidden;
     }
-    .bamboo-node::before,
     .bamboo-node::after {
       content: '';
       position: absolute;
-      top: 4px;
-      bottom: 4px;
-      width: 3px;
-      background: rgba(254, 249, 195, 0.65);
-      border-radius: 99px;
+      left: 0;
+      right: 0;
+      bottom: 2px;
+      height: 5px;
+      background: repeating-linear-gradient(90deg, rgba(125,211,252,0.85) 0px, rgba(224,242,254,0.95) 10px, rgba(56,189,248,0.85) 20px);
+      background-size: 20px 100%;
+      animation: waterStreamRun 0.6s linear infinite;
+      opacity: 0.9;
     }
-    .bamboo-node::before { left: 2px; }
-    .bamboo-node::after { right: 2px; }
     .bamboo-tile {
       background: linear-gradient(180deg, #fefce8 0%, #ecfccb 55%, #d9f99d 100%) !important;
-      border: 2px solid #65a30d !important;
+      border: 2px solid #4d7c0f !important;
       border-bottom-width: 5px !important;
       border-radius: 16px !important;
       color: #14532d !important;
-      box-shadow: inset 0 2px 0 rgba(255,255,255,0.85);
+      box-shadow: 0 4px 10px rgba(20, 83, 45, 0.16), inset 0 2px 0 rgba(255,255,255,0.85);
       position: relative;
     }
     .bamboo-tile::before {
@@ -415,13 +493,67 @@
       right: 6px;
       top: 3px;
       height: 2px;
-      background: rgba(101, 163, 13, 0.32);
+      background: rgba(101, 163, 13, 0.35);
       border-radius: 99px;
     }
     html.theme-dark .bamboo-tile {
       background: linear-gradient(180deg, #1b3624 0%, #13281b 100%) !important;
       border-color: #4ade80 !important;
       color: #ecfdf5 !important;
+    }
+    /* Teishoku-Tablett (Reiskörner-Schale + dampfende Miso-Suppe + Beilage + Essstäbchen) */
+    .teishoku-rice-bowl {
+      background-color: #fffef9 !important;
+      background-image:
+        radial-gradient(ellipse 4px 2.2px at 14% 22%, rgba(214, 203, 182, 0.55) 60%, transparent 65%),
+        radial-gradient(ellipse 3.5px 2px at 32% 15%, rgba(214, 203, 182, 0.45) 60%, transparent 65%),
+        radial-gradient(ellipse 4px 2px at 78% 18%, rgba(214, 203, 182, 0.52) 60%, transparent 65%),
+        radial-gradient(ellipse 3.5px 2.2px at 88% 36%, rgba(214, 203, 182, 0.48) 60%, transparent 65%),
+        radial-gradient(ellipse 4px 2px at 18% 82%, rgba(214, 203, 182, 0.52) 60%, transparent 65%),
+        radial-gradient(ellipse 3.5px 2px at 82% 84%, rgba(214, 203, 182, 0.50) 60%, transparent 65%),
+        radial-gradient(circle at 50% 45%, #ffffff 0%, #fcf8ee 72%, #efe5d1 100%) !important;
+      border: 2.5px solid #d6cbb6 !important;
+      border-radius: 20px !important;
+      box-shadow: inset 0 2px 8px rgba(120, 53, 15, 0.08);
+    }
+    html.theme-dark .teishoku-rice-bowl {
+      background-color: #1c2c35 !important;
+      background-image:
+        radial-gradient(ellipse 4px 2px at 16% 20%, rgba(255, 255, 255, 0.08) 60%, transparent 65%),
+        radial-gradient(ellipse 4px 2px at 82% 24%, rgba(255, 255, 255, 0.08) 60%, transparent 65%),
+        radial-gradient(ellipse 4px 2px at 20% 82%, rgba(255, 255, 255, 0.07) 60%, transparent 65%),
+        radial-gradient(ellipse 4px 2px at 80% 80%, rgba(255, 255, 255, 0.07) 60%, transparent 65%),
+        linear-gradient(180deg, #1f313b 0%, #16242c 100%) !important;
+      border-color: #365261 !important;
+    }
+    .teishoku-miso {
+      width: 56px;
+      height: 56px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 42% 38%, #f59e0b 0%, #b45309 55%, #78350f 82%);
+      border: 4px solid #1c1917;
+      box-shadow: inset 0 0 0 2px #dc2626, 0 4px 8px rgba(0,0,0,0.32);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .teishoku-miso-steam {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 13px;
+      animation: steamRise 2.1s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .teishoku-miso.is-slurping {
+      transform: scale(1.12);
+      box-shadow: inset 0 0 0 2px #fde047, 0 0 16px rgba(251, 191, 36, 0.75);
+      transition: transform 0.18s ease;
+    }
+    .drink-dispensed-anim {
+      animation: drinkDropBounce 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .dohyo-arena {
       background:
@@ -739,9 +871,9 @@
     }
     .drink-label-band * { color: #0f172a !important; }
     .drink-push-btn {
-      width: 82%;
+      width: 64%;
       margin-top: 3px;
-      height: 13px;
+      height: 12px;
       border-radius: 99px;
       font-size: 9px !important;
       line-height: 1;
@@ -749,14 +881,18 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #ffffff !important;
+      color: #334155 !important;
+      background: linear-gradient(180deg, #f8fafc, #cbd5e1);
+      border: 1px solid #64748b;
       box-shadow: 0 2px 0 rgba(0,0,0,0.28);
       flex-shrink: 0;
     }
-    .drink-push-btn.is-cold { background: linear-gradient(180deg, #38bdf8, #0284c7); }
-    .drink-push-btn.is-hot  { background: linear-gradient(180deg, #fb7185, #e11d48); }
-    .drink-push-btn.is-sold { background: linear-gradient(180deg, #4ade80, #16a34a); }
-    .drink-slot.is-marked .drink-body { opacity: 0.72; border-color: #16a34a !important; box-shadow: 0 0 0 2px #4ade80; }
+    .drink-push-btn.is-sold {
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      border-color: #15803d;
+      color: #ffffff !important;
+    }
+    .drink-slot.is-marked .drink-body { opacity: 0.55; border-color: #16a34a !important; box-shadow: 0 0 0 2px #4ade80; }
 
     /* Ninja-Shuriken Spin & Mond-Dojo in Meteor Defense */
     @keyframes shurikenSpin {
@@ -2215,7 +2351,7 @@
         </div>
       </details>
 
-      <div class="text-center text-xs font-bold text-slate-400 pb-2">NihongoGames • v38</div>
+      <div class="text-center text-xs font-bold text-slate-400 pb-2">NihongoGames • v39</div>
     </section>
 
     <!-- ==================== SPIEL 1: KANJI CATCH (EINHEITLICH AUF LISTEN-EINTRÄGEN!) ==================== -->
@@ -2276,17 +2412,17 @@
     <!-- ==================== SPIEL 3: GETRÄNKEAUTOMAT (JIHANKI WORT-BINGO) ==================== -->
     <section id="gameBingo" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-2.5 gap-2">
       <div class="jihanki-shell flex-1 min-h-0 flex flex-col justify-between gap-2">
-        <!-- Oberes Automatenschild mit Münzschlitz & LED-Anzeige -->
+        <!-- Oberes Automatenschild mit Münzeinwurf & digitaler Anzeige (ohne Kalt/Warm) -->
         <div id="bingoCallerCard" class="shrink-0 bg-slate-950/90 border-2 border-white/30 rounded-2xl p-2.5 flex items-center justify-between gap-2 shadow-inner">
-          <div class="flex items-center gap-2 min-w-0">
-            <div class="flex flex-col items-center justify-center px-1.5 py-1 rounded-xl bg-white/10 border border-white/20 shrink-0">
-              <span class="text-[9px] font-black text-amber-300 leading-none">¥120</span>
-              <span class="w-4 h-1 rounded-full bg-slate-950 border border-white/40 mt-1"></span>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <!-- Echter Münzeinwurf-Schlitz + Rückgabeknopf -->
+            <div class="flex flex-col items-center justify-center px-2 py-1 rounded-xl bg-gradient-to-b from-slate-200 to-slate-400 border-2 border-slate-600 shadow-inner shrink-0">
+              <span class="text-[9px] font-black text-slate-900 leading-none">¥100</span>
+              <span class="w-1.5 h-3.5 rounded-full bg-slate-950 border border-slate-500 mt-0.5"></span>
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[10px] font-black uppercase tracking-wider text-amber-300" id="bingoStatusTag" data-i18n="bingoTargetWord">Gesuchtes Wort</span>
-                <span class="px-1.5 py-0.5 rounded bg-sky-500 text-white text-[9px] font-black jp">つめた〜い</span>
                 <span id="bingoBlitzTimerBadge" class="hidden px-2 py-0.5 rounded-full bg-rose-500 text-white text-xs font-black tabular-nums">⏱️ 60s</span>
                 <span id="bingoBlitzCountBadge" class="hidden px-2 py-0.5 rounded-full bg-emerald-500 text-white text-xs font-black tabular-nums">0 ✓</span>
               </div>
@@ -2299,31 +2435,51 @@
         <!-- Beleuchtetes Glas-Schaufenster mit echten Getränkedosen & Flaschen -->
         <div id="bingoGrid" class="jihanki-window flex-1 min-h-0 rounded-2xl p-2 grid grid-cols-3 gap-2 content-center"></div>
 
-        <!-- Ausgabefach des Getränkeautomaten -->
-        <div class="shrink-0 h-8 rounded-xl bg-slate-950/75 border-2 border-white/25 flex items-center justify-between px-3 text-[10px] font-black text-white/85 tracking-wider shadow-inner">
-          <span class="flex items-center gap-1.5"><span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span><span>PUSH • とりだし口</span></span>
-          <span class="px-2 py-0.5 rounded bg-white/15">🥤 JIHANKI</span>
+        <!-- Echtes Ausgabefach: hier fällt das richtige Getränk sichtbar raus! -->
+        <div class="shrink-0 h-12 rounded-xl bg-slate-950/85 border-2 border-white/25 flex items-center justify-between px-3 text-[10px] font-black text-white/85 tracking-wider shadow-inner relative overflow-hidden">
+          <div id="bingoDispenserTray" class="flex items-center gap-2 min-w-0">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span class="opacity-75 truncate">とりだし口 • Ausgabefach</span>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-white/10 text-[9px] shrink-0">¥100–¥150</span>
         </div>
       </div>
     </section>
 
-    <!-- ==================== SPIEL 4: BENTO-TIPPEN (ECHTE LACK-BENTO-BOX!) ==================== -->
-    <section id="gameSnap" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-2.5 sm:p-3 gap-2">
+    <!-- ==================== SPIEL 4: TEISHOKU / BENTO-TIPPEN ==================== -->
+    <section id="gameSnap" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-2.5 sm:p-3 gap-1.5">
       <div class="shrink-0 w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
         <div id="snapBar" class="h-full bg-cyan-400 transition-all duration-75" style="width: 100%"></div>
       </div>
 
-      <div id="snapCard" class="bento-tray flex-1 min-h-0 flex flex-col justify-center gap-2 relative">
+      <!-- Kompaktes Teishoku-Tablett: Reisschale mit Reiskörnern + dampfende Miso-Suppe + Essstäbchen -->
+      <div id="snapCard" class="bento-tray flex-1 min-h-0 flex flex-col justify-center gap-1.5 relative">
         <div class="bento-top-bar flex items-center justify-between gap-2 px-1 shrink-0">
           <span id="snapStageBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-[10px] font-black text-amber-200"></span>
-          <span class="text-[10px] font-black text-amber-200/80 tracking-wider ml-auto">🥢 弁当 BENTO</span>
+          <span class="text-[10px] font-black text-amber-200/90 tracking-wider">🥢 定食 TEISHOKU</span>
           <button id="snapAudioBtn" type="button" class="w-8 h-8 rounded-xl bg-amber-400/20 border border-amber-300/40 text-amber-100 text-xs flex items-center justify-center cursor-pointer">🔊</button>
         </div>
-        <div class="bento-cell-rice flex-1 min-h-0 p-3 flex flex-col items-center justify-center text-center">
-          <div id="snapEmoji" class="text-4xl sm:text-5xl mb-1">🗣️💬</div>
-          <div id="snapPromptText" class="text-lg sm:text-2xl font-black text-white leading-tight">sagen</div>
-          <div id="snapSubText" class="text-xs text-slate-400 mt-0.5">to say • 2 Kana</div>
-          <div id="snapKanaSlots" class="hidden flex flex-wrap items-center justify-center gap-1.5 mt-2 max-w-full"></div>
+
+        <div class="flex-1 min-h-0 flex items-stretch gap-2">
+          <!-- Hauptfach links: Dampfende Reisschale mit feiner Reiskorn-Textur -->
+          <div class="teishoku-rice-bowl flex-1 min-w-0 p-2.5 flex flex-col items-center justify-center text-center relative">
+            <div id="snapEmoji" class="text-4xl sm:text-5xl mb-1 leading-none">🗣️💬</div>
+            <div id="snapPromptText" class="text-lg sm:text-2xl font-black text-white leading-tight">sagen</div>
+            <div id="snapSubText" class="text-xs text-slate-400 mt-0.5">to say • 2 Kana</div>
+            <div id="snapKanaSlots" class="hidden flex flex-wrap items-center justify-center gap-1.5 mt-2 max-w-full"></div>
+          </div>
+
+          <!-- Beilagen rechts: Dampfende Miso-Suppe & kleines Tamago-/Pickles-Schälchen -->
+          <div class="shrink-0 w-[68px] flex flex-col items-center justify-center gap-2 py-1">
+            <div id="snapMisoBowl" class="teishoku-miso" title="Miso-Suppe">
+              <span class="teishoku-miso-steam">♨️</span>
+              <span class="w-3 h-3 rounded-sm bg-amber-100/90 border border-amber-300/60 rotate-12 shadow-sm"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600/90 ml-1 -mt-2"></span>
+            </div>
+            <div class="w-12 h-8 rounded-2xl bg-amber-50/95 border-2 border-amber-800/60 flex items-center justify-center gap-0.5 text-sm shadow-sm">
+              <span>🍣</span><span>🥬</span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -2331,7 +2487,6 @@
         <div class="flex items-center justify-between text-[11px] px-0.5 gap-1.5">
           <div class="flex items-center gap-1 min-w-0">
             <button id="snapModeToggleBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-black text-cyan-300 shrink-0 cursor-pointer">⌨️ App</button>
-            <button id="snapKanaHelpBtn" type="button" class="px-1.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-black jp text-slate-300 shrink-0 cursor-pointer" title="Kana-Tabelle">あ</button>
             <span id="snapBuffer" class="font-mono text-amber-400 font-bold text-[11px] truncate">—</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
@@ -2397,30 +2552,44 @@
       <div id="meteorRomajiKbd" class="rkbd-wrap rkbd-compact shrink-0 space-y-1 pt-0.5"></div>
     </section>
 
-    <!-- ==================== SPIEL 6: BAMBUSWALD (KANA-SILBEN BAUEN) ==================== -->
-    <section id="gameBamboo" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-3 gap-3">
-      <div id="bamPromptCard" class="bamboo-arena shrink-0 rounded-3xl border-2 border-emerald-500/40 p-4 text-center space-y-2 relative">
-        <button id="bamAudioBtn" type="button" class="absolute top-3 right-3 w-10 h-10 rounded-xl bg-slate-900 border-2 border-slate-800 text-base flex items-center justify-center cursor-pointer">🔊</button>
-        <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-xs font-black text-emerald-300">🎍 <span data-i18n="hubBambooTitle">Bambuswald</span></div>
-        <div id="bamEmoji" class="text-5xl leading-none">🎋</div>
-        <div id="bamPromptText" class="text-xl sm:text-2xl font-black text-white leading-tight">sagen</div>
-        <div id="bamSubText" class="text-xs font-bold text-slate-400">Baue den Bambus aus Kana!</div>
-      </div>
+    <!-- ==================== SPIEL 6: BAMBUSWALD (WIEGENDER WALD + BAMBUS-WASSERLEITUNG!) ==================== -->
+    <section id="gameBamboo" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-2.5 gap-2">
+      <div class="bamboo-forest-scene flex-1 min-h-0 flex flex-col justify-between gap-2.5 p-3">
+        <!-- Sanft im Wind wiegende Bambusstämme im Hintergrund -->
+        <div class="bamboo-stalk-bg left-[5%] w-4" style="animation-duration: 5.2s;"></div>
+        <div class="bamboo-stalk-bg left-[18%] w-3 opacity-75" style="animation-duration: 6.4s; animation-delay: -1.4s;"></div>
+        <div class="bamboo-stalk-bg left-[46%] w-5 opacity-55" style="animation-duration: 5.8s; animation-delay: -2.2s;"></div>
+        <div class="bamboo-stalk-bg right-[19%] w-3.5 opacity-80" style="animation-duration: 6.1s; animation-delay: -0.9s;"></div>
+        <div class="bamboo-stalk-bg right-[6%] w-4.5" style="animation-duration: 4.9s; animation-delay: -3.1s;"></div>
 
-      <!-- Zusammengesetzter Bambushalm -->
-      <div class="shrink-0 card-3d p-3.5 space-y-2">
-        <div class="flex items-center justify-between text-xs font-bold text-slate-400">
-          <span data-i18n="bamBuildLbl">🎍 Dein Bambushalm</span>
+        <!-- Gesuchtes Wort schwebt ruhig vor den Bambushalmen -->
+        <div id="bamPromptCard" class="bamboo-arena relative z-10 shrink-0 rounded-2xl border-2 border-emerald-500/45 p-3 text-center space-y-1 shadow-sm">
+          <button id="bamAudioBtn" type="button" class="absolute top-2.5 right-2.5 w-9 h-9 rounded-xl bg-slate-900 border-2 border-slate-800 text-sm flex items-center justify-center cursor-pointer">🔊</button>
+          <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-black text-emerald-300">🎍 <span data-i18n="hubBambooTitle">Bambuswald</span> • 💧</div>
+          <div id="bamEmoji" class="text-4xl leading-none">🎋</div>
+          <div id="bamPromptText" class="text-xl sm:text-2xl font-black text-white leading-tight">sagen</div>
+          <div id="bamSubText" class="text-xs font-bold text-slate-400">Baue die Bambus-Wasserleitung!</div>
+        </div>
+
+        <!-- Bambus-Wasserleitung (Kakehi): Quelle links -> Rohrstücke -> Stein-Becken rechts -->
+        <div id="bamPipeChannel" class="bamboo-pipe-channel relative z-10 shrink-0 p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between text-[11px] font-black text-emerald-900 dark:text-emerald-200">
+            <span class="flex items-center gap-1"><span>💧</span><span data-i18n="bamBuildLbl">Bambus-Wasserleitung</span></span>
+            <div class="flex items-center gap-1.5">
+              <button id="bamHintBtn" type="button" class="px-2 py-0.5 rounded-xl bg-amber-400/25 border border-amber-500/50 text-[11px] font-black text-amber-800 cursor-pointer" data-i18n="btnPlusKana">💡 +1 Kana</button>
+              <button id="bamUndoBtn" type="button" class="px-2 py-0.5 rounded-xl bg-slate-800 text-[11px] font-black text-slate-200 cursor-pointer">⌫</button>
+            </div>
+          </div>
           <div class="flex items-center gap-1.5">
-            <button id="bamHintBtn" type="button" class="px-2.5 py-1 rounded-xl bg-amber-400/20 border border-amber-400/50 text-xs font-black text-amber-300 cursor-pointer" data-i18n="btnPlusKana">💡 +1 Kana</button>
-            <button id="bamUndoBtn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800 text-xs font-black text-slate-300 cursor-pointer">⌫</button>
+            <span id="bamSpringSpout" class="text-xl shrink-0 leading-none">⛲</span>
+            <div id="bamSlots" class="flex-1 flex flex-wrap items-center justify-center gap-1 min-h-[46px]"></div>
+            <span id="bamBasinOut" class="text-xl shrink-0 leading-none transition-transform duration-300">🪨</span>
           </div>
         </div>
-        <div id="bamSlots" class="flex flex-wrap items-center justify-center gap-1.5 min-h-[44px]"></div>
-      </div>
 
-      <!-- Gemischte Bambus-Kana-Steine -->
-      <div id="bamTiles" class="flex-1 min-h-0 scroll-area flex flex-wrap content-start justify-center gap-2 py-1"></div>
+        <!-- Versteckte Kana-Bambusplättchen im Wald -->
+        <div id="bamTiles" class="relative z-10 flex-1 min-h-0 scroll-area flex flex-wrap content-center justify-center gap-2 py-1"></div>
+      </div>
     </section>
 
     <!-- ==================== SPIEL 7: SUMO-KAMPF (VOLLBILD DOHYO-KAMPFZONE!) ==================== -->
@@ -3488,27 +3657,232 @@
           }
         } catch (e) {}
       }
-      beep(f1, f2, dur = 0.12, type = 'triangle', vol = 0.18) {
-        if (!store.settings.soundEffects) return;
+      ensureCtx() {
         try {
           if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
           const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
+          if (!AC) return null;
           if (!this.ctx) this.ctx = new AC();
           if (this.ctx.state === 'suspended') this.ctx.resume();
-          const now = this.ctx.currentTime;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
+          return this.ctx;
+        } catch (e) { return null; }
+      }
+      beep(f1, f2, dur = 0.12, type = 'triangle', vol = 0.18, delay = 0) {
+        if (!store.settings.soundEffects) return;
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
           osc.type = type;
-          osc.frequency.setValueAtTime(f1, now);
-          osc.frequency.exponentialRampToValueAtTime(f2, now + dur);
-          gain.gain.setValueAtTime(vol, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.frequency.setValueAtTime(Math.max(30, f1), now);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(30, f2), now + dur);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + Math.min(0.015, dur * 0.2));
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
           osc.connect(gain);
-          gain.connect(this.ctx.destination);
+          gain.connect(ctx.destination);
           osc.start(now);
-          osc.stop(now + dur + 0.02);
+          osc.stop(now + dur + 0.03);
         } catch (e) {}
+      }
+      noiseBurst(dur = 0.18, filterFreq = 1200, filterEndFreq = 1200, vol = 0.12, filterType = 'bandpass', q = 2.2, delay = 0) {
+        if (!store.settings.soundEffects) return;
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime + delay;
+          const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const flt = ctx.createBiquadFilter();
+          flt.type = filterType;
+          flt.Q.setValueAtTime(q, now);
+          flt.frequency.setValueAtTime(Math.max(60, filterFreq), now);
+          flt.frequency.exponentialRampToValueAtTime(Math.max(60, filterEndFreq), now + dur);
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + Math.min(0.02, dur * 0.25));
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+          src.connect(flt);
+          flt.connect(gain);
+          gain.connect(ctx.destination);
+          src.start(now);
+          src.stop(now + dur + 0.03);
+        } catch (e) {}
+      }
+      // 1) Teishoku / Bento: fröhliches Schlürf-Geräusch!
+      slurp() {
+        this.noiseBurst(0.24, 650, 2600, 0.16, 'bandpass', 5.2, 0);
+        this.beep(360, 1080, 0.20, 'sine', 0.10, 0.02);
+        this.beep(620, 1420, 0.11, 'sine', 0.08, 0.14);
+      }
+      // 2) Getränkeautomat: Münz-Klingeln + schweres Dosen-Poltern ins Ausgabefach!
+      vendingDispense() {
+        this.beep(1850, 2450, 0.07, 'sine', 0.12, 0);
+        this.beep(2350, 2900, 0.09, 'sine', 0.10, 0.055);
+        this.beep(135, 58, 0.13, 'triangle', 0.22, 0.16);
+        this.noiseBurst(0.11, 420, 180, 0.18, 'lowpass', 1.4, 0.16);
+        this.beep(260, 180, 0.08, 'triangle', 0.14, 0.27);
+      }
+      // 3) Bambuswald: einzelner hohler Bambus-Klack + fließendes Wasser & Shishi-odoshi-Klock!
+      bambooClack(step = 0) {
+        const scale = [392, 440, 523.25, 587.33, 659.25, 783.99, 880];
+        const f = scale[step % scale.length];
+        this.beep(f * 1.15, f, 0.08, 'triangle', 0.16, 0);
+        this.noiseBurst(0.04, 1500, 900, 0.07, 'bandpass', 4.0, 0);
+      }
+      bambooWaterFlow() {
+        this.noiseBurst(0.42, 700, 1950, 0.14, 'bandpass', 2.4, 0);
+        this.noiseBurst(0.32, 1600, 620, 0.10, 'bandpass', 3.0, 0.18);
+        this.beep(310, 220, 0.09, 'triangle', 0.20, 0.26);
+        this.beep(587, 784, 0.12, 'sine', 0.09, 0.30);
+      }
+      // 4) Koi-Teich: Wasser-Plup + sanfter Platsch!
+      koiSplash() {
+        this.beep(320, 880, 0.10, 'sine', 0.14, 0);
+        this.noiseBurst(0.22, 1800, 480, 0.14, 'bandpass', 2.0, 0.03);
+        this.beep(520, 1040, 0.09, 'sine', 0.08, 0.11);
+      }
+      // 5) Sushi-Band: Holz-Teller-Klack + heller Sushi-Bar-Ton
+      sushiGrab(streak = 1) {
+        const b = Math.min(streak * 20, 180);
+        this.noiseBurst(0.05, 1900, 1100, 0.11, 'bandpass', 3.5, 0);
+        this.beep(660 + b, 990 + b, 0.11, 'triangle', 0.15, 0.02);
+      }
+      // 6) Hanafuda: Karten-Schnipp & Koto-Harfen-Akkord!
+      cardFlip() {
+        this.noiseBurst(0.05, 2200, 1200, 0.09, 'highpass', 1.2, 0);
+        this.beep(480, 320, 0.04, 'triangle', 0.07, 0);
+      }
+      kotoMatch() {
+        this.beep(523.25, 520, 0.18, 'triangle', 0.14, 0);
+        this.beep(659.25, 655, 0.18, 'triangle', 0.13, 0.07);
+        this.beep(783.99, 780, 0.24, 'triangle', 0.14, 0.14);
+      }
+      // 7) Shuriken-Abwehr: metallisches Zischen + Klingen-Treffer!
+      shurikenThrow() {
+        this.noiseBurst(0.14, 3400, 900, 0.14, 'bandpass', 3.2, 0);
+        this.beep(1400, 420, 0.11, 'sawtooth', 0.08, 0);
+        this.beep(980, 1480, 0.08, 'triangle', 0.11, 0.07);
+      }
+      // 8) Sumo-Kampf: tiefe Taiko-Trommel + Hyoshigi-Holzklack!
+      sumoDrum(isWin = false) {
+        this.beep(135, 52, 0.22, 'sine', 0.28, 0);
+        this.noiseBurst(0.07, 320, 110, 0.16, 'lowpass', 1.2, 0);
+        this.beep(1150, 980, 0.04, 'square', 0.06, 0.04);
+        if (isWin) {
+          this.beep(150, 58, 0.25, 'sine', 0.28, 0.16);
+          this.beep(587, 880, 0.20, 'triangle', 0.14, 0.22);
+        }
+      }
+      // 9) Shinkansen: japanische Bahnhofsmelodie + leichtes Express-Zischen!
+      shinkansenChime() {
+        this.beep(659.25, 659.25, 0.10, 'sine', 0.13, 0);
+        this.beep(830.61, 830.61, 0.10, 'sine', 0.13, 0.08);
+        this.beep(987.77, 987.77, 0.14, 'sine', 0.14, 0.16);
+        this.noiseBurst(0.16, 1400, 500, 0.06, 'bandpass', 1.8, 0.05);
+      }
+      gameHit(game, streak = 1) {
+        if (game === 'snap') { this.slurp(); return; }
+        if (game === 'bingo') { this.vendingDispense(); return; }
+        if (game === 'bamboo') { this.bambooWaterFlow(); return; }
+        if (game === 'koi') { this.koiSplash(); return; }
+        if (game === 'kanji') { this.sushiGrab(streak); return; }
+        if (game === 'memory') { this.kotoMatch(); return; }
+        if (game === 'meteor') { this.shurikenThrow(); return; }
+        if (game === 'sumo') { this.sumoDrum(false); return; }
+        if (game === 'shinkansen') { this.shinkansenChime(); return; }
+        this.hit(streak);
+      }
+      // Leise, entspannte Web-Audio-Atmosphäre (Bambuswald-Wind/Bach, Koi-Teich, Shinkansen-Gleis)
+      startAmbience(kind) {
+        if (!store.settings.soundEffects || !kind) { this.stopAmbience(); return; }
+        if (this.ambienceKind === kind && this.ambienceNodes) return;
+        this.stopAmbience();
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        try {
+          const sec = 3;
+          const len = ctx.sampleRate * sec;
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < len; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + white * 0.029;
+            b1 = 0.985 * b1 + white * 0.032;
+            b2 = 0.950 * b2 + white * 0.048;
+            ch[i] = (b0 + b1 + b2 + white * 0.04) * 0.55;
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+
+          const flt = ctx.createBiquadFilter();
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          const master = ctx.createGain();
+          const now = ctx.currentTime;
+
+          if (kind === 'bamboo') {
+            flt.type = 'bandpass';
+            flt.frequency.setValueAtTime(680, now);
+            flt.Q.setValueAtTime(1.4, now);
+            lfo.frequency.setValueAtTime(0.18, now);
+            lfoGain.gain.setValueAtTime(240, now);
+            master.gain.setValueAtTime(0.0001, now);
+            master.gain.linearRampToValueAtTime(0.034, now + 0.8);
+          } else if (kind === 'koi') {
+            flt.type = 'bandpass';
+            flt.frequency.setValueAtTime(480, now);
+            flt.Q.setValueAtTime(1.8, now);
+            lfo.frequency.setValueAtTime(0.24, now);
+            lfoGain.gain.setValueAtTime(160, now);
+            master.gain.setValueAtTime(0.0001, now);
+            master.gain.linearRampToValueAtTime(0.026, now + 0.8);
+          } else {
+            flt.type = 'lowpass';
+            flt.frequency.setValueAtTime(280, now);
+            flt.Q.setValueAtTime(0.9, now);
+            lfo.frequency.setValueAtTime(1.2, now);
+            lfoGain.gain.setValueAtTime(55, now);
+            master.gain.setValueAtTime(0.0001, now);
+            master.gain.linearRampToValueAtTime(0.024, now + 0.6);
+          }
+
+          lfo.connect(lfoGain);
+          lfoGain.connect(flt.frequency);
+          src.connect(flt);
+          flt.connect(master);
+          master.connect(ctx.destination);
+          src.start(now);
+          lfo.start(now);
+          this.ambienceKind = kind;
+          this.ambienceNodes = { src, lfo, master };
+        } catch (e) {}
+      }
+      stopAmbience() {
+        if (!this.ambienceNodes) { this.ambienceKind = null; return; }
+        const { src, lfo, master } = this.ambienceNodes;
+        this.ambienceNodes = null;
+        this.ambienceKind = null;
+        try {
+          if (this.ctx && master) {
+            const now = this.ctx.currentTime;
+            master.gain.cancelScheduledValues(now);
+            master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+            master.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+          }
+        } catch (e) {}
+        setTimeout(() => {
+          try { src.stop(); } catch (e) {}
+          try { lfo.stop(); } catch (e) {}
+        }, 210);
       }
       hit(streak = 1) { const b = Math.min(streak * 18, 220); this.beep(520 + b, 860 + b, 0.12, 'triangle', 0.18); }
       bingo() { this.beep(523, 784, 0.14, 'triangle', 0.2); setTimeout(() => this.beep(784, 1046, 0.22, 'triangle', 0.22), 120); }
@@ -4456,6 +4830,10 @@ Lesson notes:
       }
       document.body.classList.toggle('meteor-compact', viewId === 'gameMeteor');
       runtime.activeViewId = viewId;
+      if (viewId === 'gameBamboo') sfx.startAmbience('bamboo');
+      else if (viewId === 'gameKoi') sfx.startAmbience('koi');
+      else if (viewId === 'gameShinkansen') sfx.startAmbience('shinkansen');
+      else sfx.stopAmbience();
       updateTutorProgressStrip();
     }
 
@@ -4579,6 +4957,7 @@ Lesson notes:
 
     function stopAllTimers() {
       sfx.stop();
+      sfx.stopAmbience();
       if (runtime.snapTimer) { clearInterval(runtime.snapTimer); runtime.snapTimer = null; }
       if (runtime.shinTimer) { clearInterval(runtime.shinTimer); runtime.shinTimer = null; }
       if (runtime.memResetTimer) { clearTimeout(runtime.memResetTimer); runtime.memResetTimer = null; }
@@ -4950,7 +5329,7 @@ Lesson notes:
       if (runtime.activeGame === 'shinkansen') store.bestShinkansen = Math.max(store.bestShinkansen || 0, runtime.score);
 
       persist();
-      sfx.hit(runtime.streak);
+      sfx.gameHit(runtime.activeGame, runtime.streak);
       const streakToast = runtime.streak >= 3 && runtime.streak % 3 === 0 ? `🔥 ${runtime.streak}x Serie!` : '';
       const finalToast = streakToast || toastText || (runtime.tutorContext && runtime.tutorContext.stage === 1 ? `${entry.de} ✓` : `${entry.kana} ✓`);
       triggerFeedback(true, finalToast);
@@ -6721,7 +7100,15 @@ Lesson notes:
     function handleKanjiTap(tileObj) {
       if (!runtime.kcOn || runtime.correctionOpen || !runtime.kcTarget) return;
       if (tileObj.item.id === runtime.kcTarget.id) {
-        handleEntrySuccess(tileObj.item, 20, 2200, `${tileObj.item.kanji || tileObj.item.kana} ✓`);
+        handleEntrySuccess(tileObj.item, 20, 2200, `🥢 ${tileObj.item.kanji || tileObj.item.kana} ✓`);
+
+        const grabBadge = document.createElement('div');
+        grabBadge.className = 'float-badge text-2xl';
+        grabBadge.textContent = '🥢';
+        grabBadge.style.left = `${tileObj.x + 36}px`;
+        grabBadge.style.top = `${Math.max(12, tileObj.y)}px`;
+        $('kanjiArena').appendChild(grabBadge);
+        setTimeout(() => grabBadge.remove(), 520);
 
         tileObj.el.classList.add('border-emerald-400', 'bg-emerald-500/30', 'kanji-burst');
         runtime.kcTiles.forEach(tile => { if (tile !== tileObj) tile.el.remove(); else setTimeout(() => tile.el.remove(), 220); });
@@ -6875,7 +7262,7 @@ Lesson notes:
       const grid = $('memoryGrid');
       grid.className = `hanafuda-table flex-1 min-h-0 scroll-area grid ${colsCls} gap-1.5 sm:gap-2 content-start`;
       grid.innerHTML = '';
-      const hanaMotifs = ['🌸', '🍁', '🌕', '🦢', '🎋', '🌺'];
+      const uniformHanafudaCrest = `<svg class="${pairs >= 15 ? 'w-6 h-6' : 'w-8 h-8'} drop-shadow" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="11" stroke="#FDE68A" stroke-width="1.8" stroke-dasharray="3 2"/><circle cx="18" cy="18" r="5.5" fill="#FDE68A" fill-opacity="0.9"/><path d="M18 4V9M18 27V32M4 18H9M27 18H32" stroke="#FDE68A" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 
       runtime.memCards.forEach((c, idx) => {
         const btn = document.createElement('button');
@@ -6889,7 +7276,7 @@ Lesson notes:
         }`;
 
         if (!show) {
-          btn.innerHTML = `<span class="${pairs >= 15 ? 'text-lg' : 'text-2xl'} leading-none drop-shadow">${hanaMotifs[idx % hanaMotifs.length]}</span>`;
+          btn.innerHTML = uniformHanafudaCrest;
         } else if (c.type === 'kana_only') {
           btn.innerHTML = `<span class="jp font-black ${jpTextCls} text-cyan-300 leading-tight px-1">${escapeHtml(c.entry.kana)}</span>`;
         } else if (c.type === 'kanji_only') {
@@ -6953,6 +7340,7 @@ Lesson notes:
       if (!c || c.flipped || c.matched) return;
 
       c.flipped = true;
+      sfx.cardFlip();
       // Im Memory NIEMALS deutsche/englische Karten vorlesen – nur japanischen Klang auf Kana-/JP-Karten!
       if (c.type === 'audio') {
         sfx.speak(c.entry.kana, false, 'ja-JP');
@@ -7057,6 +7445,10 @@ Lesson notes:
       $('bingoBlitzCountBadge').textContent = '0 ✓';
 
       buildNewBingoBoard();
+      const dispTray = $('bingoDispenserTray');
+      if (dispTray) {
+        dispTray.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span><span class="opacity-75 truncate">とりだし口 • ${t('Ausgabefach', 'Dispense chute')}</span>`;
+      }
       runtime.sessionGoalTotal = isBlitz ? 0 : runtime.bingoCells.length;
       if (activeBingoMode() !== 'text') sfx.prefetchEntries(runtime.bingoCells.map(c => c.entry), activeBingoMode() === 'both');
       showOnlyView('gameBingo');
@@ -7145,8 +7537,8 @@ Lesson notes:
         btn.style.setProperty('--dk-border', drink.border);
         btn.style.setProperty('--dk-rad', drink.rad);
         const sizeCls = runtime.bingoSize === 4 ? 'text-xs' : 'text-sm sm:text-base';
-        const pushCls = cell.marked ? 'is-sold' : (drink.temp === 'hot' ? 'is-hot' : 'is-cold');
-        const pushTxt = cell.marked ? '✓ SOLD' : (drink.temp === 'hot' ? 'あったか' : 'つめた〜い');
+        const pushCls = cell.marked ? 'is-sold' : '';
+        const pushTxt = cell.marked ? '✓' : '●';
         btn.innerHTML = `
           <div class="drink-vessel">
             <div class="drink-cap is-${drink.kind}"></div>
@@ -7156,7 +7548,7 @@ Lesson notes:
               </div>
             </div>
           </div>
-          <div class="drink-push-btn ${pushCls} jp">${pushTxt}</div>
+          <div class="drink-push-btn ${pushCls}">${pushTxt}</div>
         `;
         btn.addEventListener('click', () => handleBingoTap(idx));
         grid.appendChild(btn);
@@ -7185,7 +7577,19 @@ Lesson notes:
       const isFullBoard = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.bingoFullBoard);
       if (cell.entry.id === tEntry.id || normalizeKana(cell.entry.kana) === normalizeKana(tEntry.kana)) {
         cell.marked = true;
-        handleEntrySuccess(cell.entry, 25, 3200, `${cell.entry.kana} ✓`);
+        // Getränk sichtbar unten ins Ausgabefach fallen lassen!
+        const drink = JIHANKI_DRINKS[idx % JIHANKI_DRINKS.length];
+        const tray = $('bingoDispenserTray');
+        if (tray) {
+          tray.innerHTML = `
+            <span class="drink-dispensed-anim inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/30 text-white font-black text-xs shadow-md" style="background:${drink.bg};">
+              <span class="text-base leading-none">${drink.icon}</span>
+              <span class="jp bg-white/90 text-slate-900 px-1.5 py-0.5 rounded text-[11px] font-black">${escapeHtml(cell.entry.kana)}</span>
+            </span>
+            <span class="text-[10px] font-bold text-emerald-300 truncate">✓ ${escapeHtml(store.settings.lang === 'en' ? cell.entry.en : cell.entry.de)}</span>
+          `;
+        }
+        handleEntrySuccess(cell.entry, 25, 3200, `${drink.icon} ${cell.entry.kana} ✓`);
         if (isBlitz) $('bingoBlitzCountBadge').textContent = `${runtime.solved} ✓`;
 
         if (isFullBoard) {
@@ -7416,6 +7820,44 @@ Lesson notes:
 
       if (runtime.snapTimer) clearInterval(runtime.snapTimer);
       const noTimerOverride = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.noTimer);
+      const timedSnap = !noTimerOverride && Boolean(runtime.cfg.snapTimerEnabled);
+      const barWrap = $('snapBar') ? $('snapBar').parentElement : null;
+      if (barWrap) barWrap.classList.toggle('hidden', !timedSnap);
+      if ($('snapBar')) $('snapBar').style.width = '100%';
+      if (timedSnap) {
+        let pct = 100;
+        const stepMs = 80;
+        const totalMs = activeSnapMode() === 'reverse' ? 8500 : 14000;
+        runtime.snapTimer = setInterval(() => {
+          if (runtime.snapLock || runtime.correctionOpen || runtime.activeGame !== 'snap') return;
+          pct -= (stepMs / totalMs) * 100;
+          if ($('snapBar')) $('snapBar').style.width = `${Math.max(0, pct)}%`;
+          if (pct <= 0) {
+            clearInterval(runtime.snapTimer);
+            failSnapRound(t('Zeit abgelaufen', 'Time up'));
+          }
+        }, stepMs);
+      }
+    }
+
+    function checkSnapAnswerNow(fromSubmit = false) {
+      if (runtime.activeGame !== 'snap' || runtime.snapLock || runtime.correctionOpen || !runtime.snapTarget) return;
+      if ($('snapInputDock').classList.contains('hidden')) return;
+      const inp = $('snapInput');
+      const isJpMode = store.settings.inputMode === 'jp';
+
+      if (!isJpMode && !runtime.isComposing) {
+        const { kana, buffer } = convertRomajiStream(inp.value);
+        if (fromSubmit && buffer === 'n') {
+          inp.value = kana + 'ん';
+          $('snapBuffer').textContent = '—';
+        } else {
+          inp.value = kana + buffer;
+          $('snapBuffer').textContent = buffer || '—';
+        }
+      }
+      const currentVal = inp.value;
+
       if (matchesJapaneseAnswer(currentVal, runtime.snapTarget)) {
         updateSnapKanaSlots(currentVal, true);
         runtime.snapLock = true;
@@ -7428,7 +7870,12 @@ Lesson notes:
           runtime.snapQueue.push(solvedEntry);
         }
         if (runtime.snapHintsUsed > 0 && runtime.tutorContext) markTutorWeakWord(solvedEntry);
-        handleEntrySuccess(solvedEntry, pts, 3400, needsCleanRepeat ? t('✨ Gut! Kommt nochmal ohne Tipp', '✨ Good! Repeats once without hints') : '', runtime.snapHintsUsed > 0);
+        const miso = $('snapMisoBowl');
+        if (miso) {
+          miso.classList.add('is-slurping');
+          setTimeout(() => miso.classList.remove('is-slurping'), 480);
+        }
+        handleEntrySuccess(solvedEntry, pts, 3400, needsCleanRepeat ? t('✨ Gut! Kommt nochmal ohne Tipp', '✨ Good! Repeats once without hints') : `🍜 ${solvedEntry.kana} ✓`, runtime.snapHintsUsed > 0);
         $('snapPromptText').textContent = activeJpDisplay() === 'kana'
           ? solvedEntry.kana
           : (solvedEntry.kanji && solvedEntry.kanji !== solvedEntry.kana ? `${solvedEntry.kanji} (${solvedEntry.kana})` : solvedEntry.kana);
@@ -7712,6 +8159,20 @@ Lesson notes:
       line.classList.add('laser-beam');
       svg.appendChild(line);
       setTimeout(() => line.remove(), 260);
+
+      // Fliegender Wurfstern vom Ninja direkt zum Ziel!
+      const star = document.createElement('div');
+      star.className = 'absolute pointer-events-none z-30';
+      star.style.left = `${sx - 10}px`;
+      star.style.top = `${sy - 10}px`;
+      star.style.transition = 'transform 0.22s ease-out, opacity 0.22s ease-out';
+      star.innerHTML = '<svg class="shuriken-spinner w-5 h-5" style="animation-duration:0.25s" viewBox="0 0 24 24" fill="none"><path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.5"/></svg>';
+      arena.appendChild(star);
+      requestAnimationFrame(() => {
+        star.style.transform = `translate(${tx - sx}px, ${ty - sy}px) scale(1.25)`;
+        star.style.opacity = '0.15';
+      });
+      setTimeout(() => star.remove(), 240);
 
       const badge = document.createElement('div');
       badge.className = 'float-badge text-emerald-300 text-xs jp';
@@ -8004,8 +8465,10 @@ Lesson notes:
       const pDisp = activePromptDisplay();
       $('bamEmoji').textContent = pDisp === 'de' || pDisp === 'en' ? '🎍' : (e.scene || '🎍');
       $('bamPromptText').textContent = pDisp === 'visual' ? '' : getMeaningForPrompt(e, pDisp);
-      $('bamSubText').textContent = `${runtime.bamTokens.length} ${t('Kana-Segmente in der richtigen Reihenfolge tippen', 'Kana segments in the right order')}`;
+      $('bamSubText').textContent = `${runtime.bamTokens.length} ${t('Rohrstücke für die Wasserleitung finden', 'bamboo pipe pieces to connect the water')}`;
       $('bamAudioBtn').onclick = () => { sfx.unlock(); sfx.speak(e.kana, true, 'ja-JP'); };
+      if ($('bamPipeChannel')) $('bamPipeChannel').classList.remove('is-flowing');
+      if ($('bamBasinOut')) { $('bamBasinOut').textContent = '🪨'; $('bamBasinOut').classList.remove('scale-125'); }
 
       renderBambooBoard();
       updateHud();
@@ -8022,24 +8485,18 @@ Lesson notes:
         const isNext = idx === runtime.bamPicked.length;
         if (idx > 0) {
           const joint = document.createElement('span');
-          joint.className = `inline-block w-2 h-6 rounded-full ${filled ? 'bg-emerald-700' : 'bg-slate-700/40'}`;
+          joint.className = `inline-block w-2 h-5 rounded-full ${filled ? 'bg-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.8)]' : 'bg-emerald-900/25'}`;
           slotsEl.appendChild(joint);
         }
         const span = document.createElement('span');
         span.className = filled
           ? 'bamboo-node inline-flex items-center justify-center min-w-[44px] h-12 px-3 rounded-xl jp font-black text-xl anim-pop'
           : isNext
-            ? 'inline-flex items-center justify-center min-w-[44px] h-12 px-2.5 rounded-xl border-2 border-dashed border-emerald-500 bg-slate-950/80 text-emerald-400 font-black text-lg'
-            : 'inline-flex items-center justify-center min-w-[38px] h-12 px-2 rounded-xl border-2 border-slate-800 bg-slate-950/60 text-slate-600 font-black text-base';
-        span.textContent = filled ? runtime.bamPicked[idx].tok : '🎋';
+            ? 'inline-flex items-center justify-center min-w-[44px] h-12 px-2.5 rounded-xl border-2 border-dashed border-sky-500 bg-white/60 dark:bg-slate-950/70 text-sky-500 font-black text-lg'
+            : 'inline-flex items-center justify-center min-w-[38px] h-12 px-2 rounded-xl border-2 border-emerald-700/30 bg-white/35 dark:bg-slate-950/40 text-emerald-700/50 font-black text-base';
+        span.textContent = filled ? runtime.bamPicked[idx].tok : (isNext ? '💧' : '🎋');
         slotsEl.appendChild(span);
       });
-      if (runtime.bamPicked.length > 0) {
-        const leaf = document.createElement('span');
-        leaf.className = 'text-xl leading-none ml-0.5 anim-pop';
-        leaf.textContent = '🍃';
-        slotsEl.appendChild(leaf);
-      }
 
       tilesEl.innerHTML = '';
       runtime.bamTiles.forEach((tile, idx) => {
@@ -8047,7 +8504,7 @@ Lesson notes:
         btn.type = 'button';
         btn.disabled = tile.used || runtime.bamLock;
         btn.className = tile.used
-          ? 'min-w-[56px] h-13 px-3.5 py-2.5 rounded-2xl border-2 border-slate-800 bg-slate-950/40 text-slate-500 opacity-30 jp font-black text-xl'
+          ? 'min-w-[56px] h-13 px-3.5 py-2.5 rounded-2xl border-2 border-emerald-900/20 bg-emerald-950/15 text-slate-500 opacity-25 jp font-black text-xl'
           : 'bamboo-tile min-w-[56px] h-13 px-3.5 py-2.5 jp font-black text-xl cursor-pointer active:translate-y-0.5 transition';
         btn.textContent = tile.tok;
         btn.addEventListener('click', () => handleBambooTileTap(idx, btn));
@@ -8066,21 +8523,24 @@ Lesson notes:
       if (normalizeKana(tile.tok) === normalizeKana(expectedTok)) {
         tile.used = true;
         runtime.bamPicked.push(tile);
-        sfx.beep(580 + nextIdx * 65, 760 + nextIdx * 65, 0.06, 'sine', 0.11);
         renderBambooBoard();
 
         if (runtime.bamPicked.length >= runtime.bamTokens.length) {
           runtime.bamLock = true;
+          if ($('bamPipeChannel')) $('bamPipeChannel').classList.add('is-flowing');
+          if ($('bamBasinOut')) { $('bamBasinOut').textContent = '💦'; $('bamBasinOut').classList.add('scale-125'); }
           const solvedEntry = runtime.bamTarget;
           const pts = runtime.bamHintsUsed > 0 ? Math.max(8, 24 - runtime.bamHintsUsed * 6) : 24;
           if (runtime.bamHintsUsed > 0 && runtime.tutorContext) markTutorWeakWord(solvedEntry);
-          handleEntrySuccess(solvedEntry, pts, 4500, '', runtime.bamHintsUsed > 0);
+          handleEntrySuccess(solvedEntry, pts, 4500, `💧 ${solvedEntry.kana} ✓`, runtime.bamHintsUsed > 0);
           $('bamPromptText').textContent = activeJpDisplay() === 'kana'
             ? solvedEntry.kana
             : (solvedEntry.kanji && solvedEntry.kanji !== solvedEntry.kana ? `${solvedEntry.kanji} (${solvedEntry.kana})` : solvedEntry.kana);
           sfx.speakThen(solvedEntry.kana, () => {
             if (runtime.activeGame === 'bamboo') nextBambooRound();
-          }, { minDelayMs: 420, maxWaitMs: 1200, afterEndMs: 140, maxStartDelayMs: 420 });
+          }, { minDelayMs: 650, maxWaitMs: 1350, afterEndMs: 160, maxStartDelayMs: 420 });
+        } else {
+          sfx.bambooClack(nextIdx);
         }
       } else {
         if (btnEl) {
@@ -8229,14 +8689,16 @@ Lesson notes:
         btnEl.classList.add('border-emerald-500', 'bg-emerald-500/20');
         runtime.sumoPos++;
         let msg = t('💥 Treffer! +1 Schritt vor!', '💥 Push! +1 step forward!');
+        let isRingWin = false;
         if (runtime.sumoPos >= 4) {
           runtime.sumoWins++;
           runtime.sumoPos = 0;
           msg = t('🏆 YORIKIRI! Gegner aus dem Ring!', '🏆 YORIKIRI! Ring-out victory!');
-          sfx.bingo();
+          isRingWin = true;
         }
         renderSumoRing(msg);
         handleEntrySuccess(target, 25, 3200);
+        if (isRingWin) sfx.sumoDrum(true);
         setTimeout(() => { if (runtime.activeGame === 'sumo') nextSumoRound(); }, 520);
       } else {
         btnEl.classList.add('border-rose-500', 'bg-rose-500/20', 'anim-shake');
@@ -8421,11 +8883,20 @@ Lesson notes:
 
       if (fishObj.isTarget) {
         runtime.koiLock = true;
-        fishObj.el.classList.add('border-emerald-500', 'kanji-burst');
+        fishObj.el.classList.add('kanji-burst');
+        const cx = fishObj.x + fishObj.w / 2;
+        const cy = fishObj.y + fishObj.h / 2;
+        const ring = document.createElement('div');
+        ring.className = 'koi-catch-ring';
+        ring.style.left = `${cx}px`;
+        ring.style.top = `${cy}px`;
+        $('koiArena').appendChild(ring);
+        setTimeout(() => ring.remove(), 580);
+
         const badge = document.createElement('div');
         badge.className = 'float-badge text-emerald-400 text-lg';
         badge.textContent = `💦 ${target.kana}`;
-        badge.style.left = `${fishObj.x + fishObj.w / 2}px`;
+        badge.style.left = `${cx}px`;
         badge.style.top = `${fishObj.y}px`;
         $('koiArena').appendChild(badge);
         setTimeout(() => badge.remove(), 550);
@@ -10053,8 +10524,8 @@ ${rawNotes}`;
     $('decksSearchInput').addEventListener('input', renderDecksTab);
 
     // Settings
-    $('settingsOpenKanaBtn').addEventListener('click', () => $('kanaModal').classList.remove('hidden'));
-    $('snapKanaHelpBtn').addEventListener('click', () => $('kanaModal').classList.remove('hidden'));
+    if ($('settingsOpenKanaBtn')) $('settingsOpenKanaBtn').addEventListener('click', () => $('kanaModal').classList.remove('hidden'));
+    if ($('snapKanaHelpBtn')) $('snapKanaHelpBtn').addEventListener('click', () => $('kanaModal').classList.remove('hidden'));
     document.querySelectorAll('.sinpmode-pill').forEach(p => p.addEventListener('click', () => { store.settings.inputMode = p.dataset.sinpmode; persist(); syncInputModeUi(); renderSettingsTab(); }));
     document.querySelectorAll('.cmode-pill').forEach(p => p.addEventListener('click', () => { store.settings.correctionMode = p.dataset.cmode; persist(); renderSettingsTab(); }));
     document.querySelectorAll('.csec-pill').forEach(p => p.addEventListener('click', () => { store.settings.correctionSeconds = parseInt(p.dataset.csec, 10); store.settings.correctionMode = 'timed'; persist(); renderSettingsTab(); }));
@@ -10099,7 +10570,13 @@ ${rawNotes}`;
         done();
       }
     });
-    $('toggleSfxBtn').addEventListener('click', () => { store.settings.soundEffects = !store.settings.soundEffects; persist(); renderSettingsTab(); if (store.settings.soundEffects) sfx.hit(2); });
+    $('toggleSfxBtn').addEventListener('click', () => {
+      store.settings.soundEffects = !store.settings.soundEffects;
+      if (!store.settings.soundEffects) sfx.stopAmbience();
+      persist();
+      renderSettingsTab();
+      if (store.settings.soundEffects) sfx.hit(2);
+    });
     $('toggleTtsBtn').addEventListener('click', () => { store.settings.speechEnabled = !store.settings.speechEnabled; persist(); renderSettingsTab(); if (store.settings.speechEnabled) sfx.speak('こんにちは'); });
     document.querySelectorAll('.ttsrate-pill').forEach(p => p.addEventListener('click', () => { store.settings.speechRate = parseFloat(p.dataset.ttsrate); persist(); renderSettingsTab(); }));
     $('testSfxBtn').addEventListener('click', () => { sfx.unlock(); sfx.bingo(); });
@@ -10398,6 +10875,7 @@ ${rawNotes}`;
       store.settings.soundEffects = !anyOn;
       store.settings.speechEnabled = !anyOn;
       if (anyOn) {
+        sfx.stopAmbience();
         try { sfx.audioEl.pause(); } catch (e) {}
         try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
       }
