@@ -6685,14 +6685,14 @@ Lesson notes:
       p1_write_1:       { icon: '🍱', de: ['Bento: Kana schreiben (1)',  'Tippe jedes Wort mit Bild-Hilfe in Kana – ganz ohne Zeitdruck.'],        en: ['Bento: Write Kana (1)',    'Type each word in Kana with visual cue — untimed.'] },
       p1_bingo:         { icon: '🥤', de: ['Getränkeautomat: Kana',      'Wähle alle Wörter des Blocks am Automaten – ganz ohne Zeitdruck.'],      en: ['Jihanki: Kana Bingo',      'Pick every block word on the vending machine — untimed.'] },
       p1_write_2:       { icon: '✍️', de: ['Bento: Frei schreiben',      'Nur nach Bedeutung – ohne Bild-Hilfe. Wörter mit Tipp kommen nochmal!'], en: ['Bento: Free Recall',       'From meaning alone — words needing hints repeat until clean!'] },
-      p1_meteor_kana:   { icon: '', de: ['Ninja-Springen (Ruhig)',      'Springe von Dach zu Dach – kurze Wörter zuerst, noch ohne Kanji!'],      en: ['Roof Jump (Calm)',         'Leap from roof to roof — shorter words first, no Kanji yet!'] },
-      p_weak_review:    { icon: '', de: ['Onsen: Wackel-Wörter',        'Nur die Wörter, die eben noch gewackelt haben – ruhig & ohne Zeitdruck!'], en: ['Onsen: Shaky Words',       'Only the words that wobbled — calm & untimed!'] },
-      p2_kana_kanji:    { icon: '', de: ['Hanafuda: Kana ↔ Kanji',      'Jetzt kommen die Kanji! Verknüpfe deine Kana-Wörter mit ihren Kanji.'],  en: ['Hanafuda: Kana ↔ Kanji',   'Now Kanji enter! Match each Kana reading with its Kanji.'] },
-      p2_sumo:          { icon: '', de: ['Sumo-Kampf: Kanji-Duell',     'Schiebe deinen Gegner im Dohyo mit jeder richtigen Kanji-Bedeutung raus!'], en: ['Sumo Match: Kanji Duel',   'Push your rival out of the Dohyo with every right Kanji!'] },
-      p2_kanji_meaning: { icon: '', de: ['Kanji ↔ Bedeutung',           'Erkenne die Kanji ohne Kana-Hilfe – ohne Zeitdruck.'],                   en: ['Kanji ↔ Meaning',          'Recognize each Kanji without Kana — untimed.'] },
-      p3_shinkansen:    { icon: '', de: ['Shinkansen: Blitz-Check',     'Stimmt das Paar? Rase mit 300 km/h Richtung Mount Fuji!'],               en: ['Shinkansen: Express Check','Does the pair match? Race at 300 km/h toward Mount Fuji!'] },
-      p3_kanji_catch:   { icon: '', de: ['Sushi-Band: Tempo-Mix',       'Kana, Bedeutung & Kanji gemischt vom Laufband schnappen!'],              en: ['Sushi Belt: Speed Mix',    'Catch mixed Kana, meaning & Kanji off the belt!'] },
-      p3_meteor:        { icon: '', de: ['Ninja-Springen: Mix',         'Kana, Bedeutung & Kanji gemischt – springe rechtzeitig aufs nächste Dach!'], en: ['Roof Jump: Mix',         'Kana, meaning & Kanji mixed — leap to the next roof in time!'] }
+      p1_meteor_kana:   { icon: '🥷', de: ['Ninja-Springen (Ruhig)',      'Springe von Dach zu Dach – kurze Wörter zuerst, noch ohne Kanji!'],      en: ['Roof Jump (Calm)',         'Leap from roof to roof — shorter words first, no Kanji yet!'] },
+      p_weak_review:    { icon: '♨️', de: ['Onsen: Wackel-Wörter',        'Nur die Wörter, die eben noch gewackelt haben – ruhig & ohne Zeitdruck!'], en: ['Onsen: Shaky Words',       'Only the words that wobbled — calm & untimed!'] },
+      p2_kana_kanji:    { icon: '🎴', de: ['Hanafuda: Kana ↔ Kanji',      'Jetzt kommen die Kanji! Verknüpfe deine Kana-Wörter mit ihren Kanji.'],  en: ['Hanafuda: Kana ↔ Kanji',   'Now Kanji enter! Match each Kana reading with its Kanji.'] },
+      p2_sumo:          { icon: '🤼', de: ['Sumo-Kampf: Kanji-Duell',     'Schiebe deinen Gegner im Dohyo mit jeder richtigen Kanji-Bedeutung raus!'], en: ['Sumo Match: Kanji Duel',   'Push your rival out of the Dohyo with every right Kanji!'] },
+      p2_kanji_meaning: { icon: '🀄', de: ['Kanji ↔ Bedeutung',           'Erkenne die Kanji ohne Kana-Hilfe – ohne Zeitdruck.'],                   en: ['Kanji ↔ Meaning',          'Recognize each Kanji without Kana — untimed.'] },
+      p3_shinkansen:    { icon: '🚅', de: ['Shinkansen: Blitz-Check',     'Stimmt das Paar? Rase mit 300 km/h Richtung Mount Fuji!'],               en: ['Shinkansen: Express Check','Does the pair match? Race at 300 km/h toward Mount Fuji!'] },
+      p3_kanji_catch:   { icon: '🍣', de: ['Sushi-Band: Tempo-Mix',       'Kana, Bedeutung & Kanji gemischt vom Laufband schnappen!'],              en: ['Sushi Belt: Speed Mix',    'Catch mixed Kana, meaning & Kanji off the belt!'] },
+      p3_meteor:        { icon: '🥷', de: ['Ninja-Springen: Mix',         'Kana, Bedeutung & Kanji gemischt – springe rechtzeitig aufs nächste Dach!'], en: ['Roof Jump: Mix',         'Kana, meaning & Kanji mixed — leap to the next roof in time!'] }
     };
 
     function getTutorProgressSnapshot(ctx) {
@@ -6722,7 +6722,420 @@ Lesson notes:
       } else if (runtime.activeViewId === 'tutorIntroView' && runtime.tutorIntroQueue.length > 0) {
         inStepFrac = Math.min(1, runtime.tutorIntroIdx / runtime.tutorIntroQueue.length);
       } else if (runtime.activeGame === 'memory' && runtime.memTotalPairs > 0) {
-                goalCount: Math.max(4, kanjiInBlock.length * 2)
+        inStepFrac = Math.min(1, runtime.memMatched / runtime.memTotalPairs);
+      } else if (runtime.activeGame === 'bingo' && runtime.bingoCells.length > 0) {
+        inStepFrac = Math.min(1, runtime.bingoCells.filter(c => c.marked).length / runtime.bingoCells.length);
+      } else if (runtime.activeGame === 'snap' && runtime.sessionGoalTotal > 0) {
+        const useExactQueue = Boolean(ctx.overrides && ctx.overrides.exactQueue);
+        if (useExactQueue) {
+          const remaining = runtime.snapQueue.length + (runtime.snapTarget && !runtime.snapLock ? 1 : 0);
+          inStepFrac = Math.min(1, Math.max(0, runtime.sessionGoalTotal - remaining) / runtime.sessionGoalTotal);
+        } else {
+          inStepFrac = Math.min(1, runtime.solved / runtime.sessionGoalTotal);
+        }
+      } else if (runtime.activeGame === 'meteor' && runtime.sessionGoalTotal > 0) {
+        inStepFrac = Math.min(1, runtime.meteorBlasted / runtime.sessionGoalTotal);
+      } else if (runtime.sessionGoalTotal > 0) {
+        inStepFrac = Math.min(1, runtime.solved / runtime.sessionGoalTotal);
+      }
+
+      const effectiveFrac = (ctx.isGrandFinale || ctx.stepId === 'p_weak_review') ? 0 : inStepFrac;
+      const totalPct = ctx.isGrandFinale
+        ? 100
+        : (totalAllSteps > 0 ? Math.min(100, Math.round(((doneBeforeCur + effectiveFrac) / totalAllSteps) * 100)) : 0);
+
+      let stepLabel = '';
+      if (ctx.isGrandFinale) {
+        stepLabel = `🏆 ${t('Gesamt-Finale', 'Grand Finale')}`;
+      } else if (ctx.stepId === 'p_weak_review') {
+        stepLabel = `♨️ ${t('Wackel-Check', 'Shaky Check')}`;
+      } else if (totalBlocks > 1) {
+        stepLabel = `🧭 ${t('Block', 'Block')} ${blockIdx + 1}/${totalBlocks} · ${Math.min(totalSteps, stepIdx + 1)}/${totalSteps}`;
+      } else {
+        stepLabel = `🧭 ${t('Schritt', 'Step')} ${Math.min(totalSteps, stepIdx + 1)}/${totalSteps}`;
+      }
+
+      return { totalBlocks, blockIdx, stepIdx, totalSteps, totalPct, stepLabel };
+    }
+
+    function updateTutorProgressStrip() {
+      const strip = $('tutorProgressStrip');
+      if (!strip) return;
+      const v = runtime.activeViewId || '';
+      const activeTutorView = Boolean(runtime.tutorContext) && (
+        v === 'tutorIntroView' ||
+        v === 'tutorGameBriefView' ||
+        v === 'gameOverScreen' ||
+        (v.startsWith('game') && v !== 'gameOverScreen')
+      );
+      if (!activeTutorView) {
+        strip.classList.add('hidden');
+        return;
+      }
+      const snap = getTutorProgressSnapshot(runtime.tutorContext);
+      if (!snap) {
+        strip.classList.add('hidden');
+        return;
+      }
+      strip.classList.remove('hidden');
+      if ($('tutorStripStep')) $('tutorStripStep').textContent = snap.stepLabel;
+      if ($('tutorStripBar')) $('tutorStripBar').style.width = `${Math.max(4, snap.totalPct)}%`;
+      if ($('tutorStripTotal')) $('tutorStripTotal').textContent = `${t('Gesamt', 'Total')} ${snap.totalPct}%`;
+    }
+
+    function showTutorGameBrief(stepId, blockLabel, onStart) {
+      const info = TUTOR_GAME_BRIEFS[stepId];
+      if (!info) {
+        if (typeof onStart === 'function') onStart();
+        return;
+      }
+      const pair = store.settings.lang === 'en' ? info.en : info.de;
+      const pill = $('tBriefProgressPill');
+      if (pill) {
+        const snap = getTutorProgressSnapshot(runtime.tutorContext);
+        const text = snap ? `${snap.stepLabel}${blockLabel ? ` • ${blockLabel}` : ''}` : (blockLabel || '');
+        pill.textContent = text;
+        pill.classList.toggle('hidden', !text);
+      }
+      if ($('tBriefIcon')) $('tBriefIcon').textContent = info.icon || '🥷';
+      if ($('tBriefTitle')) $('tBriefTitle').textContent = pair[0] || 'Mission';
+      if ($('tBriefDesc')) $('tBriefDesc').textContent = pair[1] || '';
+      runtime.tutorBriefCallback = onStart;
+      showOnlyView('tutorGameBriefView');
+    }
+
+    function completeCurrentTutorStep(ctx) {
+      if (!ctx || !ctx.key) return;
+      ctx.stepCompleted = true;
+      const prog = getTutorProgressRec(ctx.key);
+
+      if (ctx.isGrandFinale) {
+        prog.finaleStepIdx = ((prog.finaleStepIdx || 0) + 1) % 3;
+        persist();
+        return;
+      }
+
+      const curBlockIdx = prog.blockIdx || 0;
+      const curStepIdx = prog.stepIdx || 0;
+      if (ctx.blockIdx !== curBlockIdx || ctx.stepIdx !== curStepIdx) {
+        persist();
+        return;
+      }
+
+      const steps = getStepsForTutorBlock(ctx.blockEntries || []);
+      const totalSteps = ctx.totalSteps || steps.length || 1;
+      const totalBlocks = ctx.totalBlocks || 1;
+      const nextStep = steps[ctx.stepIdx + 1] || null;
+      const isPhaseEnd = !nextStep || nextStep.phase !== ctx.phase;
+      const weakInBlock = getTutorWeakEntriesForBlock(ctx.key, ctx.blockEntries || []);
+
+      if (ctx.stepId !== 'p_weak_review' && isPhaseEnd && weakInBlock.length > 0) {
+        prog.pendingWeakCheck = true;
+        prog.pendingWeakPhase = ctx.phase;
+        persist();
+        return;
+      }
+
+      prog.pendingWeakCheck = false;
+      prog.pendingWeakPhase = null;
+      if (ctx.stepIdx + 1 < totalSteps) {
+        prog.stepIdx = ctx.stepIdx + 1;
+      } else {
+        prog.completedBlocks = Math.max(prog.completedBlocks || 0, ctx.blockIdx + 1);
+        if (ctx.blockIdx + 1 < totalBlocks) {
+          prog.blockIdx = ctx.blockIdx + 1;
+          prog.stepIdx = 0;
+        } else {
+          prog.blockIdx = Math.max(0, totalBlocks - 1);
+          prog.stepIdx = totalSteps;
+        }
+      }
+      persist();
+    }
+
+    function startTutorSession(listNames, forcedStep = null) {
+      const lists = (Array.isArray(listNames) ? listNames : [listNames]).filter(Boolean);
+      const allEntries = getEntriesForLists(lists);
+      if (allEntries.length === 0) {
+        triggerFeedback(false, t('Keine Einträge in der gewählten Liste', 'No entries in selected list'));
+        switchTab('decks');
+        return;
+      }
+
+      const blocks = splitIntoBalancedBlocks(allEntries);
+      if (!blocks.length) return;
+      const key = tutorKeyForLists(lists);
+      const prog = getTutorProgressRec(key);
+      if (lists.length > 0) {
+        store.lastTutorList = lists[0];
+        persist();
+      }
+
+      const hasForced = Boolean(forcedStep && typeof forcedStep === 'object' && typeof forcedStep.blockIdx === 'number');
+      const allBlocksDone = !hasForced && (prog.completedBlocks || 0) >= blocks.length;
+      const isGrandFinale = allBlocksDone;
+
+      let blockIdx = hasForced
+        ? Math.max(0, Math.min(blocks.length - 1, forcedStep.blockIdx))
+        : Math.max(0, Math.min(blocks.length - 1, prog.blockIdx || 0));
+      let blockEntries = blocks[blockIdx];
+      let steps = getStepsForTutorBlock(blockEntries);
+      let stepIdx = hasForced
+        ? Math.max(0, Math.min(steps.length - 1, forcedStep.stepIdx || 0))
+        : Math.max(0, Math.min(steps.length - 1, prog.stepIdx || 0));
+
+      let step = steps[stepIdx] || steps[0];
+      let weakReviewEntries = [];
+
+      if (isGrandFinale) {
+        const finaleSteps = [
+          { id: 'p3_shinkansen', phase: 3 },
+          { id: 'p3_kanji_catch', phase: 3 },
+          { id: 'p3_meteor', phase: 3 }
+        ];
+        step = finaleSteps[(prog.finaleStepIdx || 0) % finaleSteps.length];
+      } else if (!hasForced && prog.pendingWeakCheck) {
+        weakReviewEntries = getTutorWeakEntriesForBlock(key, blockEntries);
+        if (weakReviewEntries.length > 0) {
+          step = { id: 'p_weak_review', phase: prog.pendingWeakPhase || step.phase };
+        } else {
+          prog.pendingWeakCheck = false;
+          prog.pendingWeakPhase = null;
+          if (stepIdx + 1 < steps.length) {
+            prog.stepIdx = stepIdx + 1;
+            stepIdx = prog.stepIdx;
+            step = steps[stepIdx];
+          } else {
+            prog.completedBlocks = Math.max(prog.completedBlocks || 0, blockIdx + 1);
+            if (blockIdx + 1 < blocks.length) {
+              prog.blockIdx = blockIdx + 1;
+              prog.stepIdx = 0;
+              blockIdx = prog.blockIdx;
+              blockEntries = blocks[blockIdx];
+              steps = getStepsForTutorBlock(blockEntries);
+              stepIdx = 0;
+              step = steps[0];
+            }
+          }
+          persist();
+        }
+      }
+
+      const unlockedEntries = blocks.slice(0, blockIdx + 1).flat();
+      const kanjiInBlock = blockEntries.filter(hasDistinctKanji);
+      const blockLabel = blocks.length > 1
+        ? `${t('Block', 'Block')} ${blockIdx + 1}/${blocks.length}`
+        : formatListsLabel(lists);
+      const langPrompt = store.settings.lang === 'en' ? 'en' : 'de';
+
+      const baseCtx = {
+        lists,
+        key,
+        label: formatListsLabel(lists),
+        blockIdx,
+        totalBlocks: blocks.length,
+        stepIdx,
+        totalSteps: steps.length,
+        stepId: step.id,
+        phase: step.phase,
+        stage: step.phase === 3 ? 7 : (step.phase === 2 ? 5 : 1),
+        isGrandFinale,
+        blockEntries,
+        poolEntries: blockEntries,
+        introducedEntries: unlockedEntries,
+        stepCompleted: false,
+        overrides: {}
+      };
+
+      runtime.tutorRoundWeakIds = [];
+
+      if (step.id === 'p1_intro') {
+        runtime.tutorContext = baseCtx;
+        showTutorIntro(1, blockEntries, () => {
+          completeCurrentTutorStep(baseCtx);
+          startTutorSession(lists, null);
+        });
+        return;
+      }
+
+      if (step.id === 'p2_intro') {
+        if (kanjiInBlock.length === 0) {
+          completeCurrentTutorStep(baseCtx);
+          startTutorSession(lists, null);
+          return;
+        }
+        runtime.tutorContext = baseCtx;
+        showTutorIntro(2, kanjiInBlock, () => {
+          completeCurrentTutorStep(baseCtx);
+          startTutorSession(lists, null);
+        });
+        return;
+      }
+
+      const startNow = () => {
+        if (step.id === 'p_weak_review') {
+          const weakPool = weakReviewEntries.length > 0 ? weakReviewEntries : getTutorWeakEntriesForBlock(key, blockEntries);
+          const targetPool = weakPool.length > 0 ? weakPool : blockEntries;
+          const useKanjiCheck = step.phase >= 2 && targetPool.some(hasDistinctKanji);
+          runtime.tutorContext = {
+            ...baseCtx,
+            poolEntries: targetPool,
+            introducedEntries: unlockedEntries,
+            overrides: useKanjiCheck
+              ? {
+                  snapMode: 'reverse',
+                  jpDisplay: 'kanji',
+                  promptDisplay: langPrompt,
+                  noTimer: true,
+                  exactQueue: true,
+                  quietAudio: true
+                }
+              : {
+                  snapMode: 'visual',
+                  jpDisplay: 'kana',
+                  promptDisplay: langPrompt,
+                  noTimer: true,
+                  exactQueue: true,
+                  requireCleanWrite: true
+                }
+          };
+          launchSnap(lists);
+        } else if (step.id === 'p1_match') {
+          runtime.tutorContext = {
+            ...baseCtx,
+            poolEntries: blockEntries,
+            introducedEntries: unlockedEntries,
+            overrides: {
+              memoryVariant: 'standard',
+              memoryPairs: blockEntries.length,
+              jpDisplay: 'kana',
+              promptDisplay: langPrompt
+            }
+          };
+          launchMemory(lists);
+        } else if (step.id === 'p1_koi') {
+          runtime.tutorContext = {
+            ...baseCtx,
+            poolEntries: blockEntries,
+            introducedEntries: unlockedEntries,
+            overrides: {
+              jpDisplay: 'kana',
+              promptDisplay: langPrompt,
+              difficulty: 'easy'
+            }
+          };
+          launchKoi(lists);
+        } else if (step.id === 'p1_bamboo') {
+          runtime.tutorContext = {
+            ...baseCtx,
+            poolEntries: blockEntries,
+            introducedEntries: unlockedEntries,
+            overrides: {
+              jpDisplay: 'kana',
+              promptDisplay: langPrompt,
+              difficulty: 'easy'
+            }
+          };
+          launchBamboo(lists);
+        } else if (step.id === 'p1_read') {
+          runtime.tutorContext = {
+            ...baseCtx,
+            poolEntries: blockEntries,
+            introducedEntries: unlockedEntries,
+            overrides: {
+              snapMode: 'reverse',
+              jpDisplay: 'kana',
+              promptDisplay: langPrompt,
+              noTimer: true,
+              exactQueue: true
+            }
+          };
+          launchSnap(lists);
+        } else if (step.id === 'p1_write_1') {
+          runtime.tutorContext = {
+            ...baseCtx,
+            poolEntries: blockEntries,
+            introducedEntries: unlockedEntries,
+            overrides: {
+              snapMode: 'visual',
+              jpDisplay: 'kana',
+              promptDisplay: 'both',
+              noTimer: true,
+              exactQueue: true
+            }
+          };
+          launchSnap(lists);
+        } else if (step.id === 'p1_bingo') {
+          runtime.tutorContext = {
+            ...baseCtx,
+            poolEntries: blockEntries,
+            introducedEntries: unlockedEntries,
+            overrides: {
+              bingoFullBoard: true,
+              bingoRule: 'classic',
+              bingoMode: 'both',
+              jpDisplay: 'kana',
+              promptDisplay: langPrompt
+            }
+          };
+          launchBingo(lists);
+        } else if (step.id === 'p1_write_2') {
+          runtime.tutorContext = {
+            ...baseCtx,
+            poolEntries: blockEntries,
+            introducedEntries: unlockedEntries,
+            overrides: {
+              snapMode: 'visual',
+              jpDisplay: 'kana',
+              promptDisplay: langPrompt,
+              noTimer: true,
+              exactQueue: true,
+              requireCleanWrite: true
+            }
+          };
+          launchSnap(lists);
+        } else if (step.id === 'p1_meteor_kana') {
+          const orderedKana = [...blockEntries].sort((a, b) =>
+            tokenizeKanaWord(normalizeKana(a.kana)).length - tokenizeKanaWord(normalizeKana(b.kana)).length
+          );
+          runtime.tutorContext = {
+            ...baseCtx,
+            poolEntries: orderedKana,
+            introducedEntries: unlockedEntries,
+            overrides: {
+              jpDisplay: 'kana',
+              promptDisplay: langPrompt,
+              meteorSpeed: 0.72,
+              meteorProgression: 'constant',
+              difficulty: 'easy',
+              goalCount: Math.min(7, blockEntries.length)
+            }
+          };
+          launchMeteor(lists);
+        } else if (step.id === 'p2_kana_kanji') {
+          if (kanjiInBlock.length >= 3) {
+            runtime.tutorContext = {
+              ...baseCtx,
+              poolEntries: kanjiInBlock,
+              introducedEntries: unlockedEntries,
+              overrides: {
+                memoryVariant: 'kana_kanji',
+                memoryPairs: kanjiInBlock.length,
+                jpDisplay: 'both',
+                quietAudio: true
+              }
+            };
+            launchMemory(lists);
+          } else {
+            runtime.tutorContext = {
+              ...baseCtx,
+              poolEntries: kanjiInBlock,
+              introducedEntries: unlockedEntries,
+              overrides: {
+                kanjiCatchKanaPrompt: true,
+                jpDisplay: 'kanji',
+                kanjiSpeed: 0.75,
+                quietAudio: true,
               }
             };
             launchKanjiCatch(lists);
@@ -7164,7 +7577,7 @@ Lesson notes:
         sumo: { icon: '🤼', title: t('Sumo-Kampf', 'Sumo Match'), sub: t('Schiebe deinen Gegner im Dohyo aus dem Ring', 'Push your rival out of the Dohyo ring') },
         koi: { icon: '🎏', title: t('Koi-Teich', 'Koi Pond'), sub: t('Fange den richtigen schwimmenden Koi-Karpfen', 'Catch the matching swimming Koi fish') },
         shinkansen: { icon: '🚅', title: t('Shinkansen', 'Shinkansen Express'), sub: t('Blitz-Check: Stimmt das Paar? ⭕ oder ❌', 'Speed check: Does the pair match? ⭕ or ❌') },
-        meteor: { icon: '', title: t('Ninja-Springen', 'Roof Jump'), sub: t('Springe von Dach zu Dach • Wortlänge & Tempo wählbar', 'Leap roof to roof • Word length & speed') }
+        meteor: { icon: '🥷', title: t('Ninja-Springen', 'Roof Jump'), sub: t('Springe von Dach zu Dach • Wortlänge & Tempo wählbar', 'Leap roof to roof • Word length & speed') }
       }[gameType];
 
       $('setupGameIcon').textContent = meta.icon;
