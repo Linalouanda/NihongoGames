@@ -156,14 +156,15 @@
       to   { background-position: 0 34px, 0 0, 0 0; }
     }
 
-    /* Sushi-Teller + weißes Nigiri-Reiskissen (Kanji sitzt direkt auf dem Reis!) */
+    /* Sushi-Teller + 4 echte Sushi-Sorten (Lachs-Nigiri, Tamago, Maki, Ebi) – Kanji sitzt super klar auf dem Reis! */
     .sushi-plate {
       border-radius: 9999px !important;
       padding: 5px !important;
-      box-shadow: 0 5px 12px rgba(120, 53, 15, 0.22);
+      box-shadow: 0 5px 12px rgba(120, 53, 15, 0.24), inset 0 1px 0 rgba(255,255,255,0.45);
       display: flex;
       align-items: center;
       justify-content: center;
+      position: relative;
     }
     .sushi-plate-rim-0 { background: linear-gradient(145deg, #ef4444, #b91c1c) !important; border: 2px solid #991b1b !important; }
     .sushi-plate-rim-1 { background: linear-gradient(145deg, #f59e0b, #b45309) !important; border: 2px solid #92400e !important; }
@@ -182,7 +183,52 @@
       justify-content: center;
       position: relative;
       overflow: hidden;
-      padding: 0 4px;
+      padding: 0 5px;
+    }
+    /* Sorte 0: Lachs-Nigiri (oranger Lachs-Streifen oben + Nori unten) */
+    .sushi-kind-0 .sushi-rice::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 8%;
+      right: 8%;
+      height: 10px;
+      background: repeating-linear-gradient(115deg, #fb7185 0px, #fb7185 6px, #fed7aa 6px, #fed7aa 8px);
+      border-radius: 0 0 10px 10px;
+      opacity: 0.92;
+    }
+    /* Sorte 1: Tamago-Nigiri (goldgelbes Omelett + breiter Nori-Gürtel) */
+    .sushi-kind-1 .sushi-rice::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 10px;
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      border-radius: 0 0 8px 8px;
+    }
+    .sushi-kind-1 .sushi-rice::after {
+      width: 30%;
+      height: 10px;
+      background: #14532d;
+    }
+    /* Sorte 2: Maki-Rolle (dunkler Nori-Ring außen um weißen Reis) */
+    .sushi-kind-2 .sushi-rice {
+      border: 4px solid #1e293b !important;
+      background: radial-gradient(circle at 50% 50%, #ffffff 0%, #fffdf7 74%, #e2e8f0 100%) !important;
+    }
+    .sushi-kind-2 .sushi-rice::after { display: none; }
+    /* Sorte 3: Ebi-Nigiri (rosa Garnelen-Streifen + kleiner Wasabi-Punkt) */
+    .sushi-kind-3 .sushi-rice::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 10px;
+      background: repeating-linear-gradient(90deg, #fda4af 0px, #fda4af 9px, #fff1f2 9px, #fff1f2 14px);
+      border-radius: 0 0 10px 10px;
     }
     .sushi-rice::after {
       content: '';
@@ -200,6 +246,7 @@
       position: relative;
       z-index: 2;
       color: #1e293b !important;
+      margin-top: 2px;
     }
 
     /* Echte Japanische Bento-Box (Holz/Lack-Rahmen + klare Fächer) */
@@ -284,69 +331,148 @@
     .jihanki-header * { color: #ffffff !important; }
     .jihanki-header #bingoStatusTag { color: #fef08a !important; }
 
-    /* Hanafuda-Kartenrückseite im Memory */
-    .hanafuda-back {
-      background: linear-gradient(145deg, #fff5f5 0%, #fee2e2 100%) !important;
-      border-color: #f87171 !important;
-      border-bottom-width: 4px !important;
+    /* Hanafuda-Tischmatte & Spielkarten-Design */
+    .hanafuda-table {
+      background:
+        radial-gradient(circle at 50% 35%, rgba(254, 243, 199, 0.25) 0%, transparent 65%),
+        repeating-linear-gradient(45deg, rgba(20, 83, 45, 0.06) 0px, rgba(20, 83, 45, 0.06) 6px, transparent 6px, transparent 14px),
+        linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
+      border: 3px solid #86efac;
+      border-radius: 24px;
+      padding: 8px;
     }
-    html.theme-dark .hanafuda-back {
-      background: linear-gradient(145deg, #3b1d24 0%, #2a151b 100%) !important;
-      border-color: #9f2a38 !important;
+    html.theme-dark .hanafuda-table {
+      background:
+        radial-gradient(circle at 50% 35%, rgba(34, 197, 94, 0.08) 0%, transparent 65%),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 6px, transparent 6px, transparent 14px),
+        linear-gradient(180deg, #10261e 0%, #0b1b15 100%);
+      border-color: #1f4b39;
+    }
+    .hanafuda-back {
+      background: linear-gradient(155deg, #991b1b 0%, #7f1d1d 55%, #450a0a 100%) !important;
+      border: 2.5px solid #fca5a5 !important;
+      border-bottom-width: 4px !important;
+      box-shadow: inset 0 0 0 3px #450a0a, inset 0 0 0 4.5px rgba(253, 224, 71, 0.65);
+      position: relative;
+    }
+    .hanafuda-back * { color: #fef3c7 !important; }
+    .hanafuda-face {
+      background: linear-gradient(180deg, #fffdf8 0%, #f8f1e1 100%) !important;
+      border: 2.5px solid #1e293b !important;
+      border-bottom-width: 4px !important;
+      box-shadow: inset 0 0 0 2px rgba(220, 38, 38, 0.22);
+    }
+    html.theme-dark .hanafuda-face {
+      background: linear-gradient(180deg, #1e2e38 0%, #16232b 100%) !important;
+      border-color: #38bdf8 !important;
+      box-shadow: inset 0 0 0 2px rgba(56, 189, 248, 0.18);
     }
 
     /* 4 neue Japan-Arenen: Bambuswald, Vollbild Sumo-Dohyo, Koi-Teich, fahrender Shinkansen */
     .bamboo-arena {
       background:
-        repeating-linear-gradient(90deg, rgba(22, 163, 74, 0.11) 0px, rgba(22, 163, 74, 0.11) 14px, transparent 14px, transparent 52px),
+        repeating-linear-gradient(90deg, rgba(22, 163, 74, 0.14) 0px, rgba(22, 163, 74, 0.14) 16px, transparent 16px, transparent 54px),
         linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%);
     }
     html.theme-dark .bamboo-arena {
       background:
-        repeating-linear-gradient(90deg, rgba(34, 197, 94, 0.09) 0px, rgba(34, 197, 94, 0.09) 14px, transparent 14px, transparent 52px),
+        repeating-linear-gradient(90deg, rgba(34, 197, 94, 0.10) 0px, rgba(34, 197, 94, 0.10) 16px, transparent 16px, transparent 54px),
         linear-gradient(180deg, #0d2618 0%, #112e1e 100%);
     }
     .bamboo-node {
-      background: linear-gradient(180deg, #4ade80 0%, #22c55e 52%, #16a34a 100%) !important;
-      border: 2px solid #15803d !important;
+      background: linear-gradient(180deg, #86efac 0%, #22c55e 28%, #16a34a 72%, #15803d 100%) !important;
+      border: 2px solid #14532d !important;
       border-bottom-width: 4px !important;
       color: #ffffff !important;
       position: relative;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.45);
     }
-    .bamboo-node::before {
+    .bamboo-node::before,
+    .bamboo-node::after {
       content: '';
       position: absolute;
-      left: 3px;
-      right: 3px;
       top: 4px;
-      height: 2px;
-      background: rgba(255, 255, 255, 0.45);
+      bottom: 4px;
+      width: 3px;
+      background: rgba(254, 249, 195, 0.65);
       border-radius: 99px;
+    }
+    .bamboo-node::before { left: 2px; }
+    .bamboo-node::after { right: 2px; }
+    .bamboo-tile {
+      background: linear-gradient(180deg, #fefce8 0%, #ecfccb 55%, #d9f99d 100%) !important;
+      border: 2px solid #65a30d !important;
+      border-bottom-width: 5px !important;
+      border-radius: 16px !important;
+      color: #14532d !important;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.85);
+      position: relative;
+    }
+    .bamboo-tile::before {
+      content: '';
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 3px;
+      height: 2px;
+      background: rgba(101, 163, 13, 0.32);
+      border-radius: 99px;
+    }
+    html.theme-dark .bamboo-tile {
+      background: linear-gradient(180deg, #1b3624 0%, #13281b 100%) !important;
+      border-color: #4ade80 !important;
+      color: #ecfdf5 !important;
     }
     .dohyo-arena {
       background:
-        radial-gradient(ellipse at 50% 58%, #f8e7c2 0%, #ecd29c 56%, #d9b674 60%, #b45309 62%, #92400e 65%, #3f2318 68%, #2a1811 100%) !important;
+        radial-gradient(ellipse at 50% 60%, #f8e7c2 0%, #ecd29c 55%, #d9b674 59%, #b45309 61%, #92400e 64%, #3f2318 67%, #2a1811 100%) !important;
       border: 3px solid #92400e !important;
       border-bottom-width: 5px !important;
     }
     html.theme-dark .dohyo-arena {
       background:
-        radial-gradient(ellipse at 50% 58%, #473923 0%, #3a2d1b 55%, #b45309 59%, #78350f 63%, #1b1613 67%, #14110f 100%) !important;
+        radial-gradient(ellipse at 50% 60%, #473923 0%, #3a2d1b 54%, #b45309 58%, #78350f 62%, #1b1613 66%, #14110f 100%) !important;
       border-color: #b45309 !important;
     }
+    .sumo-plaque {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 65%, #fde68a 100%) !important;
+      border: 2.5px solid #b45309 !important;
+      border-bottom-width: 5px !important;
+      border-radius: 18px !important;
+      color: #292524 !important;
+      position: relative;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.65);
+    }
+    .sumo-plaque::before {
+      content: '';
+      position: absolute;
+      top: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(180, 83, 9, 0.35);
+    }
+    html.theme-dark .sumo-plaque {
+      background: linear-gradient(180deg, #2d2218 0%, #211811 100%) !important;
+      border-color: #d97706 !important;
+      color: #fef3c7 !important;
+    }
+    /* Echter Koi-Teich + echte Koi-Karpfen mit wackelnder Schwanzflosse, Seitenflossen & Auge! */
     .koi-pond {
       background:
         radial-gradient(circle at 18% 24%, rgba(255, 255, 255, 0.45) 0%, transparent 26%),
         radial-gradient(circle at 82% 76%, rgba(56, 189, 248, 0.28) 0%, transparent 32%),
-        linear-gradient(180deg, #e0f2fe 0%, #bae6fd 55%, #7dd3fc 100%);
-      border: 3px solid #0ea5e9;
-      box-shadow: inset 0 0 24px rgba(2, 132, 199, 0.22);
+        linear-gradient(180deg, #cfeefd 0%, #8cd6fa 52%, #4cb8ee 100%);
+      border: 3px solid #0284c7;
+      box-shadow: inset 0 0 28px rgba(3, 105, 161, 0.28);
     }
     html.theme-dark .koi-pond {
       background:
         radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.16) 0%, transparent 30%),
         radial-gradient(circle at 80% 75%, rgba(14, 165, 233, 0.14) 0%, transparent 35%),
-        linear-gradient(180deg, #0c2638 0%, #091d2b 100%);
+        linear-gradient(180deg, #0b293d 0%, #071b29 100%);
       border-color: #0284c7;
     }
     @keyframes pondRipple {
@@ -360,24 +486,128 @@
       pointer-events: none;
       animation: pondRipple 3.2s ease-out infinite;
     }
+    @keyframes koiTailWag {
+      0%, 100% { transform: rotate(-10deg) scaleX(1); }
+      50%      { transform: rotate(10deg) scaleX(0.92); }
+    }
+    @keyframes koiFinFlutter {
+      0%, 100% { transform: rotate(0deg); }
+      50%      { transform: rotate(12deg); }
+    }
     .koi-fish {
       position: absolute;
       top: 0;
       left: 0;
-      border-radius: 9999px;
-      border: 2px solid #ea580c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      overflow: visible !important;
+      filter: drop-shadow(0 6px 8px rgba(7, 89, 133, 0.28));
+    }
+    .koi-body {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      border-radius: 48% 52% 52% 48% / 50% 50% 50% 50%;
+      border: 2.5px solid var(--koi-border, #ea580c);
       border-bottom-width: 4px;
-      background: linear-gradient(135deg, #ffffff 0%, #fff7ed 58%, #fdba74 100%);
-      color: #1e293b !important;
-      box-shadow: 0 6px 14px rgba(14, 116, 144, 0.25);
-      transition: transform 0.06s linear;
+      background: var(--koi-bg, linear-gradient(135deg, #ffffff 0%, #fff7ed 55%, #fb923c 100%));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 18px 0 14px;
+      color: #0f172a !important;
     }
-    html.theme-dark .koi-fish {
-      background: linear-gradient(135deg, #1e293b 0%, #2a2420 65%, #7c2d12 100%);
-      border-color: #fb923c;
-      color: #ffffff !important;
+    .koi-fish.facing-left .koi-body {
+      border-radius: 52% 48% 48% 52% / 50% 50% 50% 50%;
+      padding: 0 14px 0 18px;
     }
-    /* Fahrender Shinkansen-Korridor */
+    .koi-spot {
+      position: absolute;
+      inset: 3px;
+      border-radius: inherit;
+      background: var(--koi-spot, radial-gradient(circle at 22% 28%, rgba(239, 68, 68, 0.32) 0%, transparent 45%));
+      pointer-events: none;
+    }
+    .koi-label {
+      position: relative;
+      z-index: 3;
+      color: var(--koi-text, #0f172a) !important;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.65);
+    }
+    .koi-eye {
+      position: absolute;
+      top: 34%;
+      right: 8px;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #0f172a;
+      box-shadow: inset 2px 1.5px 0 0 #ffffff;
+      z-index: 4;
+    }
+    .koi-fish.facing-left .koi-eye {
+      right: auto;
+      left: 8px;
+    }
+    .koi-tail {
+      position: absolute;
+      left: -20px;
+      top: 50%;
+      width: 24px;
+      height: 36px;
+      margin-top: -18px;
+      z-index: 1;
+      transform-origin: 95% 50%;
+      animation: koiTailWag 0.65s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .koi-fish.facing-left .koi-tail {
+      left: auto;
+      right: -20px;
+      transform-origin: 5% 50%;
+    }
+    .koi-fin-top,
+    .koi-fin-bot {
+      position: absolute;
+      left: 36%;
+      width: 26px;
+      height: 14px;
+      background: var(--koi-fin, rgba(251, 146, 60, 0.88));
+      border: 1.5px solid var(--koi-border, #ea580c);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .koi-fin-top {
+      top: -10px;
+      border-radius: 80% 20% 40% 60%;
+      transform-origin: 70% 100%;
+      animation: koiFinFlutter 1.1s ease-in-out infinite;
+    }
+    .koi-fin-bot {
+      bottom: -9px;
+      border-radius: 60% 40% 20% 80%;
+      transform-origin: 70% 0%;
+      animation: koiFinFlutter 1.1s ease-in-out infinite reverse;
+    }
+    .koi-fish.facing-left .koi-fin-top,
+    .koi-fish.facing-left .koi-fin-bot {
+      left: auto;
+      right: 36%;
+    }
+    /* 6 echte Koi-Farbvarianten (Kohaku, Yamabuki, Sanke, Showa, Platinum, Asagi) */
+    .koi-var-0 { --koi-bg: linear-gradient(135deg, #ffffff 0%, #fff1f2 52%, #fecdd3 100%); --koi-spot: radial-gradient(circle at 26% 30%, rgba(239,68,68,0.48) 0%, transparent 40%), radial-gradient(circle at 72% 72%, rgba(239,68,68,0.42) 0%, transparent 38%); --koi-border: #dc2626; --koi-fin: #f87171; --koi-text: #0f172a; }
+    .koi-var-1 { --koi-bg: linear-gradient(135deg, #fefce8 0%, #fef08a 55%, #facc15 100%); --koi-spot: radial-gradient(circle at 30% 35%, rgba(245,158,11,0.38) 0%, transparent 46%); --koi-border: #ca8a04; --koi-fin: #fde047; --koi-text: #1c1917; }
+    .koi-var-2 { --koi-bg: linear-gradient(135deg, #ffffff 0%, #ffedd5 52%, #fdba74 100%); --koi-spot: radial-gradient(circle at 25% 28%, rgba(234,88,12,0.46) 0%, transparent 40%), radial-gradient(circle at 70% 65%, rgba(15,23,42,0.22) 0%, transparent 28%); --koi-border: #ea580c; --koi-fin: #fb923c; --koi-text: #0f172a; }
+    .koi-var-3 { --koi-bg: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 58%, #cbd5e1 100%); --koi-spot: radial-gradient(circle at 50% 25%, rgba(255,255,255,0.9) 0%, transparent 50%); --koi-border: #475569; --koi-fin: #e2e8f0; --koi-text: #0f172a; }
+    .koi-var-4 { --koi-bg: linear-gradient(135deg, #fff1f2 0%, #fbcfe8 55%, #f9a8d4 100%); --koi-spot: radial-gradient(circle at 32% 35%, rgba(236,72,153,0.34) 0%, transparent 44%); --koi-border: #db2777; --koi-fin: #f472b6; --koi-text: #1e293b; }
+    .koi-var-5 { --koi-bg: linear-gradient(135deg, #f0f9ff 0%, #bae6fd 52%, #fdba74 100%); --koi-spot: radial-gradient(circle at 70% 32%, rgba(2,132,199,0.30) 0%, transparent 42%); --koi-border: #0369a1; --koi-fin: #38bdf8; --koi-text: #0f172a; }
+
+    /* Fahrender Shinkansen-Korridor & JR Bahnhofstafel */
     .shinkansen-window {
       background: linear-gradient(180deg, #0284c7 0%, #38bdf8 55%, #bae6fd 80%, #334155 80%, #1e293b 100%);
       border: 2px solid #1d4ed8;
@@ -397,17 +627,164 @@
       animation: railZoom 0.45s linear infinite;
       pointer-events: none;
     }
-    /* Jihanki Getränkeautomat Gehäuse */
+    .jr-station-board {
+      background: #ffffff !important;
+      border: 3px solid #1e3a8a !important;
+      border-bottom-width: 6px !important;
+      border-radius: 22px !important;
+      box-shadow: 0 8px 20px rgba(30, 58, 138, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+    html.theme-dark .jr-station-board {
+      background: #13222e !important;
+      border-color: #38bdf8 !important;
+    }
+    .jr-line-stripe {
+      height: 8px;
+      width: 100%;
+      background: linear-gradient(90deg, #0284c7 0%, #0284c7 76%, #22c55e 76%, #22c55e 100%);
+      border-radius: 99px;
+      position: relative;
+    }
+
+    /* Jihanki Getränkeautomat Gehäuse + echte unterschiedliche Getränke (Dosen, Flaschen, Kartons)! */
     .jihanki-shell {
-      background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
-      border: 3px solid #991b1b;
-      border-bottom-width: 6px;
-      border-radius: 26px;
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 42%, #b91c1c 100%);
+      border: 3px solid #7f1d1d;
+      border-bottom-width: 7px;
+      border-radius: 28px;
       padding: 10px;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.35), 0 10px 24px rgba(127, 29, 29, 0.25);
     }
     html.theme-dark .jihanki-shell {
-      background: linear-gradient(180deg, #7f1d1d 0%, #450a0a 100%);
-      border-color: #991b1b;
+      background: linear-gradient(180deg, #991b1b 0%, #7f1d1d 45%, #450a0a 100%);
+      border-color: #b91c1c;
+    }
+    .jihanki-window {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.03) 26%, transparent 26%),
+        linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%) !important;
+      border: 3px solid #475569 !important;
+      box-shadow: inset 0 4px 12px rgba(15, 23, 42, 0.18);
+    }
+    html.theme-dark .jihanki-window {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 22%),
+        linear-gradient(180deg, #17242e 0%, #0f1920 100%) !important;
+      border-color: #334155 !important;
+    }
+    .drink-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 2px 2px 3px 2px !important;
+      background: transparent !important;
+      border: none !important;
+      border-bottom: 3px solid #94a3b8 !important;
+      border-radius: 10px !important;
+      position: relative;
+      overflow: visible;
+    }
+    html.theme-dark .drink-slot {
+      border-bottom-color: #334155 !important;
+    }
+    .drink-vessel {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      position: relative;
+    }
+    .drink-cap {
+      height: 7px;
+      border-radius: 3px 3px 0 0;
+      flex-shrink: 0;
+    }
+    .drink-cap.is-bottle { width: 30%; background: var(--dk-cap, #15803d); border: 1px solid rgba(0,0,0,0.2); border-bottom: none; }
+    .drink-cap.is-can { width: 82%; height: 6px; background: linear-gradient(90deg, #cbd5e1, #f8fafc, #94a3b8); border-radius: 5px 5px 0 0; border: 1px solid #64748b; border-bottom: none; }
+    .drink-cap.is-carton { width: 76%; height: 8px; background: var(--dk-cap, #f9a8d4); clip-path: polygon(16% 0%, 84% 0%, 100% 100%, 0% 100%); }
+    .drink-cap.is-ramune { width: 34%; height: 9px; background: linear-gradient(180deg, #7dd3fc, #38bdf8); border-radius: 4px 4px 1px 1px; border: 1px solid #0284c7; border-bottom: none; }
+    .drink-body {
+      width: 90%;
+      flex: 1;
+      min-height: 0;
+      background: var(--dk-bg, #ffffff);
+      border: 2px solid var(--dk-border, #64748b);
+      border-radius: var(--dk-rad, 12px 12px 8px 8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 3px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 3px 0 0 rgba(255,255,255,0.38), inset -3px 0 0 rgba(0,0,0,0.08);
+    }
+    .drink-label-band {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 6px;
+      padding: 2px 3px;
+      color: #0f172a !important;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.12;
+    }
+    .drink-label-band * { color: #0f172a !important; }
+    .drink-push-btn {
+      width: 82%;
+      margin-top: 3px;
+      height: 13px;
+      border-radius: 99px;
+      font-size: 9px !important;
+      line-height: 1;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff !important;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.28);
+      flex-shrink: 0;
+    }
+    .drink-push-btn.is-cold { background: linear-gradient(180deg, #38bdf8, #0284c7); }
+    .drink-push-btn.is-hot  { background: linear-gradient(180deg, #fb7185, #e11d48); }
+    .drink-push-btn.is-sold { background: linear-gradient(180deg, #4ade80, #16a34a); }
+    .drink-slot.is-marked .drink-body { opacity: 0.72; border-color: #16a34a !important; box-shadow: 0 0 0 2px #4ade80; }
+
+    /* Ninja-Shuriken Spin & Mond-Dojo in Meteor Defense */
+    @keyframes shurikenSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    .shuriken-spinner {
+      animation: shurikenSpin 2.4s linear infinite;
+      flex-shrink: 0;
+    }
+    .meteor-item.is-locked .shuriken-spinner {
+      animation-duration: 0.55s;
+      filter: drop-shadow(0 0 6px #38bdf8);
+    }
+    .bento-kobachi {
+      background: linear-gradient(180deg, #fffdf8 0%, #f5efe2 100%) !important;
+      border: 2.5px solid #9a3412 !important;
+      border-bottom-width: 5px !important;
+      border-radius: 20px !important;
+      box-shadow: inset 0 0 0 2px rgba(251, 146, 60, 0.22);
+    }
+    html.theme-dark .bento-kobachi {
+      background: linear-gradient(180deg, #241916 0%, #1a1210 100%) !important;
+      border-color: #c2410c !important;
+    }
+    html:not(.theme-dark) .bento-tray > .bento-top-bar,
+    html:not(.theme-dark) .bento-tray > .bento-top-bar * {
+      color: #fef3c7 !important;
     }
 
     /* ==================== DUOLINGO-TYPOLOGIE-UNTERGRENZE (SCHON IM STANDARD SUPER LESBAR) ==================== */
@@ -1838,7 +2215,7 @@
         </div>
       </details>
 
-      <div class="text-center text-xs font-bold text-slate-400 pb-2">NihongoGames • v36</div>
+      <div class="text-center text-xs font-bold text-slate-400 pb-2">NihongoGames • v38</div>
     </section>
 
     <!-- ==================== SPIEL 1: KANJI CATCH (EINHEITLICH AUF LISTEN-EINTRÄGEN!) ==================== -->
@@ -1852,9 +2229,11 @@
         <div id="kcSubPrompt" class="text-xs font-bold text-cyan-300 mt-0.5 jp">いう</div>
       </div>
 
-      <div id="kanjiArena" class="sushi-arena flex-1 min-h-0 relative w-full rounded-2xl border-2 border-amber-500/40 overflow-hidden">
+      <div id="kanjiArena" class="sushi-arena flex-1 min-h-0 relative w-full rounded-2xl border-4 border-amber-700/60 overflow-hidden shadow-inner">
+        <div class="absolute inset-y-0 left-0 w-2 bg-amber-900/25 pointer-events-none z-10"></div>
+        <div class="absolute inset-y-0 right-0 w-2 bg-amber-900/25 pointer-events-none z-10"></div>
         <div class="absolute bottom-6 inset-x-0 border-t-2 border-dashed border-rose-500/70 pointer-events-none z-10"></div>
-        <div class="absolute bottom-1 right-2.5 text-xs font-black text-rose-400 pointer-events-none z-10">🍣 <span data-i18n="kanjiCatchLine">Fang-Linie</span></div>
+        <div class="absolute bottom-1 right-2.5 text-xs font-black text-rose-500 pointer-events-none z-10">🥢 <span data-i18n="kanjiCatchLine">Fang-Linie</span></div>
       </div>
     </section>
 
@@ -1866,7 +2245,7 @@
         <span class="text-slate-400 shrink-0"><span data-i18n="memMovesLbl">Züge</span>: <span id="memMovesLabel" class="text-white">0</span></span>
       </div>
 
-      <div id="memoryGrid" class="flex-1 min-h-0 scroll-area grid grid-cols-3 sm:grid-cols-4 gap-1.5 sm:gap-2 content-start py-1"></div>
+      <div id="memoryGrid" class="hanafuda-table flex-1 min-h-0 scroll-area grid grid-cols-3 sm:grid-cols-4 gap-1.5 sm:gap-2 content-start"></div>
 
       <div id="memoryCorrectionBar" class="hidden shrink-0 bg-slate-900/98 border-2 border-rose-500/70 rounded-2xl p-3 space-y-2 shadow-2xl anim-pop">
         <div class="flex items-center justify-between">
@@ -1896,10 +2275,14 @@
 
     <!-- ==================== SPIEL 3: GETRÄNKEAUTOMAT (JIHANKI WORT-BINGO) ==================== -->
     <section id="gameBingo" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-2.5 gap-2">
-      <div class="jihanki-shell flex-1 min-h-0 flex flex-col justify-between gap-2.5">
-        <div id="bingoCallerCard" class="shrink-0 bg-slate-950/90 border-2 border-white/25 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-inner">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="text-2xl shrink-0">🥤</span>
+      <div class="jihanki-shell flex-1 min-h-0 flex flex-col justify-between gap-2">
+        <!-- Oberes Automatenschild mit Münzschlitz & LED-Anzeige -->
+        <div id="bingoCallerCard" class="shrink-0 bg-slate-950/90 border-2 border-white/30 rounded-2xl p-2.5 flex items-center justify-between gap-2 shadow-inner">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="flex flex-col items-center justify-center px-1.5 py-1 rounded-xl bg-white/10 border border-white/20 shrink-0">
+              <span class="text-[9px] font-black text-amber-300 leading-none">¥120</span>
+              <span class="w-4 h-1 rounded-full bg-slate-950 border border-white/40 mt-1"></span>
+            </div>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[10px] font-black uppercase tracking-wider text-amber-300" id="bingoStatusTag" data-i18n="bingoTargetWord">Gesuchtes Wort</span>
@@ -1913,29 +2296,35 @@
           <button id="bingoSpeakBtn" type="button" class="w-11 h-11 rounded-xl btn-3d btn-3d-yuzu text-lg flex items-center justify-center shrink-0 cursor-pointer">🔊</button>
         </div>
 
-        <div id="bingoGrid" class="flex-1 min-h-0 bg-slate-900/95 rounded-2xl p-2 grid grid-cols-3 gap-2 content-center border-2 border-white/20"></div>
+        <!-- Beleuchtetes Glas-Schaufenster mit echten Getränkedosen & Flaschen -->
+        <div id="bingoGrid" class="jihanki-window flex-1 min-h-0 rounded-2xl p-2 grid grid-cols-3 gap-2 content-center"></div>
 
         <!-- Ausgabefach des Getränkeautomaten -->
-        <div class="shrink-0 h-7 rounded-xl bg-black/45 border border-white/20 flex items-center justify-between px-3 text-[10px] font-black text-white/75 tracking-wider">
-          <span>PUSH • おしてください</span>
-          <span>🥫 JIHANKI</span>
+        <div class="shrink-0 h-8 rounded-xl bg-slate-950/75 border-2 border-white/25 flex items-center justify-between px-3 text-[10px] font-black text-white/85 tracking-wider shadow-inner">
+          <span class="flex items-center gap-1.5"><span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span><span>PUSH • とりだし口</span></span>
+          <span class="px-2 py-0.5 rounded bg-white/15">🥤 JIHANKI</span>
         </div>
       </div>
     </section>
 
-    <!-- ==================== SPIEL 4: VISUAL & REVERSE SNAP ==================== -->
+    <!-- ==================== SPIEL 4: BENTO-TIPPEN (ECHTE LACK-BENTO-BOX!) ==================== -->
     <section id="gameSnap" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-2.5 sm:p-3 gap-2">
       <div class="shrink-0 w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
         <div id="snapBar" class="h-full bg-cyan-400 transition-all duration-75" style="width: 100%"></div>
       </div>
 
-      <div id="snapCard" class="flex-1 min-h-0 bg-slate-900/95 border border-slate-800 rounded-3xl p-3 sm:p-4 flex flex-col items-center justify-center text-center relative">
-        <span id="snapStageBadge" class="hidden absolute top-3 left-3 px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-[10px] font-black text-cyan-300"></span>
-        <button id="snapAudioBtn" type="button" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-800 text-xs flex items-center justify-center cursor-pointer">🔊</button>
-        <div id="snapEmoji" class="text-4xl sm:text-6xl mb-1.5">🗣️💬</div>
-        <div id="snapPromptText" class="text-lg sm:text-2xl font-black text-white leading-tight">sagen</div>
-        <div id="snapSubText" class="text-xs text-slate-400 mt-1">to say • 2 Kana</div>
-        <div id="snapKanaSlots" class="hidden flex flex-wrap items-center justify-center gap-1.5 mt-2.5 max-w-full"></div>
+      <div id="snapCard" class="bento-tray flex-1 min-h-0 flex flex-col justify-center gap-2 relative">
+        <div class="bento-top-bar flex items-center justify-between gap-2 px-1 shrink-0">
+          <span id="snapStageBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-[10px] font-black text-amber-200"></span>
+          <span class="text-[10px] font-black text-amber-200/80 tracking-wider ml-auto">🥢 弁当 BENTO</span>
+          <button id="snapAudioBtn" type="button" class="w-8 h-8 rounded-xl bg-amber-400/20 border border-amber-300/40 text-amber-100 text-xs flex items-center justify-center cursor-pointer">🔊</button>
+        </div>
+        <div class="bento-cell-rice flex-1 min-h-0 p-3 flex flex-col items-center justify-center text-center">
+          <div id="snapEmoji" class="text-4xl sm:text-5xl mb-1">🗣️💬</div>
+          <div id="snapPromptText" class="text-lg sm:text-2xl font-black text-white leading-tight">sagen</div>
+          <div id="snapSubText" class="text-xs text-slate-400 mt-0.5">to say • 2 Kana</div>
+          <div id="snapKanaSlots" class="hidden flex flex-wrap items-center justify-center gap-1.5 mt-2 max-w-full"></div>
+        </div>
       </div>
 
       <div id="snapInputDock" class="shrink-0 space-y-1.5">
@@ -1975,12 +2364,15 @@
 
     <!-- ==================== SPIEL 5: METEOR DEFENSE ==================== -->
     <section id="gameMeteor" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto px-2 py-1.5 gap-1.5">
-      <div id="meteorArena" class="space-arena flex-1 min-h-0 relative w-full rounded-2xl border border-slate-800 overflow-hidden">
+      <div id="meteorArena" class="space-arena flex-1 min-h-0 relative w-full rounded-2xl border-2 border-indigo-500/40 overflow-hidden">
+        <!-- Vollmond & Dojo-Dach-Silhouette am Nachthimmel -->
+        <div class="absolute top-3 right-6 w-11 h-11 rounded-full bg-amber-100/20 border border-amber-200/30 shadow-[0_0_24px_rgba(254,243,199,0.28)] pointer-events-none z-0"></div>
+        <svg class="absolute bottom-1 inset-x-0 w-full h-10 opacity-35 pointer-events-none z-0" viewBox="0 0 360 40" preserveAspectRatio="none"><path d="M0 40V26L30 22L48 12L66 22L100 26V40ZM250 40V28L285 22L305 9L325 22L360 28V40Z" fill="#334155"/></svg>
         <svg id="meteorSvg" class="absolute inset-0 w-full h-full pointer-events-none z-20"></svg>
         <div class="absolute top-1.5 left-2 text-[10px] font-black uppercase tracking-wider text-rose-400 z-20" id="meteorWaveLabel">Welle 1</div>
         <div class="absolute top-1.5 right-2 text-[10px] font-bold text-cyan-300 truncate max-w-[170px] z-20" id="meteorStatusLabel">Ziel erfassen!</div>
         <div class="absolute bottom-0 inset-x-0 h-1.5 bg-emerald-400/60 z-10"></div>
-        <div class="absolute bottom-0.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-t-xl bg-emerald-500/25 border border-emerald-300/50 text-base leading-none flex items-center justify-center z-20">🥷</div>
+        <div class="absolute bottom-0.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-t-xl bg-emerald-500/25 border border-emerald-300/60 text-base leading-none flex items-center justify-center gap-1 z-20"><span>🥷</span><span class="text-[9px] font-black text-emerald-200">✦</span></div>
       </div>
 
       <div class="shrink-0 flex items-center gap-1.5 bg-slate-950 border-2 border-rose-500/60 focus-within:border-cyan-400 rounded-2xl px-2 py-1.5">
@@ -2033,10 +2425,14 @@
 
     <!-- ==================== SPIEL 7: SUMO-KAMPF (VOLLBILD DOHYO-KAMPFZONE!) ==================== -->
     <section id="gameSumo" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-2.5 gap-2.5">
-      <!-- Gesamter oberer Bereich = Echte runde Sumo-Dohyo-Kampfarena -->
-      <div id="sumoPromptCard" class="dohyo-arena flex-1 min-h-0 rounded-3xl p-4 flex flex-col items-center justify-between text-center relative overflow-hidden">
+      <!-- Gesamter oberer Bereich = Echte runde Sumo-Dohyo-Kampfarena mit Tempel-Baldachin -->
+      <div id="sumoPromptCard" class="dohyo-arena flex-1 min-h-0 rounded-3xl p-4 pt-5 flex flex-col items-center justify-between text-center relative overflow-hidden">
+        <!-- Traditionelle 4 Sumo-Tempel-Quasten (Tsuriyane) oben am Rand -->
+        <div class="absolute top-0 inset-x-0 h-2.5 bg-gradient-to-r from-amber-900 via-amber-700 to-amber-900 z-10"></div>
+        <div class="absolute top-2 left-4 flex gap-1.5 pointer-events-none z-10"><span class="w-2.5 h-5 rounded-b-full bg-emerald-500 border border-black/30"></span><span class="w-2.5 h-5 rounded-b-full bg-rose-500 border border-black/30"></span></div>
+        <div class="absolute top-2 right-4 flex gap-1.5 pointer-events-none z-10"><span class="w-2.5 h-5 rounded-b-full bg-slate-100 border border-black/30"></span><span class="w-2.5 h-5 rounded-b-full bg-slate-900 border border-white/30"></span></div>
         <!-- Tempel-Dachleiste über dem Ring -->
-        <div class="w-full flex items-center justify-between gap-2 z-10">
+        <div class="w-full flex items-center justify-between gap-2 z-10 mt-1">
           <span class="px-2.5 py-1 rounded-full bg-black/40 text-amber-200 text-xs font-black" id="sumoStatusLabel">🏯 土俵 • Hakkeyoi!</span>
           <div class="flex items-center gap-1.5">
             <span class="px-2.5 py-1 rounded-full bg-black/40 text-white text-xs font-black tabular-nums" id="sumoRoundLabel">Ring 0</span>
@@ -2125,14 +2521,15 @@
         </div>
       </div>
 
-      <div id="shinDisplayCard" class="flex-1 min-h-0 card-3d p-5 flex flex-col items-center justify-center text-center gap-3 relative">
-        <button id="shinAudioBtn" type="button" class="absolute top-3 right-3 w-10 h-10 rounded-xl bg-slate-900 border-2 border-slate-800 text-base flex items-center justify-center cursor-pointer">🔊</button>
+      <div id="shinDisplayCard" class="jr-station-board flex-1 min-h-0 p-4 sm:p-5 flex flex-col items-center justify-center text-center gap-3 relative">
+        <div class="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-blue-800 via-sky-500 to-blue-800"></div>
+        <button id="shinAudioBtn" type="button" class="absolute top-4 right-3 w-10 h-10 rounded-xl bg-slate-900 border-2 border-slate-800 text-base flex items-center justify-center cursor-pointer">🔊</button>
         <div class="text-xs font-black uppercase tracking-wider text-cyan-300" data-i18n="shinQuestionLbl">Stimmt diese Verbindung?</div>
         <div class="space-y-1">
           <div id="shinTopJp" class="jp text-3xl sm:text-4xl font-black text-white">冷やし中華</div>
           <div id="shinTopSub" class="jp text-base font-bold text-cyan-300">ひやしちゅうか</div>
         </div>
-        <div class="w-12 h-1 rounded-full bg-slate-800"></div>
+        <div class="jr-line-stripe my-0.5"></div>
         <div class="space-y-1">
           <div id="shinBottomEmoji" class="text-4xl leading-none">🍜</div>
           <div id="shinBottomMeaning" class="text-xl sm:text-2xl font-black text-white">kühle chinesische Nudeln</div>
@@ -2279,6 +2676,25 @@
         <button id="dupAddNewBtn" type="button" class="w-full py-2 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs cursor-pointer" data-i18n="dupAddNew">➕ Als neuen Eintrag anlegen</button>
         <button id="dupSkipBtn" type="button" class="w-full py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs cursor-pointer" data-i18n="dupSkip">⏭️ Überspringen</button>
         <button id="dupSkipAllBtn" type="button" class="hidden w-full py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-300 font-bold text-xs cursor-pointer">⏭️ Alle restlichen überspringen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== KI-MODELL AUSGELASTET POPUP ==================== -->
+  <div id="aiModelBusyModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+    <div id="aiModelBusyCard" class="bg-slate-900 border-2 border-indigo-400/60 rounded-3xl max-w-md w-full p-4 space-y-3 shadow-2xl anim-pop">
+      <div class="flex items-center justify-between gap-2">
+        <span id="aiBusyTitle" class="text-sm font-black text-amber-300">⏳ Gemini Helium ist gerade ausgelastet</span>
+        <button id="aiBusyCloseBtn" type="button" class="w-7 h-7 rounded-lg bg-slate-800 text-xs font-bold text-slate-300 cursor-pointer shrink-0">✕</button>
+      </div>
+      <div id="aiBusyReasonBox" class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-1">
+        <div id="aiBusyReasonLabel" class="text-xs font-black text-indigo-300">Googles Server sind gerade kurz ausgelastet (503)</div>
+        <p id="aiBusySubtext" class="text-[11px] text-slate-300 leading-snug">Möchtest du direkt auf ein starkes Ersatzmodell wechseln oder später nochmal probieren? Deine Notizen bleiben erhalten.</p>
+      </div>
+      <div class="flex flex-col gap-2 pt-0.5">
+        <button id="aiBusySwitchBtn" type="button" class="w-full py-2.5 px-3 rounded-2xl bg-cyan-400 text-slate-950 font-black text-xs cursor-pointer">⚡ Modell wechseln (Hydrogen / Flash)</button>
+        <button id="aiBusyRetryBtn" type="button" class="w-full py-2.5 px-3 rounded-2xl bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer">🔄 Nochmal mit Helium versuchen</button>
+        <button id="aiBusyLaterBtn" type="button" class="w-full py-2 px-3 rounded-2xl bg-slate-800 text-slate-300 font-bold text-xs cursor-pointer">⏰ Später nochmal probieren</button>
       </div>
     </div>
   </div>
@@ -6291,7 +6707,7 @@ Lesson notes:
         const el = document.createElement('button');
         el.type = 'button';
         el.style.width = `${Math.max(tileW, 74)}px`;
-        el.className = `kc-tile sushi-plate sushi-plate-rim-${idx % 4} absolute top-0 left-0 h-[66px] active:scale-95 cursor-pointer z-20`;
+        el.className = `kc-tile sushi-plate sushi-plate-rim-${idx % 4} sushi-kind-${idx % 4} absolute top-0 left-0 h-[68px] active:scale-95 cursor-pointer z-20`;
         el.innerHTML = `<div class="sushi-rice"><span class="jp font-black ${textSize} text-center leading-tight">${escapeHtml(text)}</span></div>`;
         el.style.transform = `translate(${x}px, ${y}px)`;
 
@@ -6457,22 +6873,23 @@ Lesson notes:
       const pDisp = activePromptDisplay();
 
       const grid = $('memoryGrid');
-      grid.className = `flex-1 min-h-0 scroll-area grid ${colsCls} gap-1.5 sm:gap-2 content-start py-1`;
+      grid.className = `hanafuda-table flex-1 min-h-0 scroll-area grid ${colsCls} gap-1.5 sm:gap-2 content-start`;
       grid.innerHTML = '';
+      const hanaMotifs = ['🌸', '🍁', '🌕', '🦢', '🎋', '🌺'];
 
       runtime.memCards.forEach((c, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         const show = c.flipped || c.matched;
         btn.className = `${cardHeightCls} rounded-2xl border-2 flex flex-col items-center justify-center text-center transition cursor-pointer overflow-hidden ${
-          c.matched ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200'
+          c.matched ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
           : c.wrong ? 'bg-rose-500/25 border-rose-400 text-white'
-          : show ? 'bg-slate-800 border-cyan-400 text-white anim-pop'
-          : 'hanafuda-back text-rose-400'
+          : show ? 'hanafuda-face text-white anim-pop'
+          : 'hanafuda-back'
         }`;
 
         if (!show) {
-          btn.innerHTML = `<span class="${pairs >= 15 ? 'text-lg' : 'text-2xl'} leading-none">🎴</span>`;
+          btn.innerHTML = `<span class="${pairs >= 15 ? 'text-lg' : 'text-2xl'} leading-none drop-shadow">${hanaMotifs[idx % hanaMotifs.length]}</span>`;
         } else if (c.type === 'kana_only') {
           btn.innerHTML = `<span class="jp font-black ${jpTextCls} text-cyan-300 leading-tight px-1">${escapeHtml(c.entry.kana)}</span>`;
         } else if (c.type === 'kanji_only') {
@@ -6695,26 +7112,51 @@ Lesson notes:
       renderBingoGrid();
     }
 
+    const JIHANKI_DRINKS = [
+      { kind: 'bottle', cap: '#15803d', bg: 'linear-gradient(180deg, #86efac 0%, #22c55e 100%)', border: '#15803d', rad: '16px 16px 8px 8px', temp: 'cold', icon: '🍵' },
+      { kind: 'can',    cap: '#94a3b8', bg: 'linear-gradient(180deg, #b45309 0%, #78350f 100%)', border: '#78350f', rad: '6px 6px 6px 6px',   temp: 'hot',  icon: '☕' },
+      { kind: 'ramune', cap: '#0284c7', bg: 'linear-gradient(180deg, #7dd3fc 0%, #0ea5e9 100%)', border: '#0369a1', rad: '18px 18px 10px 10px', temp: 'cold', icon: '🫧' },
+      { kind: 'carton', cap: '#f9a8d4', bg: 'linear-gradient(180deg, #fbcfe8 0%, #f472b6 100%)', border: '#db2777', rad: '4px 4px 6px 6px',   temp: 'cold', icon: '🍑' },
+      { kind: 'can',    cap: '#94a3b8', bg: 'linear-gradient(180deg, #fde047 0%, #eab308 100%)', border: '#a16207', rad: '6px 6px 6px 6px',   temp: 'cold', icon: '🍋' },
+      { kind: 'bottle', cap: '#1d4ed8', bg: 'linear-gradient(180deg, #eff6ff 0%, #93c5fd 100%)', border: '#2563eb', rad: '16px 16px 8px 8px', temp: 'cold', icon: '🥛' },
+      { kind: 'bottle', cap: '#92400e', bg: 'linear-gradient(180deg, #fcd34d 0%, #d97706 100%)', border: '#92400e', rad: '16px 16px 8px 8px', temp: 'hot',  icon: '🧋' },
+      { kind: 'can',    cap: '#94a3b8', bg: 'linear-gradient(180deg, #4ade80 0%, #10b981 100%)', border: '#047857', rad: '6px 6px 6px 6px',   temp: 'cold', icon: '🍈' },
+      { kind: 'bottle', cap: '#7e22ce', bg: 'linear-gradient(180deg, #d8b4fe 0%, #9333ea 100%)', border: '#6b21a8', rad: '16px 16px 8px 8px', temp: 'cold', icon: '🍇' },
+      { kind: 'carton', cap: '#fca5a5', bg: 'linear-gradient(180deg, #fecaca 0%, #ef4444 100%)', border: '#b91c1c', rad: '4px 4px 6px 6px',   temp: 'cold', icon: '🍓' },
+      { kind: 'can',    cap: '#94a3b8', bg: 'linear-gradient(180deg, #fdba74 0%, #f97316 100%)', border: '#c2410c', rad: '6px 6px 6px 6px',   temp: 'cold', icon: '🍊' },
+      { kind: 'bottle', cap: '#0f766e', bg: 'linear-gradient(180deg, #99f6e4 0%, #14b8a6 100%)', border: '#0f766e', rad: '16px 16px 8px 8px', temp: 'cold', icon: '💧' }
+    ];
+
     function renderBingoGrid() {
       const grid = $('bingoGrid');
       const cols = runtime.bingoSize === 4 ? 'grid-cols-4' : runtime.bingoSize === 2 ? 'grid-cols-2' : 'grid-cols-3';
-      grid.className = `flex-1 min-h-0 grid gap-2 content-center ${cols}`;
+      grid.className = `jihanki-window flex-1 min-h-0 rounded-2xl p-2 grid gap-1.5 sm:gap-2 content-center ${cols}`;
       grid.innerHTML = '';
       const jpDisp = activeJpDisplay();
 
-      const compactCell = runtime.bingoCells.length > 9;
+      const compactCell = runtime.bingoSize === 4 || runtime.bingoCells.length > 9;
       runtime.bingoCells.forEach((cell, idx) => {
+        const drink = JIHANKI_DRINKS[idx % JIHANKI_DRINKS.length];
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `${compactCell ? 'h-16 sm:h-20' : 'h-20 sm:h-24'} rounded-2xl border-2 p-1.5 flex flex-col items-center justify-center text-center transition cursor-pointer ${
-          cell.marked
-            ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200 shadow-lg'
-            : 'bg-slate-900 border-slate-700 hover:border-amber-400 text-white'
-        }`;
+        btn.className = `drink-slot ${compactCell ? 'h-20 sm:h-24' : 'h-24 sm:h-28'} transition cursor-pointer ${cell.marked ? 'is-marked' : 'hover:scale-[1.03]'}`;
+        btn.style.setProperty('--dk-cap', drink.cap);
+        btn.style.setProperty('--dk-bg', drink.bg);
+        btn.style.setProperty('--dk-border', drink.border);
+        btn.style.setProperty('--dk-rad', drink.rad);
         const sizeCls = runtime.bingoSize === 4 ? 'text-xs' : 'text-sm sm:text-base';
+        const pushCls = cell.marked ? 'is-sold' : (drink.temp === 'hot' ? 'is-hot' : 'is-cold');
+        const pushTxt = cell.marked ? '✓ SOLD' : (drink.temp === 'hot' ? 'あったか' : 'つめた〜い');
         btn.innerHTML = `
-          ${renderJpCardHtml(cell.entry, jpDisp, sizeCls)}
-          ${cell.marked ? `<span class="text-[10px] font-black text-emerald-300 mt-0.5">✓</span>` : ''}
+          <div class="drink-vessel">
+            <div class="drink-cap is-${drink.kind}"></div>
+            <div class="drink-body">
+              <div class="drink-label-band">
+                ${renderJpCardHtml(cell.entry, jpDisp, sizeCls)}
+              </div>
+            </div>
+          </div>
+          <div class="drink-push-btn ${pushCls} jp">${pushTxt}</div>
         `;
         btn.addEventListener('click', () => handleBingoTap(idx));
         grid.appendChild(btn);
@@ -6915,7 +7357,7 @@ Lesson notes:
         choices.forEach(c => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'p-2.5 rounded-2xl bg-slate-900 border border-slate-800 hover:border-cyan-400 text-center flex flex-col items-center justify-center transition cursor-pointer min-h-[58px]';
+          btn.className = 'bento-kobachi p-2.5 text-center flex flex-col items-center justify-center transition cursor-pointer min-h-[58px]';
           btn.innerHTML = renderPromptCardHtml(c, pDisp, false);
           btn.addEventListener('click', () => {
             if (runtime.snapLock || runtime.correctionOpen) return;
@@ -6974,50 +7416,6 @@ Lesson notes:
 
       if (runtime.snapTimer) clearInterval(runtime.snapTimer);
       const noTimerOverride = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.noTimer);
-      const forceTimerOverride = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.forceTimer);
-      const useTimer = !noTimerOverride && (forceTimerOverride || Boolean(runtime.cfg.snapTimerEnabled));
-      const bar = $('snapBar');
-      if (bar.parentElement) bar.parentElement.classList.toggle('hidden', !useTimer);
-
-      if (useTimer) {
-        runtime.snapTime = 100;
-        bar.style.width = '100%';
-        bar.className = 'h-full bg-cyan-400 transition-all duration-75';
-
-        runtime.snapTimer = setInterval(() => {
-          if (runtime.snapLock || runtime.correctionOpen || runtime.activeGame !== 'snap') return;
-          runtime.snapTime -= 0.72;
-          bar.style.width = `${Math.max(0, runtime.snapTime)}%`;
-          if (runtime.snapTime < 30) bar.className = 'h-full bg-rose-500 transition-all duration-75';
-          if (runtime.snapTime <= 0) {
-            clearInterval(runtime.snapTimer);
-            const typedVal = $('snapInput').value.trim();
-            failSnapRound(
-              typedVal ? `${t('Zeit abgelaufen', 'Time up')}: „${typedVal}“` : t('Zeit abgelaufen (keine Eingabe)', 'Time up (no input)'),
-              false, 1, 0, typedVal
-            );
-          }
-        }, 100);
-      }
-    }
-
-    function checkSnapAnswerNow(fromSubmit = false) {
-      if (runtime.snapLock || runtime.correctionOpen || !runtime.snapTarget) return;
-      const inp = $('snapInput');
-      const isJpMode = store.settings.inputMode === 'jp';
-
-      if (!isJpMode && !runtime.isComposing) {
-        const { kana, buffer } = convertRomajiStream(inp.value);
-        if (fromSubmit && buffer === 'n') {
-          inp.value = kana + 'ん';
-          $('snapBuffer').textContent = '—';
-        } else {
-          inp.value = kana + buffer;
-          $('snapBuffer').textContent = buffer || '—';
-        }
-      }
-
-      const currentVal = inp.value;
       if (matchesJapaneseAnswer(currentVal, runtime.snapTarget)) {
         updateSnapKanaSlots(currentVal, true);
         runtime.snapLock = true;
@@ -7278,7 +7676,10 @@ Lesson notes:
       }
 
       el.innerHTML = `
-        <div class="flex items-center justify-center gap-1">${labelHtml}</div>
+        <div class="flex items-center justify-center gap-1.5">
+          <svg class="shuriken-spinner w-4 h-4" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z" fill="#CBD5E1" stroke="#38BDF8" stroke-width="1.3"/><circle cx="12" cy="12" r="2.2" fill="#0F172A"/></svg>
+          <div class="flex items-center justify-center gap-1 min-w-0">${labelHtml}</div>
+        </div>
         <div class="m-prog jp text-[10px] font-black text-cyan-400 leading-tight min-h-[12px]"></div>
       `;
 
@@ -7346,7 +7747,7 @@ Lesson notes:
 
         if (rawVal.length > 0 && matchesJapanesePrefix(rawVal, m.entry)) {
           locked = m;
-          m.el.classList.add('border-cyan-400', 'bg-cyan-950/80');
+          m.el.classList.add('is-locked', 'border-cyan-400', 'bg-cyan-950/80');
           const targetStr = (m.entry.kanji && m.entry.kanji.startsWith(rawVal)) ? m.entry.kanji : normalizeKana(m.entry.kana);
           const curLen = normalizeKana(rawVal).length;
           prog.textContent = rawVal + '・'.repeat(Math.max(0, targetStr.length - curLen));
@@ -7381,7 +7782,7 @@ Lesson notes:
             return;
           }
         } else {
-          m.el.classList.remove('border-cyan-400', 'bg-cyan-950/80');
+          m.el.classList.remove('is-locked', 'border-cyan-400', 'bg-cyan-950/80');
           prog.textContent = '';
         }
       }
@@ -7619,15 +8020,26 @@ Lesson notes:
       runtime.bamTokens.forEach((tok, idx) => {
         const filled = idx < runtime.bamPicked.length;
         const isNext = idx === runtime.bamPicked.length;
+        if (idx > 0) {
+          const joint = document.createElement('span');
+          joint.className = `inline-block w-2 h-6 rounded-full ${filled ? 'bg-emerald-700' : 'bg-slate-700/40'}`;
+          slotsEl.appendChild(joint);
+        }
         const span = document.createElement('span');
         span.className = filled
-          ? 'bamboo-node inline-flex items-center justify-center min-w-[42px] h-12 px-3 rounded-xl jp font-black text-xl anim-pop'
+          ? 'bamboo-node inline-flex items-center justify-center min-w-[44px] h-12 px-3 rounded-xl jp font-black text-xl anim-pop'
           : isNext
-            ? 'inline-flex items-center justify-center min-w-[42px] h-12 px-2.5 rounded-xl border-2 border-dashed border-emerald-500 bg-slate-950/80 text-emerald-400 font-black text-lg'
+            ? 'inline-flex items-center justify-center min-w-[44px] h-12 px-2.5 rounded-xl border-2 border-dashed border-emerald-500 bg-slate-950/80 text-emerald-400 font-black text-lg'
             : 'inline-flex items-center justify-center min-w-[38px] h-12 px-2 rounded-xl border-2 border-slate-800 bg-slate-950/60 text-slate-600 font-black text-base';
-        span.textContent = filled ? runtime.bamPicked[idx].tok : '🌿';
+        span.textContent = filled ? runtime.bamPicked[idx].tok : '🎋';
         slotsEl.appendChild(span);
       });
+      if (runtime.bamPicked.length > 0) {
+        const leaf = document.createElement('span');
+        leaf.className = 'text-xl leading-none ml-0.5 anim-pop';
+        leaf.textContent = '🍃';
+        slotsEl.appendChild(leaf);
+      }
 
       tilesEl.innerHTML = '';
       runtime.bamTiles.forEach((tile, idx) => {
@@ -7635,8 +8047,8 @@ Lesson notes:
         btn.type = 'button';
         btn.disabled = tile.used || runtime.bamLock;
         btn.className = tile.used
-          ? 'min-w-[54px] h-13 px-3.5 py-2.5 rounded-2xl border-2 border-slate-800 bg-slate-950/40 text-slate-500 opacity-30 jp font-black text-xl'
-          : 'min-w-[54px] h-13 px-3.5 py-2.5 card-3d hover:border-emerald-400 jp font-black text-xl text-white cursor-pointer active:translate-y-0.5';
+          ? 'min-w-[56px] h-13 px-3.5 py-2.5 rounded-2xl border-2 border-slate-800 bg-slate-950/40 text-slate-500 opacity-30 jp font-black text-xl'
+          : 'bamboo-tile min-w-[56px] h-13 px-3.5 py-2.5 jp font-black text-xl cursor-pointer active:translate-y-0.5 transition';
         btn.textContent = tile.tok;
         btn.addEventListener('click', () => handleBambooTileTap(idx, btn));
         tilesEl.appendChild(btn);
@@ -7795,7 +8207,7 @@ Lesson notes:
       options.forEach(opt => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'card-3d p-3.5 min-h-[68px] flex flex-col items-center justify-center text-center cursor-pointer transition hover:border-amber-400';
+        btn.className = 'sumo-plaque p-3.5 min-h-[68px] flex flex-col items-center justify-center text-center cursor-pointer transition hover:scale-[1.02]';
         if (showJpPrompt) {
           btn.innerHTML = renderPromptCardHtml(opt, pDisp, false);
         } else {
@@ -7933,22 +8345,34 @@ Lesson notes:
 
       items.forEach((item, idx) => {
         const label = jpDisp === 'kana' ? item.kana : (jpDisp === 'kanji' ? (item.kanji || item.kana) : (item.kanji && item.kanji !== item.kana ? `${item.kanji} · ${item.kana}` : item.kana));
-        const fishW = Math.min(aw - 24, Math.max(118, Math.min(200, 56 + label.length * 14)));
-        const fishH = 50;
-        const x = 10 + Math.random() * Math.max(12, aw - fishW - 20);
-        const y = 12 + idx * rowH + Math.max(0, Math.min(10, (rowH - fishH) / 2));
+        const fishW = Math.min(aw - 42, Math.max(114, Math.min(196, 54 + label.length * 14)));
+        const fishH = 48;
+        const x = 22 + Math.random() * Math.max(12, aw - fishW - 44);
+        const y = 14 + idx * rowH + Math.max(0, Math.min(10, (rowH - fishH) / 2));
         const vx = (Math.random() < 0.5 ? -1 : 1) * (24 + Math.random() * 20);
         const vy = (Math.random() < 0.5 ? -1 : 1) * (8 + Math.random() * 10);
 
         const el = document.createElement('button');
         el.type = 'button';
-        el.className = 'koi-fish px-3.5 py-2 flex items-center justify-center gap-1.5 jp font-black text-base cursor-pointer z-10';
+        const facingLeft = vx < 0;
+        el.className = `koi-fish koi-var-${idx % 6} ${facingLeft ? 'facing-left' : ''} cursor-pointer z-10`;
         el.style.width = `${fishW}px`;
         el.style.height = `${fishH}px`;
-        el.innerHTML = `<span class="text-lg shrink-0">🎏</span><span class="truncate">${escapeHtml(label)}</span>`;
+        const tailSvgRight = '<svg viewBox="0 0 24 36" width="24" height="36" fill="none"><path d="M23 18C16 14 9 6 2 3C5 11 5 25 2 33C9 30 16 22 23 18Z" fill="var(--koi-fin)" stroke="var(--koi-border)" stroke-width="2" stroke-linejoin="round"/></svg>';
+        const tailSvgLeft = '<svg viewBox="0 0 24 36" width="24" height="36" fill="none"><path d="M1 18C8 14 15 6 22 3C19 11 19 25 22 33C15 30 8 22 1 18Z" fill="var(--koi-fin)" stroke="var(--koi-border)" stroke-width="2" stroke-linejoin="round"/></svg>';
+        el.innerHTML = `
+          <span class="koi-tail">${facingLeft ? tailSvgLeft : tailSvgRight}</span>
+          <span class="koi-fin-top"></span>
+          <span class="koi-fin-bot"></span>
+          <span class="koi-body">
+            <span class="koi-spot"></span>
+            <span class="koi-label jp font-black text-base truncate">${escapeHtml(label)}</span>
+            <span class="koi-eye"></span>
+          </span>
+        `;
         el.style.transform = `translate(${x}px, ${y}px)`;
 
-        const fishObj = { item, el, x, y, w: fishW, h: fishH, vx, vy, isTarget: item.id === e.id };
+        const fishObj = { item, el, x, y, w: fishW, h: fishH, vx, vy, isTarget: item.id === e.id, facingLeft, tailSvgLeft, tailSvgRight };
         el.addEventListener('pointerdown', ev => { ev.preventDefault(); handleKoiTap(fishObj); });
         arena.appendChild(el);
         runtime.koiFish.push(fishObj);
@@ -7974,10 +8398,17 @@ Lesson notes:
       runtime.koiFish.forEach(f => {
         f.x += f.vx * dt;
         f.y += f.vy * dt;
-        if (f.x <= 8) { f.x = 8; f.vx = Math.abs(f.vx); }
-        if (f.x + f.w >= aw - 8) { f.x = Math.max(8, aw - f.w - 8); f.vx = -Math.abs(f.vx); }
-        if (f.y <= 8) { f.y = 8; f.vy = Math.abs(f.vy); }
-        if (f.y + f.h >= ah - 8) { f.y = Math.max(8, ah - f.h - 8); f.vy = -Math.abs(f.vy); }
+        if (f.x <= 22) { f.x = 22; f.vx = Math.abs(f.vx); }
+        if (f.x + f.w >= aw - 22) { f.x = Math.max(22, aw - f.w - 22); f.vx = -Math.abs(f.vx); }
+        if (f.y <= 14) { f.y = 14; f.vy = Math.abs(f.vy); }
+        if (f.y + f.h >= ah - 14) { f.y = Math.max(14, ah - f.h - 14); f.vy = -Math.abs(f.vy); }
+        const nowLeft = f.vx < 0;
+        if (nowLeft !== f.facingLeft) {
+          f.facingLeft = nowLeft;
+          f.el.classList.toggle('facing-left', nowLeft);
+          const tailEl = f.el.querySelector('.koi-tail');
+          if (tailEl) tailEl.innerHTML = nowLeft ? f.tailSvgLeft : f.tailSvgRight;
+        }
         f.el.style.transform = `translate(${f.x}px, ${f.y}px)`;
       });
       runtime.koiRaf = requestAnimationFrame(stepKoiLoop);
@@ -8831,82 +9262,191 @@ Output ONLY the single mnemonic sentence, no quotes, no prefix, no explanation.`
       return m.includes('high demand') || m.includes('overloaded') || m.includes('unavailable') || m.includes('temporarily') || m.includes('timeout') || m.includes('timed out') || m.includes('abort') || m.includes('try again');
     }
 
+    function formatGeminiBusyReason(status, apiMsg, isTimeout) {
+      if (isTimeout) return t('Zeitüberschreitung nach 45 Sekunden', 'Timed out after 45 seconds');
+      const m = String(apiMsg || '').toLowerCase();
+      if (status === 503 || m.includes('high demand') || m.includes('overloaded') || m.includes('unavailable')) {
+        return t('Googles Server sind gerade stark ausgelastet (503)', 'Google servers are temporarily overloaded (503)');
+      }
+      if (status === 429 || m.includes('quota') || m.includes('rate') || m.includes('resource_exhausted') || m.includes('too many')) {
+        return t('Kurzzeit- oder Tageslimit erreicht (429)', 'Short-term or daily rate limit reached (429)');
+      }
+      if (status === 403 || status === 404) {
+        return t(`Modell aktuell nicht verfügbar (HTTP ${status})`, `Model currently unavailable (HTTP ${status})`);
+      }
+      return apiMsg ? String(apiMsg).slice(0, 110) : t('Modell antwortet gerade nicht', 'Model is not responding right now');
+    }
+
+    function askAiModelChoiceModal(reasonText) {
+      return new Promise(resolve => {
+        const modal = $('aiModelBusyModal');
+        const card = $('aiModelBusyCard');
+        const titleEl = $('aiBusyTitle');
+        const reasonEl = $('aiBusyReasonLabel');
+        const subEl = $('aiBusySubtext');
+        const switchBtn = $('aiBusySwitchBtn');
+        const retryBtn = $('aiBusyRetryBtn');
+        const laterBtn = $('aiBusyLaterBtn');
+        const closeBtn = $('aiBusyCloseBtn');
+        if (!modal || !switchBtn || !retryBtn || !laterBtn) {
+          resolve('fallback');
+          return;
+        }
+        if (titleEl) titleEl.textContent = t('⏳ Gemini Helium ist gerade ausgelastet', '⏳ Gemini Helium is currently busy');
+        if (reasonEl) reasonEl.textContent = reasonText || t('Googles Server sind gerade kurz ausgelastet', 'Google servers are temporarily busy');
+        if (subEl) subEl.textContent = t(
+          'Möchtest du direkt auf ein starkes Ersatzmodell wechseln oder später nochmal probieren? Deine Notizen bleiben erhalten.',
+          'Would you like to switch to a strong backup model right now, or try again later? Your notes stay intact.'
+        );
+        switchBtn.textContent = t('⚡ Modell wechseln (Hydrogen / Flash)', '⚡ Switch model (Hydrogen / Flash)');
+        retryBtn.textContent = t('🔄 Nochmal mit Helium versuchen', '🔄 Retry with Helium');
+        laterBtn.textContent = t('⏰ Später nochmal probieren', '⏰ Try again later');
+
+        let settled = false;
+        const finish = choice => {
+          if (settled) return;
+          settled = true;
+          modal.classList.add('hidden');
+          switchBtn.removeEventListener('click', onSwitch);
+          retryBtn.removeEventListener('click', onRetry);
+          laterBtn.removeEventListener('click', onLater);
+          if (closeBtn) closeBtn.removeEventListener('click', onLater);
+          modal.removeEventListener('click', onBackdrop);
+          document.removeEventListener('keydown', onKey);
+          resolve(choice);
+        };
+        const onSwitch = () => finish('fallback');
+        const onRetry = () => finish('retry');
+        const onLater = () => finish('later');
+        const onBackdrop = e => { if (e.target === modal || (card && !card.contains(e.target))) finish('later'); };
+        const onKey = e => { if (e.key === 'Escape') finish('later'); };
+
+        switchBtn.addEventListener('click', onSwitch);
+        retryBtn.addEventListener('click', onRetry);
+        laterBtn.addEventListener('click', onLater);
+        if (closeBtn) closeBtn.addEventListener('click', onLater);
+        modal.addEventListener('click', onBackdrop);
+        document.addEventListener('keydown', onKey);
+        modal.classList.remove('hidden');
+      });
+    }
+
+    async function fetchGeminiModelOnce(apiKey, model, inputText, useVocabSchema) {
+      const body = {
+        model,
+        store: false,
+        input: inputText
+      };
+      if (useVocabSchema) {
+        body.response_format = {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: GEMINI_VOCAB_SCHEMA
+        };
+      }
+
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timerId = controller ? setTimeout(() => controller.abort(), 45000) : null;
+
+      try {
+        const resp = await fetch('https://generativelanguage.googleapis.com/v1/interactions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
+          body: JSON.stringify(body),
+          signal: controller ? controller.signal : undefined
+        });
+        if (timerId) clearTimeout(timerId);
+
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          const apiMsg = (data && data.error && data.error.message) ? data.error.message : `HTTP ${resp.status}`;
+          const isBadKey = resp.status === 401 || /api[\s_-]*key.*invalid|invalid.*api[\s_-]*key|api_key_invalid/i.test(apiMsg);
+          return {
+            ok: false,
+            isBadKey,
+            status: resp.status,
+            apiMsg,
+            reasonLabel: formatGeminiBusyReason(resp.status, apiMsg, false)
+          };
+        }
+
+        const text = extractTextFromGeminiInteraction(data);
+        if (!text) {
+          return {
+            ok: false,
+            isBadKey: false,
+            status: 200,
+            apiMsg: t('Leere Antwort', 'Empty response'),
+            reasonLabel: t('Leere Antwort vom Modell', 'Empty response from model')
+          };
+        }
+        return { ok: true, text, usedModel: model };
+      } catch (err) {
+        if (timerId) clearTimeout(timerId);
+        const isTimeout = Boolean(err && err.name === 'AbortError');
+        const apiMsg = isTimeout ? 'Timeout (45s)' : String(err && err.message || err || 'Network error');
+        return {
+          ok: false,
+          isBadKey: false,
+          status: 0,
+          apiMsg,
+          reasonLabel: formatGeminiBusyReason(0, apiMsg, isTimeout)
+        };
+      }
+    }
+
     async function callGeminiInteractions(inputText, useVocabSchema = true, onStatus = null) {
       const apiKey = (store.settings.geminiApiKey || '').trim();
       if (!apiKey) throw new Error(t('Kein Gemini API Key gespeichert.', 'No Gemini API key saved.'));
       const chain = getAiFallbackChain();
+      const primaryModel = chain[0] || 'gemini-helium';
+      const fallbackModels = chain.slice(1);
+
+      // 1) Immer zuerst Gemini Helium versuchen – bei Auslastung entscheidet der Nutzer im Popup!
+      while (true) {
+        const res = await fetchGeminiModelOnce(apiKey, primaryModel, inputText, useVocabSchema);
+        if (res.ok) return { text: res.text, usedModel: res.usedModel };
+        if (res.isBadKey) {
+          throw new Error(t(`Ungültiger API Key (${res.apiMsg})`, `Invalid API key (${res.apiMsg})`));
+        }
+
+        const choice = await askAiModelChoiceModal(res.reasonLabel);
+        if (choice === 'retry') {
+          if (typeof onStatus === 'function') {
+            onStatus(t('🔄 Versuche nochmal mit Gemini Helium…', '🔄 Retrying with Gemini Helium…'));
+          }
+          continue;
+        }
+        if (choice === 'later') {
+          const cancelErr = new Error(t('Später nochmal probieren – deine Notizen bleiben erhalten.', 'Try again later — your notes are kept.'));
+          cancelErr.isUserCancelled = true;
+          throw cancelErr;
+        }
+        // choice === 'fallback' -> weiter zu den starken Ersatzmodellen
+        break;
+      }
+
+      // 2) Nutzer hat "Modell wechseln" gewählt -> starke Ersatzmodelle (Hydrogen -> 3.8 Flash -> 3.6 Flash)
       let lastErr = null;
-
-      for (let i = 0; i < chain.length; i++) {
-        const model = chain[i];
-        if (i > 0 && typeof onStatus === 'function') {
-          onStatus(t(`⏳ Zeitüberschreitung/Auslastung – wechsle automatisch zu ${model}…`, `⏳ Timeout/busy — automatically switching to ${model}…`));
+      for (let i = 0; i < fallbackModels.length; i++) {
+        const model = fallbackModels[i];
+        if (typeof onStatus === 'function') {
+          onStatus(t(`⚡ Wechsle zu ${model}…`, `⚡ Switching to ${model}…`));
         }
-
-        const body = {
-          model,
-          store: false,
-          input: inputText
-        };
-        if (useVocabSchema) {
-          body.response_format = {
-            type: 'text',
-            mime_type: 'application/json',
-            schema: GEMINI_VOCAB_SCHEMA
-          };
+        const res = await fetchGeminiModelOnce(apiKey, model, inputText, useVocabSchema);
+        if (res.ok) return { text: res.text, usedModel: res.usedModel };
+        if (res.isBadKey) {
+          throw new Error(t(`Ungültiger API Key (${res.apiMsg})`, `Invalid API key (${res.apiMsg})`));
         }
-
-        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timerId = controller ? setTimeout(() => controller.abort(), 45000) : null;
-
-        try {
-          const resp = await fetch('https://generativelanguage.googleapis.com/v1/interactions', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': apiKey
-            },
-            body: JSON.stringify(body),
-            signal: controller ? controller.signal : undefined
-          });
-          if (timerId) clearTimeout(timerId);
-
-          const data = await resp.json().catch(() => ({}));
-          if (!resp.ok) {
-            const apiMsg = (data && data.error && data.error.message) ? data.error.message : `HTTP ${resp.status}`;
-            const isBadKey = resp.status === 401 || /api[\s_-]*key.*invalid|invalid.*api[\s_-]*key|api_key_invalid/i.test(apiMsg);
-            if (isBadKey) {
-              throw new Error(t(`Ungültiger API Key (${apiMsg})`, `Invalid API key (${apiMsg})`));
-            }
-            if ((isRetryableGeminiError(resp.status, apiMsg) || resp.status === 400 || resp.status === 403 || resp.status === 404) && i < chain.length - 1) {
-              lastErr = new Error(`${model}: ${apiMsg}`);
-              await new Promise(r => setTimeout(r, 350));
-              continue;
-            }
-            throw new Error(`${model}: ${apiMsg}`);
-          }
-
-          const text = extractTextFromGeminiInteraction(data);
-          if (!text && i < chain.length - 1) {
-            lastErr = new Error(`${model}: ${t('Leere Antwort', 'Empty response')}`);
-            continue;
-          }
-          return { text, usedModel: model };
-        } catch (err) {
-          if (timerId) clearTimeout(timerId);
-          const errMsg = err && err.name === 'AbortError' ? `${model}: Timeout (45s)` : String(err && err.message || err || '');
-          lastErr = new Error(errMsg);
-          if (/ungültiger api key|invalid api key/i.test(errMsg)) {
-            throw lastErr;
-          }
-          if (i < chain.length - 1) {
-            await new Promise(r => setTimeout(r, 350));
-            continue;
-          }
-          throw lastErr;
+        lastErr = new Error(`${model}: ${res.apiMsg}`);
+        if (i < fallbackModels.length - 1) {
+          await new Promise(r => setTimeout(r, 350));
         }
       }
-      throw lastErr || new Error(t('Gemini ist gerade ausgelastet – bitte gleich nochmal versuchen.', 'Gemini is currently busy — please try again shortly.'));
+      throw lastErr || new Error(t('Alle Modelle sind gerade ausgelastet – bitte später nochmal versuchen.', 'All models are currently busy — please try again later.'));
     }
 
     function getResolvedAiTargetList() {
@@ -9035,7 +9575,9 @@ Output ONLY the single mnemonic sentence, no quotes, no prefix, no explanation.`
               renderAiPreviewList();
             }
           } catch (err) {
-            triggerFeedback(false, err && err.message ? err.message : t('Fehler beim Würfeln', 'Generation failed'));
+            if (!(err && err.isUserCancelled)) {
+              triggerFeedback(false, err && err.message ? err.message : t('Fehler beim Würfeln', 'Generation failed'));
+            }
           } finally {
             dBtn.disabled = false;
             dBtn.textContent = '🎲';
@@ -9158,8 +9700,13 @@ ${rawNotes}`;
         fb.className = 'text-[11px] font-bold text-emerald-300 min-w-0 leading-snug';
         fb.textContent = t(`✨ ${normalized.length} Vokabeln bereit (${usedModel}) – unten prüfen & speichern!`, `✨ ${normalized.length} words ready (${usedModel}) — review & save below!`);
       } catch (err) {
-        fb.className = 'text-[11px] font-bold text-rose-300 min-w-0 leading-snug';
-        fb.textContent = `❌ ${err && err.message ? err.message : t('KI-Anfrage fehlgeschlagen', 'AI request failed')}`;
+        if (err && err.isUserCancelled) {
+          fb.className = 'text-[11px] font-bold text-slate-300 min-w-0 leading-snug';
+          fb.textContent = `⏸️ ${err.message}`;
+        } else {
+          fb.className = 'text-[11px] font-bold text-rose-300 min-w-0 leading-snug';
+          fb.textContent = `❌ ${err && err.message ? err.message : t('KI-Anfrage fehlgeschlagen', 'AI request failed')}`;
+        }
       } finally {
         runtime.aiBusy = false;
         btn.disabled = false;
@@ -9599,8 +10146,13 @@ ${rawNotes}`;
         fb.className = 'text-[11px] font-bold text-emerald-300';
         fb.textContent = t(`✓ Verbindung erfolgreich (${usedModel}): ${reply.slice(0, 24)}`, `✓ Connection OK (${usedModel}): ${reply.slice(0, 24)}`);
       } catch (err) {
-        fb.className = 'text-[11px] font-bold text-rose-300';
-        fb.textContent = `❌ ${err && err.message ? err.message : t('Verbindung fehlgeschlagen', 'Connection failed')}`;
+        if (err && err.isUserCancelled) {
+          fb.className = 'text-[11px] font-bold text-slate-300';
+          fb.textContent = t('⏸️ Test abgebrochen – probiere es später einfach nochmal.', '⏸️ Test cancelled — try again later.');
+        } else {
+          fb.className = 'text-[11px] font-bold text-rose-300';
+          fb.textContent = `❌ ${err && err.message ? err.message : t('Verbindung fehlgeschlagen', 'Connection failed')}`;
+        }
       }
     });
 
@@ -10218,7 +10770,9 @@ ${rawNotes}`;
           triggerFeedback(true, t('🎲 Neue Eselsbrücke erstellt ✓', '🎲 New mnemonic created ✓'));
         }
       } catch (err) {
-        triggerFeedback(false, err && err.message ? err.message : t('KI-Fehler', 'AI error'));
+        if (!(err && err.isUserCancelled)) {
+          triggerFeedback(false, err && err.message ? err.message : t('KI-Fehler', 'AI error'));
+        }
       } finally {
         btn.disabled = false;
         btn.textContent = t('🎲 KI-Eselsbrücke', '🎲 AI Mnemonic');
