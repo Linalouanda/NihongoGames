@@ -57,11 +57,18 @@
         p.className = `diff-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? activeCls : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
       });
 
-      const explainOn = shouldExplainErrors(gameType);
-      $('gameErrHintText').textContent = explainOn ? t('Popup-Erklärung', 'Popup explanation') : t('Nur rotes Flash-Licht', 'Red flash only');
+      const errPol = getErrorExplainPolicy();
+      const errHints = {
+        smart: t('Automatisch bei Bedarf', 'Auto when helpful'),
+        always: t('Immer Popup-Erklärung', 'Always show popup'),
+        never: t('Nur rotes Flash-Licht', 'Red flash only')
+      };
+      $('gameErrHintText').textContent = errHints[errPol] || errHints.smart;
       document.querySelectorAll('.gerr-pill').forEach(p => {
-        const on = (p.dataset.gerr === 'on') === explainOn;
-        const activeCls = p.dataset.gerr === 'on' ? 'bg-cyan-500 text-slate-950' : 'bg-rose-500 text-white';
+        const on = p.dataset.gerr === errPol;
+        const activeCls = p.dataset.gerr === 'smart'
+          ? 'bg-emerald-400 text-slate-950'
+          : (p.dataset.gerr === 'always' ? 'bg-cyan-500 text-slate-950' : 'bg-rose-500 text-white');
         p.className = `gerr-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? activeCls : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
       });
 
@@ -295,9 +302,11 @@
       const slotSpacing = tileW + Math.max(62, Math.floor(w * 0.20));
       const speedTable = [28, 42, 62, 86];
       const rawSpeed = speedTable[activeKanjiSpeed()] || 42;
-      // Sanfter Einstieg bei den ersten 2 Tellern der Runde
-      const warmup = (runtime.solved || 0) === 0 ? 0.84 : ((runtime.solved || 0) === 1 ? 0.92 : 1.0);
-      const baseSpeed = rawSpeed * warmup;
+      const solved = runtime.solved || 0;
+      // Sanfter Einstieg bei den ersten 2 Tellern, danach kontinuierliche Beschleunigung (+4,5 % pro Treffer bis max. 1,45×)
+      const warmup = solved === 0 ? 0.84 : (solved === 1 ? 0.92 : 1.0);
+      const progressBoost = solved <= 2 ? 1.0 : Math.min(1.45, 1 + (solved - 2) * 0.045);
+      const baseSpeed = rawSpeed * warmup * progressBoost;
       return { w, h, lanes, padY, laneH, tileH, tileW, slotSpacing, baseSpeed };
     }
 
@@ -644,7 +653,7 @@
         ? `Verwechslung: ${wrongTappedItem.kanji || wrongTappedItem.kana} bedeutet „${wrongTappedItem.de}“, bestellt war „${targetItem.de}“ (${targetItem.kanji || targetItem.kana}). ${targetItem.bridge || ''}`
         : (targetItem.bridge || `${targetItem.kana} = ${targetItem.de}`);
 
-      const explain = shouldExplainErrors('kanji');
+      const explain = shouldExplainErrors('kanji', targetItem, { isTimeout: !wrongTappedItem });
       handleEntryFailure(targetItem, {
         icon: targetItem.scene || '🍣',
         userChoice: userChoiceText,
@@ -797,6 +806,8 @@
       runtime.memMoves = 0;
       runtime.memFlipped = [];
       runtime.memLock = false;
+      runtime.memPairBothSeenTurn = {};
+      runtime.memFlaggedOnsenIds = new Set();
       runtime.promptShownAt = Date.now();
 
       $('memModeBadge').classList.add('hidden');
@@ -804,17 +815,17 @@
       const cards = [];
       chosen.forEach(e => {
         if (memVar === 'kana_kanji') {
-          cards.push({ id: `${e.id}_kn`, key: e.id, type: 'kana_only', entry: e, matched: false, flipped: false, wrong: false });
-          cards.push({ id: `${e.id}_kj`, key: e.id, type: 'kanji_only', entry: e, matched: false, flipped: false, wrong: false });
+          cards.push({ id: `${e.id}_kn`, key: e.id, type: 'kana_only', entry: e, matched: false, flipped: false, wrong: false, seenCount: 0 });
+          cards.push({ id: `${e.id}_kj`, key: e.id, type: 'kanji_only', entry: e, matched: false, flipped: false, wrong: false, seenCount: 0 });
         } else if (memVar === 'audio_meaning') {
-          cards.push({ id: `${e.id}_aud`, key: e.id, type: 'audio', entry: e, matched: false, flipped: false, wrong: false });
-          cards.push({ id: `${e.id}_de`, key: e.id, type: 'de', entry: e, matched: false, flipped: false, wrong: false });
+          cards.push({ id: `${e.id}_aud`, key: e.id, type: 'audio', entry: e, matched: false, flipped: false, wrong: false, seenCount: 0 });
+          cards.push({ id: `${e.id}_de`, key: e.id, type: 'de', entry: e, matched: false, flipped: false, wrong: false, seenCount: 0 });
         } else if (memVar === 'audio_kana') {
-          cards.push({ id: `${e.id}_aud`, key: e.id, type: 'audio', entry: e, matched: false, flipped: false, wrong: false });
-          cards.push({ id: `${e.id}_jp`, key: e.id, type: 'jp', entry: e, matched: false, flipped: false, wrong: false });
+          cards.push({ id: `${e.id}_aud`, key: e.id, type: 'audio', entry: e, matched: false, flipped: false, wrong: false, seenCount: 0 });
+          cards.push({ id: `${e.id}_jp`, key: e.id, type: 'jp', entry: e, matched: false, flipped: false, wrong: false, seenCount: 0 });
         } else {
-          cards.push({ id: `${e.id}_jp`, key: e.id, type: 'jp', entry: e, matched: false, flipped: false, wrong: false });
-          cards.push({ id: `${e.id}_de`, key: e.id, type: 'de', entry: e, matched: false, flipped: false, wrong: false });
+          cards.push({ id: `${e.id}_jp`, key: e.id, type: 'jp', entry: e, matched: false, flipped: false, wrong: false, seenCount: 0 });
+          cards.push({ id: `${e.id}_de`, key: e.id, type: 'de', entry: e, matched: false, flipped: false, wrong: false, seenCount: 0 });
         }
       });
       runtime.memCards = cards.sort(() => Math.random() - 0.5);
@@ -928,6 +939,7 @@
       if (!c || c.flipped || c.matched) return;
 
       c.flipped = true;
+      c.seenCount = (c.seenCount || 0) + 1;
       sfx.cardFlip();
       // Im Memory NIEMALS deutsche/englische Karten vorlesen – nur japanischen Klang auf Kana-/JP-Karten!
       if (c.type === 'audio') {
@@ -943,12 +955,51 @@
       if (runtime.memFlipped.length === 2) {
         runtime.memMoves++;
         const [a, b] = runtime.memFlipped;
+        const partnerOfA = runtime.memCards.find(x => x.key === a.key && x.id !== a.id);
+        // War der Partner der 1. Karte schon VOR diesem Zug bekannt?
+        const wasAPartnerKnown = Boolean(partnerOfA && partnerOfA !== b && (partnerOfA.seenCount || 0) >= 1);
+
+        // Merken, ab welchem Zug beide Karten eines Paares mindestens 1x aufgedeckt waren
+        if (!runtime.memPairBothSeenTurn) runtime.memPairBothSeenTurn = {};
+        if (!runtime.memFlaggedOnsenIds) runtime.memFlaggedOnsenIds = new Set();
+        [a.key, b.key].forEach(k => {
+          if (typeof runtime.memPairBothSeenTurn[k] !== 'number') {
+            const pairCards = runtime.memCards.filter(x => x.key === k);
+            if (pairCards.length === 2 && (pairCards[0].seenCount || 0) >= 1 && (pairCards[1].seenCount || 0) >= 1) {
+              runtime.memPairBothSeenTurn[k] = runtime.memMoves;
+            }
+          }
+        });
+
         if (a.key === b.key) {
+          const remainingBeforeMatch = runtime.memTotalPairs - runtime.memMatched;
+          const bothTurn = runtime.memPairBothSeenTurn[a.key];
+          const minLag = runtime.memTotalPairs >= 5 ? 3 : 2;
+          const maxLeftover = runtime.memTotalPairs >= 5 ? 2 : 1;
+          const ignoredLong = typeof bothTurn === 'number' && (runtime.memMoves - bothTurn) >= minLag;
+          // Nur als "nicht erkannt" werten, wenn beide Karten früh gesehen wurden und bis zum Rest übrig blieben (oder >=3× aufgedeckt!)
+          const isLeftoverUnrecognized = (remainingBeforeMatch <= maxLeftover && ignoredLong) || (a.seenCount || 0) >= 3 || (b.seenCount || 0) >= 3;
+
           a.matched = true;
           b.matched = true;
           runtime.memMatched++;
           runtime.memFlipped = [];
-          handleEntrySuccess(a.entry, 30, 5000);
+
+          if (isLeftoverUnrecognized) {
+            runtime.solved++;
+            runtime.score += 15;
+            if (!runtime.memFlaggedOnsenIds.has(a.entry.id)) {
+              runtime.memFlaggedOnsenIds.add(a.entry.id);
+              recordSrsReview(a.entry.id, false, 8000);
+              if (runtime.tutorContext) recordTutorStageOutcome(a.entry, false, 8000);
+            }
+            sfx.hit(1);
+            triggerFeedback(true, `♨️ ${a.entry.kana} → Onsen`);
+            updateHud();
+          } else {
+            handleEntrySuccess(a.entry, 30, 5000);
+          }
+
           if (isTutorSilentPrompt() && !isTutorQuietAudio()) sfx.speak(a.entry.kana, false, 'ja-JP');
           runtime.promptShownAt = Date.now();
           renderMemoryGrid();
@@ -960,9 +1011,23 @@
           b.wrong = true;
           renderMemoryGrid();
 
-          const mainEntry = a.type === 'jp' ? a.entry : b.entry;
-          const explain = shouldExplainErrors('memory');
-          handleEntryFailure(mainEntry, null, explain ? 'Kein Paar' : '');
+          const isMissedKnownPair = wasAPartnerKnown;
+          const mainEntry = a.entry;
+          const explain = shouldExplainErrors('memory', mainEntry, { isMissedKnownPair });
+
+          // Nur ins Onsen schieben, wenn ein bereits bekanntes Paar wirklich verpasst wurde — NIEMALS beim normalen blinden Suchen!
+          if (isMissedKnownPair) {
+            if (!runtime.memFlaggedOnsenIds.has(mainEntry.id)) {
+              runtime.memFlaggedOnsenIds.add(mainEntry.id);
+              handleEntryFailure(mainEntry, null, explain ? t('Bekanntes Paar verpasst', 'Missed known pair') : '');
+            } else {
+              sfx.miss();
+              triggerFeedback(false, '');
+            }
+          } else {
+            sfx.miss();
+            triggerFeedback(false, '');
+          }
 
           const resetPair = () => {
             runtime.memResetTimer = null;
@@ -1240,7 +1305,7 @@
         const correctSub = `${tEntry.de} • ${tEntry.en} • ${tEntry.romaji}`;
         const reason = `Du hast „${picked.kana}“ (${picked.de}) gewählt. Gesucht war „${tEntry.de}“ = ${tEntry.kana}. ${tEntry.bridge ? 'Eselsbrücke: ' + tEntry.bridge : ''}`;
 
-        const explain = shouldExplainErrors('bingo');
+        const explain = shouldExplainErrors('bingo', tEntry, { isTimeout: false });
         handleEntryFailure(tEntry, {
           icon: tEntry.scene || '🎰',
           userChoice,
@@ -1732,7 +1797,8 @@
         : userChoiceLabel;
 
       if (scorePenalty > 0) runtime.score = Math.max(0, runtime.score - scorePenalty);
-      const explain = forceExplain || shouldExplainErrors('snap');
+      const isTimeoutErr = /Zeit|Time/i.test(String(userChoiceLabel || ''));
+      const explain = forceExplain || shouldExplainErrors('snap', targetEntry, { isWriting: isTypingSnap, isTimeout: isTimeoutErr, forceExplain });
       handleEntryFailure(targetEntry, {
         icon: targetEntry.scene || '🖼️',
         userChoice: plainChoice,
@@ -2567,7 +2633,7 @@
           const correctSub = `${m.entry.de} • ${m.entry.en} • ${m.entry.romaji}`;
           const reason = m.entry.bridge || `${m.entry.kana} (${m.entry.romaji}) bedeutet „${m.entry.de}“.`;
 
-          const explain = shouldExplainErrors('meteor');
+          const explain = shouldExplainErrors('meteor', m.entry, { isTimeout: true, isWriting: true });
           handleEntryFailure(m.entry, {
             icon: m.entry.scene || '',
             userChoice,
@@ -2898,7 +2964,7 @@
           setTimeout(() => btnEl.classList.remove('border-rose-500', 'bg-rose-500/20', 'anim-shake'), 320);
         }
         const e = runtime.bamTarget;
-        const explain = shouldExplainErrors('bamboo');
+        const explain = shouldExplainErrors('bamboo', e, { isWriting: true });
         handleEntryFailure(e, {
           icon: e.scene || '🎍',
           userChoice: `${t('Falsche Silbe', 'Wrong syllable')}: „${tile.tok}“`,
@@ -3115,7 +3181,7 @@
         btnEl.classList.add('border-rose-500', 'bg-rose-500/20', 'anim-shake');
         runtime.sumoPos = Math.max(-3, runtime.sumoPos - 1);
         renderSumoRing(t('😬 Zurückgedrängt! Dranbleiben!', '😬 Pushed back! Hold your ground!'));
-        const explain = shouldExplainErrors('sumo');
+        const explain = shouldExplainErrors('sumo', target, { isTimeout: false });
         const kanaOnly = activeJpDisplay() === 'kana';
         const correctMain = kanaOnly ? target.kana : `${target.kanji || target.kana}${target.kanji && target.kanji !== target.kana ? ` (${target.kana})` : ''}`;
         handleEntryFailure(target, {
@@ -3332,7 +3398,7 @@
       } else {
         fishObj.el.classList.add('border-rose-500', 'anim-shake');
         setTimeout(() => fishObj.el.classList.remove('border-rose-500', 'anim-shake'), 300);
-        const explain = shouldExplainErrors('koi');
+        const explain = shouldExplainErrors('koi', target, { isTimeout: false });
         const kanaOnly = activeJpDisplay() === 'kana';
         const correctMain = kanaOnly ? target.kana : `${target.kanji || target.kana}${target.kanji && target.kanji !== target.kana ? ` (${target.kana})` : ''}`;
         handleEntryFailure(target, {
@@ -3558,7 +3624,7 @@
           sfx.trainDoorClose();
           setShinkansenDoors(false);
         }
-        const explain = shouldExplainErrors('shinkansen');
+        const explain = shouldExplainErrors('shinkansen', target, { isTimeout: userGetsOff === null });
         const stationJp = `${station.kanji || station.kana}${station.kanji && station.kanji !== station.kana ? ` (${station.kana})` : ''}`;
         const targetJp = `${target.kanji || target.kana}${target.kanji && target.kanji !== target.kana ? ` (${target.kana})` : ''}`;
 
@@ -4973,6 +5039,14 @@ ${rawNotes}`;
         const on = p.dataset.shinside === shinSide;
         p.className = `shinside-pill py-2 px-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-rose-500 text-white' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
       });
+      const errPol = getErrorExplainPolicy();
+      document.querySelectorAll('.epolicy-pill').forEach(p => {
+        const on = p.dataset.epolicy === errPol;
+        const activeCls = p.dataset.epolicy === 'smart'
+          ? 'bg-emerald-400 text-slate-950'
+          : (p.dataset.epolicy === 'always' ? 'bg-cyan-500 text-slate-950' : 'bg-rose-500 text-white');
+        p.className = `epolicy-pill py-2 px-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${on ? activeCls : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
       document.querySelectorAll('.cmode-pill').forEach(p => {
         const on = p.dataset.cmode === s.correctionMode;
         p.className = `cmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
@@ -5028,8 +5102,9 @@ ${rawNotes}`;
       }
       if ($('setSumInput')) {
         const kbdTxt = s.inputMode === 'jp' ? t('📱 JP', '📱 JP') : '⌨️ App';
+        const polTxt = errPol === 'never' ? '🔴' : (errPol === 'always' ? '📖' : '🧠');
         const corrTxt = s.correctionMode === 'timed' ? `⏱️ ${s.correctionSeconds}s` : t('👆 Manuell', '👆 Manual');
-        $('setSumInput').textContent = `${kbdTxt} • ${corrTxt}`;
+        $('setSumInput').textContent = `${kbdTxt} • ${polTxt} ${corrTxt}`;
       }
       if ($('setSumBackup')) {
         const modeTxt = abMode === 'off' ? t('Aus', 'Off') : (abMode === 'weekly' ? t('Wöchentlich', 'Weekly') : t('Täglich', 'Daily'));
@@ -5104,6 +5179,11 @@ ${rawNotes}`;
     if ($('settingsOpenKanaBtn')) $('settingsOpenKanaBtn').addEventListener('click', () => $('kanaModal').classList.remove('hidden'));
     if ($('snapKanaHelpBtn')) $('snapKanaHelpBtn').addEventListener('click', () => $('kanaModal').classList.remove('hidden'));
     document.querySelectorAll('.sinpmode-pill').forEach(p => p.addEventListener('click', () => { store.settings.inputMode = p.dataset.sinpmode; persist(); syncInputModeUi(); renderSettingsTab(); }));
+    document.querySelectorAll('.epolicy-pill').forEach(p => p.addEventListener('click', () => {
+      store.settings.errorExplainPolicy = p.dataset.epolicy;
+      persist();
+      renderSettingsTab();
+    }));
     document.querySelectorAll('.cmode-pill').forEach(p => p.addEventListener('click', () => { store.settings.correctionMode = p.dataset.cmode; persist(); renderSettingsTab(); }));
     document.querySelectorAll('.csec-pill').forEach(p => p.addEventListener('click', () => { store.settings.correctionSeconds = parseInt(p.dataset.csec, 10); store.settings.correctionMode = 'timed'; persist(); renderSettingsTab(); }));
     document.querySelectorAll('.lang-pill').forEach(p => p.addEventListener('click', () => {
@@ -5392,10 +5472,12 @@ ${rawNotes}`;
 
     document.querySelectorAll('.diff-pill').forEach(p => p.addEventListener('click', () => { store.settings.difficulty = p.dataset.diff; persist(); openGameSetup(runtime.setupGame); }));
     document.querySelectorAll('.gerr-pill').forEach(p => p.addEventListener('click', () => {
-      if (!store.settings.gameErrorExplain) store.settings.gameErrorExplain = defaultGameErrorExplain();
-      store.settings.gameErrorExplain[runtime.setupGame] = (p.dataset.gerr === 'on');
-      persist();
-      openGameSetup(runtime.setupGame);
+      const pol = p.dataset.gerr;
+      if (pol === 'smart' || pol === 'always' || pol === 'never') {
+        store.settings.errorExplainPolicy = pol;
+        persist();
+        openGameSetup(runtime.setupGame);
+      }
     }));
     document.querySelectorAll('.jpdisp-pill').forEach(p => p.addEventListener('click', () => { store.settings.jpDisplay = p.dataset.jpdisp; persist(); openGameSetup(runtime.setupGame); }));
     document.querySelectorAll('.pdisp-pill').forEach(p => p.addEventListener('click', () => { store.settings.promptDisplay = p.dataset.pdisp; persist(); openGameSetup(runtime.setupGame); }));

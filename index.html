@@ -11,15 +11,15 @@
   <meta name="apple-mobile-web-app-title" content="頑張RUN" />
   <meta name="theme-color" content="#faf7f0" id="metaThemeColor" />
   <meta name="referrer" content="no-referrer" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=83" />
-  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=83" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=84" />
+  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=84" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=83" />
+  <link rel="stylesheet" href="styles.css?v=84" />
 </head>
 <body class="arcade-bg select-none">
 
@@ -33,7 +33,7 @@
       <!-- Außerhalb von Spielen: Ruhige Marken-Leiste -->
       <div id="topNavTabs" class="flex-1 min-w-0 flex items-center justify-between gap-1.5">
         <button id="brandHomeBtn" type="button" class="flex items-center gap-2 min-w-0 text-left cursor-pointer active:scale-95 transition rounded-xl pr-1" title="Zurück zum Hauptmenü">
-          <img src="logo-mark.png?v=83" alt="頑張RUN" onerror="this.outerHTML='<span class=&quot;w-8 h-8 rounded-xl bg-slate-900 border-2 border-rose-500/50 flex items-center justify-center text-lg shrink-0&quot;>🥷</span>'" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-700/80 object-cover shrink-0 shadow-sm" />
+          <img src="logo-mark.png?v=84" alt="頑張RUN" onerror="this.outerHTML='<span class=&quot;w-8 h-8 rounded-xl bg-slate-900 border-2 border-rose-500/50 flex items-center justify-center text-lg shrink-0&quot;>🥷</span>'" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-700/80 object-cover shrink-0 shadow-sm" />
           <div class="leading-tight shrink-0">
             <div class="font-black text-base sm:text-lg text-white tracking-tight whitespace-nowrap pr-1"><span class="jp">頑張</span><span class="text-rose-500 italic inline-block pr-1">RUN</span></div>
           </div>
@@ -325,7 +325,7 @@
         <div class="grid grid-cols-2 gap-3">
           <button type="button" data-open-setup="meteor" class="setup-trigger col-span-2 card-3d p-4 flex items-center justify-between text-left gap-3 transition cursor-pointer">
             <div class="flex items-center gap-3.5">
-              <img src="logo-mark.png?v=83" alt="Ninja-Springen" onerror="this.outerHTML='<span class=&quot;w-12 h-12 rounded-2xl bg-indigo-500/15 border-2 border-indigo-400/40 flex items-center justify-center text-2xl shrink-0&quot;>🥷</span>'" class="w-12 h-12 rounded-2xl border-2 border-indigo-400/50 object-cover shrink-0 shadow-sm" />
+              <img src="logo-mark.png?v=84" alt="Ninja-Springen" onerror="this.outerHTML='<span class=&quot;w-12 h-12 rounded-2xl bg-indigo-500/15 border-2 border-indigo-400/40 flex items-center justify-center text-2xl shrink-0&quot;>🥷</span>'" class="w-12 h-12 rounded-2xl border-2 border-indigo-400/50 object-cover shrink-0 shadow-sm" />
               <div>
                 <div class="font-black text-base text-white" data-i18n="hubMeteorTitle">Ninja-Springen</div>
                 <div class="text-xs font-semibold text-slate-400 mt-0.5" data-i18n="hubMeteorSub">Springe von Dach zu Dach • Tempo wählbar</div>
@@ -490,15 +490,16 @@
           </div>
         </div>
 
-        <!-- Pro Spiel: Fehler-Erklärung vs. Nur rotes Licht -->
+        <!-- Fehler-Erklärungen (Smart / Immer / Nur rotes Licht) -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-black uppercase tracking-wider text-slate-400" data-i18n="setupErrTitle">Bei Fehler (dieses Spiel)</span>
-            <span id="gameErrHintText" class="text-[10px] font-bold text-slate-400">Popup-Erklärung</span>
+            <span class="text-xs font-black uppercase tracking-wider text-slate-400" data-i18n="settingsCorrTitle">🔍 Fehler-Erklärungen</span>
+            <span id="gameErrHintText" class="text-[10px] font-bold text-slate-400">Automatisch bei Bedarf</span>
           </div>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-gerr="on" class="gerr-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="errExplainOn">📖 Mit Fehler-Erklärung</button>
-            <button type="button" data-gerr="off" class="gerr-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="errExplainOff">🔴 Nur rotes Licht</button>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-gerr="smart" class="gerr-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="corrPolicySmart">🧠 Smart (Auto)</button>
+            <button type="button" data-gerr="always" class="gerr-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="corrPolicyAlways">📖 Immer</button>
+            <button type="button" data-gerr="never" class="gerr-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="corrPolicyNever">🔴 Nur Rot</button>
           </div>
         </div>
 
@@ -982,7 +983,12 @@
           <div class="space-y-2.5 pt-2 border-t border-slate-800/70">
             <div>
               <div class="text-[11px] font-black uppercase tracking-wider text-cyan-300" data-i18n="settingsCorrTitle">🔍 Fehler-Erklärungen</div>
-              <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="settingsCorrSub">Ob Erklärungen erscheinen, wählst du pro Spiel im Setup. Hier stellst du Schließmodus & Dauer ein.</p>
+              <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="settingsCorrSub">Smart erkennt automatisch, wann ein Erklär-Popup hilft (sonst nur kurzes rotes Flash-Licht).</p>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-epolicy="smart" class="epolicy-pill py-2 px-1.5 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="corrPolicySmart">🧠 Smart (Auto)</button>
+              <button type="button" data-epolicy="always" class="epolicy-pill py-2 px-1.5 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="corrPolicyAlways">📖 Immer</button>
+              <button type="button" data-epolicy="never" class="epolicy-pill py-2 px-1.5 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="corrPolicyNever">🔴 Nur Rot</button>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <button type="button" data-cmode="manual" class="cmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="corrManual">👆 Manuell / Klick außen</button>
@@ -1117,7 +1123,7 @@
         </div>
       </details>
 
-      <div class="text-center text-xs font-bold text-slate-400 pb-2">頑張RUN • v83</div>
+      <div class="text-center text-xs font-bold text-slate-400 pb-2">頑張RUN • v84</div>
     </section>
 
     <!-- ==================== SPIEL 1: KAITEN-SUSHI LAUFBAND (CLEAN & MINIMAL!) ==================== -->
@@ -1136,7 +1142,7 @@
         <div id="kcExitGlow" class="sushi-exit-fade-left absolute inset-y-0 left-0 w-10 pointer-events-none z-10"></div>
         <!-- Integrierte Bestell-Ansage (nur das Wort, ohne Fülltext!) -->
         <div id="kcOrderCallout" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-30 p-3">
-          <div class="sushi-callout-box px-5 py-3 rounded-2xl bg-slate-950/92 border-2 border-amber-400/80 shadow-[0_12px_32px_rgba(0,0,0,0.65)] text-center max-w-[88%]">
+          <div class="sushi-callout-box px-5 py-3 rounded-2xl bg-slate-950/95 border-2 border-amber-400 shadow-[0_12px_32px_rgba(0,0,0,0.65)] text-center max-w-[88%]">
             <div id="kcCalloutMain" class="text-2xl sm:text-3xl font-black text-white leading-tight">sagen</div>
           </div>
         </div>
@@ -1170,7 +1176,7 @@
 
       <div id="memoryGrid" class="hanafuda-table flex-1 min-h-0 scroll-area grid grid-cols-3 sm:grid-cols-4 gap-1.5 sm:gap-2 content-start"></div>
 
-      <div id="memoryCorrectionBar" class="hidden shrink-0 bg-slate-900/98 border-2 border-rose-500/70 rounded-2xl p-3 space-y-2 shadow-2xl anim-pop">
+      <div id="memoryCorrectionBar" class="hidden shrink-0 bg-slate-900/95 border-2 border-rose-500/70 rounded-2xl p-3 space-y-2 shadow-2xl anim-pop">
         <div class="flex items-center justify-between">
           <span class="text-xs font-black text-rose-300" data-i18n="memNotPair">❌ Kein Paar – tippe oben aufs Feld zum Schließen</span>
           <span id="memCorrTimerTag" class="text-[10px] font-bold text-slate-400"></span>
@@ -1526,7 +1532,7 @@
             <span class="w-1 h-3 bg-amber-500/70 rounded-full"></span>
             <span class="w-1 h-3 bg-amber-500/70 rounded-full"></span>
           </div>
-          <div class="sumo-scoreboard rounded-2xl bg-slate-950/92 border-2 border-amber-400/75 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_10px_28px_rgba(0,0,0,0.65)]">
+          <div class="sumo-scoreboard rounded-2xl bg-slate-950/95 border-2 border-amber-400/75 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_10px_28px_rgba(0,0,0,0.65)]">
             <div class="flex-1 min-w-0 flex flex-col items-center text-center">
               <div class="flex items-center justify-center gap-2 min-w-0 max-w-full">
                 <span id="sumoEmoji" class="text-3xl leading-none shrink-0"></span>
@@ -1683,7 +1689,7 @@
 
           <!-- Rein visueller, pulsierender Aussteigen-Pfeil (OHNE Text – intuitiv zum Reindrücken!) -->
           <div class="relative z-10 flex items-center justify-center pb-1.5 pointer-events-none">
-            <div class="shin-exit-arrow-btn w-14 h-14 rounded-full bg-emerald-500/92 border-3 border-white shadow-[0_6px_20px_rgba(16,185,129,0.55)] flex items-center justify-center">
+            <div class="shin-exit-arrow-btn w-14 h-14 rounded-full bg-emerald-500/95 border-3 border-white shadow-[0_6px_20px_rgba(16,185,129,0.55)] flex items-center justify-center">
               <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="6 15 12 9 18 15"/>
                 <polyline points="6 20 12 14 18 20" opacity="0.65"/>
@@ -2069,12 +2075,12 @@
     </div>
   </div>
 
-  <script src="core.js?v=83"></script>
-  <script src="regions/tokyo.js?v=83"></script>
-  <script src="regions/chubu.js?v=83"></script>
-  <script src="regions/kansai.js?v=83"></script>
-  <script src="dojo.js?v=83"></script>
-  <script src="games.js?v=83"></script>
-  <script src="intro.js?v=83"></script>
+  <script src="core.js?v=84"></script>
+  <script src="regions/tokyo.js?v=84"></script>
+  <script src="regions/chubu.js?v=84"></script>
+  <script src="regions/kansai.js?v=84"></script>
+  <script src="dojo.js?v=84"></script>
+  <script src="games.js?v=84"></script>
+  <script src="intro.js?v=84"></script>
 </body>
 </html>

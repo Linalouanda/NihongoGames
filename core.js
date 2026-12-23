@@ -357,6 +357,7 @@
         soundEffects: true,
         speechEnabled: true,
         speechRate: 0.92,
+        errorExplainPolicy: 'smart',
         correctionMode: 'manual',
         correctionSeconds: 4,
         inputMode: 'romaji',
@@ -375,9 +376,43 @@
       };
     }
 
-    function shouldExplainErrors(game = runtime.activeGame) {
-      const map = store.settings.gameErrorExplain || defaultGameErrorExplain();
-      return map[game] !== false;
+    function getErrorExplainPolicy() {
+      const p = store.settings && store.settings.errorExplainPolicy;
+      return (p === 'always' || p === 'never' || p === 'smart') ? p : 'smart';
+    }
+
+    function shouldExplainErrors(game = runtime.activeGame, entry = null, opts = {}) {
+      const policy = getErrorExplainPolicy();
+      if (policy === 'never') return false;
+      if (policy === 'always') return true;
+      if (opts && opts.forceExplain) return true;
+
+      // Ohne konkreten Eintrag (z. B. UI-Check): im Smart-Modus aktiv
+      if (!entry || !entry.id) return true;
+
+      // Smart-Modus: Nur erklären, wenn Nachvollziehen wirklich hilft — sonst nur kurzes rotes Flash-Licht!
+      const prevRoundMistakes = (runtime.roundMistakeCountById && runtime.roundMistakeCountById[entry.id]) || 0;
+      const ws = (store.wordStages && store.wordStages[entry.id]) || null;
+      const srs = (store.srs && store.srs[entry.id]) || null;
+      const wrongTotal = (ws && ws.wrongCount) || 0;
+      const stage = (ws && ws.stage) || 0;
+      const isDueOnsen = Boolean(srs && isItemDue(srs));
+      const isShaky = Boolean(wrongTotal >= 2 || isDueOnsen || (srs && srs.reps > 0 && srs.streak === 0));
+      const isFreshOrUnsure = Boolean(!ws || stage <= 2 || !srs || srs.streak === 0);
+
+      // 1) 2.+ Fehler beim selben Wort in derselben Runde → immer erklären!
+      if (prevRoundMistakes >= 1) return true;
+
+      // 2) Memory: Nur bei verpasstem bekanntem Paar (nie bei blindem Aufdecken)
+      if (game === 'memory') return Boolean(opts && opts.isMissedKnownPair);
+
+      // 3) Timeout (Teller vorbeigefahren, Dach verpasst, Shinkansen Tür zu):
+      //    Beim 1. Mal war man meist nur zu langsam → nur rotes Licht; außer das Wort ist bekannt wackelig
+      if (opts && opts.isTimeout) return isShaky;
+
+      // 4) Aktive Verwechslung oder Tippfehler:
+      //    Bei neuem/unsicherem oder wackeligem Wort erklären; bei sicherem Wort (Flüchtigkeitsfehler) nur rotes Licht!
+      return isShaky || isFreshOrUnsure;
     }
 
     const LEGACY_BAD_STD_KANA = {"n5_13":"たち","n5_16":"もと","n5_126":"エキ","n5_127":"わける","n5_160":"エ","n5_162":"フク","n5_200":"ふた","n5_251":"ニク","n5_265":"かわ","n5_301":"とお","n5_302":"まわる","n5_313":"み","n5_332":"サツ","n5_343":"きらう","n5_344":"たび","n5_361":"ひと","n5_362":"いつ","n5_374":"バン","n5_377":"よろず","n5_389":"バン","n5_398":"もも","n5_407":"ち","n5_412":"つの","n5_417":"かど","n5_419":"カイ","n5_425":"む","n5_427":"ダイ","n5_460":"なかば","n5_470":"よ","n5_471":"や","n5_480":"ここの","n5_490":"さかずき","n5_518":"そむく","n5_625":"とし","n5_635":"レイ"};
@@ -427,6 +462,7 @@
           const settings = {
             ...defaultSettings(),
             ...(p.settings || {}),
+            errorExplainPolicy: (p.settings && ['smart', 'always', 'never'].includes(p.settings.errorExplainPolicy)) ? p.settings.errorExplainPolicy : 'smart',
             gameErrorExplain: { ...defaultGameErrorExplain(), ...((p.settings && p.settings.gameErrorExplain) || {}) }
           };
           if (!p.settings || !p.settings.appKbdMigrated) {
@@ -499,6 +535,7 @@
           const settings = {
             ...defaultSettings(),
             ...(p.settings || {}),
+            errorExplainPolicy: (p.settings && ['smart', 'always', 'never'].includes(p.settings.errorExplainPolicy)) ? p.settings.errorExplainPolicy : 'smart',
             gameErrorExplain: { ...defaultGameErrorExplain(), ...((p.settings && p.settings.gameErrorExplain) || {}) }
           };
 
@@ -830,7 +867,7 @@
         if (this.sampleLoading.has(name)) return this.sampleLoading.get(name);
         const ctx = this.ensureCtx();
         if (!ctx) return Promise.resolve(null);
-        const p = fetch(`sounds/${name}.mp3?v=83`)
+        const p = fetch(`sounds/${name}.mp3?v=84`)
           .then(res => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.arrayBuffer();
@@ -1536,6 +1573,9 @@
       responseTimes: [],
       promptShownAt: 0,
       sessionMistakes: [],
+      roundMistakeCountById: {},
+      memPairBothSeenTurn: {},
+      memFlaggedOnsenIds: new Set(),
 
       correctionOpen: false,
       correctionTimer: null,
@@ -1729,7 +1769,9 @@ Lesson notes:
         autoBackupDueTitle: '💾 Automatisches Backup fällig',
         autoBackupDueSub: 'Fortschritte & Vokabeln jetzt als Datei sichern',
         settingsKbdTitle: '⌨️ Tastatur & Kana', settingsCorrTitle: '🔍 Fehler-Erklärungen',
-        settingsCorrSub: 'Ob Erklärungen erscheinen, wählst du pro Spiel im Setup. Hier stellst du Schließmodus & Dauer ein.',
+        settingsCorrSub: 'Smart erkennt automatisch, wann ein Erklär-Popup hilft (sonst nur kurzes rotes Flash-Licht).',
+        corrPolicySmart: '🧠 Smart (Auto)', corrPolicyAlways: '📖 Immer', corrPolicyNever: '🔴 Nur Rot',
+        errExplainSmart: '🧠 Smart (Auto)',
         corrManual: '👆 Manuell / Klick außen', corrTimed: '⏱️ Sekunden-Pause', corrTimerDuration: 'Anzeigedauer bei Timer:',
         settingsLangAudio: '🎨 Design, Sprache & 🔊 Audio',
         lblThemeMode: '🎨 Farbschema', themeLight: '☀️ Hell (Washi)', themeDark: '🌙 Dunkel (Nacht)',
@@ -1842,7 +1884,9 @@ Lesson notes:
         autoBackupDueTitle: '💾 Automatic Backup Due',
         autoBackupDueSub: 'Save your progress & vocabulary as a file now',
         settingsKbdTitle: '⌨️ Keyboard & Kana', settingsCorrTitle: '🔍 Error Explanations',
-        settingsCorrSub: 'Choose per game in Setup whether explanations pop up. Configure close mode & duration here.',
+        settingsCorrSub: 'Smart automatically shows an explanation only when helpful (otherwise just a quick red flash).',
+        corrPolicySmart: '🧠 Smart (Auto)', corrPolicyAlways: '📖 Always', corrPolicyNever: '🔴 Red Only',
+        errExplainSmart: '🧠 Smart (Auto)',
         corrManual: '👆 Manual / Tap Outside', corrTimed: '⏱️ Auto Timer', corrTimerDuration: 'Timer duration:',
         settingsLangAudio: '🎨 Theme, Language & 🔊 Audio',
         lblThemeMode: '🎨 Color Theme', themeLight: '☀️ Light (Washi)', themeDark: '🌙 Dark (Night)',
@@ -2339,6 +2383,7 @@ Lesson notes:
     function stopAllTimers() {
       sfx.stop();
       sfx.stopAmbience();
+      runtime.roundMistakeCountById = {};
       if (runtime.snapTimer) { clearInterval(runtime.snapTimer); runtime.snapTimer = null; }
       if (runtime.shinTimer) { clearInterval(runtime.shinTimer); runtime.shinTimer = null; }
       if (runtime.shinDoorTimer) { clearTimeout(runtime.shinDoorTimer); runtime.shinDoorTimer = null; }
@@ -2854,6 +2899,10 @@ Lesson notes:
       const losesLife = runtime.activeGame !== 'memory' && !(runtime.activeGame === 'bingo' && activeBingoRule() === 'timed60');
       if (losesLife && lifeCost > 0) runtime.lives = Math.max(0, Math.round((runtime.lives - lifeCost) * 2) / 2);
       if (entry) {
+        if (entry.id) {
+          if (!runtime.roundMistakeCountById) runtime.roundMistakeCountById = {};
+          runtime.roundMistakeCountById[entry.id] = (runtime.roundMistakeCountById[entry.id] || 0) + 1;
+        }
         recordSrsReview(entry.id, false, 10000);
         if (runtime.tutorContext) recordTutorStageOutcome(entry, false, 10000);
         if (runtime.activeGame !== 'memory') {
