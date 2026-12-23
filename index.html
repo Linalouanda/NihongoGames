@@ -11,15 +11,15 @@
   <meta name="apple-mobile-web-app-title" content="頑張RUN" />
   <meta name="theme-color" content="#faf7f0" id="metaThemeColor" />
   <meta name="referrer" content="no-referrer" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=82" />
-  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=82" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=83" />
+  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=83" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=82" />
+  <link rel="stylesheet" href="styles.css?v=83" />
 </head>
 <body class="arcade-bg select-none">
 
@@ -33,7 +33,7 @@
       <!-- Außerhalb von Spielen: Ruhige Marken-Leiste -->
       <div id="topNavTabs" class="flex-1 min-w-0 flex items-center justify-between gap-1.5">
         <button id="brandHomeBtn" type="button" class="flex items-center gap-2 min-w-0 text-left cursor-pointer active:scale-95 transition rounded-xl pr-1" title="Zurück zum Hauptmenü">
-          <img src="logo-mark.png?v=82" alt="頑張RUN" onerror="this.outerHTML='<span class=&quot;w-8 h-8 rounded-xl bg-slate-900 border-2 border-rose-500/50 flex items-center justify-center text-lg shrink-0&quot;>🥷</span>'" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-700/80 object-cover shrink-0 shadow-sm" />
+          <img src="logo-mark.png?v=83" alt="頑張RUN" onerror="this.outerHTML='<span class=&quot;w-8 h-8 rounded-xl bg-slate-900 border-2 border-rose-500/50 flex items-center justify-center text-lg shrink-0&quot;>🥷</span>'" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-700/80 object-cover shrink-0 shadow-sm" />
           <div class="leading-tight shrink-0">
             <div class="font-black text-base sm:text-lg text-white tracking-tight whitespace-nowrap pr-1"><span class="jp">頑張</span><span class="text-rose-500 italic inline-block pr-1">RUN</span></div>
           </div>
@@ -325,7 +325,7 @@
         <div class="grid grid-cols-2 gap-3">
           <button type="button" data-open-setup="meteor" class="setup-trigger col-span-2 card-3d p-4 flex items-center justify-between text-left gap-3 transition cursor-pointer">
             <div class="flex items-center gap-3.5">
-              <img src="logo-mark.png?v=82" alt="Ninja-Springen" onerror="this.outerHTML='<span class=&quot;w-12 h-12 rounded-2xl bg-indigo-500/15 border-2 border-indigo-400/40 flex items-center justify-center text-2xl shrink-0&quot;>🥷</span>'" class="w-12 h-12 rounded-2xl border-2 border-indigo-400/50 object-cover shrink-0 shadow-sm" />
+              <img src="logo-mark.png?v=83" alt="Ninja-Springen" onerror="this.outerHTML='<span class=&quot;w-12 h-12 rounded-2xl bg-indigo-500/15 border-2 border-indigo-400/40 flex items-center justify-center text-2xl shrink-0&quot;>🥷</span>'" class="w-12 h-12 rounded-2xl border-2 border-indigo-400/50 object-cover shrink-0 shadow-sm" />
               <div>
                 <div class="font-black text-base text-white" data-i18n="hubMeteorTitle">Ninja-Springen</div>
                 <div class="text-xs font-semibold text-slate-400 mt-0.5" data-i18n="hubMeteorSub">Springe von Dach zu Dach • Tempo wählbar</div>
@@ -1117,7 +1117,7 @@
         </div>
       </details>
 
-      <div class="text-center text-xs font-bold text-slate-400 pb-2">頑張RUN • v82</div>
+      <div class="text-center text-xs font-bold text-slate-400 pb-2">頑張RUN • v83</div>
     </section>
 
     <!-- ==================== SPIEL 1: KAITEN-SUSHI LAUFBAND (CLEAN & MINIMAL!) ==================== -->
@@ -1628,107 +1628,30 @@
         </div>
       </div>
 
-      <!-- MITTE: Echte Shinkansen-Schiebetüren – dahinter Panoramablick auf Mount Fuji, Sakura & schlanken Bahnsteig! -->
+      <!-- MITTE: Echte Shinkansen-Schiebetüren – dahinter DEIN AKTUELLES POSTKARTEN-PANORAMA + schlanker Bahnsteig! -->
       <div id="shinDoorStage" class="shin-door-frame flex-1 min-h-0 relative w-full rounded-3xl overflow-hidden flex items-stretch justify-center shadow-xl">
-        <!-- BAHNSTEIG & FUJI-PANORAMA DRAUSSEN (Tippen in die offene Tür = Aussteigen!) -->
-        <div id="shinPlatformExitBtn" role="button" tabindex="0" class="relative w-full h-full flex flex-col items-center justify-between px-3 pt-0 pb-3 cursor-pointer select-none active:brightness-95 transition overflow-hidden">
-          <!-- Malerisches Japan-Panorama: freier Mount Fuji in der Mitte, Sakura-Zweige, grüne Hügel & schlanke Bahnsteigkante -->
-          <svg class="absolute inset-0 w-full h-full pointer-events-none z-0" viewBox="0 0 360 360" preserveAspectRatio="xMidYMid slice">
-            <defs>
-              <linearGradient id="platSky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#38BDF8"/>
-                <stop offset="48%" stop-color="#BAE6FD"/>
-                <stop offset="82%" stop-color="#FEF3C7"/>
-                <stop offset="100%" stop-color="#FDE68A"/>
-              </linearGradient>
-              <radialGradient id="fujiSun" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#FFFBEB" stop-opacity="0.95"/>
-                <stop offset="55%" stop-color="#FDE68A" stop-opacity="0.4"/>
-                <stop offset="100%" stop-color="#FDE68A" stop-opacity="0"/>
-              </radialGradient>
-              <linearGradient id="fujiBody" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#3B5998"/>
-                <stop offset="65%" stop-color="#2B4C7E"/>
-                <stop offset="100%" stop-color="#4B79A1"/>
-              </linearGradient>
-              <linearGradient id="platFloor" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#E2E8F0"/>
-                <stop offset="100%" stop-color="#CBD5E1"/>
-              </linearGradient>
-            </defs>
+        <!-- BAHNSTEIG & LIVE-POSTKARTEN-PANORAMA DRAUSSEN (Tippen in die offene Tür = Aussteigen!) -->
+        <div id="shinPlatformExitBtn" role="button" tabindex="0" class="relative w-full h-full flex flex-col items-center justify-between px-3 pt-0 pb-3 cursor-pointer select-none active:brightness-95 transition overflow-hidden bg-slate-950">
+          <!-- DYNAMISCHER LIVE-HINTERGRUND: Deine aktuelle Japan-Postkarte (Region, Wahrzeichen & Wetter-Jutsu)! -->
+          <div id="shinPostcardBg" class="absolute inset-x-0 top-3 bottom-[46px] pointer-events-none z-0 overflow-hidden"></div>
 
-            <!-- Heller, warmer Japan-Himmel + Sonne -->
-            <rect width="360" height="288" fill="url(#platSky)"/>
-            <circle cx="272" cy="146" r="56" fill="url(#fujiSun)"/>
-            <circle cx="272" cy="146" r="18" fill="#FFFBEB" opacity="0.9"/>
-
-            <!-- Weiche Wolken am Himmel -->
-            <g fill="#FFFFFF" opacity="0.78">
-              <ellipse cx="64" cy="136" rx="40" ry="11"/><ellipse cx="90" cy="132" rx="24" ry="9"/>
-              <ellipse cx="304" cy="122" rx="34" ry="9"/>
-            </g>
-
-            <!-- MAJESTÄTISCHER MOUNT FUJI (groß & 100% frei sichtbar in der Mitte!) -->
-            <path d="M44 268 Q128 214 166 132 L196 132 Q234 214 318 268 Z" fill="url(#fujiBody)"/>
-            <!-- Schneekappe mit feinen Zacken -->
-            <path d="M166 132 L196 132 L218 176 L204 168 L194 180 L181 167 L168 180 L158 168 L144 176 Z" fill="#FFFFFF" opacity="0.97"/>
-            <!-- Zarter Morgennebel am Fuß des Fuji -->
-            <ellipse cx="180" cy="242" rx="145" ry="14" fill="#FFFFFF" opacity="0.34"/>
-
-            <!-- Sanfte grüne Hügel & Shizuoka-Teefelder -->
-            <path d="M0 242 Q86 212 174 236 Q268 206 360 238 L360 284 L0 284 Z" fill="#4ADE80" opacity="0.88"/>
-            <path d="M0 256 Q104 234 210 252 Q296 238 360 254 L360 286 L0 286 Z" fill="#22C55E"/>
-
-            <!-- Kleines rotes Torii & Pagoden-Dach auf dem linken grünen Hügel -->
-            <g transform="translate(76, 212) scale(0.72)">
-              <rect x="6" y="10" width="3.5" height="22" fill="#DC2626"/>
-              <rect x="24" y="10" width="3.5" height="22" fill="#DC2626"/>
-              <rect x="2" y="14" width="30" height="3" rx="1" fill="#B91C1C"/>
-              <path d="M0 8 Q17 12 34 8 L32 12 Q17 15 2 12 Z" fill="#EF4444"/>
-            </g>
-
-            <!-- Blühende Sakura-Zweige links & rechts am Bildrand (rahmen Fuji liebevoll ein!) -->
-            <g>
-              <path d="M0 176 Q28 184 52 170 M16 178 Q32 192 44 202" stroke="#5C3A21" stroke-width="4" fill="none" stroke-linecap="round"/>
-              <circle cx="16" cy="168" r="18" fill="#FBCFE8" opacity="0.95"/>
-              <circle cx="40" cy="176" r="15" fill="#F9A8D4" opacity="0.92"/>
-              <circle cx="24" cy="192" r="13" fill="#FCE7F3" opacity="0.9"/>
-              <path d="M360 166 Q332 176 308 164 M344 170 Q328 186 318 196" stroke="#5C3A21" stroke-width="4" fill="none" stroke-linecap="round"/>
-              <circle cx="344" cy="162" r="18" fill="#FBCFE8" opacity="0.95"/>
-              <circle cx="320" cy="172" r="15" fill="#F9A8D4" opacity="0.92"/>
-              <circle cx="336" cy="186" r="12" fill="#FCE7F3" opacity="0.9"/>
-              <!-- Zarte fallende Blütenblätter -->
-              <ellipse cx="94" cy="184" rx="3" ry="1.8" fill="#FBCFE8" transform="rotate(-24 94 184)"/>
-              <ellipse cx="266" cy="196" rx="3" ry="1.8" fill="#F9A8D4" transform="rotate(18 266 196)"/>
-              <ellipse cx="128" cy="212" rx="2.6" ry="1.5" fill="#FCE7F3" transform="rotate(30 128 212)"/>
-            </g>
-
+          <!-- Schlankes Bahnsteig-Vordach oben & japanische Leitlinie unten (Mitte 100% transparent für die Postkarte!) -->
+          <svg class="absolute inset-0 w-full h-full pointer-events-none z-[1]" viewBox="0 0 360 360" preserveAspectRatio="none">
             <!-- Schlankes oberes Bahnsteig-Vordach -->
             <rect x="0" y="0" width="360" height="16" fill="#334155"/>
             <rect x="0" y="15" width="360" height="3" fill="#1E293B"/>
-            <rect x="34" y="17" width="40" height="3.5" rx="1.5" fill="#FEF08A" opacity="0.88"/>
-            <rect x="286" y="17" width="40" height="3.5" rx="1.5" fill="#FEF08A" opacity="0.88"/>
+            <rect x="34" y="17" width="40" height="3.5" rx="1.5" fill="#FEF08A" opacity="0.9"/>
+            <rect x="286" y="17" width="40" height="3.5" rx="1.5" fill="#FEF08A" opacity="0.9"/>
 
-            <!-- Dezentes niedriges Bahnsteig-Geländer + warme Holzbank-Ecke -->
-            <rect x="0" y="264" width="360" height="3" fill="#94A3B8"/>
-            <rect x="0" y="274" width="360" height="2" fill="#94A3B8" opacity="0.75"/>
-            <g fill="#64748B">
-              <rect x="36" y="264" width="3" height="20"/><rect x="116" y="264" width="3" height="20"/>
-              <rect x="242" y="264" width="3" height="20"/><rect x="320" y="264" width="3" height="20"/>
-            </g>
-            <!-- Warme Holzbank links -->
-            <rect x="18" y="270" width="50" height="7" rx="2" fill="#B45309"/>
-            <rect x="24" y="277" width="4" height="8" fill="#475569"/><rect x="58" y="277" width="4" height="8" fill="#475569"/>
-
-            <!-- SCHLANKER, FREUNDLICHER BAHNSTEIG (nur das untere Viertel!) -->
-            <rect x="0" y="282" width="360" height="78" fill="url(#platFloor)"/>
-            <g stroke="#94A3B8" stroke-width="1" opacity="0.28">
-              <line x1="90" y1="282" x2="54" y2="360"/><line x1="180" y1="282" x2="180" y2="360"/><line x1="270" y1="282" x2="306" y2="360"/>
-              <line x1="0" y1="306" x2="360" y2="306"/>
+            <!-- Schlanker Bahnsteig-Abschluss unten (nur untere 54px -> 85% freie Sicht auf deine Postkarte!) -->
+            <rect x="0" y="306" width="360" height="24" fill="#CBD5E1"/>
+            <rect x="0" y="306" width="360" height="2.5" fill="#94A3B8"/>
+            <g stroke="#94A3B8" stroke-width="1" opacity="0.35">
+              <line x1="90" y1="306" x2="72" y2="330"/><line x1="180" y1="306" x2="180" y2="330"/><line x1="270" y1="306" x2="288" y2="330"/>
             </g>
             <!-- Gelbe japanische Leitlinie (点字ブロック) knapp über der Türschwelle -->
             <rect x="0" y="330" width="360" height="14" fill="#FACC15"/>
-            <g fill="#CA8A04" opacity="0.6">
+            <g fill="#CA8A04" opacity="0.62">
               <circle cx="18" cy="337" r="2"/><circle cx="42" cy="337" r="2"/><circle cx="66" cy="337" r="2"/><circle cx="90" cy="337" r="2"/>
               <circle cx="114" cy="337" r="2"/><circle cx="138" cy="337" r="2"/><circle cx="162" cy="337" r="2"/><circle cx="186" cy="337" r="2"/>
               <circle cx="210" cy="337" r="2"/><circle cx="234" cy="337" r="2"/><circle cx="258" cy="337" r="2"/><circle cx="282" cy="337" r="2"/>
@@ -1737,17 +1660,17 @@
             <rect x="0" y="344" width="360" height="16" fill="#475569"/>
           </svg>
 
-          <!-- OBEN: Hängendes JR-Haltestellenschild direkt unter dem Vordach (lässt Mount Fuji darunter 100% frei!) -->
+          <!-- OBEN: Hängendes JR-Haltestellenschild direkt unter dem Vordach -->
           <div class="relative z-10 w-full flex flex-col items-center">
             <div class="w-[58%] max-w-[180px] flex justify-between pointer-events-none">
               <span class="w-1.5 h-3.5 bg-slate-700"></span>
               <span class="w-1.5 h-3.5 bg-slate-700"></span>
             </div>
-            <div id="shinDisplayCard" class="relative w-[88%] max-w-[280px] rounded-2xl bg-white border-2 border-slate-300 shadow-[0_8px_22px_rgba(15,23,42,0.32)] overflow-hidden text-center">
+            <div id="shinDisplayCard" class="relative w-[88%] max-w-[280px] rounded-2xl bg-white border-2 border-slate-300 shadow-[0_8px_22px_rgba(15,23,42,0.36)] overflow-hidden text-center">
               <div class="h-2 bg-gradient-to-r from-emerald-600 via-emerald-500 to-sky-600"></div>
-              <div class="px-3.5 py-2 pr-12 space-y-0.5">
+              <div class="px-3.5 py-2.5 pr-12 space-y-0.5">
                 <div id="shinTopJp" class="jp text-3xl sm:text-4xl font-black text-slate-900 leading-tight break-words">食べる</div>
-                <div id="shinTopSub" class="jp text-sm font-bold text-emerald-700 min-h-[16px]">たべる</div>
+                <div id="shinTopSub" class="hidden jp text-sm font-bold text-emerald-700"></div>
               </div>
               <button id="shinAudioBtn" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl bg-slate-100 border border-slate-300 text-amber-600 flex items-center justify-center cursor-pointer active:scale-95 transition" title="Bahnhof anhören">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
@@ -2146,12 +2069,12 @@
     </div>
   </div>
 
-  <script src="core.js?v=82"></script>
-  <script src="regions/tokyo.js?v=82"></script>
-  <script src="regions/chubu.js?v=82"></script>
-  <script src="regions/kansai.js?v=82"></script>
-  <script src="dojo.js?v=82"></script>
-  <script src="games.js?v=82"></script>
-  <script src="intro.js?v=82"></script>
+  <script src="core.js?v=83"></script>
+  <script src="regions/tokyo.js?v=83"></script>
+  <script src="regions/chubu.js?v=83"></script>
+  <script src="regions/kansai.js?v=83"></script>
+  <script src="dojo.js?v=83"></script>
+  <script src="games.js?v=83"></script>
+  <script src="intro.js?v=83"></script>
 </body>
 </html>

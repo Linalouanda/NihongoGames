@@ -3400,6 +3400,9 @@
       runtime.shinIsMatch = true;
 
       applyShinkansenBottomLayout();
+      if ($('shinPostcardBg') && typeof renderActivePostcardBackdrop === 'function') {
+        $('shinPostcardBg').innerHTML = renderActivePostcardBackdrop('sh_');
+      }
       setShinkansenDoors(false);
       showOnlyView('gameShinkansen');
       updateHud();
@@ -3467,9 +3470,22 @@
       runtime.promptShownAt = Date.now();
 
       const jpDisp = activeJpDisplay();
-      const showKanji = jpDisp !== 'kana' && hasDistinctKanji(station);
+      const ov = (runtime.tutorContext && runtime.tutorContext.overrides) || {};
+      const hasK = hasDistinctKanji(station);
+      let showKanji = false;
+      if (jpDisp === 'kana') {
+        showKanji = false;
+      } else if (jpDisp === 'kanji' && !ov.shinkansenMix) {
+        showKanji = hasK;
+      } else {
+        // Im Mix / „Beides“-Modus: abwechselnd reines Kanji ODER reines Kana – NIEMALS beides als Spoiler übereinander!
+        showKanji = hasK && (((runtime.solved || 0) + (runtime.shinStopCount || 0)) % 3 !== 0);
+      }
       setFittedBoardText($('shinTopJp'), showKanji ? station.kanji : station.kana, true);
-      $('shinTopSub').textContent = (jpDisp === 'both' && showKanji) ? station.kana : '';
+      if ($('shinTopSub')) {
+        $('shinTopSub').textContent = '';
+        $('shinTopSub').classList.add('hidden');
+      }
       $('shinAudioBtn').onclick = ev => { ev.stopPropagation(); sfx.unlock(); sfx.speak(station.kana, true, 'ja-JP'); };
       if ($('shinTicketStopPill')) $('shinTicketStopPill').textContent = `#${runtime.shinStopCount}`;
 
@@ -3481,7 +3497,6 @@
       setShinkansenDoors(true);
       runtime.shinLock = false;
 
-      const ov = (runtime.tutorContext && runtime.tutorContext.overrides) || {};
       const useTimer = typeof ov.shinTimer === 'boolean' ? ov.shinTimer : Boolean(runtime.cfg.shinTimerEnabled);
       const bar = $('shinTimerBar');
       bar.style.width = '100%';

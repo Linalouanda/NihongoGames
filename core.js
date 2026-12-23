@@ -830,7 +830,7 @@
         if (this.sampleLoading.has(name)) return this.sampleLoading.get(name);
         const ctx = this.ensureCtx();
         if (!ctx) return Promise.resolve(null);
-        const p = fetch(`sounds/${name}.mp3?v=82`)
+        const p = fetch(`sounds/${name}.mp3?v=83`)
           .then(res => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.arrayBuffer();
@@ -3831,7 +3831,8 @@ Lesson notes:
             poolEntries: mixPool,
             introducedEntries: isGrandFinale ? allEntries : unlockedEntries,
             overrides: {
-              jpDisplay: 'both',
+              jpDisplay: 'kanji',
+              shinkansenMix: true,
               promptDisplay: store.settings.lang === 'en' ? 'en' : 'de',
               shinTimer: true,
               difficulty: 'medium',
@@ -4156,7 +4157,7 @@ Lesson notes:
           runtime.tutorContext = { ...baseCtx, overrides: { snapMode: 'reverse', jpDisplay: 'kanji', promptDisplay: langPrompt, noTimer: true, exactQueue: true, quietAudio: true } };
           launchSnap(lists);
         } else if (sid === 'p3_shinkansen') {
-          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'both', promptDisplay: langPrompt, shinTimer: true, difficulty: 'medium', quietAudio: true } };
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', shinkansenMix: true, promptDisplay: langPrompt, shinTimer: true, difficulty: 'medium', quietAudio: true } };
           launchShinkansen(lists);
         } else if (sid === 'p3_kanji_catch') {
           runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'both', promptDisplay: langPrompt, kanjiSpeed: 0, difficulty: 'medium', goalCount: Math.min(8, pool.length) } };

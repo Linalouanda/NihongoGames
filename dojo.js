@@ -575,6 +575,29 @@ function renderDojoSanctuary() {
   }
 }
 
+// Liefert die aktuelle, lebendige Postkarte (inkl. freigeschalteter Wahrzeichen & aktiver Wetter-Jutsu)
+// mit eindeutigen SVG-IDs – perfekt als Ausblick durch die Shinkansen-Ausstiegstür!
+function renderActivePostcardBackdrop(idPrefix = 'sh_') {
+  try {
+    const meta = ensureDojoMeta();
+    const regions = getJapanRegions();
+    if (!regions.length) return '';
+    const activeReg = regions.find(r => r.id === meta.activeRegionId) || regions[0];
+    const regState = getRegionState(activeReg);
+    const extrasSvg = buildPostcardExtrasSvg(getRegionActiveExtras(activeReg.id));
+    let svg = activeReg.renderPostcard(regState.unlockedSet, extrasSvg);
+    if (idPrefix) {
+      svg = svg
+        .replace(/\bid="([^"]+)"/g, (_, id) => `id="${idPrefix}${id}"`)
+        .replace(/url\(#([^)]+)\)/g, (_, id) => `url(#${idPrefix}${id})`);
+    }
+    return svg;
+  } catch (err) {
+    console.warn('[Dojo] renderActivePostcardBackdrop fallback:', err);
+    return '';
+  }
+}
+
 let modalRegionId = null;
 
 function openGoshuinModal(focusRegionId = null) {
