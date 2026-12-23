@@ -11,17 +11,17 @@
  * ============================================================================ */
 
 (function () {
-  const INTRO_ASSET_V = '73';
+  const INTRO_ASSET_V = '74';
 
   const STORY_SLIDES = [
     {
       id: 'story_1',
       badgeDe: 'Kapitel 1 · Das Dojo',
       badgeEn: 'Chapter 1 · The Dojo',
-      titleDe: 'Der Ruf des Sensei',
-      titleEn: 'Call of the Sensei',
-      de: 'Willkommen im Dojo, junger Ninja! Ich bin dein Sensei. Vor dir liegt eine Reise durch ganz Japan — von den Lichtern Tokios bis nach Kyoto. Mit jedem japanischen Wort wächst deine Kraft!',
-      en: 'Welcome to the dojo, young ninja! I am your Sensei. Ahead of you lies a journey across Japan — from the lights of Tokyo to Kyoto. With every Japanese word, your strength grows!'
+      titleDe: 'Tritt ein, junger Ninja',
+      titleEn: 'Step Inside, Young Ninja',
+      de: 'ようこそ、若い忍者よ。Tritt ein, junger Ninja. Lange war dieses Dojo still — doch heute beginnt dein Weg. Ich bin dein Sensei, und vor dir liegt eine große Reise durch ganz Japan, von Tokio bis Kyoto. Merk dir eines: Jedes japanische Wort ist ein Schlüssel — und mit jedem Wort wächst deine Kraft.',
+      en: 'Step inside, young ninja. This dojo has been quiet for a long time — today, your journey begins. I am your Sensei, and ahead of you lies a great quest across Japan, from the glowing streets of Tokyo to the ancient temples of Kyoto. Remember this: every Japanese word is a key, and with every word, your strength grows.'
     },
     {
       id: 'story_2',
@@ -29,17 +29,17 @@
       badgeEn: 'Chapter 2 · Japan Journey',
       titleDe: 'Postkarte, Stempel & Shinkansen',
       titleEn: 'Postcard, Stamps & Shinkansen',
-      de: 'Dein Ziel: Sammle zehn Stempel in jeder Region! Jeder Stempel bringt ein neues Wahrzeichen direkt auf deine lebendige Postkarte. Hast du alle zehn beisammen, bringt dich der Shinkansen in die nächste Region!',
-      en: 'Your mission: collect ten stamps in every region! Each stamp adds a new landmark directly onto your living postcard. Once you have all ten, the Shinkansen takes you to the next region!'
+      de: 'Deine Mission ist klar: In jeder Region warten zehn verborgene Stempel darauf, von dir erobert zu werden. Mit jedem Stempel erwacht ein neues Wahrzeichen direkt auf deiner lebendigen Postkarte. Erst wenn alle zehn beisammen sind, öffnet sich das Gleis — und der Shinkansen trägt dich hinaus in die nächste Region.',
+      en: 'Your mission is clear: in every region, ten hidden stamps await your mastery. With each stamp you claim, a new landmark awakens right on your living postcard. Only when all ten stand together does the gate open — and the Shinkansen carries you onward to the next region.'
     },
     {
       id: 'story_3',
       badgeDe: 'Kapitel 3 · Jutsu & Serie',
       badgeEn: 'Chapter 3 · Jutsu & Streak',
-      titleDe: 'Koban, Onsen & Wetter-Jutsu',
-      titleEn: 'Koban, Onsen & Weather Jutsu',
-      de: 'Mit jedem Training verdienst du Koban-Münzen und hältst deine Serie am Brennen. Damit meisterst du magische Wetter-Jutsu wie Kirschblüten, Schnee oder Feuerwerk! Lass mich dir kurz das Dojo zeigen.',
-      en: 'With every session you earn Koban coins and keep your streak burning. Use them to master magical Weather Jutsu like cherry blossoms, snow, or fireworks! Let me show you around the dojo.'
+      titleDe: 'Koban, Flamme & Wetter-Jutsu',
+      titleEn: 'Koban, Flame & Weather Jutsu',
+      de: 'Doch wahre Kraft entsteht nicht an einem einzigen Tag. Mit jedem Training füllst du deinen Beutel mit Koban-Münzen und hältst deine Flamme — deine Serie — am Brennen. Mit ihnen entfesselst du uralte Wetter-Jutsu: fallende Kirschblüten, stillen Schnee oder funkelndes Feuerwerk. Komm, ich zeige dir die Geheimnisse unseres Dojo.',
+      en: 'Yet true strength is not forged in a single day. Every session fills your pouch with Koban coins and keeps your flame — your streak — alive. With them, you unlock ancient Weather Jutsu: drifting cherry blossoms, quiet snow, or blazing fireworks. Come, let me show you the secrets of our dojo.'
     }
   ];
 
@@ -50,8 +50,8 @@
       targets: ['#dojoStationHeader', '#dojoPanoramaWrap'],
       titleDe: 'Deine lebendige Japan-Postkarte',
       titleEn: 'Your Living Japan Postcard',
-      de: 'Das ist deine lebendige Japan-Postkarte! Sie füllt sich mit jedem Stempel. Über das Bahnhofsschild oben wechselst du später per Shinkansen in neue Regionen.',
-      en: 'This is your living Japan postcard! It comes alive with every stamp. Use the station sign at the top to ride the Shinkansen to new regions.'
+      de: 'Sieh her: deine lebendige Japan-Postkarte. Noch wirkt sie ruhig, doch mit jedem Stempel füllst du sie mit Leben. Und über das Bahnhofsschild oben steigst du später in den Shinkansen und reist weiter.',
+      en: 'Look closely: your living Japan postcard. Quiet for now, yet every stamp breathes new life into it. And through the station sign at the top, you will board the Shinkansen to ride to new regions.'
     },
     {
       id: 'tour_2',
@@ -59,8 +59,8 @@
       targets: ['#openGoshuinBtn', '#tutorRepeatQuickBtn'],
       titleDe: 'Reisebuch & Onsen (2×)',
       titleEn: 'Travel Book & Onsen (2×)',
-      de: 'Links öffnest du dein Reisebuch mit allen Stempeln und Wetter-Jutsu. Rechts wartet dein Onsen: Wörter, die du dort wiederholst, bringen doppelte Punkte!',
-      en: 'On the left is your Travel Book with all stamps and Weather Jutsu. On the right is your Onsen: reviewing words there earns double points!'
+      de: 'Links liegt dein Reisebuch — dort bewahrst du alle erkämpften Stempel und deine Wetter-Jutsu auf. Und rechts dampft dein Onsen: Wer dort alte Wörter noch einmal pflegt, erntet doppelte Punkte.',
+      en: 'To your left rests your Travel Book — home to every stamp you earn and all your Weather Jutsu. To your right, your warm Onsen awaits: return there to sharpen old words, and you will earn double points.'
     },
     {
       id: 'tour_3',
@@ -68,8 +68,8 @@
       targets: ['#tutorHeroActionBtn'],
       titleDe: 'Dein tägliches Training',
       titleEn: 'Your Daily Training',
-      de: 'Hier startest du dein tägliches Training! Ein Tipp genügt — ich führe dich Schritt für Schritt durch neue Wörter, Hörübungen und Mini-Spiele.',
-      en: 'Start your daily training right here! One tap is enough — I will guide you step by step through new words, listening drills, and mini-games.'
+      de: 'Und hier beginnt dein tägliches Training. Ein einziger Tipp genügt — dann führe ich dich Schritt für Schritt durch neue Wörter, scharfe Hörübungen und spannende Minispiele.',
+      en: 'And right here begins your daily training. A single tap is all it takes — and I will guide you step by step through new words, sharp listening drills, and exciting mini-games.'
     },
     {
       id: 'tour_4',
@@ -77,8 +77,8 @@
       targets: ['[data-open-setup="meteor"]'],
       titleDe: 'Die Spiele-Arkade',
       titleEn: 'The Games Arcade',
-      de: 'Lust auf freies Training? Im Spiele-Tab warten neun Japan-Spiele auf dich — ganz oben unser Ninja-Springen, dazu Sushi-Band, Shinkansen, Sumo und mehr!',
-      en: 'In the mood for free play? Nine Japanese games await in the Games tab — Ninja Jump right at the top, plus Sushi Belt, Shinkansen, Sumo, and more!'
+      de: 'Willst du deine Reflexe frei auf die Probe stellen? Im Spiele-Tab warten neun Japan-Herausforderungen auf dich — ganz oben unser Ninja-Springen, dazu Sushi-Band, Shinkansen, Sumo und mehr.',
+      en: 'Ready to test your reflexes in free play? Nine Japanese trials await in the Games tab — led by Ninja Jump right at the top, plus Sushi Belt, Shinkansen, Sumo, and more.'
     },
     {
       id: 'tour_5',
@@ -87,8 +87,8 @@
       fallback: '#decksIconBtn',
       titleDe: 'Eigene Listen & KI-Import',
       titleEn: 'Your Lists & AI Import',
-      de: 'Unter Listen findest du alle JLPT-Pakete — und kannst sogar eigene Vokabeln oder Notizen aus deinem Unterricht importieren.',
-      en: 'Under Lists you will find all JLPT packs — and you can even import your own vocabulary or notes from class.'
+      de: 'Unter Listen findest du all deine JLPT-Pakete — dein geordnetes Wissen. Und noch besser: Du kannst sogar eigene Vokabeln oder Notizen direkt aus deinem Unterricht mitbringen und importieren.',
+      en: 'Under Lists you will find all your JLPT packs — your gathered knowledge. Better still, you can bring your own vocabulary or class notes and import them straight into your dojo.'
     },
     {
       id: 'tour_6',
@@ -96,8 +96,8 @@
       targets: ['#settingsBtn'],
       titleDe: 'Einstellungen & Hilfe',
       titleEn: 'Settings & Help',
-      de: 'Und in den Einstellungen änderst du Sprache, Tempo oder Design — und kannst mich jederzeit wieder für diese Tour rufen. Bereit? Ganbare, junger Ninja!',
-      en: 'And in Settings you can change language, speed, or theme — and call me back for this tour anytime. Ready? Ganbare, young ninja!'
+      de: 'Zuletzt die Einstellungen: Hier passt du Sprache, Tempo oder Design ganz nach deinem Weg an — und rufst mich jederzeit wieder für diese Tour. Das Tor steht offen. Bist du bereit? Ganbare, junger Ninja!',
+      en: 'Finally, your Settings: shape language, speed, or theme to fit your path — and summon me back for this tour anytime. The gate stands open. Are you ready? Ganbare, young ninja!'
     }
   ];
 
@@ -157,7 +157,7 @@
   }
 
   function clipUrl(clipId, lang) {
-    return `sounds/intro/${clipId}_${lang}.mp3?v=${INTRO_ASSET_V}`;
+    return `sounds/intro/${clipId}_${lang}.m4a?v=${INTRO_ASSET_V}`;
   }
 
   function preloadClip(clipId, lang) {
