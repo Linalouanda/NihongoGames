@@ -130,6 +130,11 @@
         const on = (p.dataset.shintimer === 'on') === Boolean(runtime.cfg.shinTimerEnabled);
         p.className = `shintimer-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
       });
+      const shinSide = store.settings.shinBtnSide === 'right' ? 'right' : 'left';
+      document.querySelectorAll('.shinside-pill').forEach(p => {
+        const on = p.dataset.shinside === shinSide;
+        p.className = `shinside-pill py-2 px-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-rose-500 text-white' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
 
       syncSelectedListsWithActive();
       const activeLists = getActiveListNames();
@@ -3304,6 +3309,13 @@
      * 18e. SPIEL 9: SHINKANSEN AUSSTIEGSTÜR (SCHIEBETÜREN + JAPANISCHE TÜRGERÄUSCHE!)
      * ============================================================================
      */
+    function applyShinkansenBottomLayout() {
+      const bar = $('shinBottomBar');
+      if (!bar) return;
+      const isRight = store.settings.shinBtnSide === 'right';
+      bar.classList.toggle('flex-row-reverse', isRight);
+    }
+
     function setShinkansenDoors(open) {
       const stage = $('shinDoorStage');
       if (stage) stage.classList.toggle('doors-open', Boolean(open));
@@ -3332,6 +3344,7 @@
       runtime.shinStopCount = 0;
       runtime.shinIsMatch = true;
 
+      applyShinkansenBottomLayout();
       setShinkansenDoors(false);
       showOnlyView('gameShinkansen');
       updateHud();
@@ -4885,6 +4898,11 @@ ${rawNotes}`;
         const on = p.dataset.sinpmode === s.inputMode;
         p.className = `sinpmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-indigo-500 text-white' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
       });
+      const shinSide = s.shinBtnSide === 'right' ? 'right' : 'left';
+      document.querySelectorAll('.shinside-pill').forEach(p => {
+        const on = p.dataset.shinside === shinSide;
+        p.className = `shinside-pill py-2 px-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-rose-500 text-white' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
       document.querySelectorAll('.cmode-pill').forEach(p => {
         const on = p.dataset.cmode === s.correctionMode;
         p.className = `cmode-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
@@ -4982,9 +5000,25 @@ ${rawNotes}`;
 
     $('tutorJumpListsBtn').addEventListener('click', () => switchTab('decks'));
     $('tutorSelectAllActiveBtn').addEventListener('click', () => {
+      runtime.tutorSelectionCleared = false;
       runtime.tutorSelectedLists = [...getActiveListNames()];
       renderTutorTab();
     });
+    if ($('tutorSelectNoneActiveBtn')) {
+      $('tutorSelectNoneActiveBtn').addEventListener('click', () => {
+        runtime.tutorSelectionCleared = true;
+        runtime.tutorSelectedLists = [];
+        renderTutorTab();
+      });
+    }
+    if ($('tutorRankingToggleBtn')) {
+      $('tutorRankingToggleBtn').addEventListener('click', () => {
+        const panel = $('tutorRankingPanel');
+        if (!panel) return;
+        panel.classList.toggle('hidden');
+        renderTutorRankings();
+      });
+    }
     $('decksSearchInput').addEventListener('input', renderDecksTab);
 
     // Settings
@@ -5333,6 +5367,13 @@ ${rawNotes}`;
     document.querySelectorAll('.mprog-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.meteorProgression = p.dataset.mprogression; openGameSetup('meteor'); }));
     document.querySelectorAll('.mlen-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.meteorLength = p.dataset.mlen; openGameSetup('meteor'); }));
     document.querySelectorAll('.shintimer-pill').forEach(p => p.addEventListener('click', () => { runtime.cfg.shinTimerEnabled = p.dataset.shintimer === 'on'; openGameSetup('shinkansen'); }));
+    document.querySelectorAll('.shinside-pill').forEach(p => p.addEventListener('click', () => {
+      store.settings.shinBtnSide = p.dataset.shinside === 'right' ? 'right' : 'left';
+      persist();
+      applyShinkansenBottomLayout();
+      if (runtime.tab === 'settings') renderSettingsTab();
+      if (runtime.setupGame === 'shinkansen' && !$('setupScreen').classList.contains('hidden')) openGameSetup('shinkansen');
+    }));
     $('bamHintBtn').addEventListener('click', useBambooHint);
     $('bamUndoBtn').addEventListener('click', () => {
       if (runtime.activeGame !== 'bamboo' || runtime.bamLock || runtime.bamPicked.length === 0) return;

@@ -11,15 +11,15 @@
   <meta name="apple-mobile-web-app-title" content="頑張RUN" />
   <meta name="theme-color" content="#faf7f0" id="metaThemeColor" />
   <meta name="referrer" content="no-referrer" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=56" />
-  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=56" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=58" />
+  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=58" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=56" />
+  <link rel="stylesheet" href="styles.css?v=58" />
 </head>
 <body class="arcade-bg select-none">
 
@@ -32,10 +32,10 @@
     <header id="mainHeader" class="shrink-0 px-3 sm:px-5 flex items-center justify-between gap-2 z-30">
       <!-- Außerhalb von Spielen: Ruhige Marken-Leiste -->
       <div id="topNavTabs" class="flex-1 min-w-0 flex items-center justify-between gap-2">
-        <button id="brandHomeBtn" type="button" class="flex items-center gap-2 min-w-0 text-left cursor-pointer active:scale-95 transition rounded-xl pr-1" title="Zurück zum Hauptmenü">
-          <img src="apple-touch-icon.png?v=56" alt="頑張RUN" onerror="this.outerHTML='<span class=&quot;w-9 h-9 rounded-xl bg-slate-900 border-2 border-rose-500/50 flex items-center justify-center text-xl shrink-0&quot;>🥷</span>'" class="w-9 h-9 rounded-xl border border-slate-700/80 object-cover shrink-0 shadow-sm" />
-          <div class="min-w-0 leading-tight">
-            <div class="font-black text-base text-white truncate tracking-tight"><span class="jp">頑張</span><span class="text-rose-500 italic">RUN</span></div>
+        <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 min-w-0 text-left cursor-pointer active:scale-95 transition rounded-xl pr-2" title="Zurück zum Hauptmenü">
+          <img src="logo-mark.png?v=58" alt="頑張RUN" onerror="this.outerHTML='<span class=&quot;w-9 h-9 rounded-xl bg-slate-900 border-2 border-rose-500/50 flex items-center justify-center text-xl shrink-0&quot;>🥷</span>'" class="w-9 h-9 rounded-xl border border-slate-700/80 object-cover shrink-0 shadow-sm" />
+          <div class="leading-tight shrink-0">
+            <div class="font-black text-lg text-white tracking-tight whitespace-nowrap pr-1.5"><span class="jp">頑張</span><span class="text-rose-500 italic inline-block pr-1">RUN</span></div>
           </div>
         </button>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -131,10 +131,16 @@
 
           <button id="tutorHeroActionBtn" type="button" class="w-full py-3.5 px-5 btn-3d btn-3d-matcha font-black text-xl tracking-wide flex items-center justify-center gap-2 cursor-pointer">🥷 ▶</button>
 
-          <!-- Kompakte Listen-Auswahl NUR wenn 2+ Listen aktiv -->
-          <div id="tutorMultiListRow" class="hidden flex flex-wrap items-center gap-1.5 pt-0.5 max-h-28 overflow-y-auto pr-0.5">
-            <div id="tutorLessonsList" class="flex flex-wrap gap-1.5"></div>
-            <button id="tutorSelectAllActiveBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-cyan-300 cursor-pointer" data-i18n="btnAll">Alle</button>
+          <!-- Kompakte Listen-Auswahl NUR wenn 2+ Listen aktiv (Alle / Keine fest ganz oben!) -->
+          <div id="tutorMultiListRow" class="hidden space-y-2 pt-1">
+            <div class="flex items-center justify-between gap-2">
+              <span id="tutorListCountTag" class="text-[11px] font-black text-slate-400 tabular-nums">1/2</span>
+              <div class="flex items-center gap-1.5">
+                <button id="tutorSelectAllActiveBtn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-black text-cyan-300 cursor-pointer" data-i18n="btnAll">Alle</button>
+                <button id="tutorSelectNoneActiveBtn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-black text-slate-300 cursor-pointer" data-i18n="btnNone">Keine</button>
+              </div>
+            </div>
+            <div id="tutorLessonsList" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-0.5"></div>
           </div>
         </div>
       </div>
@@ -148,24 +154,28 @@
         </div>
       </div>
 
-      <!-- Kompakte Onsen-Wiederholung (nur sichtbar wenn fällig) -->
-      <button id="tutorRepeatQuickBtn" type="button" class="hidden w-full card-3d px-4 py-3 flex items-center justify-between gap-3 transition cursor-pointer">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="text-2xl shrink-0">♨️</span>
-          <span class="text-sm font-black text-amber-300 tabular-nums"><span id="tutorDueCount">0</span></span>
-          <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">2× XP</span>
-        </div>
-        <span class="text-base font-black text-amber-300 shrink-0">▶</span>
-      </button>
+      <!-- Onsen & Pokal-Rekorde kompakt nebeneinander in EINER Zeile -->
+      <div class="space-y-2">
+        <div class="flex items-stretch gap-2.5">
+          <button id="tutorRepeatQuickBtn" type="button" class="hidden flex-1 min-w-0 card-3d px-3.5 py-2.5 flex items-center justify-between gap-2 transition cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xl shrink-0">♨️</span>
+              <span class="text-sm font-black text-amber-300 tabular-nums"><span id="tutorDueCount">0</span></span>
+              <span class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">2×</span>
+            </div>
+            <span class="text-sm font-black text-amber-300 shrink-0">▶</span>
+          </button>
 
-      <!-- Minimal aufklappbare Rekorde -->
-      <details id="tutorRankingCard" class="card-3d px-4 py-3 group">
-        <summary class="flex items-center justify-between gap-2 cursor-pointer">
-          <span class="text-sm font-black text-amber-300">🏆</span>
-          <span id="tutorRankSummaryTag" class="text-xs font-bold text-slate-400">▾</span>
-        </summary>
-        <div id="tutorRankingList" class="space-y-2 pt-3"></div>
-      </details>
+          <button id="tutorRankingToggleBtn" type="button" class="flex-1 min-w-0 card-3d px-3.5 py-2.5 flex items-center justify-between gap-2 transition cursor-pointer">
+            <span class="text-lg leading-none shrink-0">🏆</span>
+            <span id="tutorRankSummaryTag" class="text-xs font-black text-amber-300 tabular-nums truncate">▾</span>
+          </button>
+        </div>
+
+        <div id="tutorRankingPanel" class="hidden card-3d p-3">
+          <div id="tutorRankingList" class="space-y-2"></div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== KURZE SPIEL-EINFÜHRUNG (1 KARTE VOR START) ==================== -->
@@ -666,6 +676,13 @@
               <button type="button" data-shintimer="on" class="shintimer-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="shinTimed">⚡ Express (5s)</button>
             </div>
           </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+            <div class="text-xs font-black uppercase tracking-wider text-slate-400" data-i18n="setupShinSide">🔴 Tür-Knopf & Ticket</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-shinside="left" class="shinside-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="shinSideLeft">🔴 閉 Links · 🎫 Rechts</button>
+              <button type="button" data-shinside="right" class="shinside-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="shinSideRight">🎫 Links · 🔴 閉 Rechts</button>
+            </div>
+          </div>
         </div>
 
         <!-- Aktive Listen auswählen (einzeln, mehrere oder alle!) -->
@@ -961,6 +978,14 @@
             </div>
           </div>
 
+          <div class="space-y-2 pt-2 border-t border-slate-800/70">
+            <div class="text-[11px] font-black uppercase tracking-wider text-rose-300" data-i18n="settingsShinSide">🚅 Shinkansen: Tür-Knopf & Ticket</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-shinside="left" class="shinside-pill py-2 px-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="shinSideLeft">🔴 閉 Links · 🎫 Rechts</button>
+              <button type="button" data-shinside="right" class="shinside-pill py-2 px-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="shinSideRight">🎫 Links · 🔴 閉 Rechts</button>
+            </div>
+          </div>
+
           <div class="space-y-2.5 pt-2 border-t border-slate-800/70">
             <div>
               <div class="text-[11px] font-black uppercase tracking-wider text-cyan-300" data-i18n="settingsCorrTitle">🔍 Fehler-Erklärungen</div>
@@ -1099,7 +1124,7 @@
         </div>
       </details>
 
-      <div class="text-center text-xs font-bold text-slate-400 pb-2">頑張RUN • v56</div>
+      <div class="text-center text-xs font-bold text-slate-400 pb-2">頑張RUN • v58</div>
     </section>
 
     <!-- ==================== SPIEL 1: KAITEN-SUSHI LAUFBAND (CLEAN & MINIMAL!) ==================== -->
@@ -1610,108 +1635,140 @@
         </div>
       </div>
 
-      <!-- MITTE: Echte Shinkansen-Schiebetüren – dahinter ein liebevoller japanischer Bahnsteig (Tippen in die offene Tür = Aussteigen!) -->
+      <!-- MITTE: Echte Shinkansen-Schiebetüren – dahinter Panoramablick auf Mount Fuji, Sakura & schlanken Bahnsteig! -->
       <div id="shinDoorStage" class="shin-door-frame flex-1 min-h-0 relative w-full rounded-3xl overflow-hidden flex items-stretch justify-center shadow-xl">
-        <!-- BAHNSTEIG DRAUSSEN (Klick anywhere in der offenen Tür = Aussteigen!) -->
-        <div id="shinPlatformExitBtn" role="button" tabindex="0" class="relative w-full h-full flex flex-col items-center justify-between p-3.5 sm:p-4 cursor-pointer select-none active:brightness-95 transition overflow-hidden">
-          <!-- Liebevoll gestaltete japanische Bahnsteig-Szene (Himmel, Mount Fuji, Bahnsteigdach, Bank, Automat, gelbe点字ブロック) -->
-          <svg class="absolute inset-0 w-full h-full pointer-events-none z-0" viewBox="0 0 360 320" preserveAspectRatio="xMidYMid slice">
+        <!-- BAHNSTEIG & FUJI-PANORAMA DRAUSSEN (Tippen in die offene Tür = Aussteigen!) -->
+        <div id="shinPlatformExitBtn" role="button" tabindex="0" class="relative w-full h-full flex flex-col items-center justify-between px-3 pt-0 pb-3 cursor-pointer select-none active:brightness-95 transition overflow-hidden">
+          <!-- Malerisches Japan-Panorama: freier Mount Fuji in der Mitte, Sakura-Zweige, grüne Hügel & schlanke Bahnsteigkante -->
+          <svg class="absolute inset-0 w-full h-full pointer-events-none z-0" viewBox="0 0 360 360" preserveAspectRatio="xMidYMid slice">
             <defs>
               <linearGradient id="platSky" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#38BDF8"/>
-                <stop offset="52%" stop-color="#BAE6FD"/>
-                <stop offset="100%" stop-color="#FEF3C7"/>
+                <stop offset="48%" stop-color="#BAE6FD"/>
+                <stop offset="82%" stop-color="#FEF3C7"/>
+                <stop offset="100%" stop-color="#FDE68A"/>
+              </linearGradient>
+              <radialGradient id="fujiSun" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FFFBEB" stop-opacity="0.95"/>
+                <stop offset="55%" stop-color="#FDE68A" stop-opacity="0.4"/>
+                <stop offset="100%" stop-color="#FDE68A" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="fujiBody" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3B5998"/>
+                <stop offset="65%" stop-color="#2B4C7E"/>
+                <stop offset="100%" stop-color="#4B79A1"/>
               </linearGradient>
               <linearGradient id="platFloor" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#CBD5E1"/>
-                <stop offset="100%" stop-color="#94A3B8"/>
+                <stop offset="0%" stop-color="#E2E8F0"/>
+                <stop offset="100%" stop-color="#CBD5E1"/>
               </linearGradient>
             </defs>
-            <!-- Himmel & weiche Wolken -->
-            <rect width="360" height="225" fill="url(#platSky)"/>
-            <g fill="#FFFFFF" opacity="0.72">
-              <ellipse cx="64" cy="96" rx="34" ry="11"/><ellipse cx="86" cy="92" rx="22" ry="9"/>
-              <ellipse cx="294" cy="84" rx="38" ry="11"/><ellipse cx="272" cy="80" rx="20" ry="8"/>
+
+            <!-- Heller, warmer Japan-Himmel + Sonne -->
+            <rect width="360" height="288" fill="url(#platSky)"/>
+            <circle cx="272" cy="146" r="56" fill="url(#fujiSun)"/>
+            <circle cx="272" cy="146" r="18" fill="#FFFBEB" opacity="0.9"/>
+
+            <!-- Weiche Wolken am Himmel -->
+            <g fill="#FFFFFF" opacity="0.78">
+              <ellipse cx="64" cy="136" rx="40" ry="11"/><ellipse cx="90" cy="132" rx="24" ry="9"/>
+              <ellipse cx="304" cy="122" rx="34" ry="9"/>
             </g>
-            <!-- Ferner Mount Fuji & sanfte Stadt-Silhouette -->
-            <path d="M116 196 L176 122 L192 122 L252 196 Z" fill="#64748B" opacity="0.55"/>
-            <path d="M176 122 L192 122 L205 140 L194 136 L184 143 L174 136 L163 140 Z" fill="#F8FAFC" opacity="0.9"/>
-            <g fill="#94A3B8" opacity="0.45">
-              <rect x="8" y="156" width="26" height="42"/><rect x="38" y="144" width="22" height="54"/>
-              <rect x="292" y="148" width="24" height="50"/><rect x="320" y="138" width="32" height="60"/>
+
+            <!-- MAJESTÄTISCHER MOUNT FUJI (groß & 100% frei sichtbar in der Mitte!) -->
+            <path d="M44 268 Q128 214 166 132 L196 132 Q234 214 318 268 Z" fill="url(#fujiBody)"/>
+            <!-- Schneekappe mit feinen Zacken -->
+            <path d="M166 132 L196 132 L218 176 L204 168 L194 180 L181 167 L168 180 L158 168 L144 176 Z" fill="#FFFFFF" opacity="0.97"/>
+            <!-- Zarter Morgennebel am Fuß des Fuji -->
+            <ellipse cx="180" cy="242" rx="145" ry="14" fill="#FFFFFF" opacity="0.34"/>
+
+            <!-- Sanfte grüne Hügel & Shizuoka-Teefelder -->
+            <path d="M0 242 Q86 212 174 236 Q268 206 360 238 L360 284 L0 284 Z" fill="#4ADE80" opacity="0.88"/>
+            <path d="M0 256 Q104 234 210 252 Q296 238 360 254 L360 286 L0 286 Z" fill="#22C55E"/>
+
+            <!-- Kleines rotes Torii & Pagoden-Dach auf dem linken grünen Hügel -->
+            <g transform="translate(76, 212) scale(0.72)">
+              <rect x="6" y="10" width="3.5" height="22" fill="#DC2626"/>
+              <rect x="24" y="10" width="3.5" height="22" fill="#DC2626"/>
+              <rect x="2" y="14" width="30" height="3" rx="1" fill="#B91C1C"/>
+              <path d="M0 8 Q17 12 34 8 L32 12 Q17 15 2 12 Z" fill="#EF4444"/>
             </g>
-            <!-- Bahnsteig-Dachkonstruktion (ホーム屋根) mit Stahlträgern & warmen Lampen -->
-            <path d="M0 0 H360 V36 L342 46 H18 L0 36 Z" fill="#334155"/>
-            <rect x="0" y="34" width="360" height="5" fill="#1E293B"/>
-            <rect x="52" y="39" width="44" height="5" rx="2" fill="#FEF08A" opacity="0.9"/>
-            <rect x="264" y="39" width="44" height="5" rx="2" fill="#FEF08A" opacity="0.9"/>
-            <!-- Bahnsteig-Pfeiler links & rechts + grünes Ausgangsschild (出口) -->
-            <rect x="20" y="39" width="12" height="175" fill="#475569"/>
-            <rect x="328" y="39" width="12" height="175" fill="#475569"/>
-            <rect x="20" y="114" width="12" height="24" fill="#10B981"/>
-            <rect x="328" y="114" width="12" height="24" fill="#10B981"/>
-            <!-- Kleines grünes JR-Ausgangsschild links unter dem Dach -->
-            <rect x="42" y="48" width="42" height="16" rx="3" fill="#059669" stroke="#ECFDF5" stroke-width="1"/>
-            <text x="63" y="59.5" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="900">出口 ↑</text>
-            <!-- Japanische Bahnhofsuhr rechts -->
-            <circle cx="304" cy="56" r="9.5" fill="#FFFFFF" stroke="#334155" stroke-width="2"/>
-            <line x1="304" y1="56" x2="304" y2="50.5" stroke="#0F172A" stroke-width="1.6" stroke-linecap="round"/>
-            <line x1="304" y1="56" x2="308.5" y2="56" stroke="#0F172A" stroke-width="1.4" stroke-linecap="round"/>
-            <!-- Niedrige Bahnsteig-Absperrung (Geländer) im Hintergrund -->
-            <line x1="32" y1="184" x2="328" y2="184" stroke="#64748B" stroke-width="3"/>
-            <line x1="32" y1="196" x2="328" y2="196" stroke="#64748B" stroke-width="2"/>
-            <!-- Kleine rote Getränkeautomat-Silhouette rechts & grüne Sitzbank links -->
-            <rect x="282" y="162" width="32" height="52" rx="3" fill="#DC2626" stroke="#991B1B" stroke-width="1.5"/>
-            <rect x="287" y="168" width="22" height="20" rx="1.5" fill="#E0F2FE"/>
-            <rect x="287" y="194" width="22" height="7" rx="1" fill="#1E293B"/>
-            <rect x="44" y="196" width="52" height="8" rx="2" fill="#047857"/>
-            <rect x="50" y="204" width="4" height="10" fill="#334155"/><rect x="86" y="204" width="4" height="10" fill="#334155"/>
-            <!-- Perspektivischer gefliester Bahnsteig-Boden -->
-            <polygon points="0,212 360,212 360,320 0,320" fill="url(#platFloor)"/>
-            <g stroke="#64748B" stroke-width="1" opacity="0.32">
-              <line x1="90" y1="212" x2="40" y2="320"/><line x1="180" y1="212" x2="180" y2="320"/><line x1="270" y1="212" x2="320" y2="320"/>
-              <line x1="0" y1="244" x2="360" y2="244"/><line x1="0" y1="278" x2="360" y2="278"/>
+
+            <!-- Blühende Sakura-Zweige links & rechts am Bildrand (rahmen Fuji liebevoll ein!) -->
+            <g>
+              <path d="M0 176 Q28 184 52 170 M16 178 Q32 192 44 202" stroke="#5C3A21" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <circle cx="16" cy="168" r="18" fill="#FBCFE8" opacity="0.95"/>
+              <circle cx="40" cy="176" r="15" fill="#F9A8D4" opacity="0.92"/>
+              <circle cx="24" cy="192" r="13" fill="#FCE7F3" opacity="0.9"/>
+              <path d="M360 166 Q332 176 308 164 M344 170 Q328 186 318 196" stroke="#5C3A21" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <circle cx="344" cy="162" r="18" fill="#FBCFE8" opacity="0.95"/>
+              <circle cx="320" cy="172" r="15" fill="#F9A8D4" opacity="0.92"/>
+              <circle cx="336" cy="186" r="12" fill="#FCE7F3" opacity="0.9"/>
+              <!-- Zarte fallende Blütenblätter -->
+              <ellipse cx="94" cy="184" rx="3" ry="1.8" fill="#FBCFE8" transform="rotate(-24 94 184)"/>
+              <ellipse cx="266" cy="196" rx="3" ry="1.8" fill="#F9A8D4" transform="rotate(18 266 196)"/>
+              <ellipse cx="128" cy="212" rx="2.6" ry="1.5" fill="#FCE7F3" transform="rotate(30 128 212)"/>
             </g>
-            <!-- Authentische gelbe japanische Leitlinie (点字ブロック) direkt an der Bahnsteigkante -->
-            <rect x="0" y="286" width="360" height="16" fill="#FACC15"/>
-            <g fill="#CA8A04" opacity="0.65">
-              <circle cx="18" cy="294" r="2.2"/><circle cx="38" cy="294" r="2.2"/><circle cx="58" cy="294" r="2.2"/><circle cx="78" cy="294" r="2.2"/>
-              <circle cx="98" cy="294" r="2.2"/><circle cx="118" cy="294" r="2.2"/><circle cx="138" cy="294" r="2.2"/><circle cx="158" cy="294" r="2.2"/>
-              <circle cx="178" cy="294" r="2.2"/><circle cx="198" cy="294" r="2.2"/><circle cx="218" cy="294" r="2.2"/><circle cx="238" cy="294" r="2.2"/>
-              <circle cx="258" cy="294" r="2.2"/><circle cx="278" cy="294" r="2.2"/><circle cx="298" cy="294" r="2.2"/><circle cx="318" cy="294" r="2.2"/><circle cx="338" cy="294" r="2.2"/>
+
+            <!-- Schlankes oberes Bahnsteig-Vordach -->
+            <rect x="0" y="0" width="360" height="16" fill="#334155"/>
+            <rect x="0" y="15" width="360" height="3" fill="#1E293B"/>
+            <rect x="34" y="17" width="40" height="3.5" rx="1.5" fill="#FEF08A" opacity="0.88"/>
+            <rect x="286" y="17" width="40" height="3.5" rx="1.5" fill="#FEF08A" opacity="0.88"/>
+
+            <!-- Dezentes niedriges Bahnsteig-Geländer + warme Holzbank-Ecke -->
+            <rect x="0" y="264" width="360" height="3" fill="#94A3B8"/>
+            <rect x="0" y="274" width="360" height="2" fill="#94A3B8" opacity="0.75"/>
+            <g fill="#64748B">
+              <rect x="36" y="264" width="3" height="20"/><rect x="116" y="264" width="3" height="20"/>
+              <rect x="242" y="264" width="3" height="20"/><rect x="320" y="264" width="3" height="20"/>
             </g>
-            <rect x="0" y="302" width="360" height="18" fill="#475569"/>
+            <!-- Warme Holzbank links -->
+            <rect x="18" y="270" width="50" height="7" rx="2" fill="#B45309"/>
+            <rect x="24" y="277" width="4" height="8" fill="#475569"/><rect x="58" y="277" width="4" height="8" fill="#475569"/>
+
+            <!-- SCHLANKER, FREUNDLICHER BAHNSTEIG (nur das untere Viertel!) -->
+            <rect x="0" y="282" width="360" height="78" fill="url(#platFloor)"/>
+            <g stroke="#94A3B8" stroke-width="1" opacity="0.28">
+              <line x1="90" y1="282" x2="54" y2="360"/><line x1="180" y1="282" x2="180" y2="360"/><line x1="270" y1="282" x2="306" y2="360"/>
+              <line x1="0" y1="306" x2="360" y2="306"/>
+            </g>
+            <!-- Gelbe japanische Leitlinie (点字ブロック) knapp über der Türschwelle -->
+            <rect x="0" y="330" width="360" height="14" fill="#FACC15"/>
+            <g fill="#CA8A04" opacity="0.6">
+              <circle cx="18" cy="337" r="2"/><circle cx="42" cy="337" r="2"/><circle cx="66" cy="337" r="2"/><circle cx="90" cy="337" r="2"/>
+              <circle cx="114" cy="337" r="2"/><circle cx="138" cy="337" r="2"/><circle cx="162" cy="337" r="2"/><circle cx="186" cy="337" r="2"/>
+              <circle cx="210" cy="337" r="2"/><circle cx="234" cy="337" r="2"/><circle cx="258" cy="337" r="2"/><circle cx="282" cy="337" r="2"/>
+              <circle cx="306" cy="337" r="2"/><circle cx="330" cy="337" r="2"/><circle cx="348" cy="337" r="2"/>
+            </g>
+            <rect x="0" y="344" width="360" height="16" fill="#475569"/>
           </svg>
 
-          <!-- Audio-Knopf dezent oben rechts am Bahnsteig -->
-          <div class="relative z-10 w-full flex items-center justify-end pt-1">
-            <button id="shinAudioBtn" type="button" class="w-10 h-10 rounded-xl bg-slate-900/85 border border-white/25 text-amber-300 flex items-center justify-center cursor-pointer active:scale-95 transition shadow-md" title="Bahnhof anhören">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-            </button>
-          </div>
-
-          <!-- Hängendes authentisches JR-Bahnhofsschild (駅名標) an 2 Stahlstangen -->
-          <div class="relative z-10 w-[86%] max-w-[270px] flex flex-col items-center -mt-3">
-            <div class="w-[72%] flex justify-between pointer-events-none -mb-0.5">
-              <span class="w-1.5 h-3.5 bg-slate-600 rounded-t"></span>
-              <span class="w-1.5 h-3.5 bg-slate-600 rounded-t"></span>
+          <!-- OBEN: Hängendes JR-Haltestellenschild direkt unter dem Vordach (lässt Mount Fuji darunter 100% frei!) -->
+          <div class="relative z-10 w-full flex flex-col items-center">
+            <div class="w-[58%] max-w-[180px] flex justify-between pointer-events-none">
+              <span class="w-1.5 h-3.5 bg-slate-700"></span>
+              <span class="w-1.5 h-3.5 bg-slate-700"></span>
             </div>
-            <div id="shinDisplayCard" class="w-full rounded-2xl bg-white border-2 border-slate-300 shadow-[0_10px_28px_rgba(15,23,42,0.38)] overflow-hidden text-center">
-              <div class="h-2.5 bg-gradient-to-r from-emerald-600 via-emerald-500 to-sky-600"></div>
-              <div class="px-3 py-3 space-y-0.5">
+            <div id="shinDisplayCard" class="relative w-[88%] max-w-[280px] rounded-2xl bg-white border-2 border-slate-300 shadow-[0_8px_22px_rgba(15,23,42,0.32)] overflow-hidden text-center">
+              <div class="h-2 bg-gradient-to-r from-emerald-600 via-emerald-500 to-sky-600"></div>
+              <div class="px-3.5 py-2 pr-12 space-y-0.5">
                 <div id="shinTopJp" class="jp text-3xl sm:text-4xl font-black text-slate-900 leading-tight break-words">食べる</div>
-                <div id="shinTopSub" class="jp text-sm sm:text-base font-bold text-emerald-700 min-h-[18px]">たべる</div>
+                <div id="shinTopSub" class="jp text-sm font-bold text-emerald-700 min-h-[16px]">たべる</div>
               </div>
-              <div class="h-2 bg-emerald-600/90 flex items-center justify-center">
-                <span class="w-9 h-1 rounded-full bg-white/90"></span>
+              <button id="shinAudioBtn" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-xl bg-slate-100 border border-slate-300 text-amber-600 flex items-center justify-center cursor-pointer active:scale-95 transition" title="Bahnhof anhören">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              </button>
+              <div class="h-1.5 bg-emerald-600/90 flex items-center justify-center">
+                <span class="w-8 h-0.5 rounded-full bg-white/90"></span>
               </div>
             </div>
           </div>
 
           <!-- Rein visueller, pulsierender Aussteigen-Pfeil (OHNE Text – intuitiv zum Reindrücken!) -->
-          <div class="relative z-10 flex items-center justify-center pb-2 pointer-events-none">
+          <div class="relative z-10 flex items-center justify-center pb-1.5 pointer-events-none">
             <div class="shin-exit-arrow-btn w-14 h-14 rounded-full bg-emerald-500/92 border-3 border-white shadow-[0_6px_20px_rgba(16,185,129,0.55)] flex items-center justify-center">
-              <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="6 15 12 9 18 15"/>
                 <polyline points="6 20 12 14 18 20" opacity="0.65"/>
               </svg>
@@ -1732,8 +1789,14 @@
         </div>
       </div>
 
-      <!-- UNTEN: Clean Papier-Fahrkarte (links) + Runder roter Metall-Türknopf (rechts) – maximal puristisch! -->
-      <div class="shrink-0 flex items-stretch gap-3">
+      <!-- UNTEN: Standard = Runder roter Türknopf (links) + Papier-Fahrkarte (rechts) – umschaltbar in Einstellungen! -->
+      <div id="shinBottomBar" class="shrink-0 flex items-stretch gap-3">
+        <div class="shin-door-panel shrink-0 rounded-2xl p-1.5 flex items-center justify-center shadow-lg">
+          <button id="shinFalseBtn" type="button" class="shin-red-round-btn w-[64px] h-[64px] rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition" title="Tür schließen • Sitzenbleiben">
+            <span class="jp text-2xl font-black text-white leading-none drop-shadow">閉</span>
+          </button>
+        </div>
+
         <div id="shinTicketCard" class="shin-kippu-ticket flex-1 min-w-0 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-md relative">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <span class="text-2xl leading-none shrink-0">🎫</span>
@@ -1742,12 +1805,6 @@
             <span id="shinBottomMeaning" class="text-xl sm:text-2xl font-black text-slate-900 leading-tight break-words">essen</span>
           </div>
           <span id="shinTicketStopPill" class="shrink-0 border-l-2 border-dashed border-amber-800/25 pl-2.5 text-xs font-black text-amber-900/75 tabular-nums">#1</span>
-        </div>
-
-        <div class="shin-door-panel shrink-0 rounded-2xl p-1.5 flex items-center justify-center shadow-lg">
-          <button id="shinFalseBtn" type="button" class="shin-red-round-btn w-[64px] h-[64px] rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition" title="Tür schließen • Sitzenbleiben">
-            <span class="jp text-2xl font-black text-white leading-none drop-shadow">閉</span>
-          </button>
         </div>
       </div>
     </section>
@@ -2048,8 +2105,8 @@
     </div>
   </div>
 
-  <script src="core.js?v=56"></script>
-  <script src="dojo.js?v=56"></script>
-  <script src="games.js?v=56"></script>
+  <script src="core.js?v=58"></script>
+  <script src="dojo.js?v=58"></script>
+  <script src="games.js?v=58"></script>
 </body>
 </html>

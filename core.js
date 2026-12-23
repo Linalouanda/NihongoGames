@@ -364,6 +364,7 @@
         jpDisplay: 'both',
         promptDisplay: 'visual_text',
         difficulty: 'medium',
+        shinBtnSide: 'left',
         gameErrorExplain: defaultGameErrorExplain(),
         geminiApiKey: '',
         geminiModel: 'gemini-helium',
@@ -1552,6 +1553,8 @@ Lesson notes:
         speedConstant: '📏 Gleichbleibend', speedAccel: '🚀 Schneller werdend',
         setupMeteorLen: '📏 Wortlänge', meteorLenAll: '📚 Alle Wörter', meteorLenShort: '⚡ Nur kurze (≤ 5 Kana)',
         setupShinPace: '🚅 Express-Tempo', shinTimed: '⚡ Express (5s)',
+        setupShinSide: '🔴 Tür-Knopf & Ticket', settingsShinSide: '🚅 Shinkansen: Tür-Knopf & Ticket',
+        shinSideLeft: '🔴 閉 Links · 🎫 Rechts', shinSideRight: '🎫 Links · 🔴 閉 Rechts',
         bamBuildLbl: '🎍 Dein Bambushalm', koiPromptLbl: 'Fange den richtigen Koi',
         shinQuestionLbl: '🚉 Bahnsteig • ホーム', btnFalse: 'Tür zu', btnTrue: '🚪 Aussteigen!',
         setupPickLists: 'Listen wählen',
@@ -1660,6 +1663,8 @@ Lesson notes:
         speedConstant: '📏 Constant', speedAccel: '🚀 Accelerating',
         setupMeteorLen: '📏 Word Length', meteorLenAll: '📚 All Words', meteorLenShort: '⚡ Short only (≤ 5 Kana)',
         setupShinPace: '🚅 Express Pace', shinTimed: '⚡ Express (5s)',
+        setupShinSide: '🔴 Door Button & Ticket', settingsShinSide: '🚅 Shinkansen: Door Button & Ticket',
+        shinSideLeft: '🔴 閉 Left · 🎫 Right', shinSideRight: '🎫 Left · 🔴 閉 Right',
         bamBuildLbl: '🎍 Your Bamboo Stalk', koiPromptLbl: 'Catch the matching Koi',
         shinQuestionLbl: '🚉 Platform • ホーム', btnFalse: 'Close', btnTrue: '🚪 Get Off!',
         setupPickLists: 'Choose Lists',
@@ -2390,7 +2395,7 @@ Lesson notes:
       runtime.tutorSelectedLists = active.filter(l => runtime.tutorSelectedLists.includes(l));
       runtime.gameSelectedLists = active.filter(l => runtime.gameSelectedLists.includes(l));
 
-      if (runtime.tutorSelectedLists.length === 0 && active.length > 0) runtime.tutorSelectedLists = [...active];
+      if (runtime.tutorSelectedLists.length === 0 && active.length > 0 && !runtime.tutorSelectionCleared) runtime.tutorSelectedLists = [...active];
       if (runtime.gameSelectedLists.length === 0 && active.length > 0) runtime.gameSelectedLists = [...active];
     }
 
@@ -3830,7 +3835,9 @@ Lesson notes:
       rows.sort((a, b) => b.rating - a.rating);
       const summaryTag = $('tutorRankSummaryTag');
       if (summaryTag) {
-        summaryTag.textContent = rows.length > 0 ? `#1 ${rows[0].rating} ★ ▾` : t('Aufklappen ▾', 'Expand ▾');
+        const isOpen = $('tutorRankingPanel') && !$('tutorRankingPanel').classList.contains('hidden');
+        const arrow = isOpen ? '▴' : '▾';
+        summaryTag.textContent = rows.length > 0 ? `${rows[0].rating} ★ ${arrow}` : arrow;
       }
 
       if (rows.length === 0) {
@@ -3882,15 +3889,25 @@ Lesson notes:
 
       const multiRow = $('tutorMultiListRow');
       const selectAllBtn = $('tutorSelectAllActiveBtn');
+      const selectNoneBtn = $('tutorSelectNoneActiveBtn');
       const hasMultiple = activeLists.length > 1;
       multiRow.classList.toggle('hidden', !hasMultiple);
 
       const allSelected = activeLists.length > 0 && selected.length === activeLists.length;
-      selectAllBtn.classList.toggle('hidden', !hasMultiple);
-      selectAllBtn.textContent = allSelected ? t('✓ Alle', '✓ All') : t('Alle', 'All');
-      selectAllBtn.className = `px-2 py-1 rounded-xl border text-[11px] font-bold cursor-pointer ${
-        !hasMultiple ? 'hidden' : (allSelected ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-300' : 'bg-slate-950 border-slate-800 text-slate-300')
-      }`;
+      const noneSelected = selected.length === 0;
+      if ($('tutorListCountTag')) $('tutorListCountTag').textContent = `${selected.length}/${activeLists.length}`;
+      if (selectAllBtn) {
+        selectAllBtn.textContent = allSelected ? t('✓ Alle', '✓ All') : t('Alle', 'All');
+        selectAllBtn.className = `px-2.5 py-1 rounded-xl border text-[11px] font-black cursor-pointer ${
+          allSelected ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-300' : 'bg-slate-950 border-slate-800 text-slate-300'
+        }`;
+      }
+      if (selectNoneBtn) {
+        selectNoneBtn.textContent = noneSelected ? t('✓ Keine', '✓ None') : t('Keine', 'None');
+        selectNoneBtn.className = `px-2.5 py-1 rounded-xl border text-[11px] font-black cursor-pointer ${
+          noneSelected ? 'bg-rose-500/20 border-rose-400/50 text-rose-300' : 'bg-slate-950 border-slate-800 text-slate-300'
+        }`;
+      }
 
       if (typeof renderDojoSanctuary === 'function') renderDojoSanctuary();
       if (activeLists.length === 0) {
@@ -3899,36 +3916,45 @@ Lesson notes:
         $('tutorHeroTrophyPill').textContent = '📚';
         $('tutorHeroTrophyPill').className = 'px-2 py-0.5 rounded-full border border-slate-700 bg-slate-900 text-slate-300 text-[11px] font-black';
         $('tutorHeroTitle').textContent = t('Keine Liste aktiv', 'No active list');
-        $('tutorHeroSub').textContent = t('Aktiviere zuerst unter 📚 Listen eine Liste.', 'Activate a list under 📚 Lists first.');
-        $('tutorHeroActionBtn').textContent = t('📚 Listen öffnen →', '📚 Open Lists →');
+        $('tutorHeroSub').textContent = '0/0';
+        $('tutorHeroActionBtn').textContent = '📜 ▶';
         $('tutorHeroActionBtn').onclick = () => switchTab('decks');
         renderTutorRankings();
         return;
       }
 
-      const selEntries = getEntriesForLists(selected);
-      const tKey = tutorKeyForLists(selected);
-      const blocks = splitIntoBalancedBlocks(selEntries);
-      const prog = store.tutorProgress && store.tutorProgress[tKey] ? store.tutorProgress[tKey] : null;
-      const curBlockIdx = prog ? Math.min(blocks.length - 1, prog.blockIdx || 0) : 0;
-      const curBlockSteps = blocks[curBlockIdx] ? getStepsForTutorBlock(blocks[curBlockIdx]).length : 1;
-      const curStepNum = prog ? Math.min(curBlockSteps, (prog.stepIdx || 0) + 1) : 1;
-      const pct = computeMasteryPct(selEntries, tKey);
-      const trophy = getTrophyForPct(pct);
-      const selLabel = formatListsLabel(selected);
-      const recKey = selected.length === 1 ? selected[0] : selLabel;
-      const rec = (store.listRecords && store.listRecords[recKey]) || null;
+      if (selected.length === 0) {
+        $('tutorOverallProgress').textContent = '0%';
+        $('tutorHeroProgressBar').style.width = '0%';
+        $('tutorHeroTrophyPill').textContent = '📜';
+        $('tutorHeroTrophyPill').className = 'px-2 py-0.5 rounded-full border border-slate-700 bg-slate-900 text-slate-300 text-xs font-black shrink-0';
+        $('tutorHeroTitle').textContent = t('Liste wählen', 'Pick a list');
+        $('tutorHeroSub').textContent = `0/${activeLists.length}`;
+        $('tutorHeroActionBtn').textContent = '🥷 ▶';
+        $('tutorHeroActionBtn').onclick = () => triggerFeedback(false, t('Bitte mindestens 1 Liste wählen', 'Pick at least 1 list'));
+      } else {
+        const selEntries = getEntriesForLists(selected);
+        const tKey = tutorKeyForLists(selected);
+        const blocks = splitIntoBalancedBlocks(selEntries);
+        const prog = store.tutorProgress && store.tutorProgress[tKey] ? store.tutorProgress[tKey] : null;
+        const curBlockIdx = prog ? Math.min(blocks.length - 1, prog.blockIdx || 0) : 0;
+        const curBlockSteps = blocks[curBlockIdx] ? getStepsForTutorBlock(blocks[curBlockIdx]).length : 1;
+        const curStepNum = prog ? Math.min(curBlockSteps, (prog.stepIdx || 0) + 1) : 1;
+        const pct = computeMasteryPct(selEntries, tKey);
+        const trophy = getTrophyForPct(pct);
+        const selLabel = formatListsLabel(selected);
 
-      $('tutorOverallProgress').textContent = `${pct}%`;
-      $('tutorHeroProgressBar').style.width = `${pct}%`;
-      $('tutorHeroTrophyPill').textContent = trophy.icon;
-      $('tutorHeroTrophyPill').className = `px-2 py-0.5 rounded-full border text-xs font-black shrink-0 ${trophy.cls}`;
-      $('tutorHeroTitle').textContent = selLabel;
-      $('tutorHeroSub').textContent = blocks.length > 1
-        ? `${curBlockIdx + 1}/${blocks.length} · ${curStepNum}/${curBlockSteps}`
-        : `${curStepNum}/${curBlockSteps}`;
-      $('tutorHeroActionBtn').textContent = '🥷 ▶';
-      $('tutorHeroActionBtn').onclick = () => startTutorSession(selected, null);
+        $('tutorOverallProgress').textContent = `${pct}%`;
+        $('tutorHeroProgressBar').style.width = `${pct}%`;
+        $('tutorHeroTrophyPill').textContent = trophy.icon;
+        $('tutorHeroTrophyPill').className = `px-2 py-0.5 rounded-full border text-xs font-black shrink-0 ${trophy.cls}`;
+        $('tutorHeroTitle').textContent = selLabel;
+        $('tutorHeroSub').textContent = blocks.length > 1
+          ? `${curBlockIdx + 1}/${blocks.length} · ${curStepNum}/${curBlockSteps}`
+          : `${curStepNum}/${curBlockSteps}`;
+        $('tutorHeroActionBtn').textContent = '🥷 ▶';
+        $('tutorHeroActionBtn').onclick = () => startTutorSession(selected, null);
+      }
 
       // Kompakte Listen-Pills NUR wenn 2+ Listen aktiv sind (sonst keine Dopplung!)
       if (hasMultiple) {
@@ -3947,12 +3973,10 @@ Lesson notes:
           pill.innerHTML = `<span>${isChecked ? '☑' : '☐'}</span><span>${listTrophy.icon}</span><span class="truncate max-w-[140px]">${escapeHtml(listName)}</span>`;
           pill.addEventListener('click', () => {
             if (runtime.tutorSelectedLists.includes(listName)) {
-              if (runtime.tutorSelectedLists.length <= 1) {
-                triggerFeedback(false, 'Mindestens 1 Liste wählen');
-                return;
-              }
               runtime.tutorSelectedLists = runtime.tutorSelectedLists.filter(x => x !== listName);
+              runtime.tutorSelectionCleared = runtime.tutorSelectedLists.length === 0;
             } else {
+              runtime.tutorSelectionCleared = false;
               runtime.tutorSelectedLists.push(listName);
             }
             renderTutorTab();
