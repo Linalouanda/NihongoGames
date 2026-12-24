@@ -1792,9 +1792,10 @@
     .scroll-area {
       overflow-y: auto;
       overflow-x: hidden;
-      overscroll-behavior-x: none;
+      overscroll-behavior: contain;
       touch-action: pan-y;
       -webkit-overflow-scrolling: touch;
+      transform: translateZ(0);
     }
     #entryEditModal {
       position: fixed;

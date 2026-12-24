@@ -3,23 +3,53 @@
      * 1. iOS VISUAL VIEWPORT LOCK & HELPERS
      * ============================================================================
      */
-    function syncVisualViewport() {
-      const vv = window.visualViewport;
-      if (vv) {
-        document.documentElement.style.setProperty('--vvh', `${vv.height}px`);
-        document.documentElement.style.setProperty('--vvt', `${vv.offsetTop}px`);
-        window.scrollTo(0, 0);
-      } else {
-        document.documentElement.style.setProperty('--vvh', `${window.innerHeight}px`);
-        document.documentElement.style.setProperty('--vvt', '0px');
-      }
+    let _vvRaf = 0;
+    let _lastVvh = 0;
+    let _lastVvt = -1;
+    let _lastScrollResetAt = 0;
+    function syncVisualViewport(allowScrollReset = false) {
+      if (_vvRaf) return;
+      _vvRaf = requestAnimationFrame(() => {
+        _vvRaf = 0;
+        const vv = window.visualViewport;
+        if (vv) {
+          const h = Math.round(vv.height);
+          const t = Math.max(0, Math.round(vv.offsetTop));
+          if (Math.abs(h - _lastVvh) >= 2) {
+            _lastVvh = h;
+            document.documentElement.style.setProperty('--vvh', `${h}px`);
+          }
+          if (Math.abs(t - _lastVvt) >= 2) {
+            _lastVvt = t;
+            document.documentElement.style.setProperty('--vvt', `${t}px`);
+          }
+          // Niemals aus einem visualViewport-Scroll-Event heraus window.scrollTo aufrufen (verhindert iOS-Safari-Flimmer-Schleife!)
+          if (allowScrollReset && (window.scrollY > 1 || window.scrollX > 1)) {
+            const now = Date.now();
+            if (now - _lastScrollResetAt > 180) {
+              _lastScrollResetAt = now;
+              window.scrollTo(0, 0);
+            }
+          }
+        } else {
+          const h = Math.round(window.innerHeight);
+          if (Math.abs(h - _lastVvh) >= 2) {
+            _lastVvh = h;
+            document.documentElement.style.setProperty('--vvh', `${h}px`);
+          }
+          if (_lastVvt !== 0) {
+            _lastVvt = 0;
+            document.documentElement.style.setProperty('--vvt', '0px');
+          }
+        }
+      });
     }
     if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', syncVisualViewport);
-      window.visualViewport.addEventListener('scroll', syncVisualViewport);
+      window.visualViewport.addEventListener('resize', () => syncVisualViewport(true));
+      window.visualViewport.addEventListener('scroll', () => syncVisualViewport(false));
     }
-    window.addEventListener('resize', syncVisualViewport);
-    syncVisualViewport();
+    window.addEventListener('resize', () => syncVisualViewport(true));
+    syncVisualViewport(false);
 
     const $ = id => document.getElementById(id);
 
@@ -480,7 +510,9 @@
             wordStages: p.wordStages || {},
             tutorDone: p.tutorDone || {},
             tutorProgress: p.tutorProgress || {},
+            tutorStepsCompleted: Number(p.tutorStepsCompleted) || 0,
             tutorWeakWords: p.tutorWeakWords || {},
+            introDone: Boolean(p.introDone),
             goshuinDates: (p.goshuinDates && typeof p.goshuinDates === 'object') ? p.goshuinDates : {},
             dojoMeta: (p.dojoMeta && typeof p.dojoMeta === 'object') ? p.dojoMeta : {},
             kanjiMeta: (p.kanjiMeta && typeof p.kanjiMeta === 'object') ? p.kanjiMeta : {},
@@ -673,7 +705,7 @@
         this.prefetchTimers = [];
         this.sampleBuffers = new Map();
         this.sampleLoading = new Map();
-        this.sampleMissing = new Set();
+        this.sampleRetryAfter = new Map();
         this.ambienceKind = null;
         this.ambienceNodes = null;
         this.ambienceSeq = 0;
@@ -724,21 +756,26 @@
         try {
           if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
         } catch (e) {}
-        if (!this.unlocked) {
-          this.unlocked = true;
-          // 1) WebAudio entsperren (Soundeffekte)
-          try {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) {
-              if (!this.ctx) this.ctx = new AC();
-              if (this.ctx.state === 'suspended') this.ctx.resume();
+        // 1) WebAudio entsperren & nach iOS-Pause/Interruption ('suspended' ODER 'interrupted') IMMER wieder aufwecken!
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            if (!this.ctx) this.ctx = new AC();
+            if (this.ctx.state !== 'running') {
+              const p = this.ctx.resume();
+              if (p && p.catch) p.catch(() => {});
+            }
+            if (!this.unlocked) {
               const buf = this.ctx.createBuffer(1, 1, 22050);
               const src = this.ctx.createBufferSource();
               src.buffer = buf;
               src.connect(this.ctx.destination);
               src.start(0);
             }
-          } catch (e) {}
+          }
+        } catch (e) {}
+        if (!this.unlocked) {
+          this.unlocked = true;
           // 2) Wiederverwendbares HTML5-<audio> auf iOS dauerhaft entsperren (Silent WAV)
           try {
             if (!this.audioEl.src || this.audioEl.paused) {
@@ -755,13 +792,24 @@
           }
         } catch (e) {}
       }
+      resumeIfNeeded() {
+        try {
+          if (this.ctx && this.ctx.state !== 'running') {
+            const p = this.ctx.resume();
+            if (p && p.catch) p.catch(() => {});
+          }
+        } catch (e) {}
+      }
       ensureCtx() {
         try {
           if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return null;
           if (!this.ctx) this.ctx = new AC();
-          if (this.ctx.state === 'suspended') this.ctx.resume();
+          if (this.ctx.state !== 'running') {
+            const p = this.ctx.resume();
+            if (p && p.catch) p.catch(() => {});
+          }
           return this.ctx;
         } catch (e) { return null; }
       }
@@ -862,12 +910,14 @@
         });
       }
       loadSample(name) {
-        if (!name || this.sampleMissing.has(name)) return Promise.resolve(null);
+        if (!name) return Promise.resolve(null);
         if (this.sampleBuffers.has(name)) return Promise.resolve(this.sampleBuffers.get(name));
+        const retryUntil = this.sampleRetryAfter.get(name) || 0;
+        if (retryUntil > Date.now()) return Promise.resolve(null);
         if (this.sampleLoading.has(name)) return this.sampleLoading.get(name);
         const ctx = this.ensureCtx();
         if (!ctx) return Promise.resolve(null);
-        const p = fetch(`sounds/${name}.mp3?v=84`)
+        const p = fetch(`sounds/${name}.mp3?v=85`)
           .then(res => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.arrayBuffer();
@@ -878,11 +928,13 @@
           }))
           .then(buf => {
             this.sampleBuffers.set(name, buf);
+            this.sampleRetryAfter.delete(name);
             this.sampleLoading.delete(name);
             return buf;
           })
           .catch(() => {
-            this.sampleMissing.add(name);
+            // Kein dauerhaftes Blacklisting: nach 4 s automatisch erneut versuchen!
+            this.sampleRetryAfter.set(name, Date.now() + 4000);
             this.sampleLoading.delete(name);
             return null;
           });
@@ -923,36 +975,50 @@
               return;
             }
             if (skipIfSpeaking && this.isSpeaking) return;
-            try {
-              if (!layer) this.stopAllSfx();
-              const now = ctx.currentTime;
-              const effVol = this.isSpeaking ? vol * 0.52 : vol;
-              const src = ctx.createBufferSource();
-              src.buffer = buf;
-              src.playbackRate.setValueAtTime(Math.max(0.5, Math.min(2.0, rate)), now);
-              const gain = ctx.createGain();
-              gain.gain.setValueAtTime(effVol, now);
-              src.connect(gain);
-              gain.connect(ctx.destination);
-              const entry = { src, gain, vol: effVol };
-              this.activeSfx.push(entry);
-              src.onended = () => {
-                const idx = this.activeSfx.indexOf(entry);
-                if (idx >= 0) this.activeSfx.splice(idx, 1);
-              };
-              src.start(now);
-              if (maxDur > 0 && buf.duration > maxDur) {
-                const fadeStart = now + Math.max(0.05, maxDur - 0.14);
-                gain.gain.setValueAtTime(effVol, fadeStart);
-                gain.gain.exponentialRampToValueAtTime(0.0008, now + maxDur);
-                src.stop(now + maxDur + 0.03);
+            const startNow = () => {
+              if (!store.settings.soundEffects) return;
+              if (skipIfSpeaking && this.isSpeaking) return;
+              try {
+                if (!layer) this.stopAllSfx();
+                const now = ctx.currentTime;
+                const effVol = this.isSpeaking ? vol * 0.52 : vol;
+                const src = ctx.createBufferSource();
+                src.buffer = buf;
+                src.playbackRate.setValueAtTime(Math.max(0.5, Math.min(2.0, rate)), now);
+                const gain = ctx.createGain();
+                gain.gain.setValueAtTime(effVol, now);
+                src.connect(gain);
+                gain.connect(ctx.destination);
+                const entry = { src, gain, vol: effVol };
+                this.activeSfx.push(entry);
+                src.onended = () => {
+                  const idx = this.activeSfx.indexOf(entry);
+                  if (idx >= 0) this.activeSfx.splice(idx, 1);
+                };
+                src.start(now);
+                if (maxDur > 0 && buf.duration > maxDur) {
+                  const fadeStart = now + Math.max(0.05, maxDur - 0.14);
+                  gain.gain.setValueAtTime(effVol, fadeStart);
+                  gain.gain.exponentialRampToValueAtTime(0.0008, now + maxDur);
+                  src.stop(now + maxDur + 0.03);
+                }
+              } catch (e) {
+                if (typeof fallbackFn === 'function') fallbackFn();
               }
-            } catch (e) {}
+            };
+            if (ctx.state !== 'running') {
+              try {
+                const rp = ctx.resume();
+                if (rp && typeof rp.then === 'function') {
+                  rp.then(startNow).catch(() => { if (typeof fallbackFn === 'function') fallbackFn(); });
+                  return;
+                }
+              } catch (e) {}
+            }
+            startNow();
           };
           if (this.sampleBuffers.has(name)) {
             trigger(this.sampleBuffers.get(name));
-          } else if (this.sampleMissing.has(name)) {
-            if (typeof fallbackFn === 'function') fallbackFn();
           } else {
             this.loadSample(name).then(buf => {
               if (buf) trigger(buf);
@@ -1043,13 +1109,20 @@
         this.playSample('ninja_whoosh', { vol: 0.25, maxDur: 0.55 });
       }
 
-      // 8) Sumo-Kampf: Hyoshigi 1× am Start; beim Stoß bewusstes Duo aus Slap + Taiko-Trommel!
+      // 8) Sumo-Kampf: Hyoshigi 1× am Start; beim Stoß bewusstes Duo aus Slap + Taiko-Trommel (mit Fallback!)
       sumoHyoshigi() {
-        this.playSample('sumo_hyoshigi', { vol: 0.24, maxDur: 0.65, skipIfSpeaking: true });
+        this.playSample('sumo_hyoshigi', { vol: 0.24, maxDur: 0.65, skipIfSpeaking: true }, () => {
+          this.beep(1150, 820, 0.06, 'triangle', 0.08, 0);
+          this.beep(1150, 820, 0.06, 'triangle', 0.08, 0.16);
+        });
       }
       sumoDrum(isWin = false) {
-        this.playSample('sumo_slap', { vol: 0.28, maxDur: 0.35 });
-        this.playSample('sumo_drum', { vol: isWin ? 0.34 : 0.28, delay: 0.06, maxDur: isWin ? 1.25 : 0.80, layer: true });
+        this.playSample('sumo_slap', { vol: 0.30, maxDur: 0.35 }, () => {
+          this.noiseBurst(0.09, 1400, 620, 0.14, 'bandpass', 1.4, 0);
+        });
+        this.playSample('sumo_drum', { vol: isWin ? 0.36 : 0.30, delay: 0.06, maxDur: isWin ? 1.25 : 0.80, layer: true }, () => {
+          this.beep(145, 58, isWin ? 0.36 : 0.22, 'sine', isWin ? 0.18 : 0.14, 0.05);
+        });
       }
 
       // 9) JR Shinkansen Tür: dezenter Yamanote-Gong + sanftes Zugtür-Öffnen / Schließen!
@@ -1140,9 +1213,12 @@
         setTimeout(() => { try { src.stop(); } catch (e) {} }, 250);
       }
 
-      // 10) Sumo-Publikum: subtiler, warmer Arena-Jubel
+      // 10) Sumo-Publikum: subtiler, warmer Arena-Jubel (mit Fallback)
       crowdApplause() {
-        this.playSample('sumo_cheer', { vol: 0.25, maxDur: 1.55, layer: true });
+        this.playSample('sumo_cheer', { vol: 0.28, maxDur: 1.55, layer: true }, () => {
+          this.noiseBurst(0.45, 1100, 750, 0.08, 'bandpass', 1.1, 0);
+          this.beep(523, 784, 0.16, 'triangle', 0.06, 0.05);
+        });
       }
       // 11) Dach-Ninja: sanfter Fall-Ton
       ninjaFall() {
@@ -2727,7 +2803,7 @@ Lesson notes:
       return pick;
     }
 
-    function handleEntrySuccess(entry, pts = 20, fastThresholdMs = 2800, toastText = '', usedHints = false) {
+    function handleEntrySuccess(entry, pts = 20, fastThresholdMs = 2800, toastText = '', usedHints = false, skipGameHitSfx = false) {
       const elapsed = Math.max(350, Date.now() - runtime.promptShownAt);
       runtime.responseTimes.push(elapsed);
       runtime.streak++;
@@ -2759,7 +2835,7 @@ Lesson notes:
       if (runtime.activeGame === 'shinkansen') store.bestShinkansen = Math.max(store.bestShinkansen || 0, runtime.score);
 
       persist();
-      sfx.gameHit(runtime.activeGame, runtime.streak);
+      if (!skipGameHitSfx) sfx.gameHit(runtime.activeGame, runtime.streak);
       const streakToast = runtime.streak >= 3 && runtime.streak % 3 === 0 ? `🔥 ${runtime.streak}x Serie!` : '';
       const finalToast = streakToast || toastText || (runtime.tutorContext && runtime.tutorContext.stage === 1 ? `${entry.de} ✓` : `${entry.kana} ✓`);
       triggerFeedback(true, finalToast);
@@ -4058,6 +4134,7 @@ Lesson notes:
 
       $('tIntroPrevBtn').classList.toggle('opacity-40', runtime.tutorIntroIdx === 0);
       $('tIntroNextBtn').textContent = runtime.tutorIntroIdx + 1 >= total ? t('Los geht’s ▶', 'Let’s go ▶') : t('Weiter →', 'Next →');
+      if ($('tIntroCard')) $('tIntroCard').scrollTop = 0;
       updateTutorProgressStrip();
     }
 

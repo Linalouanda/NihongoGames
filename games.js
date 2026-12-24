@@ -3128,6 +3128,7 @@
 
     function handleSumoChoice(picked, btnEl) {
       if (runtime.sumoLock || runtime.correctionOpen || !runtime.sumoTarget) return;
+      sfx.unlock();
       runtime.sumoLock = true;
       const target = runtime.sumoTarget;
       const isOk = picked.id === target.id;
@@ -3143,7 +3144,7 @@
           msg = t('YORIKIRI! Gegner vom Podest geworfen!', 'YORIKIRI! Rival thrown off the Dohyo!');
         }
         renderSumoRing(msg);
-        handleEntrySuccess(target, 25, 3200);
+        handleEntrySuccess(target, 25, 3200, '', false, isRingWin);
         if (isRingWin) {
           sfx.sumoDrum(true);
           setTimeout(() => sfx.crowdApplause(), 150);
@@ -3753,6 +3754,7 @@
       $('lcBridge').textContent = e.bridge || `${e.kana} = ${e.de}`;
       $('lcNoteEditor').classList.add('hidden');
       $('lcBridge').classList.remove('hidden');
+      if ($('learnFlashcard')) $('learnFlashcard').scrollTop = 0;
 
       if (!rec) { $('lcSrsBadge').textContent = t('Neu', 'New'); $('lcSrsBadge').className = 'px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold'; }
       else if (isItemDue(rec)) { $('lcSrsBadge').textContent = t('Fällig', 'Due'); $('lcSrsBadge').className = 'px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold'; }
@@ -4796,7 +4798,7 @@ ${rawNotes}`;
     function buildFullBackupObject() {
       return {
         app: 'GanbaRUN',
-        schemaVersion: 27,
+        schemaVersion: 28,
         exportedAt: new Date().toISOString(),
         data: {
           lists: store.lists,
@@ -4806,7 +4808,9 @@ ${rawNotes}`;
           wordStages: store.wordStages,
           tutorDone: store.tutorDone,
           tutorProgress: store.tutorProgress,
+          tutorStepsCompleted: store.tutorStepsCompleted || 0,
           tutorWeakWords: store.tutorWeakWords || {},
+          introDone: Boolean(store.introDone),
           goshuinDates: store.goshuinDates || {},
           dojoMeta: store.dojoMeta || {},
           kanjiMeta: store.kanjiMeta || {},
@@ -4943,6 +4947,7 @@ ${rawNotes}`;
       const restoredSettings = {
         ...defaultSettings(),
         ...(src.settings || {}),
+        errorExplainPolicy: (src.settings && ['smart', 'always', 'never'].includes(src.settings.errorExplainPolicy)) ? src.settings.errorExplainPolicy : 'smart',
         gameErrorExplain: { ...defaultGameErrorExplain(), ...((src.settings && src.settings.gameErrorExplain) || {}) }
       };
       if (!restoredSettings.geminiApiKey && keepApiKey) restoredSettings.geminiApiKey = keepApiKey;
@@ -4955,7 +4960,9 @@ ${rawNotes}`;
       store.wordStages = src.wordStages && typeof src.wordStages === 'object' ? src.wordStages : {};
       store.tutorDone = src.tutorDone && typeof src.tutorDone === 'object' ? src.tutorDone : {};
       store.tutorProgress = src.tutorProgress && typeof src.tutorProgress === 'object' ? src.tutorProgress : {};
+      store.tutorStepsCompleted = Number(src.tutorStepsCompleted) || 0;
       store.tutorWeakWords = src.tutorWeakWords && typeof src.tutorWeakWords === 'object' ? src.tutorWeakWords : {};
+      store.introDone = Boolean(src.introDone || (src.dojoMeta && src.dojoMeta.introDone) || (Number(src.totalXp) || 0) > 0);
       store.goshuinDates = src.goshuinDates && typeof src.goshuinDates === 'object' ? src.goshuinDates : {};
       store.dojoMeta = src.dojoMeta && typeof src.dojoMeta === 'object' ? src.dojoMeta : {};
       store.kanjiMeta = src.kanjiMeta && typeof src.kanjiMeta === 'object' ? src.kanjiMeta : {};
@@ -4979,10 +4986,15 @@ ${rawNotes}`;
 
       syncSelectedListsWithActive();
       persist();
+      applyThemeUi();
+      applyFontSizeUi();
       applyLanguageUi();
       syncAudioButtons();
       syncInputModeUi();
       renderSettingsTab();
+      renderTutorTab();
+      renderDecksTab();
+      if (typeof renderDojoCard === 'function') renderDojoCard();
       updateRepeatBadges();
       triggerFeedback(true, t(`💾 Backup wiederhergestellt (${store.entries.length} Wörter) ✓`, `💾 Backup restored (${store.entries.length} words) ✓`));
     }
@@ -5508,13 +5520,19 @@ ${rawNotes}`;
         syncKanjiOrientationAndBelt();
       });
     }
+    // Globale iOS-Safari AudioContext-Rettung bei jedem Tap & nach App-Wechsel
+    document.addEventListener('pointerdown', () => sfx.resumeIfNeeded(), { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) sfx.resumeIfNeeded();
+    });
+
     window.addEventListener('resize', () => {
-      syncVisualViewport();
+      syncVisualViewport(true);
       if (runtime.activeGame === 'kanji') syncKanjiOrientationAndBelt();
     });
     window.addEventListener('orientationchange', () => {
       setTimeout(() => {
-        syncVisualViewport();
+        syncVisualViewport(true);
         if (runtime.activeGame === 'kanji') syncKanjiOrientationAndBelt();
       }, 220);
     });
