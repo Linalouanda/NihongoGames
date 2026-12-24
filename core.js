@@ -720,7 +720,15 @@
         this.audioEl.preload = 'auto';
         this.audioEl.setAttribute('playsinline', '');
         this.audioEl.setAttribute('webkit-playsinline', '');
+        this.sfxFallbackEl = new Audio();
+        this.sfxFallbackEl.preload = 'auto';
+        this.sfxFallbackEl.setAttribute('playsinline', '');
+        this.sfxFallbackEl.setAttribute('webkit-playsinline', '');
+        this.sfxFallbackStopTimer = null;
         this.silentWav = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+        this.iosUnmuteEl = null;
+        this.iosUnmuteUrl = null;
+        if (this.isIOS) this.initIosUnmuteBridge();
         this.lastEngineUsed = 'Audio-TTS';
         try {
           if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
@@ -729,6 +737,66 @@
         if ('speechSynthesis' in window && window.speechSynthesis.addEventListener) {
           window.speechSynthesis.addEventListener('voiceschanged', () => this.refreshVoices());
         }
+      }
+      buildSilentLoopWavUrl() {
+        try {
+          const sampleRate = 8000;
+          const numSamples = 8000; // 1,0 s mathematische Null-Stille (8-bit PCM = 0x80)
+          const buf = new ArrayBuffer(44 + numSamples);
+          const view = new DataView(buf);
+          const wStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+          wStr(0, 'RIFF');
+          view.setUint32(4, 36 + numSamples, true);
+          wStr(8, 'WAVE');
+          wStr(12, 'fmt ');
+          view.setUint32(16, 16, true);
+          view.setUint16(20, 1, true);
+          view.setUint16(22, 1, true);
+          view.setUint32(24, sampleRate, true);
+          view.setUint32(28, sampleRate, true);
+          view.setUint16(32, 1, true);
+          view.setUint16(34, 8, true);
+          wStr(36, 'data');
+          view.setUint32(40, numSamples, true);
+          new Uint8Array(buf, 44).fill(0x80);
+          return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+        } catch (e) {
+          return this.silentWav;
+        }
+      }
+      initIosUnmuteBridge() {
+        try {
+          this.iosUnmuteUrl = this.buildSilentLoopWavUrl();
+          const el = new Audio();
+          el.src = this.iosUnmuteUrl;
+          el.loop = true;
+          el.preload = 'auto';
+          el.setAttribute('playsinline', '');
+          el.setAttribute('webkit-playsinline', '');
+          el.setAttribute('x-webkit-airplay', 'deny');
+          if ('disableRemotePlayback' in el) el.disableRemotePlayback = true;
+          this.iosUnmuteEl = el;
+        } catch (e) {}
+      }
+      ensureIosPlaybackSession() {
+        if (!this.isIOS || !this.iosUnmuteEl) return;
+        if (document.hidden || !store.settings.soundEffects) {
+          this.pauseIosPlaybackSession();
+          return;
+        }
+        try {
+          if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
+          if (this.iosUnmuteEl.paused) {
+            const p = this.iosUnmuteEl.play();
+            if (p && p.catch) p.catch(() => {});
+          }
+        } catch (e) {}
+      }
+      pauseIosPlaybackSession() {
+        if (!this.iosUnmuteEl) return;
+        try {
+          if (!this.iosUnmuteEl.paused) this.iosUnmuteEl.pause();
+        } catch (e) {}
       }
       refreshVoices() {
         const statusEl = $('audioVoiceStatus');
@@ -756,10 +824,16 @@
         try {
           if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
         } catch (e) {}
+        // 0) iOS Silent-Mode-Bridge aktiv halten (verhindert, dass iOS 🔕 WebAudio stumm schaltet!)
+        this.ensureIosPlaybackSession();
         // 1) WebAudio entsperren & nach iOS-Pause/Interruption ('suspended' ODER 'interrupted') IMMER wieder aufwecken!
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (AC) {
+            if (this.ctx && this.ctx.state === 'closed') {
+              this.ctx = null;
+              this.sampleBuffers.clear();
+            }
             if (!this.ctx) this.ctx = new AC();
             if (this.ctx.state !== 'running') {
               const p = this.ctx.resume();
@@ -776,15 +850,17 @@
         } catch (e) {}
         if (!this.unlocked) {
           this.unlocked = true;
-          // 2) Wiederverwendbares HTML5-<audio> auf iOS dauerhaft entsperren (Silent WAV)
-          try {
-            if (!this.audioEl.src || this.audioEl.paused) {
-              this.audioEl.src = this.silentWav;
-              this.audioEl.volume = 0.01;
-              const p = this.audioEl.play();
-              if (p && p.then) p.then(() => { this.audioEl.volume = 1.0; }).catch(() => { this.audioEl.volume = 1.0; });
-            }
-          } catch (e) {}
+          // 2) Wiederverwendbares HTML5-<audio> für TTS & SFX-Fallback auf iOS dauerhaft entsperren
+          [this.audioEl, this.sfxFallbackEl].forEach(el => {
+            try {
+              if (el && (!el.src || el.paused)) {
+                el.src = this.silentWav;
+                el.volume = 0.01;
+                const p = el.play();
+                if (p && p.then) p.then(() => { el.volume = 1.0; }).catch(() => { el.volume = 1.0; });
+              }
+            } catch (e) {}
+          });
         }
         try {
           if ('speechSynthesis' in window && window.speechSynthesis.paused) {
@@ -793,7 +869,12 @@
         } catch (e) {}
       }
       resumeIfNeeded() {
+        this.ensureIosPlaybackSession();
         try {
+          if (this.ctx && this.ctx.state === 'closed') {
+            this.ctx = null;
+            this.sampleBuffers.clear();
+          }
           if (this.ctx && this.ctx.state !== 'running') {
             const p = this.ctx.resume();
             if (p && p.catch) p.catch(() => {});
@@ -805,6 +886,10 @@
           if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return null;
+          if (this.ctx && this.ctx.state === 'closed') {
+            this.ctx = null;
+            this.sampleBuffers.clear();
+          }
           if (!this.ctx) this.ctx = new AC();
           if (this.ctx.state !== 'running') {
             const p = this.ctx.resume();
@@ -812,6 +897,31 @@
           }
           return this.ctx;
         } catch (e) { return null; }
+      }
+      playSampleHtmlFallback(name, opts = {}, fallbackFn = null) {
+        if (!store.settings.soundEffects || !name) return;
+        const { vol = 0.25, rate = 1.0, maxDur = 0, skipIfSpeaking = false } = opts;
+        if (skipIfSpeaking && this.isSpeaking) return;
+        try {
+          const el = this.sfxFallbackEl;
+          if (!el) { if (typeof fallbackFn === 'function') fallbackFn(); return; }
+          clearTimeout(this.sfxFallbackStopTimer);
+          el.pause();
+          el.src = `sounds/${name}.mp3?v=86`;
+          el.volume = Math.max(0.05, Math.min(1.0, this.isSpeaking ? vol * 0.52 : vol));
+          el.playbackRate = Math.max(0.5, Math.min(2.0, rate));
+          const p = el.play();
+          if (p && p.catch) {
+            p.catch(() => { if (typeof fallbackFn === 'function') fallbackFn(); });
+          }
+          if (maxDur > 0) {
+            this.sfxFallbackStopTimer = setTimeout(() => {
+              try { el.pause(); } catch (e) {}
+            }, Math.round(maxDur * 1000));
+          }
+        } catch (e) {
+          if (typeof fallbackFn === 'function') fallbackFn();
+        }
       }
       beep(f1, f2, dur = 0.12, type = 'triangle', vol = 0.18, delay = 0) {
         if (!store.settings.soundEffects) return;
@@ -917,7 +1027,7 @@
         if (this.sampleLoading.has(name)) return this.sampleLoading.get(name);
         const ctx = this.ensureCtx();
         if (!ctx) return Promise.resolve(null);
-        const p = fetch(`sounds/${name}.mp3?v=85`)
+        const p = fetch(`sounds/${name}.mp3?v=86`)
           .then(res => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.arrayBuffer();
@@ -1007,13 +1117,33 @@
               }
             };
             if (ctx.state !== 'running') {
+              let settled = false;
+              const fallbackNow = () => {
+                if (settled) return;
+                settled = true;
+                this.playSampleHtmlFallback(name, opts, fallbackFn);
+              };
+              const guard = setTimeout(fallbackNow, 80);
               try {
                 const rp = ctx.resume();
                 if (rp && typeof rp.then === 'function') {
-                  rp.then(startNow).catch(() => { if (typeof fallbackFn === 'function') fallbackFn(); });
+                  rp.then(() => {
+                    if (settled) return;
+                    clearTimeout(guard);
+                    settled = true;
+                    if (ctx.state === 'running') startNow();
+                    else this.playSampleHtmlFallback(name, opts, fallbackFn);
+                  }).catch(() => {
+                    clearTimeout(guard);
+                    fallbackNow();
+                  });
                   return;
                 }
-              } catch (e) {}
+              } catch (e) {
+                clearTimeout(guard);
+                fallbackNow();
+                return;
+              }
             }
             startNow();
           };
@@ -1022,7 +1152,7 @@
           } else {
             this.loadSample(name).then(buf => {
               if (buf) trigger(buf);
-              else if (typeof fallbackFn === 'function') fallbackFn();
+              else this.playSampleHtmlFallback(name, opts, fallbackFn);
             });
           }
         };
@@ -1499,6 +1629,11 @@
     const sfx = new SoundEngine();
     document.addEventListener('pointerdown', () => sfx.unlock(), { passive: true });
     document.addEventListener('touchend', () => sfx.unlock(), { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) sfx.pauseIosPlaybackSession();
+      else sfx.resumeIfNeeded();
+    });
+    window.addEventListener('pagehide', () => sfx.pauseIosPlaybackSession());
 
     function syncAudioButtons() {
       const anyOn = store.settings.soundEffects || store.settings.speechEnabled;

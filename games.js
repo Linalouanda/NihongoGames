@@ -5241,7 +5241,12 @@ ${rawNotes}`;
     });
     $('toggleSfxBtn').addEventListener('click', () => {
       store.settings.soundEffects = !store.settings.soundEffects;
-      if (!store.settings.soundEffects) sfx.stopAmbience();
+      if (!store.settings.soundEffects) {
+        sfx.stopAmbience();
+        sfx.pauseIosPlaybackSession();
+      } else {
+        sfx.unlock();
+      }
       persist();
       renderSettingsTab();
       if (store.settings.soundEffects) sfx.hit(2);
@@ -5520,11 +5525,8 @@ ${rawNotes}`;
         syncKanjiOrientationAndBelt();
       });
     }
-    // Globale iOS-Safari AudioContext-Rettung bei jedem Tap & nach App-Wechsel
-    document.addEventListener('pointerdown', () => sfx.resumeIfNeeded(), { passive: true });
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) sfx.resumeIfNeeded();
-    });
+    // Globale iOS-Safari AudioContext-Rettung bei jedem Tap
+    document.addEventListener('click', () => sfx.resumeIfNeeded(), { passive: true });
 
     window.addEventListener('resize', () => {
       syncVisualViewport(true);
@@ -5590,8 +5592,11 @@ ${rawNotes}`;
       store.settings.speechEnabled = !anyOn;
       if (anyOn) {
         sfx.stopAmbience();
+        sfx.pauseIosPlaybackSession();
         try { sfx.audioEl.pause(); } catch (e) {}
         try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      } else {
+        sfx.unlock();
       }
       persist();
       syncAudioButtons();
