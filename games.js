@@ -36,7 +36,7 @@
         sumo: { icon: '🤼', title: t('Sumo-Kampf', 'Sumo Match'), sub: t('Schiebe deinen Gegner im Dohyo aus dem Ring', 'Push your rival out of the Dohyo ring') },
         koi: { icon: '🎏', title: t('Koi-Teich', 'Koi Pond'), sub: t('Fange den richtigen schwimmenden Koi-Karpfen', 'Catch the matching swimming Koi fish') },
         shinkansen: { icon: '🚅', title: t('Shinkansen', 'Shinkansen Doors'), sub: t('0–5 Halte & Express-Durchfahrt • Mitte tippen oder 🔴 Tür zu', '0–5 stops & Express pass-through • Tap platform or 🔴 Close') },
-        forge: { icon: '⛩️', title: t('Kanji-Schmiede', 'Kanji Forge'), sub: t('Schmiede Kanji aus ihren echten Radikal-Bausteinen', 'Forge Kanji from their real radical components') },
+        forge: { icon: '⛩️', title: t('Kanji-Schmiede', 'Kanji Forge'), sub: t('Schmiede Wort-Kanji der Reihe nach & saubere Radikale', 'Forge compound Kanji in order & clean radicals') },
         izakaya: { icon: '🏮', title: t('Izakaya-Satz', 'Izakaya Sentence'), sub: t('Lückentext im echten japanischen Mini-Satz (Onsen & Spiele)', 'Fill the gap in real Japanese mini-sentences (Onsen & Play)') },
         meteor: { icon: '🥷', title: t('Ninja-Springen', 'Roof Jump'), sub: t('Kanji & Bedeutung • Keine bloßen Kana-Abtipp-Wörter', 'Kanji & Meaning • No bare Kana copying') }
       }[gameType];
@@ -194,6 +194,7 @@
     }
 
     function launchConfiguredGame() {
+      sfx.unlock(true);
       const pool = buildSessionPool();
       if (pool.length === 0) {
         triggerFeedback(false, runtime.cfg.source === 'due_only'
@@ -3440,8 +3441,12 @@
         setTimeout(() => badge.remove(), 550);
 
         handleEntrySuccess(target, 22, 3600);
-        if (!isTutorQuietAudio()) sfx.speak(target.kana, false, 'ja-JP');
-        setTimeout(() => { if (runtime.activeGame === 'koi') nextKoiRound(); }, 420);
+        const advanceKoi = () => { if (runtime.activeGame === 'koi') nextKoiRound(); };
+        if (!isTutorQuietAudio()) {
+          sfx.speakThen(target.kana, advanceKoi, { minDelayMs: 500, maxWaitMs: 1450, afterEndMs: 140, maxStartDelayMs: 480 });
+        } else {
+          setTimeout(advanceKoi, 460);
+        }
       } else {
         fishObj.el.classList.add('border-rose-500', 'anim-shake');
         setTimeout(() => fishObj.el.classList.remove('border-rose-500', 'anim-shake'), 300);
@@ -3746,20 +3751,75 @@
 
     /**
      * ============================================================================
-     * 18f. SPIEL 10: KANJI-SCHMIEDE (RADIKAL-BAUSTEINE ZUSAMMENSETZEN!)
+     * 18f. SPIEL 10: KANJI-SCHMIEDE (KOMPOSITA IN REIHENFOLGE & SAUBERE RADIKALE!)
      * ============================================================================
      */
+    function parseRadicalPart(raw) {
+      const clean = String(raw || '').trim();
+      const tokens = clean.split(/\s+/);
+      return {
+        key: clean,
+        symbol: tokens[0] || clean,
+        label: tokens.slice(1).join(' ') || clean
+      };
+    }
+
     function getForgeTargetForEntry(entry) {
       if (!entry || !hasDistinctKanji(entry)) return null;
       const chars = extractKanjiChars(entry.kanji);
-      for (const ch of chars) {
+      // Modus A: 2–3 Kanji-Komposit (z. B. 自分 -> 自 + 分, 時間 -> 時 + 間, 大阪城 -> 大 + 阪 + 城)
+      if (chars.length >= 2 && chars.length <= 3) {
+        return {
+          mode: 'compound',
+          word: entry.kanji,
+          chars,
+          items: chars.map(ch => {
+            const info = getKanjiMetaInfo(ch, entry);
+            const mean = (info && info[0] && info[0] !== 'Kanji') ? info[0] : ch;
+            return { key: ch, symbol: ch, meaning: mean };
+          })
+        };
+      }
+      // Modus B: 1 Einzel-Kanji mit 2–3 klaren, lesbaren Bausteinen (z. B. 取 = 耳 Ohr + 又 Hand)
+      if (chars.length === 1) {
+        const ch = chars[0];
         const info = getKanjiMetaInfo(ch, entry);
         const parts = String((info && info[1]) || '').split('+').map(s => s.trim()).filter(Boolean);
-        if (parts.length >= 2) {
-          return { ch, meaning: info[0] || entry.de, parts };
+        if (parts.length >= 2 && parts.length <= 3 && parts.every(isCleanRadicalLabel)) {
+          return {
+            mode: 'radical',
+            ch,
+            word: entry.kanji,
+            meaning: (info && info[0] && info[0] !== 'Kanji') ? info[0] : entry.de,
+            items: parts.map(parseRadicalPart)
+          };
         }
       }
       return null;
+    }
+
+    function triggerForgeStrikeFx(isComplete = false) {
+      const hammer = $('forgeHammerIcon');
+      if (hammer) {
+        hammer.classList.remove('forge-hammer-hit');
+        void hammer.offsetWidth;
+        hammer.classList.add('forge-hammer-hit');
+      }
+      const zone = $('forgeAnvilZone');
+      if (!zone) return;
+      const count = isComplete ? 14 : 7;
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'forge-spark-dot';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const dist = (isComplete ? 46 : 28) + Math.random() * (isComplete ? 44 : 26);
+        dot.style.left = '50%';
+        dot.style.top = '48%';
+        dot.style.setProperty('--sx', `${Math.round(Math.cos(angle) * dist)}px`);
+        dot.style.setProperty('--sy', `${Math.round(Math.sin(angle) * dist - 12)}px`);
+        zone.appendChild(dot);
+        setTimeout(() => dot.remove(), 560);
+      }
     }
 
     function launchKanjiForge(forcedList = null) {
@@ -3769,7 +3829,7 @@
       const rawPool = buildSessionPool(forcedList);
       const forgePool = rawPool.filter(e => Boolean(getForgeTargetForEntry(e)));
       if (forgePool.length === 0) {
-        triggerFeedback(false, t('Keine zerlegbaren Kanji in dieser Auswahl – starte Sumo!', 'No decomposable Kanji here — launching Sumo!'));
+        triggerFeedback(false, t('Keine schmiedbaren Kanji in dieser Auswahl – starte Sumo!', 'No forgeable Kanji here — launching Sumo!'));
         launchSumo(forcedList);
         return;
       }
@@ -3803,58 +3863,118 @@
       const spec = getForgeTargetForEntry(entry);
       if (!entry || !spec) { endSession(true); return; }
 
-      runtime.forgeTarget = { entry, ...spec, usedHint: false };
+      runtime.forgeTarget = { entry, ...spec, usedHint: false, hintStage: 0, mistakes: 0 };
       runtime.forgePicked = [];
       runtime.forgeLock = false;
       runtime.promptShownAt = Date.now();
 
-      // Ablenker-Bausteine sammeln (bevorzugt aus Verwechslungspartnern & ähnlichen Kanji!)
-      const neededSet = new Set(spec.parts);
-      const distractorParts = [];
-      const addPart = (p) => {
-        const clean = String(p || '').trim();
-        if (!clean || neededSet.has(clean) || distractorParts.includes(clean)) return;
-        distractorParts.push(clean);
-      };
       const confPartners = getTopConfusionPartnerIds(entry.id)
         .map(id => getAllEntries().find(x => x.id === id))
         .filter(Boolean);
-      const extraKanjiSources = [...confPartners, ...pickDistractors(entry, getDistractorPool(), 5, 'hard')];
-      extraKanjiSources.forEach(other => {
-        extractKanjiChars(other.kanji || '').forEach(ch => {
-          const info = getKanjiMetaInfo(ch, other);
-          String((info && info[1]) || '').split('+').forEach(addPart);
-        });
-      });
-      // Fallback aus globaler KANJI_COMPONENTS-Bibliothek
-      const fallbackKeys = shuffleCopy(Object.keys(KANJI_COMPONENTS)).slice(0, 12);
-      for (const k of fallbackKeys) {
-        if (distractorParts.length >= 6) break;
-        String(KANJI_COMPONENTS[k][1] || '').split('+').forEach(addPart);
-      }
+      const extraSources = [...confPartners, ...pickDistractors(entry, getDistractorPool(), 6, 'hard')];
 
-      const wantDistractors = Math.max(3, Math.min(5, 6 - spec.parts.length));
-      runtime.forgeOptions = shuffleCopy([
-        ...spec.parts.map((label, idx) => ({ id: `ok_${idx}`, label, isNeeded: true, used: false })),
-        ...distractorParts.slice(0, wantDistractors).map((label, idx) => ({ id: `no_${idx}`, label, isNeeded: false, used: false }))
-      ]);
+      if (spec.mode === 'compound') {
+        // Ablenker-Kanji: Bevorzugt optisch täuschend ähnliche Zwillinge aus KANJI_SIMILAR_GROUPS & Verwechslungen!
+        const neededChars = new Set(spec.chars);
+        const distChars = [];
+        const addDistChar = (ch) => {
+          if (!ch || !/[\u4e00-\u9faf]/.test(ch) || neededChars.has(ch) || distChars.includes(ch)) return;
+          distChars.push(ch);
+        };
+        spec.chars.forEach(targetCh => {
+          for (const grp of KANJI_SIMILAR_GROUPS) {
+            if (grp.includes(targetCh)) {
+              for (const gch of grp) addDistChar(gch);
+            }
+          }
+        });
+        extraSources.forEach(other => extractKanjiChars(other.kanji || '').forEach(addDistChar));
+        const fallbackKeys = shuffleCopy(Object.keys(KANJI_COMPONENTS));
+        for (const k of fallbackKeys) {
+          if (distChars.length >= 8) break;
+          addDistChar(k);
+        }
+        const wantDist = Math.max(3, 6 - spec.items.length);
+        const pickedDist = shuffleCopy(distChars).slice(0, wantDist).map((ch, idx) => {
+          const info = getKanjiMetaInfo(ch, null);
+          const mean = (info && info[0] && info[0] !== 'Kanji') ? info[0] : ch;
+          return { id: `no_${idx}`, key: ch, symbol: ch, meaning: mean, isNeeded: false, used: false };
+        });
+        runtime.forgeOptions = shuffleCopy([
+          ...spec.items.map((it, idx) => ({ id: `ok_${idx}`, key: it.key, symbol: it.symbol, meaning: it.meaning, isNeeded: true, used: false })),
+          ...pickedDist
+        ]);
+      } else {
+        // Radikal-Modus: NUR saubere, lesbare Radikal-Bausteine ohne Symbol-Duplikate!
+        const neededKeys = new Set(spec.items.map(i => i.key));
+        const neededSymbols = new Set(spec.items.map(i => i.symbol));
+        const distParts = [];
+        const usedSym = new Set(neededSymbols);
+        const addPart = (raw) => {
+          const clean = String(raw || '').trim();
+          if (!clean || neededKeys.has(clean) || !isCleanRadicalLabel(clean)) return;
+          const parsed = parseRadicalPart(clean);
+          if (usedSym.has(parsed.symbol)) return;
+          usedSym.add(parsed.symbol);
+          distParts.push(parsed);
+        };
+        extraSources.forEach(other => {
+          extractKanjiChars(other.kanji || '').forEach(ch => {
+            const info = getKanjiMetaInfo(ch, other);
+            String((info && info[1]) || '').split('+').forEach(addPart);
+          });
+        });
+        const fallbackKeys = shuffleCopy(Object.keys(KANJI_COMPONENTS));
+        for (const k of fallbackKeys) {
+          if (distParts.length >= 8) break;
+          String(KANJI_COMPONENTS[k][1] || '').split('+').forEach(addPart);
+        }
+        const wantDist = Math.max(3, 6 - spec.items.length);
+        runtime.forgeOptions = shuffleCopy([
+          ...spec.items.map((it, idx) => ({ id: `ok_${idx}`, key: it.key, symbol: it.symbol, label: it.label, isNeeded: true, used: false })),
+          ...distParts.slice(0, wantDist).map((it, idx) => ({ id: `no_${idx}`, key: it.key, symbol: it.symbol, label: it.label, isNeeded: false, used: false }))
+        ]);
+      }
 
       const goalDisp = runtime.sessionGoalTotal || runtime.sessionPool.length || 6;
       if ($('forgeCounterPill')) $('forgeCounterPill').textContent = `⚒️ ${Math.min(goalDisp, runtime.solved + 1)}/${goalDisp}`;
+      if ($('forgeModeBadge')) {
+        $('forgeModeBadge').textContent = spec.mode === 'compound'
+          ? t('⚔️ Wort-Kanji schmieden', '⚔️ Forge compound')
+          : t('🔥 Radikale schmieden', '🔥 Forge radicals');
+      }
       if ($('forgeEmoji')) $('forgeEmoji').textContent = entry.scene || '⚒️';
       if ($('forgeMeaning')) $('forgeMeaning').textContent = store.settings.lang === 'en' ? (entry.en || entry.de) : entry.de;
-      if ($('forgeReading')) $('forgeReading').textContent = `${entry.kana}${entry.kanji && entry.kanji.length > 1 ? ` · (${spec.meaning})` : ''}`;
+      if ($('forgeReading')) $('forgeReading').textContent = entry.kana;
       if ($('forgeWordHint')) {
-        $('forgeWordHint').textContent = entry.kanji && entry.kanji.length > 1
-          ? t(`Schmiede das Kanji für „${spec.meaning}“ in ${entry.kanji.replace(spec.ch, '【？】')}`, `Forge the Kanji for “${spec.meaning}” in ${entry.kanji.replace(spec.ch, '【？】')}`)
-          : t(`Schmiede die ${spec.parts.length} passenden Eisen-Bausteine`, `Forge the ${spec.parts.length} matching iron radicals`);
+        if (spec.mode === 'compound') {
+          $('forgeWordHint').textContent = t(
+            `Schmiede die ${spec.items.length} Kanji der Reihe nach (1. → ${spec.items.length}.)!`,
+            `Forge the ${spec.items.length} Kanji in order (1st → ${spec.items.length}.)!`
+          );
+        } else if (entry.kanji && entry.kanji.length > 1) {
+          const masked = entry.kanji.replace(spec.ch, '【？】');
+          $('forgeWordHint').textContent = t(
+            `Schmiede das Kanji in ${masked} aus ${spec.items.length} Bausteinen`,
+            `Forge the Kanji in ${masked} from ${spec.items.length} radicals`
+          );
+        } else {
+          $('forgeWordHint').textContent = t(
+            `Schmiede die ${spec.items.length} passenden Bausteine zusammen`,
+            `Forge the ${spec.items.length} matching radicals together`
+          );
+        }
       }
       if ($('forgeResultKanji')) {
-        $('forgeResultKanji').textContent = spec.ch;
+        $('forgeResultKanji').textContent = spec.mode === 'compound' ? spec.word : spec.ch;
         $('forgeResultKanji').classList.add('hidden');
       }
-      // Im Schmiede-Spiel keine Lösung vorab spoilern — Tipp erst nach Schmieden anzeigen!
-      if ($('forgeTipLine')) $('forgeTipLine').textContent = '';
+      if ($('forgeTipLine')) {
+        $('forgeTipLine').textContent = spec.mode === 'compound'
+          ? t(`Gesucht: 1. Kanji`, `Target: 1st Kanji`)
+          : t(`Tippe ${spec.items.length} Bausteine für den Amboss`, `Tap ${spec.items.length} radicals for the anvil`);
+      }
+      if ($('forgeHintBtn')) $('forgeHintBtn').textContent = t('🔥 Schmiede-Tipp', '🔥 Forge Hint');
 
       renderForgeBoard();
       updateHud();
@@ -3867,7 +3987,7 @@
       if (!target || !slotsWrap || !grid) return;
 
       slotsWrap.innerHTML = '';
-      for (let i = 0; i < target.parts.length; i++) {
+      for (let i = 0; i < target.items.length; i++) {
         if (i > 0) {
           const plus = document.createElement('span');
           plus.className = 'text-base font-black text-orange-300';
@@ -3875,11 +3995,18 @@
           slotsWrap.appendChild(plus);
         }
         const chosen = runtime.forgePicked[i];
+        const isNext = !chosen && i === runtime.forgePicked.length;
         const slot = document.createElement('div');
-        slot.className = chosen
-          ? 'forge-anvil-slot-filled px-3 py-2 rounded-2xl text-sm font-black text-amber-100 jp anim-pop'
-          : 'forge-anvil-slot px-4 py-2 rounded-2xl text-sm font-black text-orange-300/60';
-        slot.textContent = chosen ? chosen.label : '？';
+        if (chosen) {
+          slot.className = 'forge-anvil-slot-filled px-3.5 py-2 rounded-2xl flex flex-col items-center justify-center min-w-[66px] anim-pop';
+          const subTxt = target.mode === 'compound' ? chosen.meaning : chosen.label;
+          slot.innerHTML = `<span class="jp text-2xl font-black text-amber-100 leading-none">${escapeHtml(chosen.symbol)}</span><span class="text-[10px] font-bold text-amber-200/95 leading-tight mt-0.5 max-w-[84px] truncate">${escapeHtml(subTxt)}</span>`;
+        } else {
+          slot.className = `forge-anvil-slot px-4 py-2.5 rounded-2xl flex flex-col items-center justify-center min-w-[66px] ${isNext ? 'ring-2 ring-amber-400/75' : 'opacity-75'}`;
+          slot.innerHTML = target.mode === 'compound'
+            ? `<span class="text-xs font-black text-amber-300">${i + 1}. ？</span>`
+            : `<span class="text-base font-black text-orange-300/75">？</span>`;
+        }
         slotsWrap.appendChild(slot);
       }
 
@@ -3889,9 +4016,13 @@
         btn.type = 'button';
         btn.disabled = opt.used || runtime.forgeLock;
         btn.className = opt.used
-          ? 'py-2.5 px-2 rounded-2xl bg-amber-500/20 border border-amber-400/50 text-xs font-black text-amber-200 opacity-40 jp'
-          : 'forge-stone-btn py-2.5 px-2 rounded-2xl text-xs sm:text-sm font-black jp cursor-pointer';
-        btn.textContent = opt.label;
+          ? 'py-2.5 px-2 rounded-2xl bg-amber-500/20 border border-amber-400/50 flex flex-col items-center justify-center min-h-[62px] opacity-35'
+          : 'forge-stone-btn py-2.5 px-2 rounded-2xl flex flex-col items-center justify-center min-h-[62px] cursor-pointer';
+        if (target.mode === 'compound') {
+          btn.innerHTML = `<span class="jp text-2xl sm:text-3xl font-black leading-none">${escapeHtml(opt.symbol)}</span>`;
+        } else {
+          btn.innerHTML = `<span class="jp text-2xl font-black leading-none">${escapeHtml(opt.symbol)}</span><span class="text-[10px] font-extrabold text-orange-200 leading-tight mt-1 max-w-full truncate">${escapeHtml(opt.label)}</span>`;
+        }
         btn.addEventListener('click', () => handleForgePartTap(opt, btn));
         grid.appendChild(btn);
       });
@@ -3899,142 +4030,260 @@
 
     function handleForgePartTap(opt, btnEl) {
       if (runtime.forgeLock || runtime.correctionOpen || !runtime.forgeTarget || opt.used) return;
-      sfx.unlock();
+      sfx.unlock(true);
       const target = runtime.forgeTarget;
-      if (opt.isNeeded) {
+
+      // Prüfen, ob dieser Stein JETZT korrekt ist (Komposit: exakte Reihenfolge! Radikal: beliebige Reihenfolge!)
+      let isRightNow = false;
+      let wrongOrderPos = -1;
+      const nextIdx = runtime.forgePicked.length;
+      const expectedItem = target.items[nextIdx];
+
+      if (target.mode === 'compound') {
+        if (expectedItem && opt.symbol === expectedItem.symbol) {
+          isRightNow = true;
+        } else {
+          const laterIdx = target.items.findIndex((it, idx) => idx > nextIdx && it.symbol === opt.symbol);
+          if (laterIdx >= 0) wrongOrderPos = laterIdx + 1;
+        }
+      } else {
+        isRightNow = Boolean(opt.isNeeded);
+      }
+
+      if (isRightNow) {
         opt.used = true;
+        target.hintStage = 0;
+        if ($('forgeHintBtn')) $('forgeHintBtn').textContent = t('🔥 Schmiede-Tipp', '🔥 Forge Hint');
         runtime.forgePicked.push(opt);
+        const isComplete = runtime.forgePicked.length >= target.items.length;
+        triggerForgeStrikeFx(isComplete);
         renderForgeBoard();
-        if (runtime.forgePicked.length >= target.parts.length) {
+
+        if (isComplete) {
           runtime.forgeLock = true;
-          if ($('forgeResultKanji')) $('forgeResultKanji').classList.remove('hidden');
-          if ($('forgeTipLine')) $('forgeTipLine').textContent = `${target.ch} = ${target.parts.join(' + ')}${target.entry.kanjiHint ? ` · ${target.entry.kanjiHint}` : ''}`;
+          const forgedText = target.mode === 'compound' ? target.word : target.ch;
+          if ($('forgeResultKanji')) {
+            $('forgeResultKanji').textContent = forgedText;
+            $('forgeResultKanji').classList.remove('hidden');
+          }
+          const recipe = target.mode === 'compound'
+            ? target.items.map(i => `${i.symbol} (${i.meaning})`).join(' + ')
+            : target.items.map(i => `${i.symbol} (${i.label})`).join(' + ');
+          if ($('forgeTipLine')) $('forgeTipLine').textContent = `✨ ${forgedText} = ${recipe}`;
           // handleEntrySuccess spielt automatisch sfx.gameHit('forge') -> sfx.forgeComplete()!
-          handleEntrySuccess(target.entry, 25, 4200, `⚒️ ${target.ch} ✓`, Boolean(target.usedHint));
+          handleEntrySuccess(target.entry, 26, 4800, `⚒️ ${forgedText} ✓`, Boolean(target.usedHint));
           if (runtime.activeGame === 'forge') store.bestForge = Math.max(store.bestForge || 0, runtime.score);
           const advance = () => { if (runtime.activeGame === 'forge') nextForgeRound(); };
           if (!isTutorQuietAudio()) {
-            sfx.speakThen(target.entry.kana, advance, { minDelayMs: 900, maxWaitMs: 2000, afterEndMs: 260 });
+            sfx.speakThen(target.entry.kana, advance, { minDelayMs: 950, maxWaitMs: 2100, afterEndMs: 280 });
           } else {
-            setTimeout(advance, 950);
+            setTimeout(advance, 1000);
           }
         } else {
           sfx.forgeStrike();
+          if ($('forgeTipLine')) {
+            if (target.mode === 'compound') {
+              $('forgeTipLine').textContent = t(
+                `🔥 ${opt.symbol} (${opt.meaning}) sitzt! Jetzt Stelle ${runtime.forgePicked.length + 1}…`,
+                `🔥 ${opt.symbol} (${opt.meaning}) locked! Now slot ${runtime.forgePicked.length + 1}…`
+              );
+            } else {
+              const rem = target.items.length - runtime.forgePicked.length;
+              $('forgeTipLine').textContent = t(
+                `🔥 ${opt.symbol} (${opt.label}) glüht! Noch ${rem} Baustein${rem === 1 ? '' : 'e'}…`,
+                `🔥 ${opt.symbol} (${opt.label}) glowing! ${rem} radical${rem === 1 ? '' : 's'} left…`
+              );
+            }
+          }
+        }
+        return;
+      }
+
+      // Falscher Stein oder falsche Reihenfolge -> sanfter Abzug (-0.5 ❤️) + sofort logische Erklärung auf dem Amboss!
+      if (btnEl) {
+        btnEl.classList.add('border-rose-500', 'bg-rose-500/25', 'anim-shake');
+        setTimeout(() => btnEl.classList.remove('border-rose-500', 'bg-rose-500/25', 'anim-shake'), 380);
+      }
+      target.mistakes = (target.mistakes || 0) + 1;
+
+      const recipe = target.mode === 'compound'
+        ? target.items.map(i => `${i.symbol} (${i.meaning})`).join(' + ')
+        : target.items.map(i => `${i.symbol} (${i.label})`).join(' + ');
+      let liveMsg = '';
+      if (target.mode === 'compound') {
+        if (wrongOrderPos > 0) {
+          liveMsg = t(
+            `↕️ ${opt.symbol} (${opt.meaning}) kommt erst an Stelle ${wrongOrderPos}! Zuerst Stelle ${nextIdx + 1} („${expectedItem.meaning}“)!`,
+            `↕️ ${opt.symbol} (${opt.meaning}) goes in slot ${wrongOrderPos}! Slot ${nextIdx + 1} (“${expectedItem.meaning}”) comes first!`
+          );
+        } else {
+          liveMsg = t(
+            `❌ ${opt.symbol} = „${opt.meaning}“ — für Stelle ${nextIdx + 1} brauchst du „${expectedItem.meaning}“!`,
+            `❌ ${opt.symbol} = “${opt.meaning}” — slot ${nextIdx + 1} needs “${expectedItem.meaning}”!`
+          );
         }
       } else {
-        if (btnEl) {
-          btnEl.classList.add('border-rose-500', 'bg-rose-500/25', 'anim-shake');
-          setTimeout(() => btnEl.classList.remove('border-rose-500', 'bg-rose-500/25', 'anim-shake'), 380);
-        }
-        const explain = shouldExplainErrors('forge', target.entry, { isTimeout: false });
-        const correctMain = `${target.ch} (${target.entry.kanji || target.entry.kana} · ${target.entry.kana})`;
-        const reason = `${target.ch} besteht aus: ${target.parts.join(' + ')}. ${target.entry.kanjiHint || target.entry.bridge || ''}`;
-        handleEntryFailure(target.entry, {
-          icon: target.entry.scene || '⛩️',
-          userChoice: `${t('Falscher Baustein', 'Wrong component')}: ${opt.label}`,
+        liveMsg = t(
+          `❌ ${opt.symbol} (${opt.label}) gehört nicht zu „${target.meaning}“!`,
+          `❌ ${opt.symbol} (${opt.label}) is not part of “${target.meaning}”!`
+        );
+      }
+      if ($('forgeTipLine')) $('forgeTipLine').textContent = liveMsg;
+
+      const forgedWord = target.mode === 'compound' ? target.word : target.ch;
+      const correctMain = `${forgedWord} (${target.entry.kana})`;
+      const fullReason = `${forgedWord} = ${recipe}.${target.entry.kanjiHint ? ` ${target.entry.kanjiHint}` : (target.entry.bridge ? ` ${target.entry.bridge}` : '')}`;
+
+      handleEntryFailure(target.entry, {
+        icon: target.entry.scene || '⛩️',
+        userChoice: target.mode === 'compound'
+          ? `${t('Falsch gewählt', 'Picked')}: ${opt.symbol} (${opt.meaning})`
+          : `${t('Falscher Baustein', 'Wrong radical')}: ${opt.symbol} (${opt.label})`,
+        correctMain,
+        correctSub: `${target.entry.de} • ${target.entry.en}`,
+        reason: fullReason,
+        speak: target.entry.kana
+      }, '', 0.5);
+
+      if (runtime.tutorContext && runtime.forgeQueue.length < 18 && !runtime.forgeQueue.includes(target.entry)) {
+        runtime.forgeQueue.push(target.entry);
+      }
+      if (runtime.lives <= 0) { endSession(false); return; }
+
+      // Korrektur-Modal erst beim 2. Fehler am selben Wort (oder bei Policy "always"), damit man 1× selbst nachkorrigieren kann!
+      const showPopup = getErrorExplainPolicy() === 'always' || (getErrorExplainPolicy() !== 'never' && target.mistakes >= 2);
+      if (showPopup) {
+        showCorrectionModal({
+          title: t('⛩️ Schmiede-Rezept', '⛩️ Forge Recipe'),
+          userChoice: target.mode === 'compound' ? `${opt.symbol} (${opt.meaning})` : `${opt.symbol} (${opt.label})`,
           correctMain,
           correctSub: `${target.entry.de} • ${target.entry.en}`,
-          reason,
-          speak: target.entry.kana
-        }, explain ? `${target.ch} = ${target.parts.join(' + ')}` : '');
-        if (runtime.tutorContext && runtime.forgeQueue.length < 18 && !runtime.forgeQueue.includes(target.entry)) {
-          runtime.forgeQueue.push(target.entry);
-        }
-        if (runtime.lives <= 0) { endSession(false); return; }
-        if (explain) {
-          showCorrectionModal({
-            title: t('⛩️ Schmiede-Tipp', '⛩️ Forge Tip'),
-            userChoice: `${t('Gewählt', 'Picked')}: ${opt.label}`,
-            correctMain,
-            correctSub: `${target.entry.de} • ${target.entry.en}`,
-            reason,
-            speak: target.entry.kana,
-            targetEntry: target.entry,
-            onContinue: () => { if (runtime.lives <= 0) endSession(false); }
-          });
-        }
+          reason: fullReason,
+          speak: target.entry.kana,
+          targetEntry: target.entry,
+          onContinue: () => { if (runtime.lives <= 0) endSession(false); }
+        });
       }
     }
 
     function useForgeHint() {
       if (runtime.activeGame !== 'forge' || runtime.forgeLock || !runtime.forgeTarget) return;
-      const nextMissing = runtime.forgeOptions.find(o => o.isNeeded && !o.used);
-      if (!nextMissing) return;
-      runtime.forgeTarget.usedHint = true;
-      handleForgePartTap(nextMissing, null);
+      sfx.unlock(true);
+      const target = runtime.forgeTarget;
+      const nextIdx = runtime.forgePicked.length;
+
+      if (target.mode === 'compound') {
+        const expected = target.items[nextIdx];
+        if (!expected) return;
+        const matchOpt = runtime.forgeOptions.find(o => !o.used && o.symbol === expected.symbol);
+        if (!matchOpt) return;
+        target.usedHint = true;
+        if ((target.hintStage || 0) === 0) {
+          target.hintStage = 1;
+          if ($('forgeTipLine')) {
+            $('forgeTipLine').textContent = t(
+              `💡 Tipp für Stelle ${nextIdx + 1}: bedeutet „${expected.meaning}“ (nochmal tippen = einsetzen)`,
+              `💡 Hint for slot ${nextIdx + 1}: means “${expected.meaning}” (tap again to place)`
+            );
+          }
+          if ($('forgeHintBtn')) $('forgeHintBtn').textContent = t('⚒️ Stein einsetzen', '⚒️ Place stone');
+          return;
+        }
+        handleForgePartTap(matchOpt, null);
+      } else {
+        const nextMissing = runtime.forgeOptions.find(o => o.isNeeded && !o.used);
+        if (!nextMissing) return;
+        target.usedHint = true;
+        if ((target.hintStage || 0) === 0) {
+          target.hintStage = 1;
+          if ($('forgeTipLine')) {
+            $('forgeTipLine').textContent = t(
+              `💡 Tipp: Gesuchter Baustein bedeutet „${nextMissing.label}“ (nochmal tippen = einsetzen)`,
+              `💡 Hint: Needed radical means “${nextMissing.label}” (tap again to place)`
+            );
+          }
+          if ($('forgeHintBtn')) $('forgeHintBtn').textContent = t('⚒️ Stein einsetzen', '⚒️ Place stone');
+          return;
+        }
+        handleForgePartTap(nextMissing, null);
+      }
     }
 
     /**
      * ============================================================================
-     * 18g. SPIEL 11: IZAKAYA-MINI-SATZ (LÜCKENTEXT – NUR IM ONSEN & SPIELE-TAB!)
+     * 18g. SPIEL 11: IZAKAYA-YOKOCHO (MINI-SATZ – RESPEKTIERT KANA/KANJI/BEIDES!)
      * ============================================================================
      */
-    // Kuratierte, kontextstarke japanische Alltagssätze (man versteht die Lücke aus dem Japanischen selbst!)
     const IZAKAYA_CONTEXT_MAP = {
-      'たべる': { jp: 'おなかが すいたから、ラーメンを【 ＿＿ 】。', de: 'Weil ich Hunger habe, esse ich Ramen.', en: 'I’m hungry, so I eat ramen.' },
-      'のむ': { jp: 'のどが かわいたから、つめたい みずを【 ＿＿ 】。', de: 'Weil ich Durst habe, trinke ich kaltes Wasser.', en: 'I’m thirsty, so I drink cold water.' },
-      'かう': { jp: 'スーパーで あたらしい りんごを【 ＿＿ 】。', de: 'Ich kaufe frische Äpfel im Supermarkt.', en: 'I buy fresh apples at the supermarket.' },
-      'いく': { jp: 'あした でんしゃで とうきょうへ【 ＿＿ 】。', de: 'Morgen fahre ich mit dem Zug nach Tokio.', en: 'Tomorrow I go to Tokyo by train.' },
-      'くる': { jp: 'ともだちが うちの パーティーに【 ＿＿ 】。', de: 'Mein Freund kommt zu meiner Party.', en: 'My friend comes to my party.' },
-      'みる': { jp: 'えいがかんで おもしろい えいがを【 ＿＿ 】。', de: 'Im Kino schaue ich einen spannenden Film.', en: 'I watch an interesting movie at the cinema.' },
-      'きく': { jp: 'まいにち おんがくを【 ＿＿ 】のが すきです。', de: 'Ich höre jeden Tag gern Musik.', en: 'I like listening to music every day.' },
-      'いう': { jp: 'あさ あったら「おはよう」と【 ＿＿ 】。', de: 'Wenn man sich morgens trifft, sagt man „Guten Morgen“.', en: 'When you meet in the morning, you say “Good morning”.' },
-      'しる': { jp: 'その ゆうめいな ニュースを よく【 ＿＿ 】。', de: 'Ich kenne diese bekannte Nachricht gut.', en: 'I know that famous news well.' },
-      'とる': { jp: 'テーブルの うえから ペンを【 ＿＿ 】。', de: 'Ich nehme den Stift vom Tisch.', en: 'I take the pen from the table.' },
-      'もつ': { jp: 'おもい かばんを てに【 ＿＿ 】。', de: 'Ich halte/trage die schwere Tasche in der Hand.', en: 'I hold the heavy bag in my hand.' },
-      'よむ': { jp: 'ねる まえに おもしろい ほんを【 ＿＿ 】。', de: 'Vor dem Schlafen lese ich ein spannendes Buch.', en: 'Before sleeping I read an interesting book.' },
-      'かく': { jp: 'ノートに にほんごの かんじを【 ＿＿ 】。', de: 'Ich schreibe japanische Kanji ins Heft.', en: 'I write Japanese Kanji in my notebook.' },
-      'でる': { jp: 'あさ はちじに いえを【 ＿＿ 】。', de: 'Morgens um 8 Uhr gehe ich aus dem Haus.', en: 'At 8 a.m. I leave the house.' },
-      'あう': { jp: 'えきの まえで ともだちに【 ＿＿ 】。', de: 'Vor dem Bahnhof treffe ich einen Freund.', en: 'I meet my friend in front of the station.' },
-      'すき': { jp: 'わたしは すしと ラーメンが【 ＿＿ 】です。', de: 'Ich mag Sushi und Ramen.', en: 'I like sushi and ramen.' },
-      'あたらしい': { jp: 'きのう【 ＿＿ 】くつを かいました。', de: 'Gestern habe ich neue Schuhe gekauft.', en: 'Yesterday I bought new shoes.' },
-      'ほん': { jp: 'としょかんで にほんごの【 ＿＿ 】を かります。', de: 'In der Bibliothek leihe ich ein Japanisch-Buch.', en: 'I borrow a Japanese book at the library.' },
-      'くるま': { jp: 'みちに あかい【 ＿＿ 】が はしっています。', de: 'Auf der Straße fährt ein rotes Auto.', en: 'A red car is driving on the road.' },
-      'いえ': { jp: 'しごとの あとで【 ＿＿ 】へ かえります。', de: 'Nach der Arbeit kehre ich nach Hause zurück.', en: 'After work I return home.' },
-      'へや': { jp: 'わたしの【 ＿＿ 】に ベッドと つくえが あります。', de: 'In meinem Zimmer stehen ein Bett und ein Schreibtisch.', en: 'There is a bed and desk in my room.' },
-      'しごと': { jp: 'げつようびから きんようびまで【 ＿＿ 】を します。', de: 'Von Montag bis Freitag arbeite ich.', en: 'From Monday to Friday I do work.' },
-      'じかん': { jp: 'えきまで どのくらい【 ＿＿ 】が かかりますか。', de: 'Wie viel Zeit dauert es bis zum Bahnhof?', en: 'How much time does it take to the station?' },
-      'かいしゃ': { jp: 'まいあさ でんしゃで【 ＿＿ 】へ いきます。', de: 'Jeden Morgen fahre ich mit dem Zug zur Firma.', en: 'Every morning I commute to the company by train.' },
-      'こども': { jp: 'こうえんで【 ＿＿ 】が げんきに あそんでいます。', de: 'Im Park spielen Kinder fröhlich.', en: 'Children are playing happily in the park.' },
-      'ちち': { jp: 'わたしの【 ＿＿ 】は まいにち コーヒーを のみます。', de: 'Mein Vater trinkt jeden Tag Kaffee.', en: 'My father drinks coffee every day.' },
-      'はは': { jp: 'わたしの【 ＿＿ 】の りょうりは おいしいです。', de: 'Das Essen meiner Mutter ist lecker.', en: 'My mother’s cooking is delicious.' },
-      'みず': { jp: 'あつい ひに つめたい【 ＿＿ 】を のみます。', de: 'An heißen Tagen trinke ich kaltes Wasser.', en: 'On hot days I drink cold water.' },
-      'さかな': { jp: 'うみで とれた しんせんな【 ＿＿ 】を たべます。', de: 'Ich esse frischen Fisch aus dem Meer.', en: 'I eat fresh fish caught from the sea.' },
-      'にく': { jp: 'やきにくやで おいしい【 ＿＿ 】を やきます。', de: 'Im Yakiniku-Lokal grille ich leckeres Fleisch.', en: 'I grill delicious meat at the yakiniku shop.' }
+      'たべる': { jp: 'おなかが すいたから、ラーメンを【 ＿＿ 】。', de: 'Weil ich Hunger habe, [esse] ich Ramen.', en: 'I’m hungry, so I [eat] ramen.' },
+      'のむ': { jp: 'のどが かわいたから、つめたい みずを【 ＿＿ 】。', de: 'Weil ich Durst habe, [trinke] ich kaltes Wasser.', en: 'I’m thirsty, so I [drink] cold water.' },
+      'かう': { jp: 'スーパーで あたらしい りんごを【 ＿＿ 】。', de: 'Ich [kaufe] frische Äpfel im Supermarkt.', en: 'I [buy] fresh apples at the supermarket.' },
+      'いく': { jp: 'あした でんしゃで とうきょうへ【 ＿＿ 】。', de: 'Morgen [fahre/gehe] ich mit dem Zug nach Tokio.', en: 'Tomorrow I [go] to Tokyo by train.' },
+      'くる': { jp: 'ともだちが うちの パーティーに【 ＿＿ 】。', de: 'Mein Freund [kommt] zu meiner Party.', en: 'My friend [comes] to my party.' },
+      'みる': { jp: 'えいがかんで おもしろい えいがを【 ＿＿ 】。', de: 'Im Kino [schaue] ich einen spannenden Film.', en: 'I [watch] an interesting movie at the cinema.' },
+      'きく': { jp: 'まいにち おんがくを【 ＿＿ 】のが すきです。', de: 'Ich [höre] jeden Tag gern Musik.', en: 'I like [listening] to music every day.' },
+      'いう': { jp: 'あさ あったら「おはよう」と【 ＿＿ 】。', de: 'Wenn man sich morgens trifft, [sagt] man „Guten Morgen“.', en: 'When you meet in the morning, you [say] “Good morning”.' },
+      'しる': { jp: 'その ゆうめいな ニュースを よく【 ＿＿ 】。', de: 'Ich [kenne] diese bekannte Nachricht gut.', en: 'I [know] that famous news well.' },
+      'とる': { jp: 'テーブルの うえから ペンを【 ＿＿ 】。', de: 'Ich [nehme] den Stift vom Tisch.', en: 'I [take] the pen from the table.' },
+      'もつ': { jp: 'おもい かばんを てに【 ＿＿ 】。', de: 'Ich [halte/trage] die schwere Tasche in der Hand.', en: 'I [hold] the heavy bag in my hand.' },
+      'よむ': { jp: 'ねる まえに おもしろい ほんを【 ＿＿ 】。', de: 'Vor dem Schlafen [lese] ich ein spannendes Buch.', en: 'Before sleeping I [read] an interesting book.' },
+      'かく': { jp: 'ノートに にほんごの かんじを【 ＿＿ 】。', de: 'Ich [schreibe] japanische Kanji ins Heft.', en: 'I [write] Japanese Kanji in my notebook.' },
+      'でる': { jp: 'あさ はちじに いえを【 ＿＿ 】。', de: 'Morgens um 8 Uhr [verlasse] ich das Haus.', en: 'At 8 a.m. I [leave] the house.' },
+      'あう': { jp: 'えきの まえで ともだちに【 ＿＿ 】。', de: 'Vor dem Bahnhof [treffe] ich einen Freund.', en: 'I [meet] my friend in front of the station.' },
+      'すき': { jp: 'わたしは すしと ラーメンが【 ＿＿ 】です。', de: 'Ich [mag] Sushi und Ramen.', en: 'I [like] sushi and ramen.' },
+      'あたらしい': { jp: 'きのう【 ＿＿ 】くつを かいました。', de: 'Gestern habe ich [neue] Schuhe gekauft.', en: 'Yesterday I bought [new] shoes.' },
+      'ほん': { jp: 'としょかんで にほんごの【 ＿＿ 】を かります。', de: 'In der Bibliothek leihe ich ein Japanisch-[Buch].', en: 'I borrow a Japanese [book] at the library.' },
+      'くるま': { jp: 'みちに あかい【 ＿＿ 】が はしっています。', de: 'Auf der Straße fährt ein rotes [Auto].', en: 'A red [car] is driving on the road.' },
+      'いえ': { jp: 'しごとの あとで【 ＿＿ 】へ かえります。', de: 'Nach der Arbeit kehre ich nach [Hause] zurück.', en: 'After work I return [home].' },
+      'へや': { jp: 'わたしの【 ＿＿ 】に ベッドと つくえが あります。', de: 'In meinem [Zimmer] stehen ein Bett und ein Schreibtisch.', en: 'There is a bed and desk in my [room].' },
+      'しごと': { jp: 'げつようびから きんようびまで【 ＿＿ 】を します。', de: 'Von Montag bis Freitag mache ich [Arbeit].', en: 'From Monday to Friday I do [work].' },
+      'じかん': { jp: 'えきまで どのくらい【 ＿＿ 】が かかりますか。', de: 'Wie viel [Zeit] dauert es bis zum Bahnhof?', en: 'How much [time] does it take to the station?' },
+      'かいしゃ': { jp: 'まいあさ でんしゃで【 ＿＿ 】へ いきます。', de: 'Jeden Morgen fahre ich mit dem Zug zur [Firma].', en: 'Every morning I commute to the [company] by train.' },
+      'こども': { jp: 'こうえんで【 ＿＿ 】が げんきに あそんでいます。', de: 'Im Park spielen [Kinder] fröhlich.', en: '[Children] are playing happily in the park.' },
+      'ちち': { jp: 'わたしの【 ＿＿ 】は まいにち コーヒーを のみます。', de: 'Mein [Vater] trinkt jeden Tag Kaffee.', en: 'My [father] drinks coffee every day.' },
+      'はは': { jp: 'わたしの【 ＿＿ 】の りょうりは おいしいです。', de: 'Das Essen meiner [Mutter] ist lecker.', en: 'My [mother]’s cooking is delicious.' },
+      'みず': { jp: 'あつい ひに つめたい【 ＿＿ 】を のみます。', de: 'An heißen Tagen trinke ich kaltes [Wasser].', en: 'On hot days I drink cold [water].' },
+      'さかな': { jp: 'うみで とれた しんせんな【 ＿＿ 】を たべます。', de: 'Ich esse frischen [Fisch] aus dem Meer.', en: 'I eat fresh [fish] caught from the sea.' },
+      'にく': { jp: 'やきにくやで おいしい【 ＿＿ 】を やきます。', de: 'Im Yakiniku-Lokal grille ich leckeres [Fleisch].', en: 'I grill delicious [meat] at the yakiniku shop.' }
     };
 
-    function buildIzakayaSentence(entry) {
-      const targetDisp = entry.kanji || entry.kana;
+    const IZAKAYA_DISHES = ['🍢', '🍜', '🥟', '🍶', '🍣', '🍡', '🍤', '🍱'];
+
+    function buildIzakayaSentence(entry, jpDisp = 'both') {
+      const displayTarget = jpDisp === 'kana' ? entry.kana : (entry.kanji || entry.kana);
       const langEn = store.settings && store.settings.lang === 'en';
       const meaning = langEn ? (entry.en || entry.de) : entry.de;
       const k = normalizeKana(entry.kana);
+      const wordExplain = `${entry.kanji || entry.kana}${hasDistinctKanji(entry) ? ` (${entry.kana})` : ''} = ${meaning}`;
 
       // 1) Eigener Beispielsatz auf der Karteikarte → immer Vorrang!
       if (entry.exampleJp && entry.exampleJp.trim()) {
         const rawJp = entry.exampleJp.trim();
-        const needle = rawJp.includes(targetDisp) ? targetDisp : (rawJp.includes(entry.kana) ? entry.kana : '');
+        const needle = rawJp.includes(entry.kanji || '___') ? entry.kanji : (rawJp.includes(entry.kana) ? entry.kana : '');
         if (needle) {
+          const trans = entry.exampleDe ? entry.exampleDe : (langEn ? `Sentence with “${meaning}”` : `Satz mit „${meaning}“`);
           return {
             jpGap: rawJp.replace(needle, '【 ＿＿ 】'),
             jpFull: rawJp,
-            hintLine: entry.exampleDe ? entry.exampleDe : `${entry.scene || '🏮'} (${meaning})`,
-            fullMeaning: entry.exampleDe || `${targetDisp} (${entry.kana}) = ${meaning}`
+            transBefore: trans,
+            afterExplain: `${trans} · ${wordExplain}`
           };
         }
       }
 
-      // 2) Kuratierter, kontextstarker Alltagssatz (echtes Leseverständnis ohne Spoiler!)
+      // 2) Kuratierter Alltagssatz mit klarer Übersetzung
       const curated = IZAKAYA_CONTEXT_MAP[k];
       if (curated) {
+        const trans = langEn ? curated.en : curated.de;
         return {
           jpGap: curated.jp,
-          jpFull: curated.jp.replace('【 ＿＿ 】', targetDisp),
-          hintLine: langEn ? curated.en : curated.de,
-          fullMeaning: `${langEn ? curated.en : curated.de} (${targetDisp} · ${entry.kana})`
+          jpFull: curated.jp.replace('【 ＿＿ 】', displayTarget),
+          transBefore: trans,
+          afterExplain: `${trans.replace(/\[|\]/g, '')} · ${wordExplain}`
         };
       }
 
-      // 3) Natürlicher Satz-Rahmen je nach Wortart (ohne die Antwort direkt zu spoilern!)
+      // 3) Natürlicher Satz-Rahmen je nach Wortart — IMMER mit vollständiger deutscher/englischer Satz-Übersetzung!
       const deLow = String(entry.de || '').toLowerCase();
       const enLow = String(entry.en || '').toLowerCase();
       const isVerb = /(ます|る|う|く|ぐ|す|つ|ぬ|ぶ|む)$/.test(k) && (enLow.startsWith('to ') || deLow.includes('(verb') || deLow.includes('(trans') || /en$/.test(deLow.split(/[,/(]/)[0].trim()));
@@ -4043,37 +4292,49 @@
 
       if (isVerb) {
         const jp = 'きょう、ここで【 ＿＿ 】つもりです。';
+        const trans = langEn
+          ? `Today I plan to [${meaning}] here.`
+          : `Heute habe ich vor, hier [${meaning}].`;
         return {
           jpGap: jp,
-          jpFull: jp.replace('【 ＿＿ 】', targetDisp),
-          hintLine: langEn ? `Meaning of the gap: “${meaning}”` : `Gesuchte Bedeutung: „${meaning}“`,
-          fullMeaning: `${targetDisp} (${entry.kana}) = ${meaning}`
+          jpFull: jp.replace('【 ＿＿ 】', displayTarget),
+          transBefore: trans,
+          afterExplain: `${trans.replace(/\[|\]/g, '')} · ${wordExplain}`
         };
       }
       if (isIAdj) {
         const jp = 'これは とても【 ＿＿ 】ですね。';
+        const trans = langEn
+          ? `This is really very [${meaning}], isn’t it?`
+          : `Das ist wirklich sehr [${meaning}], oder?`;
         return {
           jpGap: jp,
-          jpFull: jp.replace('【 ＿＿ 】', targetDisp),
-          hintLine: langEn ? `Meaning of the gap: “${meaning}”` : `Gesuchte Bedeutung: „${meaning}“`,
-          fullMeaning: `${targetDisp} (${entry.kana}) = ${meaning}`
+          jpFull: jp.replace('【 ＿＿ 】', displayTarget),
+          transBefore: trans,
+          afterExplain: `${trans.replace(/\[|\]/g, '')} · ${wordExplain}`
         };
       }
       if (isNaAdj) {
         const jp = 'ここは とても【 ＿＿ 】な ところです。';
+        const trans = langEn
+          ? `This is a very [${meaning}] place.`
+          : `Das hier ist ein sehr [${meaning}]-Ort.`;
         return {
           jpGap: jp,
-          jpFull: jp.replace('【 ＿＿ 】', targetDisp),
-          hintLine: langEn ? `Meaning of the gap: “${meaning}”` : `Gesuchte Bedeutung: „${meaning}“`,
-          fullMeaning: `${targetDisp} (${entry.kana}) = ${meaning}`
+          jpFull: jp.replace('【 ＿＿ 】', displayTarget),
+          transBefore: trans,
+          afterExplain: `${trans.replace(/\[|\]/g, '')} · ${wordExplain}`
         };
       }
       const jp = 'すみません、【 ＿＿ 】は どこに ありますか。';
+      const trans = langEn
+        ? `Excuse me, where is [${meaning}]?`
+        : `Entschuldigung, wo gibt es [${meaning}]?`;
       return {
         jpGap: jp,
-        jpFull: jp.replace('【 ＿＿ 】', targetDisp),
-        hintLine: langEn ? `Meaning of the gap: “${meaning}”` : `Gesuchte Bedeutung: „${meaning}“`,
-        fullMeaning: `${targetDisp} (${entry.kana}) = ${meaning}`
+        jpFull: jp.replace('【 ＿＿ 】', displayTarget),
+        transBefore: trans,
+        afterExplain: `${trans.replace(/\[|\]/g, '')} · ${wordExplain}`
       };
     }
 
@@ -4099,6 +4360,9 @@
       runtime.izaSentence = null;
       runtime.izaLock = false;
       runtime.izaAdvanceFn = null;
+      runtime.izaShowTrans = true;
+      runtime.izaDishes = [];
+      if ($('izaDishTray')) $('izaDishTray').textContent = '';
 
       showOnlyView('gameIzakaya');
       updateHud();
@@ -4116,8 +4380,9 @@
       const target = runtime.tutorContext ? runtime.izaQueue.shift() : nextEntryFromPool();
       if (!target) { endSession(true); return; }
 
+      const jpDisp = activeJpDisplay();
       runtime.izaTarget = target;
-      runtime.izaSentence = buildIzakayaSentence(target);
+      runtime.izaSentence = buildIzakayaSentence(target, jpDisp);
       runtime.izaLock = false;
       runtime.izaAdvanceFn = null;
       runtime.promptShownAt = Date.now();
@@ -4128,29 +4393,59 @@
       if ($('izaSceneEmoji')) $('izaSceneEmoji').textContent = target.scene || '🏮';
       if ($('izaSentenceJp')) {
         $('izaSentenceJp').innerHTML = escapeHtml(runtime.izaSentence.jpGap)
-          .replace('【 ＿＿ 】', '<span class="inline-block px-2.5 py-0.5 mx-1 rounded-xl bg-amber-300/70 border-2 border-dashed border-amber-800 text-amber-950 font-black">？</span>');
+          .replace('【 ＿＿ 】', '<span class="inline-block px-2.5 py-0.5 mx-1 rounded-xl bg-amber-300/80 border-2 border-dashed border-amber-800 text-amber-950 font-black">？</span>');
       }
-      // SPOILER-FREI! Keine Übersetzung & keine Eselsbrücke vor dem Antworten anzeigen!
+      // Satz-Übersetzung standardmäßig sichtbar (mit [Zielwort] hervorgehoben, KEINE Eselsbrücke!), per 👁️ DE/EN ausblendbar!
       if ($('izaSentenceDe')) {
-        $('izaSentenceDe').textContent = runtime.izaSentence.hintLine;
-        $('izaSentenceDe').classList.add('hidden');
+        const transHtml = escapeHtml(runtime.izaSentence.transBefore)
+          .replace(/\[([^\]]+)\]/g, '<span class="px-1.5 py-0.5 rounded-md bg-rose-600/15 border border-rose-700/35 text-rose-900 font-black">$1</span>');
+        $('izaSentenceDe').innerHTML = transHtml;
+        $('izaSentenceDe').classList.toggle('hidden', !runtime.izaShowTrans);
+      }
+      if ($('izaHintBtn')) {
+        $('izaHintBtn').textContent = runtime.izaShowTrans ? '👁️ DE/EN' : '🙈 DE/EN';
       }
       if ($('izaStampBadge')) $('izaStampBadge').classList.add('hidden');
+      if ($('izaChefSpeech')) {
+        const prompts = [
+          t('いらっしゃい！Wähle das passende Holzschild!', 'Welcome! Pick the matching wooden plaque!'),
+          t('へいお待ち！Welches Wort passt in den Satz?', 'Coming right up! Which word fits the sentence?'),
+          t('今夜のおすすめ！Fülle die Lücke auf der Tafel!', 'Tonight’s special! Fill the gap on the menu!')
+        ];
+        $('izaChefSpeech').textContent = prompts[runtime.solved % prompts.length];
+      }
 
       const distractors = pickDistractors(target, getDistractorPool(), 3, activeDifficulty());
       const choices = shuffleCopy([target, ...distractors]);
       const grid = $('izaChoicesGrid');
       if (grid) {
         grid.innerHTML = '';
-        choices.forEach(c => {
+        choices.forEach((c, idx) => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'izakaya-kifuda pt-5 pb-3 px-3 text-center flex flex-col items-center justify-center min-h-[78px] cursor-pointer';
-          // KEINE Furigana bei Kanji! Immer pures Kanji (oder Kana bei reinen Kana-Wörtern), damit man wirklich selbst liest!
-          const text = hasDistinctKanji(c) ? c.kanji : c.kana;
-          const len = [...text].length;
-          const sz = len <= 2 ? 'text-2xl sm:text-3xl' : (len <= 4 ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg');
-          btn.innerHTML = `<span class="jp ${sz} font-black leading-tight">${escapeHtml(text)}</span>`;
+          btn.className = `izakaya-kifuda izakaya-kifuda-c${idx % 4} pt-5 pb-3 px-2.5 text-center flex flex-col items-center justify-center min-h-[82px] cursor-pointer`;
+          // Respektiert im Spiele-Tab frei die Schriftwahl (Kana / Kanji / Beides) & im Onsen exakt die Stufe (Kana vs. pures Kanji ohne Furigana)!
+          if (jpDisp === 'kana') {
+            const len = [...c.kana].length;
+            const sz = len <= 3 ? 'text-xl sm:text-2xl' : (len <= 5 ? 'text-lg sm:text-xl' : 'text-base');
+            btn.innerHTML = `<span class="jp ${sz} font-black leading-tight">${escapeHtml(c.kana)}</span>`;
+          } else if (jpDisp === 'kanji') {
+            const text = hasDistinctKanji(c) ? c.kanji : c.kana;
+            const len = [...text].length;
+            const sz = len <= 2 ? 'text-2xl sm:text-3xl' : (len <= 4 ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg');
+            btn.innerHTML = `<span class="jp ${sz} font-black leading-tight">${escapeHtml(text)}</span>`;
+          } else {
+            // 'both': Kanji + Kana darunter (wenn Kanji vorhanden), sonst Kana
+            if (hasDistinctKanji(c)) {
+              const len = [...c.kanji].length;
+              const sz = len <= 2 ? 'text-2xl' : (len <= 4 ? 'text-xl' : 'text-base');
+              btn.innerHTML = `<span class="jp ${sz} font-black leading-tight">${escapeHtml(c.kanji)}</span><span class="jp text-[11px] font-bold opacity-80 leading-tight mt-0.5">${escapeHtml(c.kana)}</span>`;
+            } else {
+              const len = [...c.kana].length;
+              const sz = len <= 3 ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg';
+              btn.innerHTML = `<span class="jp ${sz} font-black leading-tight">${escapeHtml(c.kana)}</span>`;
+            }
+          }
           btn.addEventListener('click', () => handleIzakayaChoice(c, btn));
           grid.appendChild(btn);
         });
@@ -4160,28 +4455,49 @@
 
     function handleIzakayaChoice(picked, btnEl) {
       if (runtime.izaLock || runtime.correctionOpen || !runtime.izaTarget) return;
-      sfx.unlock();
+      sfx.unlock(true);
       runtime.izaLock = true;
       const target = runtime.izaTarget;
       const sent = runtime.izaSentence;
+      const jpDisp = activeJpDisplay();
+      const solvedDisplay = jpDisp === 'kana' ? target.kana : (target.kanji || target.kana);
 
       if (picked.id === target.id) {
         if (btnEl) btnEl.classList.add('izakaya-kifuda-ok');
         if ($('izaSentenceJp')) {
           $('izaSentenceJp').innerHTML = escapeHtml(sent.jpGap)
-            .replace('【 ＿＿ 】', `<span class="inline-block px-2 py-0.5 mx-0.5 rounded-xl bg-emerald-200 border-2 border-emerald-700 text-emerald-950 font-black">${escapeHtml(target.kanji || target.kana)}</span>`);
+            .replace('【 ＿＿ 】', `<span class="inline-block px-2 py-0.5 mx-0.5 rounded-xl bg-emerald-200 border-2 border-emerald-700 text-emerald-950 font-black">${escapeHtml(solvedDisplay)}</span>`);
         }
         if ($('izaSentenceDe')) {
-          $('izaSentenceDe').textContent = sent.fullMeaning;
+          $('izaSentenceDe').textContent = sent.afterExplain;
           $('izaSentenceDe').classList.remove('hidden');
         }
         if ($('izaStampBadge')) $('izaStampBadge').classList.remove('hidden');
 
-        // handleEntrySuccess spielt sfx.gameHit('izakaya') -> sfx.izakayaOk()!
-        handleEntrySuccess(target, 24, 3400, `🏮 ${target.kanji || target.kana} ✓`);
+        // Lebendige Koch-Reaktion + serviertes Gericht auf der Theke!
+        const chef = $('izaChefIcon');
+        if (chef) {
+          chef.classList.remove('izakaya-chef-cheer');
+          void chef.offsetWidth;
+          chef.classList.add('izakaya-chef-cheer');
+        }
+        if ($('izaChefSpeech')) {
+          const cheers = [
+            t('まいどあり！Genau richtig serviert!', 'Thank you! Served perfectly!'),
+            t('うまい！Köstlicher Volltreffer!', 'Delicious! Spot on!'),
+            t('最高！Spitze verstanden!', 'Awesome! Nailed it!'),
+            t('お見事！Meisterhaft gewählt!', 'Bravo! Masterful choice!')
+          ];
+          $('izaChefSpeech').textContent = cheers[runtime.solved % cheers.length];
+        }
+        runtime.izaDishes = [...(runtime.izaDishes || []), IZAKAYA_DISHES[runtime.solved % IZAKAYA_DISHES.length]].slice(-6);
+        if ($('izaDishTray')) $('izaDishTray').textContent = runtime.izaDishes.join('');
+
+        // handleEntrySuccess spielt sfx.gameHit('izakaya') -> sfx.izakayaOk(streak)!
+        handleEntrySuccess(target, 24, 3400, `🏮 ${solvedDisplay} ✓`);
         if (runtime.activeGame === 'izakaya') store.bestIzakaya = Math.max(store.bestIzakaya || 0, runtime.score);
 
-        // Sauberes Timing: Satz komplett zu Ende lesen lassen, BEVOR das nächste Wort erscheint (kein Nachhängen!)
+        // Sauberes Timing: Satz komplett zu Ende lesen lassen, BEVOR das nächste Wort erscheint (oder Tafel tippen!)
         let moved = false;
         const advanceNow = () => {
           if (moved || runtime.activeGame !== 'izakaya') return;
@@ -4191,20 +4507,26 @@
           nextIzakayaRound();
         };
         runtime.izaAdvanceFn = advanceNow;
-        sfx.speakThen(sent.jpFull, advanceNow, { minDelayMs: 750, maxWaitMs: 2900, afterEndMs: 280, maxStartDelayMs: 550 });
+        sfx.speakThen(sent.jpFull, advanceNow, { minDelayMs: 850, maxWaitMs: 3200, afterEndMs: 280, maxStartDelayMs: 650 });
       } else {
         if (btnEl) btnEl.classList.add('izakaya-kifuda-miss', 'anim-shake');
+        if ($('izaChefSpeech')) {
+          $('izaChefSpeech').textContent = t('おっと！Knapp daneben — nächstes Schild sitzt!', 'Oops! Close one — next plaque will hit!');
+        }
         const explain = shouldExplainErrors('izakaya', target, { isTimeout: false });
-        const correctMain = `${target.kanji || target.kana}${hasDistinctKanji(target) ? ` (${target.kana})` : ''}`;
-        const reason = `${picked.kanji || picked.kana} bedeutet „${picked.de}“. In den Satz passt „${target.de}“ (${correctMain}). ${target.kanjiHint || target.bridge || ''}`;
+        const pickedLabel = jpDisp === 'kana' ? picked.kana : (picked.kanji || picked.kana);
+        const correctMain = jpDisp === 'kana'
+          ? target.kana
+          : `${target.kanji || target.kana}${hasDistinctKanji(target) ? ` (${target.kana})` : ''}`;
+        const reason = `${pickedLabel} bedeutet „${picked.de}“. In den Satz passt „${target.de}“ (${correctMain}). ${target.kanjiHint || target.bridge || ''}`;
         handleEntryFailure(target, {
           icon: target.scene || '🏮',
-          userChoice: `${picked.kanji || picked.kana} („${picked.de}“)`,
+          userChoice: `${pickedLabel} („${picked.de}“)`,
           correctMain,
           correctSub: `${target.de} • ${target.en}`,
           reason,
           speak: target.kana
-        }, explain ? `${target.kanji || target.kana} = ${target.de}` : '');
+        }, explain ? `${solvedDisplay} = ${target.de}` : '');
 
         if (runtime.tutorContext && runtime.izaQueue.length < 18 && !runtime.izaQueue.includes(target)) {
           runtime.izaQueue.push(target);
@@ -4213,12 +4535,12 @@
           setTimeout(() => {
             if (runtime.lives <= 0) endSession(false);
             else if (runtime.activeGame === 'izakaya') nextIzakayaRound();
-          }, 550);
+          }, 580);
           return;
         }
         showCorrectionModal({
           title: t('🏮 Izakaya-Korrektur', '🏮 Izakaya Check'),
-          userChoice: `${picked.kanji || picked.kana} — ${picked.de}`,
+          userChoice: `${pickedLabel} — ${picked.de}`,
           correctMain,
           correctSub: `${target.de} • ${target.en}`,
           reason,
@@ -6228,21 +6550,29 @@ ${rawNotes}`;
     if ($('forgeResetBtn')) {
       $('forgeResetBtn').addEventListener('click', () => {
         if (!runtime.forgeTarget || runtime.forgeLock) return;
+        sfx.unlock(true);
         runtime.forgePicked = [];
+        runtime.forgeTarget.hintStage = 0;
         runtime.forgeOptions.forEach(o => { o.used = false; });
+        if ($('forgeHintBtn')) $('forgeHintBtn').textContent = t('🔥 Schmiede-Tipp', '🔥 Forge Hint');
+        if ($('forgeTipLine')) {
+          $('forgeTipLine').textContent = runtime.forgeTarget.mode === 'compound'
+            ? t('Amboss geleert — starte wieder mit dem 1. Kanji!', 'Anvil cleared — start again with the 1st Kanji!')
+            : t('Amboss geleert — wähle die passenden Bausteine!', 'Anvil cleared — pick the matching radicals!');
+        }
         renderForgeBoard();
       });
     }
     if ($('forgeHintBtn')) $('forgeHintBtn').addEventListener('click', useForgeHint);
     if ($('forgeAudioBtn')) {
       $('forgeAudioBtn').addEventListener('click', () => {
-        sfx.unlock();
+        sfx.unlock(true);
         if (runtime.forgeTarget && runtime.forgeTarget.entry) sfx.speak(runtime.forgeTarget.entry.kana, true, 'ja-JP');
       });
     }
     if ($('izaAudioBtn')) {
       $('izaAudioBtn').addEventListener('click', () => {
-        sfx.unlock();
+        sfx.unlock(true);
         if (runtime.izaSentence) {
           const txt = runtime.izaLock
             ? runtime.izaSentence.jpFull
@@ -6253,7 +6583,9 @@ ${rawNotes}`;
     }
     if ($('izaHintBtn')) {
       $('izaHintBtn').addEventListener('click', () => {
-        if ($('izaSentenceDe')) $('izaSentenceDe').classList.toggle('hidden');
+        runtime.izaShowTrans = !runtime.izaShowTrans;
+        if ($('izaSentenceDe')) $('izaSentenceDe').classList.toggle('hidden', !runtime.izaShowTrans);
+        $('izaHintBtn').textContent = runtime.izaShowTrans ? '👁️ DE/EN' : '🙈 DE/EN';
       });
     }
     if ($('izaBoardCard')) {

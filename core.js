@@ -836,6 +836,12 @@
       constructor() {
         this.ctx = null;
         this.unlocked = false;
+        this.ctxUnlocked = false;
+        this.audioElUnlocked = false;
+        this.sfxFallbackUnlocked = false;
+        this.speechUnlocked = false;
+        this.lastSynthCancelAt = 0;
+        this.speechSafetyTimer = null;
         this.jaVoice = null;
         this.deVoice = null;
         this.enVoice = null;
@@ -989,7 +995,16 @@
           statusEl.textContent = engine === 'System' ? `⚡ ${vLabel}` : '🌐 Google HD-Audio';
         }
       }
-      unlock() {
+      attachCtxMonitor(ctx) {
+        if (!ctx || ctx._ganbaMonitored) return;
+        ctx._ganbaMonitored = true;
+        try {
+          ctx.addEventListener('statechange', () => {
+            if (ctx.state !== 'running') this.ctxUnlocked = false;
+          });
+        } catch (e) {}
+      }
+      unlock(fromUserGesture = true) {
         try {
           if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
         } catch (e) {}
@@ -1001,39 +1016,71 @@
           if (AC) {
             if (this.ctx && this.ctx.state === 'closed') {
               this.ctx = null;
+              this.ctxUnlocked = false;
               this.sampleBuffers.clear();
             }
-            if (!this.ctx) this.ctx = new AC();
-            if (this.ctx.state !== 'running') {
-              const p = this.ctx.resume();
-              if (p && p.catch) p.catch(() => {});
+            if (!this.ctx) {
+              this.ctx = new AC();
+              this.attachCtxMonitor(this.ctx);
             }
-            if (!this.unlocked) {
-              const buf = this.ctx.createBuffer(1, 1, 22050);
-              const src = this.ctx.createBufferSource();
-              src.buffer = buf;
-              src.connect(this.ctx.destination);
-              src.start(0);
+            const playSilentBuffer = () => {
+              if (!this.ctx || this.ctxUnlocked || this.ctx.state !== 'running') return;
+              try {
+                const buf = this.ctx.createBuffer(1, 1, 22050);
+                const src = this.ctx.createBufferSource();
+                src.buffer = buf;
+                src.connect(this.ctx.destination);
+                src.start(0);
+                this.ctxUnlocked = true;
+                this.unlocked = true;
+              } catch (e) {}
+            };
+            if (this.ctx.state === 'running') {
+              playSilentBuffer();
+            } else {
+              const p = this.ctx.resume();
+              if (p && p.then) p.then(playSilentBuffer).catch(() => {});
             }
           }
         } catch (e) {}
-        if (!this.unlocked) {
-          this.unlocked = true;
-          // 2) Wiederverwendbares HTML5-<audio> für TTS & SFX-Fallback auf iOS dauerhaft entsperren
-          [this.audioEl, this.sfxFallbackEl].forEach(el => {
+        // 2) Wiederverwendbare HTML5-<audio>-Elemente für TTS & SFX-Fallback NUR als entsperrt markieren, wenn .play() WIRKLICH klappt!
+        if (fromUserGesture) {
+          const unlockEl = (el, flagKey) => {
+            if (!el || this[flagKey]) return;
             try {
-              if (el && (!el.src || el.paused)) {
+              if (!el.src || el.paused) {
                 el.src = this.silentWav;
                 el.volume = 0.01;
                 const p = el.play();
-                if (p && p.then) p.then(() => { el.volume = 1.0; }).catch(() => { el.volume = 1.0; });
+                if (p && p.then) {
+                  p.then(() => {
+                    el.volume = 1.0;
+                    this[flagKey] = true;
+                    this.unlocked = true;
+                  }).catch(() => { el.volume = 1.0; });
+                } else {
+                  el.volume = 1.0;
+                  this[flagKey] = true;
+                }
               }
             } catch (e) {}
-          });
+          };
+          unlockEl(this.audioEl, 'audioElUnlocked');
+          unlockEl(this.sfxFallbackEl, 'sfxFallbackUnlocked');
         }
+        // 3) iOS Safari SpeechSynthesis 1× innerhalb einer echten User-Geste (click/touchend) aufwecken!
         try {
-          if ('speechSynthesis' in window && window.speechSynthesis.paused) {
-            window.speechSynthesis.resume();
+          if ('speechSynthesis' in window) {
+            const synth = window.speechSynthesis;
+            if (synth.paused) synth.resume();
+            if (fromUserGesture && !this.speechUnlocked && !synth.speaking && !synth.pending) {
+              this.speechUnlocked = true;
+              if (this.isIOS) {
+                const silentU = new SpeechSynthesisUtterance('');
+                silentU.volume = 0;
+                synth.speak(silentU);
+              }
+            }
           }
         } catch (e) {}
       }
@@ -1042,6 +1089,7 @@
         try {
           if (this.ctx && this.ctx.state === 'closed') {
             this.ctx = null;
+            this.ctxUnlocked = false;
             this.sampleBuffers.clear();
           }
           if (this.ctx && this.ctx.state !== 'running') {
@@ -1057,9 +1105,13 @@
           if (!AC) return null;
           if (this.ctx && this.ctx.state === 'closed') {
             this.ctx = null;
+            this.ctxUnlocked = false;
             this.sampleBuffers.clear();
           }
-          if (!this.ctx) this.ctx = new AC();
+          if (!this.ctx) {
+            this.ctx = new AC();
+            this.attachCtxMonitor(this.ctx);
+          }
           if (this.ctx.state !== 'running') {
             const p = this.ctx.resume();
             if (p && p.catch) p.catch(() => {});
@@ -1070,7 +1122,7 @@
       sampleFileUrl(name) {
         const m4aSamples = new Set(['forge_strike', 'forge_complete', 'izakaya_noren', 'izakaya_ok']);
         const ext = m4aSamples.has(name) ? 'm4a' : 'mp3';
-        return `sounds/${name}.${ext}?v=89`;
+        return `sounds/${name}.${ext}?v=90`;
       }
       playSampleHtmlFallback(name, opts = {}, fallbackFn = null) {
         if (!store.settings.soundEffects || !name) return;
@@ -1241,7 +1293,7 @@
           gameMeteor: ['ninja_whoosh', 'ui_key', 'ui_miss'],
           gameMemory: ['hanafuda_flip', 'hanafuda_match', 'ui_miss'],
           gameForge: ['forge_strike', 'forge_complete', 'ui_miss'],
-          gameIzakaya: ['izakaya_noren', 'izakaya_ok', 'ui_miss']
+          gameIzakaya: ['izakaya_noren', 'izakaya_ok', 'sushi_shout1', 'sushi_shout2', 'sushi_shout3', 'ui_miss']
         };
         if (map[viewId]) this.preloadSamples(map[viewId]);
       }
@@ -1249,8 +1301,12 @@
         if (!store.settings.soundEffects) return;
         const { vol = 0.25, rate = 1.0, delay = 0, maxDur = 0, layer = false, skipIfSpeaking = false } = opts;
         if (skipIfSpeaking && this.isSpeaking) return;
+        this.ensureIosPlaybackSession();
         const ctx = this.ensureCtx();
-        if (!ctx) return;
+        if (!ctx) {
+          this.playSampleHtmlFallback(name, opts, fallbackFn);
+          return;
+        }
 
         const runNow = () => {
           if (!store.settings.soundEffects) return;
@@ -1459,19 +1515,23 @@
         this.playSample('jr_chime', { vol: 0.24, maxDur: 0.68 }, () => this.beep(659, 987, 0.12, 'sine', 0.07));
       }
       forgeStrike() {
-        this.playSample('forge_strike', { vol: 0.30, maxDur: 0.45 }, () => this.beep(980, 1540, 0.14, 'triangle', 0.12));
+        this.playSample('forge_strike', { vol: 0.42, maxDur: 0.52 }, () => this.beep(980, 1540, 0.14, 'triangle', 0.14));
       }
       forgeComplete() {
-        this.playSample('forge_complete', { vol: 0.32, maxDur: 0.85 }, () => {
-          this.beep(880, 1320, 0.18, 'triangle', 0.10, 0);
-          this.beep(1320, 1760, 0.22, 'sine', 0.08, 0.08);
+        this.playSample('forge_complete', { vol: 0.46, maxDur: 1.05 }, () => {
+          this.beep(880, 1320, 0.18, 'triangle', 0.12, 0);
+          this.beep(1320, 1760, 0.22, 'sine', 0.10, 0.08);
         });
       }
       izakayaNoren() {
-        this.playSample('izakaya_noren', { vol: 0.24, maxDur: 0.55, skipIfSpeaking: true }, () => this.beep(1568, 2349, 0.12, 'sine', 0.07));
+        this.playSample('izakaya_noren', { vol: 0.34, maxDur: 0.65, skipIfSpeaking: true }, () => this.beep(1568, 2349, 0.12, 'sine', 0.09));
       }
-      izakayaOk() {
-        this.playSample('izakaya_ok', { vol: 0.28, maxDur: 0.60 }, () => this.beep(1046, 1568, 0.14, 'triangle', 0.09));
+      izakayaOk(streak = 1) {
+        this.playSample('izakaya_ok', { vol: 0.40, maxDur: 0.78 }, () => this.beep(1046, 1568, 0.14, 'triangle', 0.11));
+        if (streak > 0 && streak % 2 === 0) {
+          const shouts = ['sushi_shout1', 'sushi_shout2', 'sushi_shout3'];
+          this.playSample(shouts[streak % 3], { vol: 0.24, delay: 0.18, layer: true, skipIfSpeaking: true });
+        }
       }
       gameHit(game, streak = 1) {
         if (game === 'snap') { this.bentoEat(); return; }
@@ -1484,7 +1544,7 @@
         if (game === 'sumo') { this.sumoDrum(false); return; }
         if (game === 'shinkansen') { this.shinkansenChime(); return; }
         if (game === 'forge') { this.forgeComplete(); return; }
-        if (game === 'izakaya') { this.izakayaOk(); return; }
+        if (game === 'izakaya') { this.izakayaOk(streak); return; }
         this.hit(streak);
       }
 
@@ -1563,7 +1623,11 @@
         this.playSample('ui_miss', { vol: 0.22, maxDur: 0.45 }, () => this.beep(220, 150, 0.12, 'sine', 0.06));
       }
       cleanTtsText(text) {
-        return String(text || '').replace(/[（(][^）)]*[）)]/g, '').trim() || String(text || '').trim();
+        return String(text || '')
+          .replace(/[（(][^）)]*[）)]/g, '')
+          .replace(/[“”„‟「」『』【】]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim() || String(text || '').trim();
       }
       buildTtsUrl(cleanText, langCode = 'ja-JP') {
         const low = String(langCode || 'ja-JP').toLowerCase();
@@ -1576,6 +1640,7 @@
         clearTimeout(this.speakTimer);
         clearTimeout(this.startGuardTimer);
         clearTimeout(this.pendingDoneTimer);
+        clearTimeout(this.speechSafetyTimer);
         try {
           const el = this.audioEl;
           el.onended = null;
@@ -1587,6 +1652,7 @@
         try {
           if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
             window.speechSynthesis.cancel();
+            this.lastSynthCancelAt = Date.now();
           }
         } catch (e) {}
         this.activeUtterance = null;
@@ -1632,6 +1698,8 @@
         try {
           const synth = window.speechSynthesis;
           clearTimeout(this.speakTimer);
+          clearTimeout(this.speechSafetyTimer);
+          this.ensureIosPlaybackSession();
           const run = () => {
             if (seq !== this.speakSeq) return;
             try {
@@ -1649,20 +1717,33 @@
               }
               this.activeUtterance = u;
               this.lastEngineUsed = this.isIOS ? '⚡ iPhone-Stimme' : (u.voice ? `⚡ ${u.voice.name}` : 'System-TTS');
+              let finished = false;
               const finish = () => {
+                if (finished) return;
+                finished = true;
+                clearTimeout(this.speechSafetyTimer);
                 if (this.activeUtterance === u) this.activeUtterance = null;
                 if (seq === this.speakSeq && typeof onDone === 'function') onDone();
               };
               u.onend = finish;
               u.onerror = finish;
+              // Sicherheits-Timer: Falls iOS Safari onend verschluckt, hängt isSpeaking nie fest!
+              const estMs = Math.max(2200, Math.min(6000, cleanText.length * 320));
+              this.speechSafetyTimer = setTimeout(finish, estMs);
               synth.speak(u);
             } catch (e) {
               if (seq === this.speakSeq && typeof onDone === 'function') onDone();
             }
           };
-          if (synth.speaking) {
+          if (synth.speaking || synth.pending) {
             synth.cancel();
-            this.speakTimer = setTimeout(run, 25);
+            this.lastSynthCancelAt = Date.now();
+          }
+          // Auf iOS Safari verschluckt WebKit .speak() still, wenn es 0 ms nach .cancel() aufgerufen wird -> kurz warten!
+          const sinceCancel = Date.now() - (this.lastSynthCancelAt || 0);
+          const minGap = this.isIOS ? 85 : 25;
+          if (sinceCancel < minGap) {
+            this.speakTimer = setTimeout(run, minGap - sinceCancel);
           } else {
             run();
           }
@@ -1831,8 +1912,10 @@
       }
     }
     const sfx = new SoundEngine();
-    document.addEventListener('pointerdown', () => sfx.unlock(), { passive: true });
-    document.addEventListener('touchend', () => sfx.unlock(), { passive: true });
+    // Echte iOS-User-Gesten (touchend & click in Capture-Phase, NICHT pointerdown!) entsperren WebAudio, <audio> & SpeechSynthesis zuverlässig!
+    document.addEventListener('touchend', () => sfx.unlock(true), { capture: true, passive: true });
+    document.addEventListener('click', () => sfx.unlock(true), { capture: true, passive: true });
+    document.addEventListener('touchstart', () => sfx.resumeIfNeeded(), { capture: true, passive: true });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) sfx.pauseIosPlaybackSession();
       else sfx.resumeIfNeeded();
@@ -4161,14 +4244,30 @@ Lesson notes:
       return blocks;
     }
 
+    // Prüft ob ein Wort sinnvoll geschmiedet werden kann:
+    // Modus A: 2–3 Kanji-Komposit (z. B. 自分 -> 自+分, 時間 -> 時+間)
+    // Modus B: 1 Kanji mit 2–3 klaren, lesbaren Bausteinen (keine kryptischen Sonderzeichen!)
+    function isCleanRadicalLabel(str) {
+      const s = String(str || '').trim();
+      if (!s) return false;
+      // Filtert kryptische CJK-Extension/Sonder-Radikale, die kein Lernender kennt
+      if (/[\u{20000}-\u{2FA1F}\u2E80-\u2EFF\u31C0-\u31EF彐攵彳叚咼夆啇辟耂爫昷桼僉尞雚冎匃𠂇]/u.test(s)) return false;
+      // Muss Symbol + deutsche Erklärung haben (z. B. "耳 Ohr" oder "木 Baum")
+      return s.split(/\s+/).length >= 2;
+    }
+
     function hasForgeableKanji(entry) {
       if (!hasDistinctKanji(entry)) return false;
       const chars = extractKanjiChars(entry.kanji);
-      return chars.some(ch => {
-        const info = getKanjiMetaInfo(ch, entry);
+      // Komposit aus 2 oder 3 Kanji (z. B. 自分, 時間, 会社, 大阪城) -> IMMER super schmiedbar!
+      if (chars.length >= 2 && chars.length <= 3) return true;
+      // Einzel-Kanji: NUR wenn alle 2–3 Bausteine klar & lesbar sind!
+      if (chars.length === 1) {
+        const info = getKanjiMetaInfo(chars[0], entry);
         const parts = String((info && info[1]) || '').split('+').map(s => s.trim()).filter(Boolean);
-        return parts.length >= 2;
-      });
+        return parts.length >= 2 && parts.length <= 3 && parts.every(isCleanRadicalLabel);
+      }
+      return false;
     }
 
     function getStepsForTutorBlock(blockEntries, blockIdx = 0) {
@@ -5288,7 +5387,8 @@ Lesson notes:
           if (typeof launchKanjiForge === 'function') launchKanjiForge(lists);
           else launchSumo(lists);
         } else if (sid === 'onsen_izakaya') {
-          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: langPrompt, quietAudio: true } };
+          const izJp = item.bucket === 'kana' ? 'kana' : 'kanji';
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: izJp, promptDisplay: langPrompt, quietAudio: true } };
           if (typeof launchIzakaya === 'function') launchIzakaya(lists);
           else launchSumo(lists);
         } else if (sid === 'p2_kanji_meaning') {
