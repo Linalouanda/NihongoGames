@@ -348,10 +348,8 @@
     function pickDistractors(target, pool, count, difficulty) {
       if (!target || count <= 0) return [];
       const localPool = (pool || []).filter(e => e && e.id !== target.id);
-      const useGlobal = !(store.settings && store.settings.globalKnownDistractors === false);
-      const globalKnown = useGlobal
-        ? getGlobalKnownEntries().filter(e => e && e.id !== target.id)
-        : [];
+      // Bekannte Wörter aus allen Listen sind IMMER als 50/50-Ablenkung aktiv!
+      const globalKnown = getGlobalKnownEntries().filter(e => e && e.id !== target.id);
       const localIdSet = new Set(localPool.map(e => e.id));
       const externalKnown = globalKnown.filter(e => !localIdSet.has(e.id));
 
@@ -977,30 +975,17 @@
               }
               return matches.find(v => v.default) || matches.find(v => v.localService) || matches[0] || null;
             };
-            const savedUri = store && store.settings && store.settings.jaVoiceUri;
-            this.jaVoice = (savedUri && jaMatches.find(v => v.voiceURI === savedUri || v.name === savedUri)) || jaMatches[0] || null;
+            this.jaVoice = jaMatches[0] || null;
             this.deVoice = pickVoice('de', ['anna', 'helena', 'martin', 'google', 'siri']);
             this.enVoice = pickVoice('en', ['samantha', 'daniel', 'karen', 'google', 'siri']);
-
-            // Stimmen-Dropdown in Einstellungen aktualisieren, falls sichtbar
-            const sel = $('settingJaVoiceSelect');
-            if (sel) {
-              const curVal = savedUri || '';
-              const opts = [`<option value="">${t('✨ Automatisch (Beste, z. B. O-ren Enhanced)', '✨ Auto (Best, e.g. O-ren Enhanced)')}</option>`];
-              jaMatches.forEach(v => {
-                const isEnh = /enhanced|premium|erweitert/i.test(`${v.name} ${v.voiceURI}`);
-                const label = `${isEnh ? '⭐ ' : ''}${v.name}${v.localService ? '' : ' (Online)'}`;
-                opts.push(`<option value="${escapeHtml(v.voiceURI || v.name)}">${escapeHtml(label)}</option>`);
-              });
-              sel.innerHTML = opts.join('');
-              sel.value = jaMatches.some(v => (v.voiceURI || v.name) === curVal) ? curVal : '';
-            }
           } catch (e) {}
         }
         if (statusEl) {
           const engine = (store && store.settings && store.settings.ttsEngine === 'hd') ? 'HD-Audio' : 'System';
-          const vName = this.jaVoice ? this.jaVoice.name : 'Standard';
-          statusEl.textContent = engine === 'System' ? `⚡ ${vName}` : `🌐 HD-Audio (+ ${vName})`;
+          const vLabel = this.isIOS
+            ? t('iPhone-Stimme (iOS-System)', 'iPhone Voice (iOS System)')
+            : (this.jaVoice ? this.jaVoice.name : 'System');
+          statusEl.textContent = engine === 'System' ? `⚡ ${vLabel}` : '🌐 Google HD-Audio';
         }
       }
       unlock() {
@@ -1081,6 +1066,11 @@
           return this.ctx;
         } catch (e) { return null; }
       }
+      sampleFileUrl(name) {
+        const m4aSamples = new Set(['forge_strike', 'forge_complete', 'izakaya_noren', 'izakaya_ok']);
+        const ext = m4aSamples.has(name) ? 'm4a' : 'mp3';
+        return `sounds/${name}.${ext}?v=88`;
+      }
       playSampleHtmlFallback(name, opts = {}, fallbackFn = null) {
         if (!store.settings.soundEffects || !name) return;
         const { vol = 0.25, rate = 1.0, maxDur = 0, skipIfSpeaking = false } = opts;
@@ -1090,7 +1080,7 @@
           if (!el) { if (typeof fallbackFn === 'function') fallbackFn(); return; }
           clearTimeout(this.sfxFallbackStopTimer);
           el.pause();
-          el.src = `sounds/${name}.mp3?v=87`;
+          el.src = this.sampleFileUrl(name);
           el.volume = Math.max(0.05, Math.min(1.0, this.isSpeaking ? vol * 0.52 : vol));
           el.playbackRate = Math.max(0.5, Math.min(2.0, rate));
           const p = el.play();
@@ -1210,7 +1200,7 @@
         if (this.sampleLoading.has(name)) return this.sampleLoading.get(name);
         const ctx = this.ensureCtx();
         if (!ctx) return Promise.resolve(null);
-        const p = fetch(`sounds/${name}.mp3?v=87`)
+        const p = fetch(this.sampleFileUrl(name))
           .then(res => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.arrayBuffer();
@@ -1248,7 +1238,9 @@
           gameSumo: ['sumo_hyoshigi', 'sumo_slap', 'sumo_drum', 'sumo_cheer', 'ui_miss'],
           gameKoi: ['koi_splash', 'ui_miss'],
           gameMeteor: ['ninja_whoosh', 'ui_key', 'ui_miss'],
-          gameMemory: ['hanafuda_flip', 'hanafuda_match', 'ui_miss']
+          gameMemory: ['hanafuda_flip', 'hanafuda_match', 'ui_miss'],
+          gameForge: ['forge_strike', 'forge_complete', 'ui_miss'],
+          gameIzakaya: ['izakaya_noren', 'izakaya_ok', 'ui_miss']
         };
         if (map[viewId]) this.preloadSamples(map[viewId]);
       }
@@ -1465,6 +1457,21 @@
       shinkansenChime() {
         this.playSample('jr_chime', { vol: 0.24, maxDur: 0.68 }, () => this.beep(659, 987, 0.12, 'sine', 0.07));
       }
+      forgeStrike() {
+        this.playSample('forge_strike', { vol: 0.30, maxDur: 0.45 }, () => this.beep(980, 1540, 0.14, 'triangle', 0.12));
+      }
+      forgeComplete() {
+        this.playSample('forge_complete', { vol: 0.32, maxDur: 0.85 }, () => {
+          this.beep(880, 1320, 0.18, 'triangle', 0.10, 0);
+          this.beep(1320, 1760, 0.22, 'sine', 0.08, 0.08);
+        });
+      }
+      izakayaNoren() {
+        this.playSample('izakaya_noren', { vol: 0.24, maxDur: 0.55, skipIfSpeaking: true }, () => this.beep(1568, 2349, 0.12, 'sine', 0.07));
+      }
+      izakayaOk() {
+        this.playSample('izakaya_ok', { vol: 0.28, maxDur: 0.60 }, () => this.beep(1046, 1568, 0.14, 'triangle', 0.09));
+      }
       gameHit(game, streak = 1) {
         if (game === 'snap') { this.bentoEat(); return; }
         if (game === 'bingo') { this.vendingDispense(); return; }
@@ -1475,6 +1482,8 @@
         if (game === 'meteor') { this.shurikenThrow(); return; }
         if (game === 'sumo') { this.sumoDrum(false); return; }
         if (game === 'shinkansen') { this.shinkansenChime(); return; }
+        if (game === 'forge') { this.forgeComplete(); return; }
+        if (game === 'izakaya') { this.izakayaOk(); return; }
         this.hit(streak);
       }
 
@@ -1632,11 +1641,13 @@
               u.lang = langCode || 'ja-JP';
               u.rate = rate;
               u.volume = 1.0;
-              // Auch auf iOS gezielt die gewählte Stimme (z. B. O-ren Enhanced!) ansteuern!
-              const chosen = low.startsWith('de') ? this.deVoice : low.startsWith('en') ? this.enVoice : this.jaVoice;
-              if (chosen) u.voice = chosen;
+              // Auf iOS u.voice NICHT überschreiben, damit iOS exakt die in Einstellungen → Bedienungshilfen → Stimmen aktivierte Stimme (z. B. O-ren Enhanced!) nimmt!
+              if (!this.isIOS) {
+                const chosen = low.startsWith('de') ? this.deVoice : low.startsWith('en') ? this.enVoice : this.jaVoice;
+                if (chosen) u.voice = chosen;
+              }
               this.activeUtterance = u;
-              this.lastEngineUsed = chosen ? `⚡ ${chosen.name}` : 'System-TTS';
+              this.lastEngineUsed = this.isIOS ? '⚡ iPhone-Stimme' : (u.voice ? `⚡ ${u.voice.name}` : 'System-TTS');
               const finish = () => {
                 if (this.activeUtterance === u) this.activeUtterance = null;
                 if (seq === this.speakSeq && typeof onDone === 'function') onDone();
@@ -1648,9 +1659,9 @@
               if (seq === this.speakSeq && typeof onDone === 'function') onDone();
             }
           };
-          if (synth.speaking || synth.pending) {
+          if (synth.speaking) {
             synth.cancel();
-            this.speakTimer = setTimeout(run, 35);
+            this.speakTimer = setTimeout(run, 25);
           } else {
             run();
           }
@@ -1692,14 +1703,7 @@
           if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
         } catch (e) {}
 
-        // Laufende System-TTS stoppen
-        try {
-          if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
-            window.speechSynthesis.cancel();
-          }
-        } catch (e) {}
-
-        // Primär im Sofort-Modus: iPhone-/System-Stimme (0 ms Verzögerung, offline, z. B. O-ren Enhanced!)
+        // Primär im Sofort-Modus: iPhone-/System-Stimme (0 ms Verzögerung, offline, nutzt iOS O-ren Enhanced!)
         const useSystemPrimary = !(store.settings && store.settings.ttsEngine === 'hd');
         if (useSystemPrimary && ('speechSynthesis' in window)) {
           try { this.audioEl.pause(); } catch (e) {}
@@ -1707,7 +1711,14 @@
           return;
         }
 
-        // HD-Audio-Modus: Google TTS MP3 mit kleinem LRU-Cache (<1 MB) + 450 ms Auto-Fallback auf System-Stimme!
+        // Laufende System-TTS stoppen bevor Google HD-Audio startet
+        try {
+          if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+            window.speechSynthesis.cancel();
+          }
+        } catch (e) {}
+
+        // HD-Audio-Modus: Google TTS MP3 mit fairem 2,2 s Timeout-Fallback auf iPhone-Stimme!
         if (navigator.onLine !== false) {
           try {
             const url = this.buildTtsUrl(cleanText, langCode);
@@ -1719,7 +1730,7 @@
             el.onplaying = null;
             el.pause();
 
-            const guardMs = maxStartDelayMs > 0 ? maxStartDelayMs : 450;
+            const guardMs = maxStartDelayMs > 0 ? maxStartDelayMs : 2200;
             this.startGuardTimer = setTimeout(() => {
               if (seq === this.speakSeq && !started) {
                 try { el.onended = null; el.onerror = null; el.onplaying = null; el.pause(); } catch (e) {}

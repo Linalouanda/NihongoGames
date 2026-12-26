@@ -11,15 +11,15 @@
   <meta name="apple-mobile-web-app-title" content="頑張RUN" />
   <meta name="theme-color" content="#faf7f0" id="metaThemeColor" />
   <meta name="referrer" content="no-referrer" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=87" />
-  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=87" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=88" />
+  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=88" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=87" />
+  <link rel="stylesheet" href="styles.css?v=88" />
 </head>
 <body class="arcade-bg select-none">
 
@@ -33,7 +33,7 @@
       <!-- Außerhalb von Spielen: Ruhige Marken-Leiste -->
       <div id="topNavTabs" class="flex-1 min-w-0 flex items-center justify-between gap-1.5">
         <button id="brandHomeBtn" type="button" class="flex items-center gap-2 min-w-0 text-left cursor-pointer active:scale-95 transition rounded-xl pr-1" title="Zurück zum Hauptmenü">
-          <img src="logo-mark.png?v=87" alt="頑張RUN" onerror="this.outerHTML='<span class=&quot;w-8 h-8 rounded-xl bg-slate-900 border-2 border-rose-500/50 flex items-center justify-center text-lg shrink-0&quot;>🥷</span>'" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-700/80 object-cover shrink-0 shadow-sm" />
+          <img src="logo-mark.png?v=88" alt="頑張RUN" onerror="this.outerHTML='<span class=&quot;w-8 h-8 rounded-xl bg-slate-900 border-2 border-rose-500/50 flex items-center justify-center text-lg shrink-0&quot;>🥷</span>'" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-700/80 object-cover shrink-0 shadow-sm" />
           <div class="leading-tight shrink-0">
             <div class="font-black text-base sm:text-lg text-white tracking-tight whitespace-nowrap pr-1"><span class="jp">頑張</span><span class="text-rose-500 italic inline-block pr-1">RUN</span></div>
           </div>
@@ -369,7 +369,7 @@
         <div class="grid grid-cols-2 gap-3">
           <button type="button" data-open-setup="meteor" class="setup-trigger col-span-2 card-3d p-4 flex items-center justify-between text-left gap-3 transition cursor-pointer">
             <div class="flex items-center gap-3.5">
-              <img src="logo-mark.png?v=87" alt="Ninja-Springen" onerror="this.outerHTML='<span class=&quot;w-12 h-12 rounded-2xl bg-indigo-500/15 border-2 border-indigo-400/40 flex items-center justify-center text-2xl shrink-0&quot;>🥷</span>'" class="w-12 h-12 rounded-2xl border-2 border-indigo-400/50 object-cover shrink-0 shadow-sm" />
+              <img src="logo-mark.png?v=88" alt="Ninja-Springen" onerror="this.outerHTML='<span class=&quot;w-12 h-12 rounded-2xl bg-indigo-500/15 border-2 border-indigo-400/40 flex items-center justify-center text-2xl shrink-0&quot;>🥷</span>'" class="w-12 h-12 rounded-2xl border-2 border-indigo-400/50 object-cover shrink-0 shadow-sm" />
               <div>
                 <div class="font-black text-base text-white" data-i18n="hubMeteorTitle">Ninja-Springen</div>
                 <div class="text-xs font-semibold text-slate-400 mt-0.5" data-i18n="hubMeteorSub">Springe von Dach zu Dach • Tempo wählbar</div>
@@ -1030,22 +1030,22 @@
             </div>
           </div>
           <div class="space-y-2 pt-2 border-t border-slate-800/70">
-            <div class="text-[11px] font-bold text-slate-300">⚡ Sprach-Engine (iPhone / Offline vs. Online)</div>
+            <div class="text-[11px] font-bold text-slate-300">⚡ Sprach-Engine (Sofort-Stimme vs. Online)</div>
             <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" data-ttsengine="system" class="ttsengine-pill py-2 px-2 rounded-xl text-xs font-extrabold cursor-pointer">⚡ iPhone-Stimme (0ms)</button>
-              <button type="button" data-ttsengine="hd" class="ttsengine-pill py-2 px-2 rounded-xl text-xs font-extrabold cursor-pointer">🌐 Google HD-Audio</button>
+              <button type="button" data-ttsengine="system" class="ttsengine-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer">⚡ iPhone-Stimme (0ms)</button>
+              <button type="button" data-ttsengine="hd" class="ttsengine-pill py-2.5 px-2 rounded-xl text-xs font-extrabold cursor-pointer">🌐 Google HD-Audio</button>
             </div>
-            <div id="jaVoicePickerWrap" class="space-y-1">
-              <label for="settingJaVoiceSelect" class="text-[10px] font-bold text-slate-400">Japanische Stimme (z. B. O-ren Enhanced):</label>
-              <select id="settingJaVoiceSelect" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-bold text-cyan-200 focus:outline-none focus:border-cyan-400"></select>
-              <p class="text-[10px] text-slate-400 leading-snug">iPhone-Tipp: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Japanisch → <b>O-ren (Erweitert)</b> laden & hier auswählen.</p>
-            </div>
-          </div>
-          <div class="pt-2 border-t border-slate-800/70">
-            <button id="toggleGlobalDistBtn" type="button" class="w-full py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-between cursor-pointer">
-              <span>🌐 Bekannte Wörter (alle Listen) als 50/50-Ablenkung</span>
-              <span id="globalDistStateLabel">An</span>
-            </button>
+            <details class="rounded-xl bg-slate-950/70 border border-slate-800 px-3 py-2">
+              <summary class="text-[11px] font-black text-cyan-300 cursor-pointer list-none flex items-center justify-between">
+                <span>📱 iPhone-Stimme (z. B. O-ren Enhanced) einstellen</span>
+                <span class="text-slate-400">▾</span>
+              </summary>
+              <div class="mt-2 pt-2 border-t border-slate-800/80 text-[11px] text-slate-300 space-y-1.5 leading-snug">
+                <p>Die App nutzt im Modus <b>⚡ iPhone-Stimme</b> automatisch genau die japanische Stimme, die du im iPhone aktiviert hast:</p>
+                <p class="font-bold text-amber-200">iPhone Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Japanisch → O-ren (Erweitert) auswählen ✓</p>
+                <p class="text-[10px] text-slate-400">Hinweis: Apple erlaubt Web-Apps aus Sicherheitsgründen keinen direkten Sprung-Link in die iOS-Systemeinstellungen.</p>
+              </div>
+            </details>
           </div>
         </div>
       </details>
@@ -1222,7 +1222,7 @@
         </div>
       </details>
 
-      <div class="text-center text-xs font-bold text-slate-400 pb-2">頑張RUN • v87</div>
+      <div class="text-center text-xs font-bold text-slate-400 pb-2">頑張RUN • v88</div>
     </section>
 
     <!-- ==================== SPIEL 1: KAITEN-SUSHI LAUFBAND (CLEAN & MINIMAL!) ==================== -->
@@ -1830,49 +1830,105 @@
       </div>
     </section>
 
-    <!-- ==================== SPIEL 10: KANJI-SCHMIEDE (BAUSTEINE ZUSAMMENSETZEN) ==================== -->
-    <section id="gameForge" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-3 gap-2.5">
-      <div class="shrink-0 card-3d p-3.5 text-center space-y-1.5 relative">
-        <span id="forgeCounterPill" class="absolute top-2.5 left-3 px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/45 text-[10px] font-black text-indigo-200 tabular-nums">⛩️ 1/6</span>
-        <button id="forgeAudioBtn" type="button" class="absolute top-2.5 right-3 w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 text-cyan-300 flex items-center justify-center cursor-pointer" title="Anhören">🔊</button>
-        <div id="forgeEmoji" class="text-3xl leading-none">⚒️</div>
-        <div id="forgeMeaning" class="text-xl sm:text-2xl font-black text-white leading-tight px-8">nehmen</div>
-        <div id="forgeReading" class="jp text-sm font-black text-cyan-300">とる</div>
-        <div id="forgeWordHint" class="text-[11px] font-bold text-slate-400"></div>
+    <!-- ==================== SPIEL 10: KANJI-SCHMIEDE (TATARA-OFEN & EISEN-AMBOSS) ==================== -->
+    <section id="gameForge" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-2.5 sm:p-3 gap-2">
+      <div class="forge-furnace flex-1 min-h-0 rounded-3xl p-3.5 flex flex-col justify-between gap-2">
+        <!-- Aufsteigende Schmiede-Funken -->
+        <span class="forge-ember" style="left:14%;bottom:10%;--ex:18px;animation-delay:0s;"></span>
+        <span class="forge-ember" style="left:36%;bottom:6%;--ex:-14px;animation-delay:-0.9s;"></span>
+        <span class="forge-ember" style="left:62%;bottom:12%;--ex:22px;animation-delay:-1.7s;"></span>
+        <span class="forge-ember" style="left:82%;bottom:8%;--ex:-18px;animation-delay:-2.4s;"></span>
+
+        <!-- Oberes Auftragsschild (Schwertschmiede-Auftrag) -->
+        <div class="relative z-10 rounded-2xl bg-stone-950/75 border border-orange-400/35 px-3.5 py-2.5 text-center space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span id="forgeCounterPill" class="px-2 py-0.5 rounded-full bg-orange-500/20 border border-orange-400/50 text-[10px] font-black text-amber-200 tabular-nums">⚒️ 1/6</span>
+            <span class="jp text-[11px] font-black text-orange-200/85 tracking-widest">刀鍛冶 · KANJI-SCHMIEDE</span>
+            <button id="forgeAudioBtn" type="button" class="w-8 h-8 rounded-xl bg-stone-800/90 border border-orange-400/40 text-amber-200 flex items-center justify-center cursor-pointer" title="Anhören">🔊</button>
+          </div>
+          <div class="flex items-center justify-center gap-2 pt-0.5">
+            <span id="forgeEmoji" class="text-2xl leading-none">⚒️</span>
+            <span id="forgeMeaning" class="text-xl sm:text-2xl font-black text-white leading-tight">nehmen</span>
+          </div>
+          <div id="forgeReading" class="jp text-sm font-black text-amber-300">とる</div>
+          <div id="forgeWordHint" class="text-[11px] font-bold text-slate-300"></div>
+        </div>
+
+        <!-- Amboss-Zentrum mit glühendem Kanji & Baustein-Fassungen -->
+        <div class="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center gap-2">
+          <div id="forgeResultKanji" class="hidden jp text-6xl sm:text-7xl font-black text-amber-300 forge-kanji-forged leading-none">取</div>
+          <div id="forgeSlotsWrap" class="flex flex-wrap items-center justify-center gap-2"></div>
+          <!-- Japanischer Eisen-Amboss (Kanadoko) -->
+          <svg class="w-44 h-10 opacity-90 drop-shadow-lg" viewBox="0 0 220 48" fill="none">
+            <path d="M24 10 H196 L212 18 L184 26 H36 L8 18 Z" fill="#44403c" stroke="#78716c" stroke-width="2"/>
+            <path d="M62 26 H158 L170 42 H50 Z" fill="#292524" stroke="#57534e" stroke-width="2"/>
+            <rect x="42" y="12" width="136" height="3" rx="1.5" fill="#fb923c" opacity="0.55"/>
+          </svg>
+          <div id="forgeTipLine" class="text-xs font-bold text-amber-200 text-center min-h-[18px] px-2"></div>
+        </div>
       </div>
 
-      <!-- Schmiede-Amboss: Gewählte Bausteine -->
-      <div class="flex-1 min-h-0 flex flex-col justify-center items-center gap-2.5 px-2">
-        <div id="forgeResultKanji" class="hidden jp text-6xl font-black text-amber-300 anim-pop drop-shadow">取</div>
-        <div id="forgeSlotsWrap" class="flex flex-wrap items-center justify-center gap-2"></div>
-        <div id="forgeTipLine" class="text-xs font-bold text-amber-200 text-center min-h-[18px]"></div>
-      </div>
-
-      <!-- Baustein-Auswahl -->
+      <!-- Geschmiedete Eisen-Bausteine unten -->
       <div class="shrink-0 space-y-2">
         <div id="forgePartsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
         <div class="flex items-center justify-between gap-2">
-          <button id="forgeResetBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-black text-slate-300 cursor-pointer">↺ Leeren</button>
-          <button id="forgeHintBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-amber-400/15 border border-amber-400/45 text-xs font-black text-amber-300 cursor-pointer">💡 Baustein-Tipp</button>
+          <button id="forgeResetBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-black text-slate-300 cursor-pointer">↺ Amboss leeren</button>
+          <button id="forgeHintBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-amber-400/15 border border-amber-400/50 text-xs font-black text-amber-300 cursor-pointer">🔥 Baustein-Tipp</button>
         </div>
       </div>
     </section>
 
-    <!-- ==================== SPIEL 11: IZAKAYA-MINI-SATZ (LÜCKENTEXT · ONSEN & SPIELE) ==================== -->
-    <section id="gameIzakaya" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-3 gap-3">
-      <div class="shrink-0 card-3d p-4 space-y-2.5 relative">
-        <div class="flex items-center justify-between gap-2">
-          <span id="izaProgressPill" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-[11px] font-black text-amber-200 tabular-nums">🏮 1/6</span>
-          <button id="izaAudioBtn" type="button" class="w-9 h-9 rounded-xl btn-3d btn-3d-yuzu flex items-center justify-center cursor-pointer" title="Satz anhören">🔊</button>
+    <!-- ==================== SPIEL 11: IZAKAYA-MINI-SATZ (ABENDLICHE IZAKAYA-THEKE · OHNE SPOILER!) ==================== -->
+    <section id="gameIzakaya" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-2.5 sm:p-3 gap-2.5">
+      <div class="izakaya-stage flex-1 min-h-0 rounded-3xl flex flex-col justify-between pb-3 gap-2.5">
+        <!-- Indigoblauer Noren-Vorhang + 2 schwingende rote Chōchin-Laternen -->
+        <div class="shrink-0 relative">
+          <div class="izakaya-noren-bar">
+            <div class="izakaya-noren-flap jp">居</div>
+            <div class="izakaya-noren-flap jp">酒</div>
+            <div class="izakaya-noren-flap jp">屋</div>
+            <div class="izakaya-noren-flap jp">味</div>
+          </div>
+          <div class="flex items-center justify-between px-3.5 pt-2">
+            <!-- Linke rote Papierlaterne -->
+            <div class="izakaya-lantern flex items-center gap-2">
+              <svg class="w-8 h-10" viewBox="0 0 36 46" fill="none">
+                <line x1="18" y1="0" x2="18" y2="7" stroke="#fbbf24" stroke-width="2"/>
+                <rect x="11" y="6" width="14" height="4" rx="1.5" fill="#1c1917"/>
+                <ellipse cx="18" cy="23" rx="13" ry="15" fill="url(#chochinGlow)" stroke="#7f1d1d" stroke-width="1.5"/>
+                <path d="M7 18 Q18 21 29 18 M6 24 Q18 27 30 24 M8 30 Q18 33 28 30" stroke="#7f1d1d" stroke-width="1" opacity="0.5"/>
+                <rect x="12" y="36" width="12" height="4" rx="1.5" fill="#1c1917"/>
+                <defs><radialGradient id="chochinGlow" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#fef08a"/><stop offset="45%" stop-color="#ef4444"/><stop offset="100%" stop-color="#991b1b"/></radialGradient></defs>
+              </svg>
+              <span id="izaProgressPill" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-[11px] font-black text-amber-200 tabular-nums">🏮 1/6</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="izaHintBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-stone-900/80 border border-amber-400/40 text-[11px] font-black text-amber-200 cursor-pointer" title="Optionalen Situations-Hinweis aufklappen">👁️ Hinweis</button>
+              <button id="izaAudioBtn" type="button" class="w-9 h-9 rounded-xl btn-3d btn-3d-yuzu flex items-center justify-center cursor-pointer" title="Satz anhören">🔊</button>
+            </div>
+          </div>
         </div>
-        <div id="izaSentenceJp" class="jp text-xl sm:text-2xl font-black text-white leading-relaxed text-center py-2"></div>
-        <div id="izaSentenceDe" class="text-xs sm:text-sm font-bold text-slate-300 text-center bg-slate-950/60 rounded-xl px-3 py-2 border border-slate-800"></div>
+
+        <!-- Warmes Washi-Holzbrett (お品書き) mit reinem japanischem Satz -->
+        <div class="px-3.5 shrink-0">
+          <div id="izaBoardCard" class="izakaya-menu-board rounded-2xl p-4 space-y-2 relative">
+            <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-amber-800/75">
+              <span class="jp">お品書き · SATZ-LÜCKE</span>
+              <span id="izaSceneEmoji" class="text-lg leading-none">🏮</span>
+            </div>
+            <div id="izaSentenceJp" class="jp text-xl sm:text-2xl font-black leading-relaxed text-center py-1.5"></div>
+            <!-- Übersetzung / Hinweis bleibt bis zur Antwort (oder Klick auf 👁️ Hinweis) VERSTECKT! -->
+            <div id="izaSentenceDe" class="hidden text-xs sm:text-sm font-bold text-amber-950 text-center bg-amber-200/60 rounded-xl px-3 py-1.5 border border-amber-700/25"></div>
+            <div id="izaStampBadge" class="hidden text-center text-xs font-black text-emerald-700 anim-pop">✓ 注文OK!</div>
+          </div>
+        </div>
+
+        <!-- 4 traditionelle hängende Holz-Kifuda-Schilder (KEINE Furigana bei Kanji!) -->
+        <div id="izaChoicesGrid" class="flex-1 min-h-0 px-3.5 grid grid-cols-2 gap-2.5 content-center"></div>
       </div>
 
-      <div id="izaChoicesGrid" class="flex-1 min-h-0 grid grid-cols-2 gap-2.5 content-center"></div>
-
       <div class="shrink-0 text-center text-[11px] font-bold text-slate-400">
-        <span id="izaFooterHint">🏮 Wähle das passende Wort für die Lücke!</span>
+        <span id="izaFooterHint">🏮 Lies den Satz & wähle das passende Holz-Schild!</span>
       </div>
     </section>
 
@@ -2286,12 +2342,12 @@
     </div>
   </div>
 
-  <script src="core.js?v=87"></script>
-  <script src="regions/tokyo.js?v=87"></script>
-  <script src="regions/chubu.js?v=87"></script>
-  <script src="regions/kansai.js?v=87"></script>
-  <script src="dojo.js?v=87"></script>
-  <script src="games.js?v=87"></script>
-  <script src="intro.js?v=87"></script>
+  <script src="core.js?v=88"></script>
+  <script src="regions/tokyo.js?v=88"></script>
+  <script src="regions/chubu.js?v=88"></script>
+  <script src="regions/kansai.js?v=88"></script>
+  <script src="dojo.js?v=88"></script>
+  <script src="games.js?v=88"></script>
+  <script src="intro.js?v=88"></script>
 </body>
 </html>

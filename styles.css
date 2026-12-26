@@ -2110,3 +2110,159 @@
     html:not(.theme-dark) #senseiIntroModal .border-slate-700,
     html:not(.theme-dark) #senseiIntroModal .border-slate-700\/80,
     html:not(.theme-dark) #senseiTourOverlay .border-slate-700 { border-color: #334155 !important; }
+
+    /* ==================== SPIEL 10: KANJI-SCHMIEDE (TATARA-OFEN & AMBOSS) ==================== */
+    .forge-furnace {
+      position: relative;
+      background: radial-gradient(ellipse at 50% 95%, rgba(234, 88, 12, 0.45) 0%, rgba(154, 52, 18, 0.28) 38%, #1c1917 75%, #0c0a09 100%);
+      border: 2px solid rgba(251, 146, 60, 0.42);
+      box-shadow: inset 0 -24px 48px rgba(234, 88, 12, 0.32), 0 10px 26px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+    }
+    @keyframes forgeEmberRise {
+      0% { transform: translate(0, 0) scale(1); opacity: 0; }
+      18% { opacity: 0.95; }
+      100% { transform: translate(var(--ex, 14px), -140px) scale(0.3); opacity: 0; }
+    }
+    .forge-ember {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #fef08a 0%, #f97316 65%, transparent 100%);
+      pointer-events: none;
+      animation: forgeEmberRise 3.2s ease-out infinite;
+    }
+    .forge-stone-btn {
+      background: linear-gradient(180deg, #292524 0%, #1c1917 100%);
+      border: 2px solid #57534e;
+      border-bottom: 4px solid #0c0a09;
+      box-shadow: inset 0 1px 0 rgba(255, 237, 213, 0.14), 0 4px 10px rgba(0, 0, 0, 0.32);
+      color: #fef3c7 !important;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .forge-stone-btn:hover:not(:disabled) {
+      border-color: #fb923c;
+      box-shadow: 0 0 14px rgba(249, 115, 22, 0.35);
+    }
+    .forge-stone-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+    .forge-anvil-slot {
+      background: linear-gradient(180deg, rgba(41, 37, 36, 0.92), rgba(28, 25, 23, 0.96));
+      border: 2px dashed rgba(251, 146, 60, 0.55);
+      box-shadow: inset 0 0 14px rgba(234, 88, 12, 0.22);
+    }
+    .forge-anvil-slot-filled {
+      background: linear-gradient(135deg, rgba(234, 88, 12, 0.35), rgba(245, 158, 11, 0.25));
+      border: 2px solid #fbbf24;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.4);
+    }
+    @keyframes forgeGlowPop {
+      0% { transform: scale(0.45); filter: brightness(2.2) drop-shadow(0 0 28px #fde047); opacity: 0; }
+      55% { transform: scale(1.16); filter: brightness(1.4) drop-shadow(0 0 22px #f97316); opacity: 1; }
+      100% { transform: scale(1); filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.65)); opacity: 1; }
+    }
+    .forge-kanji-forged {
+      animation: forgeGlowPop 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    html:not(.theme-dark) #gameForge .forge-furnace .text-white { color: #ffffff !important; }
+    html:not(.theme-dark) #gameForge .forge-furnace .text-amber-100 { color: #fef3c7 !important; }
+    html:not(.theme-dark) #gameForge .forge-furnace .text-amber-200 { color: #fde68a !important; }
+    html:not(.theme-dark) #gameForge .forge-furnace .text-amber-300 { color: #fcd34d !important; }
+    html:not(.theme-dark) #gameForge .forge-furnace .text-orange-200 { color: #fed7aa !important; }
+    html:not(.theme-dark) #gameForge .forge-furnace .text-slate-300 { color: #d6d3d1 !important; }
+
+    /* ==================== SPIEL 11: IZAKAYA-MINI-SATZ (NOREN, CHŌCHIN & HOLZ-KIFUDA) ==================== */
+    .izakaya-stage {
+      position: relative;
+      background: linear-gradient(180deg, #1e1b2e 0%, #2a1810 42%, #3b2114 100%);
+      border: 2px solid #92400e;
+      box-shadow: inset 0 12px 30px rgba(0, 0, 0, 0.45), 0 10px 26px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+    .izakaya-noren-bar {
+      display: flex;
+      gap: 4px;
+      padding: 0 6px;
+    }
+    .izakaya-noren-flap {
+      flex: 1;
+      height: 26px;
+      background: linear-gradient(180deg, #1e3a5f 0%, #172554 100%);
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: rgba(254, 243, 199, 0.9);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.32);
+    }
+    @keyframes izakayaLanternSway {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+    .izakaya-lantern {
+      transform-origin: top center;
+      animation: izakayaLanternSway 3.4s ease-in-out infinite;
+      filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.65));
+    }
+    .izakaya-menu-board {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      border: 3px solid #78350f;
+      box-shadow: inset 0 0 0 2px rgba(180, 83, 9, 0.25), 0 8px 20px rgba(0, 0, 0, 0.42);
+      color: #1c1917 !important;
+    }
+    .izakaya-kifuda {
+      position: relative;
+      background: linear-gradient(180deg, #f6d59e 0%, #e5b76e 55%, #d49c4c 100%);
+      border: 2px solid #78350f;
+      border-bottom: 5px solid #451a03;
+      border-radius: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 251, 235, 0.7), 0 6px 14px rgba(0, 0, 0, 0.36);
+      color: #1c1917 !important;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .izakaya-kifuda::before {
+      content: '';
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background: #451a03;
+      box-shadow: 0 -4px 0 -2px #dc2626;
+      opacity: 0.72;
+    }
+    .izakaya-kifuda:active:not(:disabled) {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+    .izakaya-kifuda-ok {
+      background: linear-gradient(180deg, #bbf7d0 0%, #86efac 100%) !important;
+      border-color: #15803d !important;
+      border-bottom-color: #14532d !important;
+    }
+    .izakaya-kifuda-miss {
+      background: linear-gradient(180deg, #fecdd3 0%, #fda4af 100%) !important;
+      border-color: #be123c !important;
+      border-bottom-color: #881337 !important;
+    }
+    html:not(.theme-dark) #gameIzakaya .izakaya-menu-board,
+    html:not(.theme-dark) #gameIzakaya .izakaya-menu-board #izaSentenceJp,
+    html.theme-dark #gameIzakaya .izakaya-menu-board,
+    html.theme-dark #gameIzakaya .izakaya-menu-board #izaSentenceJp {
+      color: #1c1917 !important;
+    }
+    html:not(.theme-dark) #gameIzakaya .izakaya-kifuda,
+    html:not(.theme-dark) #gameIzakaya .izakaya-kifuda *,
+    html.theme-dark #gameIzakaya .izakaya-kifuda,
+    html.theme-dark #gameIzakaya .izakaya-kifuda * {
+      color: #1c1917 !important;
+    }
