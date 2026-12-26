@@ -15,6 +15,8 @@
       if ($('bestSumoTag')) $('bestSumoTag').textContent = `${recLbl} ${store.bestSumo || 0}`;
       if ($('bestKoiTag')) $('bestKoiTag').textContent = `${recLbl} ${store.bestKoi || 0}`;
       if ($('bestShinkansenTag')) $('bestShinkansenTag').textContent = `${recLbl} ${store.bestShinkansen || 0}`;
+      if ($('bestForgeTag')) $('bestForgeTag').textContent = `${recLbl} ${store.bestForge || 0}`;
+      if ($('bestIzakayaTag')) $('bestIzakayaTag').textContent = `${recLbl} ${store.bestIzakaya || 0}`;
 
       const mastered = Object.values(store.srs).filter(r => r.streak >= 2).length;
       $('hubMasteredCount').textContent = `${mastered} / ${getAllEntries().length}`;
@@ -33,8 +35,10 @@
         bamboo: { icon: '🎍', title: t('Bambuswald', 'Bamboo Grove'), sub: t('Kana-Silben in richtiger Reihenfolge bauen', 'Assemble Kana syllables in order') },
         sumo: { icon: '🤼', title: t('Sumo-Kampf', 'Sumo Match'), sub: t('Schiebe deinen Gegner im Dohyo aus dem Ring', 'Push your rival out of the Dohyo ring') },
         koi: { icon: '🎏', title: t('Koi-Teich', 'Koi Pond'), sub: t('Fange den richtigen schwimmenden Koi-Karpfen', 'Catch the matching swimming Koi fish') },
-        shinkansen: { icon: '🚅', title: t('Shinkansen', 'Shinkansen Doors'), sub: t('Schiebetür öffnet: Mitte tippen zum Aussteigen oder 🔴 Tür zu', 'Doors open: tap platform to exit or 🔴 Close Door') },
-        meteor: { icon: '🥷', title: t('Ninja-Springen', 'Roof Jump'), sub: t('Springe von Dach zu Dach • Wortlänge & Tempo wählbar', 'Leap roof to roof • Word length & speed') }
+        shinkansen: { icon: '🚅', title: t('Shinkansen', 'Shinkansen Doors'), sub: t('0–5 Halte & Express-Durchfahrt • Mitte tippen oder 🔴 Tür zu', '0–5 stops & Express pass-through • Tap platform or 🔴 Close') },
+        forge: { icon: '⛩️', title: t('Kanji-Schmiede', 'Kanji Forge'), sub: t('Schmiede Kanji aus ihren echten Radikal-Bausteinen', 'Forge Kanji from their real radical components') },
+        izakaya: { icon: '🏮', title: t('Izakaya-Satz', 'Izakaya Sentence'), sub: t('Lückentext im echten japanischen Mini-Satz (Onsen & Spiele)', 'Fill the gap in real Japanese mini-sentences (Onsen & Play)') },
+        meteor: { icon: '🥷', title: t('Ninja-Springen', 'Roof Jump'), sub: t('Kanji & Bedeutung • Keine bloßen Kana-Abtipp-Wörter', 'Kanji & Meaning • No bare Kana copying') }
       }[gameType];
 
       $('setupGameIcon').textContent = meta.icon;
@@ -207,6 +211,8 @@
       else if (g === 'sumo') launchSumo();
       else if (g === 'koi') launchKoi();
       else if (g === 'shinkansen') launchShinkansen();
+      else if (g === 'forge') launchKanjiForge();
+      else if (g === 'izakaya') launchIzakaya();
     }
 
     function renderRepeatTab() {
@@ -215,8 +221,8 @@
       $('repeatDueTotal').textContent = due.length;
       const srs = store.srsStats || { bestRating: 0, clearedTotal: 0 };
       $('repeatStatsSub').textContent = srs.bestRating > 0
-        ? `🏆 ${t('Rekord', 'Best')}: ${srs.bestRating} ★ • ${srs.clearedTotal || 0} ${t('gerettet • Auf 0 = +100 Bonus-XP', 'cleared • Clear to 0 = +100 Bonus XP')}`
-        : t('Alle fälligen Einträge • Auf 0 räumen = +100 Bonus-XP', 'All due entries • Clear to 0 = +100 Bonus XP');
+        ? `🏆 ${t('Rekord', 'Best')}: ${srs.bestRating} ★ • ${srs.clearedTotal || 0} ${t('gerettet • Auf 0 = +25 Bonus-Koban', 'cleared • Clear to 0 = +25 Bonus Koban')}`
+        : t('Alle fälligen Einträge • Auf 0 räumen = +25 Bonus-Koban (1×/Tag)', 'All due entries • Clear to 0 = +25 Bonus Koban (1×/day)');
 
       const startBtn = $('onsenAutoStartBtn');
       const startLbl = $('onsenAutoStartLabel');
@@ -299,15 +305,30 @@
       const laneH = (h - padY * 2) / lanes;
       const tileH = Math.min(82, Math.max(52, Math.floor(laneH - 12)));
       const tileW = Math.min(148, Math.max(106, Math.floor(Math.min(w * 0.36, tileH * 1.9))));
-      const slotSpacing = tileW + Math.max(62, Math.floor(w * 0.20));
-      const speedTable = [28, 42, 62, 86];
-      const rawSpeed = speedTable[activeKanjiSpeed()] || 42;
       const solved = runtime.solved || 0;
-      // Sanfter Einstieg bei den ersten 2 Tellern, danach kontinuierliche Beschleunigung (+4,5 % pro Treffer bis max. 1,45×)
-      const warmup = solved === 0 ? 0.84 : (solved === 1 ? 0.92 : 1.0);
-      const progressBoost = solved <= 2 ? 1.0 : Math.min(1.45, 1 + (solved - 2) * 0.045);
+      const goal = runtime.sessionGoalTotal || 8;
+      const rushThreshold = Math.max(3, Math.floor(goal / 2));
+      const isRushHour = solved >= rushThreshold;
+      const slotSpacing = Math.round((tileW + Math.max(62, Math.floor(w * 0.20))) * (isRushHour ? 0.84 : 1.0));
+      const speedTable = [30, 46, 66, 90];
+      const rawSpeed = speedTable[activeKanjiSpeed()] || 46;
+      // Sanfter Einstieg bei den ersten 2 Tellern, ab der 2. Rundenhälfte echte Rush-Hour (bis 2,05× + Gegenverkehr + Express-Bahn!)
+      const warmup = solved === 0 ? 0.86 : (solved === 1 ? 0.94 : 1.0);
+      const progressBoost = isRushHour
+        ? Math.min(2.05, 1.38 + (solved - rushThreshold) * 0.14)
+        : (solved <= 2 ? 1.0 : 1 + (solved - 2) * 0.08);
       const baseSpeed = rawSpeed * warmup * progressBoost;
-      return { w, h, lanes, padY, laneH, tileH, tileW, slotSpacing, baseSpeed };
+      return { w, h, lanes, padY, laneH, tileH, tileW, slotSpacing, baseSpeed, isRushHour };
+    }
+
+    function getSushiLaneProfile(laneIdx, m, baseDir) {
+      if (!m || !m.isRushHour) {
+        return { dir: baseDir, speedMult: 1.0 };
+      }
+      // Rush-Hour in der 2. Rundenhälfte: mittlere Bahn fährt gegenläufig, Express-Spur deutlich schneller!
+      if (laneIdx === 1) return { dir: baseDir === 'rtl' ? 'ltr' : 'rtl', speedMult: 1.18 };
+      if (laneIdx === 2) return { dir: baseDir, speedMult: 1.36 };
+      return { dir: baseDir, speedMult: 1.04 };
     }
 
     function renderSushiPlateStack() {
@@ -376,6 +397,7 @@
       runtime.lastPickedId = null;
       runtime.kcPlateSeq = 0;
       runtime.kcOrderSeq = 0;
+      runtime.kcRushAnnounced = false;
       runtime.kcNeedTargetSpawn = false;
       runtime.kcNextOrderTimer = null;
       runtime.kcCalloutTimer = null;
@@ -585,14 +607,19 @@
       // FAIRNESS: Nur ein Teller, der gerade erst frisch am Band-Eingang ist (<= 22% zurückgelegt), zählt für diese Bestellung!
       // Bereits halb vorbeigefahrene alte Ablenker-Teller werden NIE als unfairer Timeout gewertet!
       const m = getKanjiBeltMetrics();
-      const dir = getSushiDirection();
+      const baseDir = getSushiDirection();
+      if (m.isRushHour && !runtime.kcRushAnnounced) {
+        runtime.kcRushAnnounced = true;
+        triggerFeedback(true, t('🔥 RUSH-HOUR! Gegenverkehr & Express-Band!', '🔥 RUSH HOUR! Reverse lane & express speed!'));
+      }
       let foundFreshFairTarget = false;
       runtime.kcTiles.forEach(t => {
         const isMatch = Boolean(runtime.kcTarget && t.item.id === runtime.kcTarget.id);
         t.isTarget = isMatch;
         t.forOrderSeq = 0;
         if (isMatch && !foundFreshFairTarget) {
-          const progress = dir === 'rtl' ? (m.w - t.x) / (m.w + t.w) : (t.x + t.w) / (m.w + t.w);
+          const lp = getSushiLaneProfile(t.laneIdx, m, baseDir);
+          const progress = lp.dir === 'rtl' ? (m.w - t.x) / (m.w + t.w) : (t.x + t.w) / (m.w + t.w);
           if (progress <= 0.22) {
             t.forOrderSeq = runtime.kcOrderSeq;
             foundFreshFairTarget = true;
@@ -676,6 +703,8 @@
         correctSub,
         reason,
         speak: targetItem.kana,
+        targetEntry: targetItem,
+        wrongEntry: wrongTappedItem || null,
         onContinue: () => {
           if (runtime.lives <= 0) endSession(false);
           else if (runtime.activeGame === 'kanji') {
@@ -695,7 +724,7 @@
       runtime.kcLastTs = ts;
 
       const m = getKanjiBeltMetrics();
-      const dir = getSushiDirection();
+      const baseDir = getSushiDirection();
       // Kurze Lese-/Hör-Ansage: beim Start 1s Pause, bei neuer Bestellung sanftes Abbremsen (25%), damit nichts vorbeirauscht!
       const inGrace = runtime.kcGraceUntil && ts < runtime.kcGraceUntil;
       const moveFactor = inGrace ? (runtime.kcFullPause ? 0 : 0.25) : 1;
@@ -704,9 +733,10 @@
 
       for (let i = runtime.kcTiles.length - 1; i >= 0; i--) {
         const tile = runtime.kcTiles[i];
-        tile.dir = dir;
-        tile.speed = m.baseSpeed;
-        if (dir === 'rtl') {
+        const lp = getSushiLaneProfile(tile.laneIdx, m, baseDir);
+        tile.dir = lp.dir;
+        tile.speed = m.baseSpeed * lp.speedMult;
+        if (lp.dir === 'rtl') {
           tile.x -= tile.speed * moveDt;
           tile.el.style.transform = `translate(${tile.x}px, ${tile.y}px)`;
           if (tile.x + tile.w < 10) {
@@ -742,13 +772,14 @@
       const needTarget = Boolean(runtime.kcTarget && (runtime.kcNeedTargetSpawn || !hasAssignedTarget));
 
       for (let lane = 0; lane < m.lanes; lane++) {
+        const lp = getSushiLaneProfile(lane, m, baseDir);
         const laneTiles = runtime.kcTiles.filter(t => t.laneIdx === lane);
         let canSpawn = false;
-        let spawnX = dir === 'rtl' ? (m.w + 8) : (-m.tileW - 8);
+        let spawnX = lp.dir === 'rtl' ? (m.w + 8) : (-m.tileW - 8);
 
         if (laneTiles.length === 0) {
           canSpawn = true;
-        } else if (dir === 'rtl') {
+        } else if (lp.dir === 'rtl') {
           const rightmost = Math.max(...laneTiles.map(t => t.x));
           if (rightmost <= m.w - m.slotSpacing + 8) {
             canSpawn = true;
@@ -774,7 +805,7 @@
           }
           if (nextEntry) {
             activeIds.add(nextEntry.id);
-            createSushiPlateTile(nextEntry, lane, spawnX, m, dir, assignedSeq);
+            createSushiPlateTile(nextEntry, lane, spawnX, m, lp.dir, assignedSeq);
           }
         }
       }
@@ -1327,6 +1358,8 @@
           correctSub,
           reason,
           speak: tEntry.kana,
+          targetEntry: tEntry,
+          wrongEntry: picked,
           onContinue: () => { if (!isBlitz && runtime.lives <= 0) endSession(false); }
         });
       }
@@ -2334,8 +2367,16 @@
         if (isJp) return l <= 3 ? 'text-2xl sm:text-3xl' : (l <= 6 ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg');
         return l <= 12 ? 'text-lg sm:text-xl' : (l <= 22 ? 'text-base sm:text-lg' : 'text-xs sm:text-sm');
       };
-      if (ov.meteorMixed) {
-        const variants = hasDistinctKanji(entry) ? ['meaning', 'kanji'] : ['meaning'];
+      // Strikte Regel für Ninja-Springen: Kanji-Prompt NUR wenn echter Kanji-Anteil (kein bloßes Kana-Abtippen!)
+      const isStrongKanjiPrompt = (e) => {
+        if (!hasDistinctKanji(e)) return false;
+        const kStr = String(e.kanji || '').trim();
+        const kChars = extractKanjiChars(kStr);
+        const totalChars = [...kStr].length || 1;
+        return kChars.length >= 2 || (kChars.length / totalChars) >= 0.45;
+      };
+      if (ov.meteorMixed || (!runtime.tutorContext && activeJpDisplay() === 'kanji')) {
+        const variants = isStrongKanjiPrompt(entry) ? ['meaning', 'kanji'] : ['meaning'];
         const picked = variants[Math.floor(Math.random() * variants.length)];
         if (picked === 'kanji') {
           isKanjiOnlyPrompt = true;
@@ -3211,6 +3252,8 @@
           correctSub: `${target.de} • ${target.en}`,
           reason: target.bridge || `${target.kana} = ${target.de}`,
           speak: target.kana,
+          targetEntry: target,
+          wrongEntry: picked,
           onContinue: () => {
             if (runtime.lives <= 0) endSession(false);
             else if (runtime.activeGame === 'sumo') nextSumoRound();
@@ -3420,6 +3463,8 @@
             correctSub: `${target.de} • ${target.en}`,
             reason: target.bridge || `${target.kana} = ${target.de}`,
             speak: target.kana,
+            targetEntry: target,
+            wrongEntry: fishObj.item,
             onContinue: () => { if (runtime.lives <= 0) endSession(false); }
           });
         }
@@ -3490,11 +3535,19 @@
       runtime.shinLock = true;
       setShinkansenDoors(false);
 
-      // 0, 1 oder 2 Zwischenhalte vor dem Zielbahnhof
-      const distractors = pickDistractors(e, getDistractorPool(), 3, activeDifficulty());
+      // Variable 0 bis 5 Zwischenhalte + ~14% Chance „Zug fährt durch“ (Zielbahnhof gar nicht dabei!)
+      const isExpress = (runtime.streak || 0) >= 3;
+      const effDiff = isExpress ? 'hard' : activeDifficulty();
+      const distractors = pickDistractors(e, getDistractorPool(), 5, effDiff);
       const roll = Math.random();
-      const wrongCount = distractors.length === 0 ? 0 : (roll < 0.40 ? 0 : (roll < 0.80 ? Math.min(1, distractors.length) : Math.min(2, distractors.length)));
-      runtime.shinStationQueue = [...distractors.slice(0, wrongCount), e];
+      const rawWrong = roll < 0.15 ? 0 : (roll < 0.37 ? 1 : (roll < 0.61 ? 2 : (roll < 0.79 ? 3 : (roll < 0.92 ? 4 : 5))));
+      const wrongCount = Math.min(rawWrong, distractors.length);
+      const passThrough = wrongCount >= 2 && Math.random() < 0.16;
+      runtime.shinPassThrough = passThrough;
+      runtime.shinExpressMode = isExpress;
+      runtime.shinStationQueue = passThrough
+        ? [...distractors.slice(0, wrongCount)]
+        : [...distractors.slice(0, wrongCount), e];
 
       // Fahrkarte unten klar anzeigen (dynamische Schriftgröße!) & ansagen
       const pDisp = activePromptDisplay();
@@ -3557,7 +3610,9 @@
       if ($('shinTicketStopPill')) $('shinTicketStopPill').textContent = `#${runtime.shinStopCount}`;
 
       const lines = ['山手線 • Yamanote Line', '東海道新幹線 • Tokaido', '中央線 • Chuo Line', '京浜東北線 • Keihin'];
-      $('shinStationBar').textContent = `🚅 ${lines[(runtime.solved || 0) % lines.length]}`;
+      $('shinStationBar').textContent = runtime.shinExpressMode
+        ? `⚡ のぞみ Express • ${lines[(runtime.solved || 0) % lines.length]}`
+        : `🚅 ${lines[(runtime.solved || 0) % lines.length]}`;
 
       // Türen fahren mit echtem japanischem Tür-Öffnen-Klang auf!
       sfx.trainDoorOpen();
@@ -3569,11 +3624,12 @@
       bar.style.width = '100%';
       if (useTimer) {
         let left = 100;
-        let graceTicks = isFirstStopOfTicket ? 13 : 9;
+        let graceTicks = isFirstStopOfTicket ? (runtime.shinExpressMode ? 10 : 13) : (runtime.shinExpressMode ? 7 : 9);
+        const stepDec = runtime.shinExpressMode ? 2.4 : 2.0;
         runtime.shinTimer = setInterval(() => {
           if (runtime.shinLock || runtime.correctionOpen || runtime.activeGame !== 'shinkansen') return;
           if (graceTicks > 0) { graceTicks--; return; }
-          left -= 2;
+          left -= stepDec;
           bar.style.width = `${Math.max(0, left)}%`;
           if (left <= 0) {
             clearInterval(runtime.shinTimer);
@@ -3608,17 +3664,24 @@
             }
           }, 420);
         } else {
-          // Roter Tür-zu-Knopf gedrückt: japanisches Tür-Schließen-Geräusch -> Schiebetüren zu -> nächster Halt!
-          runtime.score += 10;
-          runtime.streak++;
-          runtime.maxStreak = Math.max(runtime.maxStreak, runtime.streak);
+          // Roter Tür-zu-Knopf gedrückt: japanisches Tür-Schließen-Geräusch -> Schiebetüren zu -> nächster Halt ODER Express-Durchfahrt bestanden!
           sfx.trainDoorClose();
           setShinkansenDoors(false);
-          triggerFeedback(true, t('🔴 Tür zu – weiter zum nächsten Halt!', '🔴 Doors closing — next stop!'));
-          updateHud();
-          runtime.shinDoorTimer = setTimeout(() => {
-            if (runtime.activeGame === 'shinkansen') openNextShinkansenDoor(false);
-          }, 680);
+          if (runtime.shinPassThrough && (!runtime.shinStationQueue || runtime.shinStationQueue.length === 0)) {
+            handleEntrySuccess(target, 28, 3000, t('🚅 Zug fuhr durch – perfekt sitzen geblieben! ✓', '🚅 Express passed through — well stayed on! ✓'));
+            runtime.shinDoorTimer = setTimeout(() => {
+              if (runtime.activeGame === 'shinkansen') startNextShinkansenTicket();
+            }, 680);
+          } else {
+            runtime.score += 10;
+            runtime.streak++;
+            runtime.maxStreak = Math.max(runtime.maxStreak, runtime.streak);
+            triggerFeedback(true, t('🔴 Tür zu – weiter zum nächsten Halt!', '🔴 Doors closing — next stop!'));
+            updateHud();
+            runtime.shinDoorTimer = setTimeout(() => {
+              if (runtime.activeGame === 'shinkansen') openNextShinkansenDoor(false);
+            }, 680);
+          }
         }
       } else {
         if (userGetsOff === false || userGetsOff === null) {
@@ -3667,9 +3730,419 @@
           correctSub: `${target.de} • ${target.en}`,
           reason,
           speak: target.kana,
+          targetEntry: target,
+          wrongEntry: userGetsOff ? station : null,
           onContinue: () => {
             if (runtime.lives <= 0) endSession(false);
             else if (runtime.activeGame === 'shinkansen') startNextShinkansenTicket();
+          }
+        });
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 18f. SPIEL 10: KANJI-SCHMIEDE (RADIKAL-BAUSTEINE ZUSAMMENSETZEN!)
+     * ============================================================================
+     */
+    function getForgeTargetForEntry(entry) {
+      if (!entry || !hasDistinctKanji(entry)) return null;
+      const chars = extractKanjiChars(entry.kanji);
+      for (const ch of chars) {
+        const info = getKanjiMetaInfo(ch, entry);
+        const parts = String((info && info[1]) || '').split('+').map(s => s.trim()).filter(Boolean);
+        if (parts.length >= 2) {
+          return { ch, meaning: info[0] || entry.de, parts };
+        }
+      }
+      return null;
+    }
+
+    function launchKanjiForge(forcedList = null) {
+      stopAllTimers();
+      runtime.activeGame = 'forge';
+      runtime.setupGame = 'forge';
+      const rawPool = buildSessionPool(forcedList);
+      const forgePool = rawPool.filter(e => Boolean(getForgeTargetForEntry(e)));
+      if (forgePool.length === 0) {
+        triggerFeedback(false, t('Keine zerlegbaren Kanji in dieser Auswahl – starte Sumo!', 'No decomposable Kanji here — launching Sumo!'));
+        launchSumo(forcedList);
+        return;
+      }
+      runtime.sessionPool = forgePool;
+      runtime.poolBag = [];
+      runtime.lastPickedId = null;
+      runtime.sessionGoalTotal = runtime.tutorContext
+        ? Math.min(6, forgePool.length)
+        : (runtime.cfg.source === 'due_only' ? forgePool.length : 0);
+      runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
+      runtime.responseTimes = []; runtime.sessionMistakes = [];
+      runtime.forgeQueue = runtime.tutorContext ? shuffleCopy(forgePool).slice(0, runtime.sessionGoalTotal) : [];
+      runtime.forgeTarget = null;
+      runtime.forgePicked = [];
+      runtime.forgeOptions = [];
+      runtime.forgeLock = false;
+
+      showOnlyView('gameForge');
+      updateHud();
+      nextForgeRound();
+    }
+
+    function nextForgeRound() {
+      if (runtime.activeGame !== 'forge') return;
+      if (runtime.lives <= 0) { endSession(false); return; }
+      if (runtime.tutorContext && runtime.forgeQueue.length === 0) { endSession(true); return; }
+      if (!runtime.tutorContext && runtime.cfg.source === 'due_only' && runtime.sessionPool.length === 0) { endSession(true); return; }
+
+      const entry = runtime.tutorContext ? runtime.forgeQueue.shift() : nextEntryFromPool();
+      const spec = getForgeTargetForEntry(entry);
+      if (!entry || !spec) { endSession(true); return; }
+
+      runtime.forgeTarget = { entry, ...spec, usedHint: false };
+      runtime.forgePicked = [];
+      runtime.forgeLock = false;
+      runtime.promptShownAt = Date.now();
+
+      // Ablenker-Bausteine sammeln (bevorzugt aus Verwechslungspartnern & ähnlichen Kanji!)
+      const neededSet = new Set(spec.parts);
+      const distractorParts = [];
+      const addPart = (p) => {
+        const clean = String(p || '').trim();
+        if (!clean || neededSet.has(clean) || distractorParts.includes(clean)) return;
+        distractorParts.push(clean);
+      };
+      const confPartners = getTopConfusionPartnerIds(entry.id)
+        .map(id => getAllEntries().find(x => x.id === id))
+        .filter(Boolean);
+      const extraKanjiSources = [...confPartners, ...pickDistractors(entry, getDistractorPool(), 5, 'hard')];
+      extraKanjiSources.forEach(other => {
+        extractKanjiChars(other.kanji || '').forEach(ch => {
+          const info = getKanjiMetaInfo(ch, other);
+          String((info && info[1]) || '').split('+').forEach(addPart);
+        });
+      });
+      // Fallback aus globaler KANJI_COMPONENTS-Bibliothek
+      const fallbackKeys = shuffleCopy(Object.keys(KANJI_COMPONENTS)).slice(0, 12);
+      for (const k of fallbackKeys) {
+        if (distractorParts.length >= 6) break;
+        String(KANJI_COMPONENTS[k][1] || '').split('+').forEach(addPart);
+      }
+
+      const wantDistractors = Math.max(3, Math.min(5, 6 - spec.parts.length));
+      runtime.forgeOptions = shuffleCopy([
+        ...spec.parts.map((label, idx) => ({ id: `ok_${idx}`, label, isNeeded: true, used: false })),
+        ...distractorParts.slice(0, wantDistractors).map((label, idx) => ({ id: `no_${idx}`, label, isNeeded: false, used: false }))
+      ]);
+
+      const goalDisp = runtime.sessionGoalTotal || runtime.sessionPool.length || 6;
+      if ($('forgeCounterPill')) $('forgeCounterPill').textContent = `⛩️ ${Math.min(goalDisp, runtime.solved + 1)}/${goalDisp}`;
+      if ($('forgeEmoji')) $('forgeEmoji').textContent = entry.scene || '⚒️';
+      if ($('forgeMeaning')) $('forgeMeaning').textContent = store.settings.lang === 'en' ? (entry.en || entry.de) : entry.de;
+      if ($('forgeReading')) $('forgeReading').textContent = `${entry.kana}${entry.kanji && entry.kanji.length > 1 ? ` · (${spec.meaning})` : ''}`;
+      if ($('forgeWordHint')) {
+        $('forgeWordHint').textContent = entry.kanji && entry.kanji.length > 1
+          ? t(`Schmiede das Kanji für „${spec.meaning}“ in ${entry.kanji.replace(spec.ch, '【？】')}`, `Forge the Kanji for “${spec.meaning}” in ${entry.kanji.replace(spec.ch, '【？】')}`)
+          : t(`Wähle die ${spec.parts.length} passenden Bausteine`, `Pick the ${spec.parts.length} matching components`);
+      }
+      if ($('forgeResultKanji')) {
+        $('forgeResultKanji').textContent = spec.ch;
+        $('forgeResultKanji').classList.add('hidden');
+      }
+      if ($('forgeTipLine')) $('forgeTipLine').textContent = entry.kanjiHint ? `📌 ${entry.kanjiHint}` : '';
+
+      renderForgeBoard();
+      updateHud();
+    }
+
+    function renderForgeBoard() {
+      const target = runtime.forgeTarget;
+      const slotsWrap = $('forgeSlotsWrap');
+      const grid = $('forgePartsGrid');
+      if (!target || !slotsWrap || !grid) return;
+
+      slotsWrap.innerHTML = '';
+      for (let i = 0; i < target.parts.length; i++) {
+        if (i > 0) {
+          const plus = document.createElement('span');
+          plus.className = 'text-base font-black text-slate-400';
+          plus.textContent = '+';
+          slotsWrap.appendChild(plus);
+        }
+        const chosen = runtime.forgePicked[i];
+        const slot = document.createElement('div');
+        slot.className = chosen
+          ? 'px-3 py-2 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 text-sm font-black text-emerald-100 jp anim-pop'
+          : 'px-4 py-2 rounded-2xl bg-slate-950/80 border-2 border-dashed border-indigo-400/50 text-sm font-black text-slate-500';
+        slot.textContent = chosen ? chosen.label : '？';
+        slotsWrap.appendChild(slot);
+      }
+
+      grid.innerHTML = '';
+      runtime.forgeOptions.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = opt.used || runtime.forgeLock;
+        btn.className = opt.used
+          ? 'py-2.5 px-2 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-xs font-black text-emerald-300 opacity-45 jp'
+          : 'py-2.5 px-2 rounded-2xl card-3d text-xs sm:text-sm font-black text-white jp cursor-pointer active:scale-95 transition';
+        btn.textContent = opt.label;
+        btn.addEventListener('click', () => handleForgePartTap(opt, btn));
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleForgePartTap(opt, btnEl) {
+      if (runtime.forgeLock || runtime.correctionOpen || !runtime.forgeTarget || opt.used) return;
+      sfx.unlock();
+      const target = runtime.forgeTarget;
+      if (opt.isNeeded) {
+        opt.used = true;
+        runtime.forgePicked.push(opt);
+        sfx.keyTick();
+        renderForgeBoard();
+        if (runtime.forgePicked.length >= target.parts.length) {
+          runtime.forgeLock = true;
+          if ($('forgeResultKanji')) $('forgeResultKanji').classList.remove('hidden');
+          if ($('forgeTipLine')) $('forgeTipLine').textContent = `${target.ch} = ${target.parts.join(' + ')}`;
+          handleEntrySuccess(target.entry, 25, 4200, `⚒️ ${target.ch} ✓`, Boolean(target.usedHint));
+          if (runtime.activeGame === 'forge') store.bestForge = Math.max(store.bestForge || 0, runtime.score);
+          if (!isTutorQuietAudio()) sfx.speak(target.entry.kana, false, 'ja-JP');
+          setTimeout(() => {
+            if (runtime.activeGame === 'forge') nextForgeRound();
+          }, 900);
+        }
+      } else {
+        if (btnEl) {
+          btnEl.classList.add('border-rose-500', 'bg-rose-500/25', 'anim-shake');
+          setTimeout(() => btnEl.classList.remove('border-rose-500', 'bg-rose-500/25', 'anim-shake'), 380);
+        }
+        const explain = shouldExplainErrors('forge', target.entry, { isTimeout: false });
+        const correctMain = `${target.ch} (${target.entry.kanji || target.entry.kana} · ${target.entry.kana})`;
+        const reason = `${target.ch} besteht aus: ${target.parts.join(' + ')}. ${target.entry.kanjiHint || target.entry.bridge || ''}`;
+        handleEntryFailure(target.entry, {
+          icon: target.entry.scene || '⛩️',
+          userChoice: `${t('Falscher Baustein', 'Wrong component')}: ${opt.label}`,
+          correctMain,
+          correctSub: `${target.entry.de} • ${target.entry.en}`,
+          reason,
+          speak: target.entry.kana
+        }, explain ? `${target.ch} = ${target.parts.join(' + ')}` : '');
+        if (runtime.tutorContext && runtime.forgeQueue.length < 18 && !runtime.forgeQueue.includes(target.entry)) {
+          runtime.forgeQueue.push(target.entry);
+        }
+        if (runtime.lives <= 0) { endSession(false); return; }
+        if (explain) {
+          showCorrectionModal({
+            title: t('⛩️ Schmiede-Tipp', '⛩️ Forge Tip'),
+            userChoice: `${t('Gewählt', 'Picked')}: ${opt.label}`,
+            correctMain,
+            correctSub: `${target.entry.de} • ${target.entry.en}`,
+            reason,
+            speak: target.entry.kana,
+            targetEntry: target.entry,
+            onContinue: () => { if (runtime.lives <= 0) endSession(false); }
+          });
+        }
+      }
+    }
+
+    function useForgeHint() {
+      if (runtime.activeGame !== 'forge' || runtime.forgeLock || !runtime.forgeTarget) return;
+      const nextMissing = runtime.forgeOptions.find(o => o.isNeeded && !o.used);
+      if (!nextMissing) return;
+      runtime.forgeTarget.usedHint = true;
+      handleForgePartTap(nextMissing, null);
+    }
+
+    /**
+     * ============================================================================
+     * 18g. SPIEL 11: IZAKAYA-MINI-SATZ (LÜCKENTEXT – NUR IM ONSEN & SPIELE-TAB!)
+     * ============================================================================
+     */
+    function buildIzakayaSentence(entry) {
+      const targetDisp = entry.kanji || entry.kana;
+      const langEn = store.settings && store.settings.lang === 'en';
+      const meaning = langEn ? (entry.en || entry.de) : entry.de;
+
+      // 1) Falls eigener Beispielsatz auf der Karteikarte existiert und das Wort enthält → direkt nutzen!
+      if (entry.exampleJp && entry.exampleJp.trim()) {
+        const rawJp = entry.exampleJp.trim();
+        const needle = rawJp.includes(targetDisp) ? targetDisp : (rawJp.includes(entry.kana) ? entry.kana : '');
+        if (needle) {
+          return {
+            jpGap: rawJp.replace(needle, '【 ＿＿ 】'),
+            jpFull: rawJp,
+            translation: entry.exampleDe || meaning
+          };
+        }
+      }
+
+      // 2) Natürlichen japanischen Mini-Satz nach Wortart/Endung erzeugen (funktioniert für alle Listen!)
+      const k = normalizeKana(entry.kana);
+      const deLow = String(entry.de || '').toLowerCase();
+      const enLow = String(entry.en || '').toLowerCase();
+      const isVerb = /(ます|る|う|く|ぐ|す|つ|ぬ|ぶ|む)$/.test(k) && (enLow.startsWith('to ') || deLow.includes('(verb') || deLow.includes('(trans') || /en$/.test(deLow.split(/[,/(]/)[0].trim()));
+      const isIAdj = k.endsWith('い') && k.length >= 2 && !isVerb && (deLow.includes('adj') || enLow.includes('adj') || !k.endsWith('たい'));
+      const isNaAdj = deLow.includes('na-adj') || enLow.includes('na-adj');
+
+      if (isVerb) {
+        const templates = [
+          { jp: 'きょう、いっしょに【 ＿＿ 】。', de: `Heute zusammen „${meaning}“.`, en: `Today, let’s “${meaning}” together.` },
+          { jp: 'まいにち【 ＿＿ 】ことが たいせつです。', de: `Jeden Tag „${meaning}“ ist wichtig.`, en: `It’s important to “${meaning}” every day.` },
+          { jp: 'これから【 ＿＿ 】つもりです。', de: `Ich habe vor, gleich „${meaning}“.`, en: `I plan to “${meaning}” soon.` }
+        ];
+        const pick = templates[Math.floor(Math.random() * templates.length)];
+        return { jpGap: pick.jp, jpFull: pick.jp.replace('【 ＿＿ 】', targetDisp), translation: langEn ? pick.en : pick.de };
+      }
+      if (isIAdj) {
+        const templates = [
+          { jp: 'これは とても【 ＿＿ 】ですね。', de: `Das ist wirklich sehr „${meaning}“, oder?`, en: `This is really “${meaning}”, isn’t it?` },
+          { jp: 'きょうは すこし【 ＿＿ 】です。', de: `Heute ist es ein bisschen „${meaning}“.`, en: `Today it is a little “${meaning}”.` }
+        ];
+        const pick = templates[Math.floor(Math.random() * templates.length)];
+        return { jpGap: pick.jp, jpFull: pick.jp.replace('【 ＿＿ 】', targetDisp), translation: langEn ? pick.en : pick.de };
+      }
+      if (isNaAdj) {
+        const jp = 'ここは とても【 ＿＿ 】な ところです。';
+        return {
+          jpGap: jp,
+          jpFull: jp.replace('【 ＿＿ 】', targetDisp),
+          translation: langEn ? `This is a very “${meaning}” place.` : `Das ist ein sehr „${meaning}“-Ort.`
+        };
+      }
+      // Nomen / Ausdruck
+      const nounTemplates = [
+        { jp: 'すみません、【 ＿＿ 】を おねがいします。', de: `Entschuldigung, bitte „${meaning}“.`, en: `Excuse me, “${meaning}” please.` },
+        { jp: 'わたしの【 ＿＿ 】は ここに あります。', de: `Mein/e „${meaning}“ ist hier.`, en: `My “${meaning}” is right here.` },
+        { jp: 'にほんの【 ＿＿ 】が すきです。', de: `Ich mag japanische/n „${meaning}“.`, en: `I like Japanese “${meaning}”.` }
+      ];
+      const pick = nounTemplates[Math.floor(Math.random() * nounTemplates.length)];
+      return { jpGap: pick.jp, jpFull: pick.jp.replace('【 ＿＿ 】', targetDisp), translation: langEn ? pick.en : pick.de };
+    }
+
+    function launchIzakaya(forcedList = null) {
+      stopAllTimers();
+      runtime.activeGame = 'izakaya';
+      runtime.setupGame = 'izakaya';
+      runtime.sessionPool = buildSessionPool(forcedList);
+      if (runtime.sessionPool.length === 0) {
+        triggerFeedback(false, t('Keine Einträge verfügbar', 'No entries available'));
+        switchTab('play');
+        return;
+      }
+      runtime.poolBag = [];
+      runtime.lastPickedId = null;
+      runtime.sessionGoalTotal = runtime.tutorContext
+        ? Math.min(6, runtime.sessionPool.length)
+        : (runtime.cfg.source === 'due_only' ? runtime.sessionPool.length : 0);
+      runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
+      runtime.responseTimes = []; runtime.sessionMistakes = [];
+      runtime.izaQueue = runtime.tutorContext ? shuffleCopy(runtime.sessionPool).slice(0, runtime.sessionGoalTotal) : [];
+      runtime.izaTarget = null;
+      runtime.izaSentence = null;
+      runtime.izaLock = false;
+
+      showOnlyView('gameIzakaya');
+      updateHud();
+      nextIzakayaRound();
+    }
+
+    function nextIzakayaRound() {
+      if (runtime.activeGame !== 'izakaya') return;
+      if (runtime.lives <= 0) { endSession(false); return; }
+      if (runtime.tutorContext && runtime.izaQueue.length === 0) { endSession(true); return; }
+      if (!runtime.tutorContext && runtime.cfg.source === 'due_only' && runtime.sessionPool.length === 0) { endSession(true); return; }
+
+      const target = runtime.tutorContext ? runtime.izaQueue.shift() : nextEntryFromPool();
+      if (!target) { endSession(true); return; }
+
+      runtime.izaTarget = target;
+      runtime.izaSentence = buildIzakayaSentence(target);
+      runtime.izaLock = false;
+      runtime.promptShownAt = Date.now();
+
+      const goalDisp = runtime.sessionGoalTotal || runtime.sessionPool.length || 6;
+      if ($('izaProgressPill')) $('izaProgressPill').textContent = `🏮 ${Math.min(goalDisp, runtime.solved + 1)}/${goalDisp}`;
+      if ($('izaSentenceJp')) {
+        $('izaSentenceJp').innerHTML = escapeHtml(runtime.izaSentence.jpGap)
+          .replace('【 ＿＿ 】', '<span class="inline-block px-2.5 py-0.5 mx-1 rounded-xl bg-amber-400/20 border-2 border-dashed border-amber-400 text-amber-300 font-black">？</span>');
+      }
+      if ($('izaSentenceDe')) $('izaSentenceDe').textContent = `${target.scene || '🏮'} ${runtime.izaSentence.translation}`;
+
+      const distractors = pickDistractors(target, getDistractorPool(), 3, activeDifficulty());
+      const choices = shuffleCopy([target, ...distractors]);
+      const grid = $('izaChoicesGrid');
+      if (grid) {
+        grid.innerHTML = '';
+        const jpMode = activeJpDisplay();
+        choices.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'card-3d p-3.5 text-center flex flex-col items-center justify-center gap-0.5 min-h-[76px] cursor-pointer active:scale-95 transition';
+          const showKanji = jpMode !== 'kana' && hasDistinctKanji(c);
+          btn.innerHTML = showKanji
+            ? `<span class="jp text-2xl font-black text-white leading-tight">${escapeHtml(c.kanji)}</span>${jpMode === 'both' ? `<span class="jp text-xs font-bold text-cyan-300">${escapeHtml(c.kana)}</span>` : ''}`
+            : `<span class="jp text-xl font-black text-white leading-tight">${escapeHtml(c.kana)}</span>`;
+          btn.addEventListener('click', () => handleIzakayaChoice(c, btn));
+          grid.appendChild(btn);
+        });
+      }
+      updateHud();
+    }
+
+    function handleIzakayaChoice(picked, btnEl) {
+      if (runtime.izaLock || runtime.correctionOpen || !runtime.izaTarget) return;
+      sfx.unlock();
+      runtime.izaLock = true;
+      const target = runtime.izaTarget;
+      const sent = runtime.izaSentence;
+
+      if (picked.id === target.id) {
+        if (btnEl) btnEl.classList.add('border-emerald-400', 'bg-emerald-500/20');
+        if ($('izaSentenceJp')) {
+          $('izaSentenceJp').innerHTML = escapeHtml(sent.jpGap)
+            .replace('【 ＿＿ 】', `<span class="inline-block px-2 py-0.5 mx-0.5 rounded-xl bg-emerald-500/25 border border-emerald-400 text-emerald-200 font-black">${escapeHtml(target.kanji || target.kana)}</span>`);
+        }
+        handleEntrySuccess(target, 24, 3400, `🏮 ${target.kanji || target.kana} ✓`);
+        if (runtime.activeGame === 'izakaya') store.bestIzakaya = Math.max(store.bestIzakaya || 0, runtime.score);
+        sfx.speak(sent.jpFull, false, 'ja-JP');
+        setTimeout(() => { if (runtime.activeGame === 'izakaya') nextIzakayaRound(); }, 950);
+      } else {
+        if (btnEl) btnEl.classList.add('border-rose-500', 'bg-rose-500/20', 'anim-shake');
+        const explain = shouldExplainErrors('izakaya', target, { isTimeout: false });
+        const correctMain = `${target.kanji || target.kana}${hasDistinctKanji(target) ? ` (${target.kana})` : ''}`;
+        const reason = `${picked.kanji || picked.kana} bedeutet „${picked.de}“. In den Satz passt „${target.de}“ (${correctMain}). ${target.kanjiHint || target.bridge || ''}`;
+        handleEntryFailure(target, {
+          icon: target.scene || '🏮',
+          userChoice: `${picked.kanji || picked.kana} („${picked.de}“)`,
+          correctMain,
+          correctSub: `${target.de} • ${target.en}`,
+          reason,
+          speak: target.kana
+        }, explain ? `${target.kanji || target.kana} = ${target.de}` : '');
+
+        if (runtime.tutorContext && runtime.izaQueue.length < 18 && !runtime.izaQueue.includes(target)) {
+          runtime.izaQueue.push(target);
+        }
+        if (!explain) {
+          setTimeout(() => {
+            if (runtime.lives <= 0) endSession(false);
+            else if (runtime.activeGame === 'izakaya') nextIzakayaRound();
+          }, 550);
+          return;
+        }
+        showCorrectionModal({
+          title: t('🏮 Izakaya-Korrektur', '🏮 Izakaya Check'),
+          userChoice: `${picked.kanji || picked.kana} — ${picked.de}`,
+          correctMain,
+          correctSub: `${target.de} • ${target.en}`,
+          reason,
+          speak: target.kana,
+          targetEntry: target,
+          wrongEntry: picked,
+          onContinue: () => {
+            if (runtime.lives <= 0) endSession(false);
+            else if (runtime.activeGame === 'izakaya') nextIzakayaRound();
           }
         });
       }
@@ -3833,8 +4306,11 @@
 
     function renderDecksTab() {
       const lists = getAllListNames();
+      const archivedSet = new Set(Array.isArray(store.archivedLists) ? store.archivedLists : []);
+      const brokenSet = new Set(Array.isArray(store.brokenSealLists) ? store.brokenSealLists : []);
       const q = ($('decksSearchInput').value || '').trim().toLowerCase();
-      const filtered = lists.filter(l => !q || l.toLowerCase().includes(q));
+      const filteredActive = lists.filter(l => !archivedSet.has(l) && (!q || l.toLowerCase().includes(q)));
+      const filteredArchived = lists.filter(l => archivedSet.has(l) && (!q || l.toLowerCase().includes(q)));
 
       const activeEntryCount = getAllEntries().filter(e => store.activeLists.includes(e.list)).length;
       $('decksActiveSummary').textContent = `${store.activeLists.length} ${t('Listen', 'lists')} • ${activeEntryCount} ${t('Einträge', 'entries')}`;
@@ -3842,18 +4318,27 @@
       const grid = $('decksChecklist');
       grid.innerHTML = '';
 
-      filtered.forEach(listName => {
-        const cnt = getEntriesForList(listName).length;
+      filteredActive.forEach(listName => {
+        const items = getEntriesForList(listName);
+        const cnt = items.length;
+        const pct = computeMasteryPct(items, listName);
+        const trophy = getTrophyForPct(pct);
+        const isBroken = brokenSet.has(listName);
         const checked = store.activeLists.includes(listName);
 
         const row = document.createElement('div');
-        row.className = `rounded-xl border flex items-center justify-between gap-0.5 transition ${
-          checked ? 'bg-cyan-500/15 border-cyan-400 text-cyan-200' : 'bg-slate-950 border-slate-800 text-slate-400'
+        row.className = `rounded-xl border flex flex-col gap-1 p-1.5 transition ${
+          isBroken
+            ? 'bg-rose-500/15 border-rose-400/70 text-rose-100'
+            : checked ? 'bg-cyan-500/15 border-cyan-400 text-cyan-200' : 'bg-slate-950 border-slate-800 text-slate-400'
         }`;
+
+        const topBar = document.createElement('div');
+        topBar.className = 'flex items-center justify-between gap-0.5';
 
         const checkBtn = document.createElement('button');
         checkBtn.type = 'button';
-        checkBtn.className = 'pl-2.5 pr-1.5 py-2.5 text-sm leading-none shrink-0 cursor-pointer';
+        checkBtn.className = 'pl-1.5 pr-1 py-1 text-sm leading-none shrink-0 cursor-pointer';
         checkBtn.title = checked ? 'Liste deaktivieren' : 'Liste aktivieren';
         checkBtn.textContent = checked ? '☑' : '☐';
         checkBtn.addEventListener('click', () => {
@@ -3871,23 +4356,80 @@
 
         const openBtn = document.createElement('button');
         openBtn.type = 'button';
-        openBtn.className = 'flex-1 min-w-0 py-2.5 px-1 flex items-center justify-between text-xs font-bold text-left cursor-pointer hover:text-white transition';
+        openBtn.className = 'flex-1 min-w-0 py-1 px-1 flex items-center justify-between text-xs font-bold text-left cursor-pointer hover:text-white transition gap-1';
         openBtn.title = 'Liste öffnen & Wörter bearbeiten';
-        openBtn.innerHTML = `<span class="truncate">${escapeHtml(listName)}</span><span class="text-[10px] opacity-80 ml-2 shrink-0 flex items-center gap-1">${cnt} <span class="text-xs opacity-70">›</span></span>`;
+        openBtn.innerHTML = `<span class="truncate flex items-center gap-1"><span>${isBroken ? '💔' : trophy.icon}</span><span class="truncate">${escapeHtml(listName)}</span></span><span class="text-[10px] font-black tabular-nums shrink-0 flex items-center gap-1 ${pct >= 100 ? 'text-emerald-300' : (isBroken ? 'text-rose-300' : 'opacity-85')}">${isBroken ? t('Nachschärfen', 'Sharpen') : `${pct}%`} · ${cnt} ›</span>`;
         openBtn.addEventListener('click', () => openDeckDetail(listName));
+
+        topBar.appendChild(checkBtn);
+        topBar.appendChild(openBtn);
+
+        if (pct >= 100 && !isBroken) {
+          const archBtn = document.createElement('button');
+          archBtn.type = 'button';
+          archBtn.className = 'px-1.5 py-1 text-xs text-amber-300 hover:text-amber-200 cursor-pointer shrink-0';
+          archBtn.title = t('Versiegeln & ins Archiv legen', 'Seal & move to archive');
+          archBtn.textContent = '📦';
+          archBtn.addEventListener('click', () => {
+            archiveListNow(listName, { showStoryIfFirst: true, isRestore: false });
+            renderDecksTab();
+          });
+          topBar.appendChild(archBtn);
+        }
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.className = 'px-2.5 py-2.5 text-xs text-slate-400 hover:text-rose-400 cursor-pointer shrink-0';
+        delBtn.className = 'px-1.5 py-1 text-xs text-slate-400 hover:text-rose-400 cursor-pointer shrink-0';
         delBtn.title = 'Liste löschen';
         delBtn.textContent = '🗑️';
         delBtn.addEventListener('click', () => deleteListWithConfirm(listName));
+        topBar.appendChild(delBtn);
 
-        row.appendChild(checkBtn);
-        row.appendChild(openBtn);
-        row.appendChild(delBtn);
+        // Dezenter Fortschrittsbalken pro Liste
+        const barWrap = document.createElement('div');
+        barWrap.className = 'w-full h-1 rounded-full bg-slate-900/90 overflow-hidden mx-0.5';
+        barWrap.innerHTML = `<div class="h-full rounded-full ${isBroken ? 'bg-rose-400' : (pct >= 100 ? 'bg-amber-400' : 'bg-emerald-400')}" style="width:${Math.max(pct > 0 ? 4 : 0, pct)}%"></div>`;
+
+        row.appendChild(topBar);
+        row.appendChild(barWrap);
         grid.appendChild(row);
       });
+
+      // 📦 Schriftrollen-Archiv (100% versiegelte Listen)
+      const archSec = $('secDecksArchive');
+      const archListEl = $('decksArchiveList');
+      if (archSec && archListEl) {
+        archSec.classList.toggle('hidden', filteredArchived.length === 0);
+        if ($('decksArchiveSummary')) $('decksArchiveSummary').textContent = `${filteredArchived.length} 🏮`;
+        archListEl.innerHTML = '';
+        filteredArchived.forEach(listName => {
+          const cnt = getEntriesForList(listName).length;
+          const card = document.createElement('div');
+          card.className = 'rounded-xl border border-amber-400/45 bg-amber-500/10 p-2 flex items-center justify-between gap-1.5';
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'flex-1 min-w-0 text-left flex items-center justify-between gap-1 text-xs font-black text-amber-100 cursor-pointer';
+          openBtn.innerHTML = `<span class="truncate">🏮 ${escapeHtml(listName)}</span><span class="text-[10px] font-bold text-amber-300 shrink-0">100% · ${cnt} ›</span>`;
+          openBtn.addEventListener('click', () => openDeckDetail(listName));
+
+          const unarchBtn = document.createElement('button');
+          unarchBtn.type = 'button';
+          unarchBtn.className = 'px-2 py-1 rounded-lg bg-slate-900/80 border border-slate-700 text-[10px] font-black text-slate-300 cursor-pointer shrink-0';
+          unarchBtn.title = t('Aus Archiv holen', 'Unarchive');
+          unarchBtn.textContent = '↩️';
+          unarchBtn.addEventListener('click', () => {
+            store.archivedLists = (store.archivedLists || []).filter(x => x !== listName);
+            if (!store.activeLists.includes(listName)) store.activeLists.push(listName);
+            syncSelectedListsWithActive(listName);
+            persist();
+            renderDecksTab();
+          });
+
+          card.appendChild(openBtn);
+          card.appendChild(unarchBtn);
+          archListEl.appendChild(card);
+        });
+      }
 
       const opts = lists.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
       const prevAdd = $('addTargetListSelect').value;
@@ -4026,6 +4568,11 @@
         $('editEntryEmoji').value = existing.scene || '';
         $('editEntryReading').value = existing.readings || existing.reading || '';
         $('editEntryBridge').value = existing.bridge || '';
+        if ($('editEntryKanjiHint')) $('editEntryKanjiHint').value = existing.kanjiHint || '';
+        if ($('editEntryNotes')) $('editEntryNotes').value = existing.notes || '';
+        if ($('editEntryPitch')) $('editEntryPitch').value = existing.pitch || '';
+        if ($('editEntryExampleJp')) $('editEntryExampleJp').value = existing.exampleJp || '';
+        if ($('editEntryExampleDe')) $('editEntryExampleDe').value = existing.exampleDe || '';
         $('editEntryDeleteBtn').classList.remove('hidden');
       } else {
         $('entryEditTitle').textContent = t('➕ Neues Wort hinzufügen', '➕ Add New Word');
@@ -4037,6 +4584,11 @@
         $('editEntryEmoji').value = '';
         $('editEntryReading').value = '';
         $('editEntryBridge').value = '';
+        if ($('editEntryKanjiHint')) $('editEntryKanjiHint').value = '';
+        if ($('editEntryNotes')) $('editEntryNotes').value = '';
+        if ($('editEntryPitch')) $('editEntryPitch').value = '';
+        if ($('editEntryExampleJp')) $('editEntryExampleJp').value = '';
+        if ($('editEntryExampleDe')) $('editEntryExampleDe').value = '';
         $('editEntryDeleteBtn').classList.add('hidden');
       }
 
@@ -4305,6 +4857,21 @@
       if (s.startsWith('„') && s.length > 1) s = '„' + s[1].toUpperCase() + s.slice(2);
       else if (s && /^[a-zäöü]/.test(s)) s = s[0].toUpperCase() + s.slice(1);
       return s;
+    }
+
+    async function generateContrastHintWithAi(targetEntry, wrongEntry) {
+      const lang = store.settings && store.settings.lang === 'en' ? 'English' : 'German';
+      const tChars = extractKanjiChars(targetEntry.kanji || '').map(c => `${c} (${getKanjiMetaInfo(c, targetEntry)[1]})`).join(', ');
+      const wChars = extractKanjiChars(wrongEntry.kanji || '').map(c => `${c} (${getKanjiMetaInfo(c, wrongEntry)[1]})`).join(', ');
+      const prompt = `A Japanese learner keeps confusing these two words:
+1) TARGET: ${targetEntry.kanji || targetEntry.kana} (${targetEntry.kana}) = "${targetEntry.de}"${tChars ? ` | Radicals: ${tChars}` : ''}
+2) CONFUSED WITH: ${wrongEntry.kanji || wrongEntry.kana} (${wrongEntry.kana}) = "${wrongEntry.de}"${wChars ? ` | Radicals: ${wChars}` : ''}
+
+Write ONE super crisp, vivid visual comparison tip in ${lang} (max 22 words) that uses the concrete visual difference between the Kanji radicals so the learner never confuses them again!
+Example: "取 = Ohr+Hand (am Ohr nehmen), 知 = Pfeil+Mund (Worte wie ein Pfeil = wissen)!"
+Output ONLY the single comparison sentence, no quotes, no intro.`;
+      const { text } = await callGeminiInteractions(prompt, false);
+      return String(text || '').replace(/^["'„“\s]+|["'„“\s]+$/g, '').trim();
     }
 
     async function generateSingleMnemonicWithAi(kana, de, en = '', kanji = '', avoidText = '') {
@@ -4810,6 +5377,15 @@ ${rawNotes}`;
           tutorProgress: store.tutorProgress,
           tutorStepsCompleted: store.tutorStepsCompleted || 0,
           tutorWeakWords: store.tutorWeakWords || {},
+          confusions: store.confusions || {},
+          archivedLists: store.archivedLists || [],
+          sealedListsEver: store.sealedListsEver || [],
+          brokenSealLists: store.brokenSealLists || [],
+          sealStorySeen: store.sealStorySeen || { first: false, broken: false, restored: false },
+          restPasses: store.restPasses || 0,
+          restPassUsedDates: store.restPassUsedDates || [],
+          restPassMeta: store.restPassMeta || {},
+          achievements: store.achievements || {},
           introDone: Boolean(store.introDone),
           goshuinDates: store.goshuinDates || {},
           dojoMeta: store.dojoMeta || {},
@@ -4830,6 +5406,8 @@ ${rawNotes}`;
           bestSumo: store.bestSumo || 0,
           bestKoi: store.bestKoi || 0,
           bestShinkansen: store.bestShinkansen || 0,
+          bestForge: store.bestForge || 0,
+          bestIzakaya: store.bestIzakaya || 0,
           settings: {
             ...store.settings,
             geminiApiKey: ''
@@ -4956,12 +5534,21 @@ ${rawNotes}`;
       store.entries = syncBuiltinStandardReadings(src.entries, createDefaultMasterEntries());
       store.activeLists = Array.isArray(src.activeLists) && src.activeLists.length ? src.activeLists.filter(l => store.lists.includes(l)) : [store.lists[0]];
       if (store.activeLists.length === 0 && store.lists.length > 0) store.activeLists = [store.lists[0]];
-      store.srs = src.srs && typeof src.srs === 'object' ? src.srs : {};
+      store.srs = healSrsIntervals(src.srs && typeof src.srs === 'object' ? src.srs : {});
       store.wordStages = src.wordStages && typeof src.wordStages === 'object' ? src.wordStages : {};
       store.tutorDone = src.tutorDone && typeof src.tutorDone === 'object' ? src.tutorDone : {};
       store.tutorProgress = src.tutorProgress && typeof src.tutorProgress === 'object' ? src.tutorProgress : {};
       store.tutorStepsCompleted = Number(src.tutorStepsCompleted) || 0;
       store.tutorWeakWords = src.tutorWeakWords && typeof src.tutorWeakWords === 'object' ? src.tutorWeakWords : {};
+      store.confusions = src.confusions && typeof src.confusions === 'object' ? src.confusions : {};
+      store.archivedLists = Array.isArray(src.archivedLists) ? src.archivedLists.filter(l => store.lists.includes(l)) : [];
+      store.sealedListsEver = Array.isArray(src.sealedListsEver) ? src.sealedListsEver : [];
+      store.brokenSealLists = Array.isArray(src.brokenSealLists) ? src.brokenSealLists : [];
+      store.sealStorySeen = (src.sealStorySeen && typeof src.sealStorySeen === 'object') ? src.sealStorySeen : { first: false, broken: false, restored: false };
+      store.restPasses = typeof src.restPasses === 'number' ? Math.max(0, Math.min(3, src.restPasses)) : 0;
+      store.restPassUsedDates = Array.isArray(src.restPassUsedDates) ? src.restPassUsedDates : [];
+      store.restPassMeta = (src.restPassMeta && typeof src.restPassMeta === 'object') ? src.restPassMeta : { lastRecordWeek: '', streakRewardedAt: 0, onsenCleanDays: 0, lastOnsenCleanDate: '' };
+      store.achievements = (src.achievements && typeof src.achievements === 'object') ? src.achievements : {};
       store.introDone = Boolean(src.introDone || (src.dojoMeta && src.dojoMeta.introDone) || (Number(src.totalXp) || 0) > 0);
       store.goshuinDates = src.goshuinDates && typeof src.goshuinDates === 'object' ? src.goshuinDates : {};
       store.dojoMeta = src.dojoMeta && typeof src.dojoMeta === 'object' ? src.dojoMeta : {};
@@ -4982,6 +5569,8 @@ ${rawNotes}`;
       store.bestSumo = Number(src.bestSumo) || 0;
       store.bestKoi = Number(src.bestKoi) || 0;
       store.bestShinkansen = Number(src.bestShinkansen) || 0;
+      store.bestForge = Number(src.bestForge) || 0;
+      store.bestIzakaya = Number(src.bestIzakaya) || 0;
       store.settings = restoredSettings;
 
       syncSelectedListsWithActive();
@@ -5101,6 +5690,18 @@ ${rawNotes}`;
         const on = Math.abs(parseFloat(p.dataset.ttsrate) - s.speechRate) < 0.05;
         p.className = `ttsrate-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-cyan-500 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
       });
+      const curEngine = s.ttsEngine === 'hd' ? 'hd' : 'system';
+      document.querySelectorAll('.ttsengine-pill').forEach(p => {
+        const on = p.dataset.ttsengine === curEngine;
+        p.className = `ttsengine-pill py-2 px-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-emerald-400 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
+      if ($('toggleGlobalDistBtn')) {
+        const gdOn = s.globalKnownDistractors !== false;
+        $('toggleGlobalDistBtn').className = `w-full py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-between cursor-pointer ${
+          gdOn ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200' : 'bg-slate-950 border-slate-800 text-slate-400'
+        }`;
+        if ($('globalDistStateLabel')) $('globalDistStateLabel').textContent = gdOn ? t('An', 'On') : t('Aus', 'Off');
+      }
       if ($('settingsGeminiKey')) $('settingsGeminiKey').value = s.geminiApiKey || '';
       const abMode = s.autoBackupMode || 'daily';
       document.querySelectorAll('.autobackup-pill').forEach(p => {
@@ -5459,6 +6060,152 @@ ${rawNotes}`;
       runtime.tutorIntroIdx++;
       renderTutorIntroCard();
     });
+
+    // Interaktive Bento-Teishoku Controls (Direkt bearbeiten, KI-Eselsbrücke, 1x tippen, Kann ich schon)
+    if ($('tIntroEditToggleBtn')) {
+      $('tIntroEditToggleBtn').addEventListener('click', () => {
+        const d = $('tIntroEditDrawer');
+        if (d) d.classList.toggle('hidden');
+      });
+    }
+    if ($('tIntroEditCancelBtn')) {
+      $('tIntroEditCancelBtn').addEventListener('click', () => {
+        if ($('tIntroEditDrawer')) $('tIntroEditDrawer').classList.add('hidden');
+      });
+    }
+    if ($('tIntroEditSaveBtn')) {
+      $('tIntroEditSaveBtn').addEventListener('click', () => {
+        const e = runtime.tutorIntroQueue[runtime.tutorIntroIdx];
+        if (!e) return;
+        if ($('tIntroEditBridge')) e.bridge = $('tIntroEditBridge').value.trim();
+        if ($('tIntroEditKanjiHint')) e.kanjiHint = $('tIntroEditKanjiHint').value.trim();
+        if ($('tIntroEditNotes')) e.notes = $('tIntroEditNotes').value.trim();
+        if ($('tIntroEditPitch')) e.pitch = $('tIntroEditPitch').value.trim();
+        if ($('tIntroEditExampleJp')) e.exampleJp = $('tIntroEditExampleJp').value.trim();
+        if ($('tIntroEditExampleDe')) e.exampleDe = $('tIntroEditExampleDe').value.trim();
+        persist();
+        if (typeof checkAchievements === 'function') checkAchievements();
+        renderTutorIntroCard();
+        triggerFeedback(true, t('💾 Änderungen gespeichert ✓', '💾 Saved ✓'));
+      });
+    }
+    if ($('tIntroAiBridgeBtn')) {
+      $('tIntroAiBridgeBtn').addEventListener('click', async () => {
+        const e = runtime.tutorIntroQueue[runtime.tutorIntroIdx];
+        if (!e) return;
+        if (!store.settings.geminiApiKey) {
+          triggerFeedback(false, t('Bitte erst Gemini API-Key in Menü → KI-Import hinterlegen', 'Set Gemini API key in Settings first'));
+          return;
+        }
+        const btn = $('tIntroAiBridgeBtn');
+        btn.disabled = true;
+        btn.textContent = '⏳…';
+        try {
+          const fresh = await generateSingleMnemonicWithAi(e.kana, e.de, e.en, e.kanji, e.bridge || '');
+          if (fresh && $('tIntroEditBridge')) {
+            $('tIntroEditBridge').value = fresh;
+            e.bridge = fresh;
+            persist();
+            $('tIntroBridge').textContent = fresh;
+            triggerFeedback(true, t('✨ Neue Eselsbrücke erstellt!', '✨ Fresh mnemonic created!'));
+          }
+        } catch (err) {
+          triggerFeedback(false, t('KI gerade nicht erreichbar', 'AI unavailable'));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = t('✨ Neue KI-Eselsbrücke', '✨ New AI Mnemonic');
+        }
+      });
+    }
+    if ($('tIntroSkipKnownBtn')) {
+      $('tIntroSkipKnownBtn').addEventListener('click', () => {
+        const e = runtime.tutorIntroQueue[runtime.tutorIntroIdx];
+        if (e) {
+          const rec = ensureWordStageRec(e);
+          rec.stage = Math.max(rec.stage || 0, 3);
+          rec.seenStage1 = true;
+          persist();
+        }
+        runtime.tutorIntroIdx++;
+        renderTutorIntroCard();
+      });
+    }
+    if ($('tIntroPracticeInput')) {
+      $('tIntroPracticeInput').addEventListener('compositionstart', () => { runtime.isComposing = true; });
+      $('tIntroPracticeInput').addEventListener('compositionend', () => { runtime.isComposing = false; checkIntroPracticeInput(false); });
+      $('tIntroPracticeInput').addEventListener('input', () => checkIntroPracticeInput(false));
+      $('tIntroPracticeInput').addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' && !runtime.isComposing) {
+          ev.preventDefault();
+          checkIntroPracticeInput(true);
+          if (runtime.introStepReady) {
+            runtime.tutorIntroIdx++;
+            renderTutorIntroCard();
+          }
+        }
+      });
+    }
+
+    // Kanji-Schmiede & Izakaya Controls
+    if ($('forgeResetBtn')) {
+      $('forgeResetBtn').addEventListener('click', () => {
+        if (!runtime.forgeTarget || runtime.forgeLock) return;
+        runtime.forgePicked = [];
+        runtime.forgeOptions.forEach(o => { o.used = false; });
+        renderForgeBoard();
+      });
+    }
+    if ($('forgeHintBtn')) $('forgeHintBtn').addEventListener('click', useForgeHint);
+    if ($('forgeAudioBtn')) {
+      $('forgeAudioBtn').addEventListener('click', () => {
+        sfx.unlock();
+        if (runtime.forgeTarget && runtime.forgeTarget.entry) sfx.speak(runtime.forgeTarget.entry.kana, true, 'ja-JP');
+      });
+    }
+    if ($('izaAudioBtn')) {
+      $('izaAudioBtn').addEventListener('click', () => {
+        sfx.unlock();
+        if (runtime.izaSentence) sfx.speak(runtime.izaSentence.jpFull, true, 'ja-JP');
+      });
+    }
+
+    // Sprach-Engine & O-ren / Japanische Stimme Dropdown + Bekannt-Pool Toggle
+    document.querySelectorAll('.ttsengine-pill').forEach(p => p.addEventListener('click', () => {
+      store.settings.ttsEngine = p.dataset.ttsengine === 'hd' ? 'hd' : 'system';
+      persist();
+      sfx.refreshVoices();
+      renderSettingsTab();
+    }));
+    if ($('settingJaVoiceSelect')) {
+      $('settingJaVoiceSelect').addEventListener('change', e => {
+        store.settings.jaVoiceUri = e.target.value || '';
+        persist();
+        sfx.refreshVoices();
+        sfx.unlock();
+        sfx.speak('こんにちは、がんばりましょう', true, 'ja-JP');
+      });
+    }
+    if ($('toggleGlobalDistBtn')) {
+      $('toggleGlobalDistBtn').addEventListener('click', () => {
+        store.settings.globalKnownDistractors = store.settings.globalKnownDistractors === false ? true : false;
+        persist();
+        renderSettingsTab();
+      });
+    }
+    if ($('sealStoryCloseBtn')) {
+      $('sealStoryCloseBtn').addEventListener('click', () => {
+        if ($('sealStoryModal')) $('sealStoryModal').classList.add('hidden');
+        try { if (sealStoryAudioEl) { sealStoryAudioEl.pause(); sealStoryAudioEl.currentTime = 0; } } catch (e) {}
+      });
+    }
+    if ($('sealStoryModal')) {
+      $('sealStoryModal').addEventListener('click', e => {
+        if (e.target === $('sealStoryModal')) {
+          $('sealStoryModal').classList.add('hidden');
+          try { if (sealStoryAudioEl) { sealStoryAudioEl.pause(); sealStoryAudioEl.currentTime = 0; } } catch (err) {}
+        }
+      });
+    }
 
     // Kurze 1-Karten-Spieleinführung
     $('tBriefCancelBtn').addEventListener('click', () => { runtime.tutorBriefCallback = null; switchTab('tutor'); });
@@ -6005,9 +6752,15 @@ ${rawNotes}`;
           entry.readings = kanjiRaw ? readings : '';
           delete entry.reading;
           entry.bridge = bridge;
+          if ($('editEntryKanjiHint')) entry.kanjiHint = $('editEntryKanjiHint').value.trim();
+          if ($('editEntryNotes')) entry.notes = $('editEntryNotes').value.trim();
+          if ($('editEntryPitch')) entry.pitch = $('editEntryPitch').value.trim();
+          if ($('editEntryExampleJp')) entry.exampleJp = $('editEntryExampleJp').value.trim();
+          if ($('editEntryExampleDe')) entry.exampleDe = $('editEntryExampleDe').value.trim();
           entry.list = list;
           entry.romaji = kanaToApproxRomaji(kana);
           persist();
+          if (typeof checkAchievements === 'function') checkAchievements();
           closeEntryEditor();
           renderDecksTab();
           triggerFeedback(true, t('Eintrag gespeichert ✓', 'Entry saved ✓'));
@@ -6021,6 +6774,11 @@ ${rawNotes}`;
           scene,
           readings: kanjiRaw ? readings : '',
           bridge,
+          kanjiHint: $('editEntryKanjiHint') ? $('editEntryKanjiHint').value.trim() : '',
+          notes: $('editEntryNotes') ? $('editEntryNotes').value.trim() : '',
+          pitch: $('editEntryPitch') ? $('editEntryPitch').value.trim() : '',
+          exampleJp: $('editEntryExampleJp') ? $('editEntryExampleJp').value.trim() : '',
+          exampleDe: $('editEntryExampleDe') ? $('editEntryExampleDe').value.trim() : '',
           list,
           romaji: kanaToApproxRomaji(kana)
         };

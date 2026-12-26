@@ -306,22 +306,120 @@
       return score;
     }
 
+    function getGlobalKnownEntries() {
+      const all = getAllEntries();
+      return all.filter(e => isEntryIntroduced(e) || Boolean(store.srs && store.srs[e.id]));
+    }
+
+    function recordConfusionPair(targetEntry, wrongEntry) {
+      if (!targetEntry || !wrongEntry || !targetEntry.id || !wrongEntry.id || targetEntry.id === wrongEntry.id) return 0;
+      if (!store.confusions || typeof store.confusions !== 'object') store.confusions = {};
+      if (!store.confusions[targetEntry.id] || typeof store.confusions[targetEntry.id] !== 'object') {
+        store.confusions[targetEntry.id] = {};
+      }
+      store.confusions[targetEntry.id][wrongEntry.id] = (store.confusions[targetEntry.id][wrongEntry.id] || 0) + 1;
+      persist();
+      return store.confusions[targetEntry.id][wrongEntry.id];
+    }
+
+    function getConfusionCount(entryA, entryB) {
+      if (!entryA || !entryB || !store.confusions) return 0;
+      const aToB = (store.confusions[entryA.id] && store.confusions[entryA.id][entryB.id]) || 0;
+      const bToA = (store.confusions[entryB.id] && store.confusions[entryB.id][entryA.id]) || 0;
+      return aToB + bToA;
+    }
+
+    function getTopConfusionPartnerIds(entryId) {
+      if (!entryId || !store.confusions) return [];
+      const counts = {};
+      const direct = store.confusions[entryId] || {};
+      Object.entries(direct).forEach(([k, v]) => { counts[k] = (counts[k] || 0) + (Number(v) || 0); });
+      Object.entries(store.confusions).forEach(([k, map]) => {
+        if (k !== entryId && map && map[entryId]) {
+          counts[k] = (counts[k] || 0) + (Number(map[entryId]) || 0);
+        }
+      });
+      return Object.entries(counts)
+        .filter(([, v]) => v > 0)
+        .sort((a, b) => b[1] - a[1])
+        .map(([k]) => k);
+    }
+
     function pickDistractors(target, pool, count, difficulty) {
-      const candidates = pool.filter(e => e.id !== target.id);
-      const scored = candidates.map(e => ({ e, s: entrySimilarityScore(target, e) + Math.random() * 5 }));
-      if (difficulty === 'hard') {
-        scored.sort((a, b) => b.s - a.s);
-        return scored.slice(0, count).map(x => x.e);
+      if (!target || count <= 0) return [];
+      const localPool = (pool || []).filter(e => e && e.id !== target.id);
+      const useGlobal = !(store.settings && store.settings.globalKnownDistractors === false);
+      const globalKnown = useGlobal
+        ? getGlobalKnownEntries().filter(e => e && e.id !== target.id)
+        : [];
+      const localIdSet = new Set(localPool.map(e => e.id));
+      const externalKnown = globalKnown.filter(e => !localIdSet.has(e.id));
+
+      const scoreAndSort = (arr) => {
+        const scored = arr.map(e => ({ e, s: entrySimilarityScore(target, e) + Math.random() * 6 }));
+        if (difficulty === 'easy') scored.sort((a, b) => a.s - b.s);
+        else scored.sort((a, b) => b.s - a.s);
+        return scored.map(x => x.e);
+      };
+
+      const picked = [];
+      const seenIds = new Set([target.id]);
+      const seenDe = new Set([String(target.de || '').trim().toLowerCase()]);
+      const tryAdd = (cand) => {
+        if (!cand || seenIds.has(cand.id) || picked.length >= count) return false;
+        const dKey = String(cand.de || '').trim().toLowerCase();
+        if (dKey && seenDe.has(dKey)) return false;
+        seenIds.add(cand.id);
+        if (dKey) seenDe.add(dKey);
+        picked.push(cand);
+        return true;
+      };
+
+      // 1) Bekannte Verwechslungspartner (Erzfeind-Paare) gezielt mit einstreuen (max 1 pro Runde bei medium, bis 2 bei hard)
+      const confIds = getTopConfusionPartnerIds(target.id);
+      if (confIds.length > 0 && difficulty !== 'easy') {
+        const allKnownMap = new Map([...localPool, ...externalKnown].map(e => [e.id, e]));
+        const maxConf = difficulty === 'hard' ? Math.min(2, Math.max(1, count - 1)) : 1;
+        let addedConf = 0;
+        for (const cid of confIds) {
+          if (addedConf >= maxConf) break;
+          const ce = allKnownMap.get(cid);
+          if (ce && tryAdd(ce)) addedConf++;
+        }
       }
-      if (difficulty === 'easy') {
-        scored.sort((a, b) => a.s - b.s);
-        return scored.slice(0, count).map(x => x.e);
+
+      // 2) 50 % aus aktuellem Block/Liste + 50 % aus globalem Bekannt-Pool (ähnliche Kanji/Kana zuerst!)
+      const localRanked = scoreAndSort(localPool);
+      const globalRanked = scoreAndSort(externalKnown);
+      const wantGlobal = externalKnown.length > 0 ? Math.floor((count - picked.length) / 2) : 0;
+      const wantLocal = (count - picked.length) - wantGlobal;
+
+      // Lokal auffüllen
+      let addedLocal = 0;
+      const localSrc = difficulty === 'medium'
+        ? [...localRanked.slice(0, 1), ...localRanked.slice(1).sort(() => Math.random() - 0.5)]
+        : localRanked;
+      for (const c of localSrc) {
+        if (addedLocal >= wantLocal) break;
+        if (tryAdd(c)) addedLocal++;
       }
-      scored.sort((a, b) => b.s - a.s);
-      const res = scored.slice(0, 1).map(x => x.e);
-      const rest = scored.slice(1).sort(() => Math.random() - 0.5);
-      while (res.length < count && rest.length > 0) res.push(rest.shift().e);
-      return res;
+
+      // Global bekannt auffüllen (bevorzugt ähnliche Wörter aus den Top-Kandidaten)
+      let addedGlobal = 0;
+      const globalSrc = difficulty === 'medium'
+        ? [...globalRanked.slice(0, 4).sort(() => Math.random() - 0.5), ...globalRanked.slice(4).sort(() => Math.random() - 0.5)]
+        : globalRanked;
+      for (const c of globalSrc) {
+        if (addedGlobal >= wantGlobal) break;
+        if (tryAdd(c)) addedGlobal++;
+      }
+
+      // Rest auffüllen, falls einer der Pools zu klein war
+      for (const c of [...localSrc, ...globalSrc]) {
+        if (picked.length >= count) break;
+        tryAdd(c);
+      }
+      return picked.slice(0, count);
     }
 
     function pickClusteredSet(pool, count, difficulty) {
@@ -387,6 +485,9 @@
         soundEffects: true,
         speechEnabled: true,
         speechRate: 0.92,
+        ttsEngine: 'system', // 'system' (iPhone/System-Stimme 0ms offline) | 'hd' (Google HD + Cache + Fallback)
+        jaVoiceUri: '',
+        globalKnownDistractors: true,
         errorExplainPolicy: 'smart',
         correctionMode: 'manual',
         correctionSeconds: 4,
@@ -404,6 +505,28 @@
         lastAutoSnapAt: 0,
         backupSnoozeUntil: 0
       };
+    }
+
+    const MAX_SRS_INTERVAL_MIN = 180 * 24 * 60; // Max. 180 Tage (verhindert Jahrtausend-Explosion!)
+
+    function healSrsIntervals(srsMap) {
+      if (!srsMap || typeof srsMap !== 'object') return {};
+      const now = Date.now();
+      const maxHealedMin = 30 * 24 * 60; // Reparierte Altwörter spätestens nach 30 Tagen wieder ins Onsen holen
+      Object.values(srsMap).forEach(rec => {
+        if (!rec || typeof rec !== 'object') return;
+        if (typeof rec.intervalMin !== 'number' || !Number.isFinite(rec.intervalMin) || rec.intervalMin < 0) {
+          rec.intervalMin = 1;
+        }
+        if (rec.intervalMin > MAX_SRS_INTERVAL_MIN) {
+          rec.intervalMin = maxHealedMin;
+          rec.dueAt = Math.min(rec.dueAt || (now + maxHealedMin * 60000), now + maxHealedMin * 60000);
+        }
+        if (rec.dueAt && rec.dueAt > now + MAX_SRS_INTERVAL_MIN * 60000) {
+          rec.dueAt = now + maxHealedMin * 60000;
+        }
+      });
+      return srsMap;
     }
 
     function getErrorExplainPolicy() {
@@ -506,12 +629,21 @@
             lists,
             entries: loadedEntries,
             activeLists: Array.isArray(p.activeLists) ? p.activeLists.filter(l => lists.includes(l)) : [lists[0]],
-            srs: p.srs || {},
+            srs: healSrsIntervals(p.srs || {}),
             wordStages: p.wordStages || {},
             tutorDone: p.tutorDone || {},
             tutorProgress: p.tutorProgress || {},
             tutorStepsCompleted: Number(p.tutorStepsCompleted) || 0,
             tutorWeakWords: p.tutorWeakWords || {},
+            confusions: (p.confusions && typeof p.confusions === 'object') ? p.confusions : {},
+            archivedLists: Array.isArray(p.archivedLists) ? p.archivedLists.filter(l => lists.includes(l)) : [],
+            sealedListsEver: Array.isArray(p.sealedListsEver) ? p.sealedListsEver : [],
+            brokenSealLists: Array.isArray(p.brokenSealLists) ? p.brokenSealLists : [],
+            sealStorySeen: (p.sealStorySeen && typeof p.sealStorySeen === 'object') ? { first: Boolean(p.sealStorySeen.first), broken: Boolean(p.sealStorySeen.broken), restored: Boolean(p.sealStorySeen.restored) } : { first: false, broken: false, restored: false },
+            restPasses: typeof p.restPasses === 'number' ? Math.max(0, Math.min(3, p.restPasses)) : 0,
+            restPassUsedDates: Array.isArray(p.restPassUsedDates) ? p.restPassUsedDates : [],
+            restPassMeta: (p.restPassMeta && typeof p.restPassMeta === 'object') ? p.restPassMeta : { lastRecordWeek: '', streakRewardedAt: 0, onsenCleanDays: 0, lastOnsenCleanDate: '' },
+            achievements: (p.achievements && typeof p.achievements === 'object') ? p.achievements : {},
             introDone: Boolean(p.introDone),
             goshuinDates: (p.goshuinDates && typeof p.goshuinDates === 'object') ? p.goshuinDates : {},
             dojoMeta: (p.dojoMeta && typeof p.dojoMeta === 'object') ? p.dojoMeta : {},
@@ -532,7 +664,9 @@
             bestBamboo: p.bestBamboo || 0,
             bestSumo: p.bestSumo || 0,
             bestKoi: p.bestKoi || 0,
-            bestShinkansen: p.bestShinkansen || 0
+            bestShinkansen: p.bestShinkansen || 0,
+            bestForge: p.bestForge || 0,
+            bestIzakaya: p.bestIzakaya || 0
           };
         }
 
@@ -606,6 +740,15 @@
         wordStages: {},
         tutorDone: {},
         tutorProgress: {},
+        confusions: {},
+        archivedLists: [],
+        sealedListsEver: [],
+        brokenSealLists: [],
+        sealStorySeen: { first: false, broken: false, restored: false },
+        restPasses: 0,
+        restPassUsedDates: [],
+        restPassMeta: { lastRecordWeek: '', streakRewardedAt: 0, onsenCleanDays: 0, lastOnsenCleanDate: '' },
+        achievements: {},
         goshuinDates: {},
         dojoMeta: {},
         totalXp: 0,
@@ -620,7 +763,9 @@
         bestBingo: 0,
         bestBingoBlitz: 0,
         bestSnap: 0,
-        bestMeteor: 0
+        bestMeteor: 0,
+        bestForge: 0,
+        bestIzakaya: 0
       };
     }
 
@@ -729,7 +874,9 @@
         this.iosUnmuteEl = null;
         this.iosUnmuteUrl = null;
         if (this.isIOS) this.initIosUnmuteBridge();
-        this.lastEngineUsed = 'Audio-TTS';
+        this.jaVoices = [];
+        this.ttsBlobCache = new Map();
+        this.lastEngineUsed = (store.settings && store.settings.ttsEngine === 'hd') ? 'HD-Audio' : 'System-TTS';
         try {
           if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
         } catch (e) {}
@@ -798,11 +945,30 @@
           if (!this.iosUnmuteEl.paused) this.iosUnmuteEl.pause();
         } catch (e) {}
       }
+      scoreJaVoice(v) {
+        if (!v) return -1;
+        const n = `${v.name || ''} ${v.voiceURI || ''}`.toLowerCase();
+        let sc = 0;
+        if (n.includes('premium')) sc += 120;
+        if (n.includes('enhanced') || n.includes('erweitert')) sc += 100;
+        if (n.includes('o-ren') || n.includes('oren')) sc += 65;
+        if (n.includes('kyoko')) sc += 60;
+        if (n.includes('hattori')) sc += 50;
+        if (n.includes('siri')) sc += 45;
+        if (n.includes('google')) sc += 30;
+        if (v.localService) sc += 15;
+        if (v.default) sc += 5;
+        return sc;
+      }
       refreshVoices() {
         const statusEl = $('audioVoiceStatus');
         if ('speechSynthesis' in window) {
           try {
             const voices = window.speechSynthesis.getVoices() || [];
+            const jaMatches = voices
+              .filter(v => v.lang && v.lang.replace('_', '-').toLowerCase().startsWith('ja'))
+              .sort((a, b) => this.scoreJaVoice(b) - this.scoreJaVoice(a));
+            this.jaVoices = jaMatches;
             const pickVoice = (prefix, preferredNames = []) => {
               const matches = voices.filter(v => v.lang && v.lang.replace('_', '-').toLowerCase().startsWith(prefix));
               for (const name of preferredNames) {
@@ -811,13 +977,30 @@
               }
               return matches.find(v => v.default) || matches.find(v => v.localService) || matches[0] || null;
             };
-            this.jaVoice = pickVoice('ja', ['kyoko', 'o-ren', 'google', 'hattori', 'siri']);
+            const savedUri = store && store.settings && store.settings.jaVoiceUri;
+            this.jaVoice = (savedUri && jaMatches.find(v => v.voiceURI === savedUri || v.name === savedUri)) || jaMatches[0] || null;
             this.deVoice = pickVoice('de', ['anna', 'helena', 'martin', 'google', 'siri']);
             this.enVoice = pickVoice('en', ['samantha', 'daniel', 'karen', 'google', 'siri']);
+
+            // Stimmen-Dropdown in Einstellungen aktualisieren, falls sichtbar
+            const sel = $('settingJaVoiceSelect');
+            if (sel) {
+              const curVal = savedUri || '';
+              const opts = [`<option value="">${t('✨ Automatisch (Beste, z. B. O-ren Enhanced)', '✨ Auto (Best, e.g. O-ren Enhanced)')}</option>`];
+              jaMatches.forEach(v => {
+                const isEnh = /enhanced|premium|erweitert/i.test(`${v.name} ${v.voiceURI}`);
+                const label = `${isEnh ? '⭐ ' : ''}${v.name}${v.localService ? '' : ' (Online)'}`;
+                opts.push(`<option value="${escapeHtml(v.voiceURI || v.name)}">${escapeHtml(label)}</option>`);
+              });
+              sel.innerHTML = opts.join('');
+              sel.value = jaMatches.some(v => (v.voiceURI || v.name) === curVal) ? curVal : '';
+            }
           } catch (e) {}
         }
         if (statusEl) {
-          statusEl.textContent = `Engine: ${this.lastEngineUsed} (bereit)`;
+          const engine = (store && store.settings && store.settings.ttsEngine === 'hd') ? 'HD-Audio' : 'System';
+          const vName = this.jaVoice ? this.jaVoice.name : 'Standard';
+          statusEl.textContent = engine === 'System' ? `⚡ ${vName}` : `🌐 HD-Audio (+ ${vName})`;
         }
       }
       unlock() {
@@ -907,7 +1090,7 @@
           if (!el) { if (typeof fallbackFn === 'function') fallbackFn(); return; }
           clearTimeout(this.sfxFallbackStopTimer);
           el.pause();
-          el.src = `sounds/${name}.mp3?v=86`;
+          el.src = `sounds/${name}.mp3?v=87`;
           el.volume = Math.max(0.05, Math.min(1.0, this.isSpeaking ? vol * 0.52 : vol));
           el.playbackRate = Math.max(0.5, Math.min(2.0, rate));
           const p = el.play();
@@ -1027,7 +1210,7 @@
         if (this.sampleLoading.has(name)) return this.sampleLoading.get(name);
         const ctx = this.ensureCtx();
         if (!ctx) return Promise.resolve(null);
-        const p = fetch(`sounds/${name}.mp3?v=86`)
+        const p = fetch(`sounds/${name}.mp3?v=87`)
           .then(res => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.arrayBuffer();
@@ -1442,18 +1625,18 @@
           const run = () => {
             if (seq !== this.speakSeq) return;
             try {
+              if (!this.jaVoice) this.refreshVoices();
               if (synth.paused) synth.resume();
               const u = new SpeechSynthesisUtterance(cleanText);
               const low = String(langCode || 'ja-JP').toLowerCase();
               u.lang = langCode || 'ja-JP';
               u.rate = rate;
               u.volume = 1.0;
-              if (!this.isIOS) {
-                const chosen = low.startsWith('de') ? this.deVoice : low.startsWith('en') ? this.enVoice : this.jaVoice;
-                if (chosen) u.voice = chosen;
-              }
+              // Auch auf iOS gezielt die gewählte Stimme (z. B. O-ren Enhanced!) ansteuern!
+              const chosen = low.startsWith('de') ? this.deVoice : low.startsWith('en') ? this.enVoice : this.jaVoice;
+              if (chosen) u.voice = chosen;
               this.activeUtterance = u;
-              this.lastEngineUsed = 'System-TTS';
+              this.lastEngineUsed = chosen ? `⚡ ${chosen.name}` : 'System-TTS';
               const finish = () => {
                 if (this.activeUtterance === u) this.activeUtterance = null;
                 if (seq === this.speakSeq && typeof onDone === 'function') onDone();
@@ -1467,7 +1650,7 @@
           };
           if (synth.speaking || synth.pending) {
             synth.cancel();
-            this.speakTimer = setTimeout(run, 50);
+            this.speakTimer = setTimeout(run, 35);
           } else {
             run();
           }
@@ -1516,10 +1699,19 @@
           }
         } catch (e) {}
 
-        // Primär: echtes MP3-Audio über wiederverwendetes HTML5-<audio> (zuverlässig auf iPhone Safari & Home-Screen-App!)
+        // Primär im Sofort-Modus: iPhone-/System-Stimme (0 ms Verzögerung, offline, z. B. O-ren Enhanced!)
+        const useSystemPrimary = !(store.settings && store.settings.ttsEngine === 'hd');
+        if (useSystemPrimary && ('speechSynthesis' in window)) {
+          try { this.audioEl.pause(); } catch (e) {}
+          this.speakFallbackTts(cleanText, langCode, rate, seq, finish);
+          return;
+        }
+
+        // HD-Audio-Modus: Google TTS MP3 mit kleinem LRU-Cache (<1 MB) + 450 ms Auto-Fallback auf System-Stimme!
         if (navigator.onLine !== false) {
           try {
             const url = this.buildTtsUrl(cleanText, langCode);
+            const cachedSrc = this.ttsBlobCache && this.ttsBlobCache.get(url);
             const el = this.audioEl;
             let started = false;
             el.onended = null;
@@ -1527,19 +1719,19 @@
             el.onplaying = null;
             el.pause();
 
-            if (maxStartDelayMs > 0) {
-              this.startGuardTimer = setTimeout(() => {
-                if (seq === this.speakSeq && !started) {
-                  // Netz zu langsam: lieber abbrechen statt verspätet ins nächste Wort reinzureden!
+            const guardMs = maxStartDelayMs > 0 ? maxStartDelayMs : 450;
+            this.startGuardTimer = setTimeout(() => {
+              if (seq === this.speakSeq && !started) {
+                try { el.onended = null; el.onerror = null; el.onplaying = null; el.pause(); } catch (e) {}
+                if (maxStartDelayMs > 0) {
                   this.speakSeq++;
-                  try { el.onended = null; el.onerror = null; el.onplaying = null; el.pause(); } catch (e) {}
-                  if (!doneCalled) {
-                    doneCalled = true;
-                    if (typeof onDone === 'function') onDone();
-                  }
+                  if (!doneCalled) { doneCalled = true; if (typeof onDone === 'function') onDone(); }
+                } else {
+                  // Netz zu langsam → nahtlos auf iPhone-/System-Stimme umschalten!
+                  this.speakFallbackTts(cleanText, langCode, rate, seq, finish);
                 }
-              }, maxStartDelayMs);
-            }
+              }
+            }, guardMs);
 
             el.onended = () => {
               if (seq !== this.speakSeq) return;
@@ -1563,7 +1755,7 @@
               if (statusEl) statusEl.textContent = '✓ HD-Audio aktiv';
             };
             el.volume = 1.0;
-            el.src = url;
+            el.src = cachedSrc || url;
             el.playbackRate = Math.max(0.55, Math.min(1.5, rate));
             const playPromise = el.play();
             if (playPromise && typeof playPromise.then === 'function') {
@@ -1670,38 +1862,55 @@
      */
     function recordSrsReview(entryId, isCorrect, responseMs = 3000, fastThresholdMs = 2600) {
       const now = Date.now();
-      const rec = store.srs[entryId] || { ease: 2.2, intervalMin: 0, streak: 0, reps: 0, avgMs: responseMs, dueAt: now };
+      const rec = store.srs[entryId] || { ease: 2.2, intervalMin: 0, streak: 0, reps: 0, wrongCount: 0, avgMs: responseMs, dueAt: now, lastReviewedAt: 0 };
       const clampedMs = Math.max(300, Math.min(responseMs, 20000));
       rec.avgMs = rec.reps === 0 ? clampedMs : Math.round(rec.avgMs * 0.7 + clampedMs * 0.3);
+      const wasDue = (rec.dueAt || 0) <= now;
+      const sinceLastMs = rec.lastReviewedAt ? (now - rec.lastReviewedAt) : Infinity;
 
       if (!isCorrect) {
         rec.streak = 0;
+        rec.wrongCount = (rec.wrongCount || 0) + 1;
         rec.ease = Math.max(1.3, +(rec.ease - 0.25).toFixed(2));
         rec.intervalMin = 1;
         rec.dueAt = now;
+        rec.lastReviewedAt = now;
       } else {
         rec.reps += 1;
         rec.streak += 1;
         const speedRatio = fastThresholdMs / clampedMs;
-        if (speedRatio >= 1.15) {
-          rec.ease = Math.min(3.4, +(rec.ease + 0.18).toFixed(2));
-          if (rec.streak === 1) rec.intervalMin = 15;
-          else if (rec.streak === 2) rec.intervalMin = 120;
-          else rec.intervalMin = Math.round(rec.intervalMin * rec.ease * 1.25);
+        // BUGFIX: Exponentielles SRS-Wachstum NUR, wenn das Wort wirklich fällig war oder mind. 35% seines Intervalls vergangen sind!
+        // Verhindert, dass 12 Tutor-Runden in derselben Stunde das Intervall auf tausende Jahre aufblähen!
+        const minElapsedForGrowth = Math.max(5 * 60 * 1000, (rec.intervalMin || 0) * 60 * 1000 * 0.35);
+        const allowFullGrowth = rec.reps <= 2 || wasDue || sinceLastMs >= minElapsedForGrowth;
+
+        if (!allowFullGrowth) {
+          // Sanftes In-Session-Wachstum (max. 24 Std. innerhalb eines frischen Tutor-Durchlaufs)
+          rec.intervalMin = Math.min(1440, Math.max(rec.intervalMin || 15, Math.round((rec.intervalMin || 15) * 1.15)));
+        } else if (speedRatio >= 1.15) {
+          rec.ease = Math.min(3.2, +(rec.ease + 0.14).toFixed(2));
+          if (rec.streak === 1) rec.intervalMin = 20;
+          else if (rec.streak === 2) rec.intervalMin = 180;
+          else rec.intervalMin = Math.round(rec.intervalMin * rec.ease * 1.12);
         } else if (speedRatio >= 0.75) {
-          rec.ease = Math.min(3.2, +(rec.ease + 0.06).toFixed(2));
-          if (rec.streak === 1) rec.intervalMin = 8;
-          else if (rec.streak === 2) rec.intervalMin = 60;
+          rec.ease = Math.min(3.0, +(rec.ease + 0.05).toFixed(2));
+          if (rec.streak === 1) rec.intervalMin = 10;
+          else if (rec.streak === 2) rec.intervalMin = 90;
           else rec.intervalMin = Math.round(rec.intervalMin * rec.ease);
         } else {
           rec.ease = Math.max(1.4, +(rec.ease - 0.05).toFixed(2));
-          if (rec.streak === 1) rec.intervalMin = 3;
-          else rec.intervalMin = Math.max(5, Math.round(rec.intervalMin * 1.35));
+          if (rec.streak === 1) rec.intervalMin = 4;
+          else rec.intervalMin = Math.max(6, Math.round(rec.intervalMin * 1.35));
         }
+        rec.intervalMin = Math.max(1, Math.min(MAX_SRS_INTERVAL_MIN, rec.intervalMin));
         rec.dueAt = now + rec.intervalMin * 60 * 1000;
+        rec.lastReviewedAt = now;
       }
 
       store.srs[entryId] = rec;
+      if (!isCorrect && typeof checkArchivedListSealBreak === 'function') {
+        checkArchivedListSealBreak(entryId);
+      }
       persist();
       updateRepeatBadges();
       return rec;
@@ -2252,6 +2461,13 @@ Lesson notes:
         if (key === '⌫') inp.value = inp.value.slice(0, -1);
         else inp.value += key;
         checkMeteorAnswerNow(false);
+      } else if (targetGame === 'intro') {
+        if (runtime.activeViewId !== 'tutorIntroView') return;
+        const inp = $('tIntroPracticeInput');
+        if (!inp) return;
+        if (key === '⌫') inp.value = inp.value.slice(0, -1);
+        else inp.value += key;
+        checkIntroPracticeInput(false);
       }
     }
 
@@ -2375,7 +2591,7 @@ Lesson notes:
 
     const viewIds = [
       'tabTutor', 'tutorIntroView', 'tutorGameBriefView', 'tabLearn', 'tabPlay', 'setupScreen', 'tabRepeat', 'tabDecks', 'tabSettings',
-      'gameKanji', 'gameMemory', 'gameBingo', 'gameSnap', 'gameMeteor', 'gameBamboo', 'gameSumo', 'gameKoi', 'gameShinkansen', 'gameOverScreen'
+      'gameKanji', 'gameMemory', 'gameBingo', 'gameSnap', 'gameMeteor', 'gameBamboo', 'gameSumo', 'gameKoi', 'gameShinkansen', 'gameForge', 'gameIzakaya', 'gameOverScreen'
     ];
 
     function activeJpDisplay() {
@@ -2571,7 +2787,7 @@ Lesson notes:
               : `${runtime.meteorBlasted} ✓`;
             pct = poolLen > 0 ? Math.min(100, Math.max(8, Math.round((runtime.meteorBlasted / poolLen) * 100))) : 50;
           }
-        } else if (runtime.activeGame === 'kanji' || runtime.activeGame === 'bamboo' || runtime.activeGame === 'sumo' || runtime.activeGame === 'koi' || runtime.activeGame === 'shinkansen') {
+        } else if (runtime.activeGame === 'kanji' || runtime.activeGame === 'bamboo' || runtime.activeGame === 'sumo' || runtime.activeGame === 'koi' || runtime.activeGame === 'shinkansen' || runtime.activeGame === 'forge' || runtime.activeGame === 'izakaya') {
           if (runtime.sessionGoalTotal > 0) {
             const done = Math.min(runtime.solved, runtime.sessionGoalTotal);
             progText = `${done}/${runtime.sessionGoalTotal}`;
@@ -2696,7 +2912,54 @@ Lesson notes:
       };
     }
 
-    function showCorrectionModal({ title, userChoice, userChoiceHtml, correctMain, correctMainHtml, correctSub, reason, speak, onContinue }) {
+    function buildKanjiContrastHtml(targetEntry, wrongEntry, confCount = 1) {
+      if (!targetEntry || !wrongEntry) return '';
+      const langEn = store.settings && store.settings.lang === 'en';
+      const renderSide = (entry, isTarget) => {
+        const chars = extractKanjiChars(entry.kanji || '');
+        const partsHtml = chars.length > 0
+          ? chars.map(ch => {
+              const info = getKanjiMetaInfo(ch, entry);
+              const rawParts = String(info[1] || '').split('+').map(s => s.trim()).filter(Boolean);
+              const chips = rawParts.map(p => `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-900/80 border border-slate-700 text-[10px] font-bold ${isTarget ? 'text-emerald-200' : 'text-rose-200'} jp">${escapeHtml(p)}</span>`).join('<span class="text-[10px] opacity-60">+</span>');
+              return `<div class="mt-1 space-y-0.5"><div class="text-[10px] font-extrabold ${isTarget ? 'text-emerald-300' : 'text-rose-300'}"><span class="jp text-xs font-black">${escapeHtml(ch)}</span> · ${escapeHtml(info[0])}</div><div class="flex flex-wrap items-center gap-0.5">${chips}</div></div>`;
+            }).join('')
+          : `<div class="text-[10px] text-slate-400 mt-1">${escapeHtml(entry.kana)} (${escapeHtml(entry.romaji || '')})</div>`;
+        const hintLine = isTarget && (entry.kanjiHint || entry.notes)
+          ? `<div class="mt-1.5 pt-1 border-t border-emerald-500/25 text-[10px] font-bold text-amber-200 leading-snug">📌 ${escapeHtml(entry.kanjiHint || entry.notes)}</div>`
+          : '';
+        return `
+          <div class="rounded-xl p-2 border ${isTarget ? 'bg-emerald-500/10 border-emerald-400/40' : 'bg-rose-500/10 border-rose-400/35'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="jp text-lg font-black ${isTarget ? 'text-white' : 'text-rose-100'} leading-none">${escapeHtml(entry.kanji || entry.kana)}</span>
+              <span class="text-[10px] font-bold ${isTarget ? 'text-emerald-300' : 'text-rose-300'} jp">${escapeHtml(entry.kana)}</span>
+            </div>
+            <div class="text-[10px] font-bold text-slate-300 truncate mt-0.5">${escapeHtml(langEn ? (entry.en || entry.de) : entry.de)}</div>
+            ${partsHtml}
+            ${hintLine}
+          </div>
+        `;
+      };
+      const badge = confCount >= 2
+        ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-[10px] font-black text-amber-300">🔥 ${t(`Stolper-Paar ×${confCount}`, `Tricky Pair ×${confCount}`)}</span>`
+        : `<span class="text-[10px] font-black uppercase tracking-wider text-indigo-300">🔍 ${t('Kanji-Unterschied', 'Kanji Contrast')}</span>`;
+      return `
+        <div class="flex items-center justify-between gap-1 mb-1.5">
+          ${badge}
+          <div class="flex items-center gap-1">
+            <button id="corrQuickNoteBtn" type="button" class="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-[10px] font-black text-amber-200 cursor-pointer">✏️ ${t('Notiz', 'Note')}</button>
+            <button id="corrAiContrastBtn" type="button" class="px-2 py-0.5 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-[10px] font-black text-indigo-200 cursor-pointer">✨ ${t('KI-Hilfe', 'AI Tip')}</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">${renderSide(wrongEntry, false)}${renderSide(targetEntry, true)}</div>
+        <div id="corrQuickNoteWrap" class="hidden mt-2 flex items-center gap-1.5">
+          <input id="corrQuickNoteInput" type="text" placeholder="${escapeHtml(t('Eigene Merkhilfe zum Auseinanderhalten…', 'Your own tip to tell them apart…'))}" value="${escapeHtml(targetEntry.kanjiHint || targetEntry.notes || '')}" class="flex-1 min-w-0 bg-slate-950 border border-amber-400/50 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none" />
+          <button id="corrQuickNoteSaveBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black shrink-0 cursor-pointer">✓</button>
+        </div>
+      `;
+    }
+
+    function showCorrectionModal({ title, userChoice, userChoiceHtml, correctMain, correctMainHtml, correctSub, reason, speak, targetEntry = null, wrongEntry = null, onContinue }) {
       clearTimeout(runtime.correctionTimer);
       clearInterval(runtime.correctionTick);
       runtime.correctionOpen = true;
@@ -2708,8 +2971,81 @@ Lesson notes:
       if (correctMainHtml) $('corrCorrectMain').innerHTML = correctMainHtml;
       else $('corrCorrectMain').textContent = correctMain || '—';
       $('corrCorrectSub').textContent = correctSub || '';
-      $('corrReason').textContent = reason || '';
-      $('corrReasonBox').classList.toggle('hidden', !reason);
+      const combinedReason = [
+        reason || '',
+        (targetEntry && targetEntry.notes && !String(reason || '').includes(targetEntry.notes)) ? `📝 ${targetEntry.notes}` : ''
+      ].filter(Boolean).join(' • ');
+      $('corrReason').textContent = combinedReason;
+      $('corrReasonBox').classList.toggle('hidden', !combinedReason);
+
+      // Kanji-Verwechslungs-Coach: Bausteine nebeneinander vergleichen + direkt Notiz / KI-Hilfe!
+      const contrastBox = $('corrContrastBox');
+      if (contrastBox) {
+        if (targetEntry && wrongEntry && targetEntry.id !== wrongEntry.id && (hasDistinctKanji(targetEntry) || hasDistinctKanji(wrongEntry))) {
+          const cnt = recordConfusionPair(targetEntry, wrongEntry);
+          contrastBox.innerHTML = buildKanjiContrastHtml(targetEntry, wrongEntry, cnt);
+          contrastBox.classList.remove('hidden');
+
+          const noteBtn = $('corrQuickNoteBtn');
+          const noteWrap = $('corrQuickNoteWrap');
+          const noteInp = $('corrQuickNoteInput');
+          const noteSave = $('corrQuickNoteSaveBtn');
+          if (noteBtn && noteWrap) {
+            noteBtn.onclick = () => {
+              clearTimeout(runtime.correctionTimer);
+              clearInterval(runtime.correctionTick);
+              noteWrap.classList.toggle('hidden');
+              if (!noteWrap.classList.contains('hidden') && noteInp) noteInp.focus();
+            };
+          }
+          if (noteSave && noteInp) {
+            noteSave.onclick = () => {
+              const val = noteInp.value.trim();
+              targetEntry.kanjiHint = val;
+              targetEntry.notes = val;
+              persist();
+              if ($('corrReason')) $('corrReason').textContent = val || combinedReason;
+              $('corrReasonBox').classList.remove('hidden');
+              noteWrap.classList.add('hidden');
+              triggerFeedback(true, t('📌 Merkhilfe gespeichert ✓', '📌 Note saved ✓'));
+            };
+          }
+          const aiBtn = $('corrAiContrastBtn');
+          if (aiBtn) {
+            aiBtn.onclick = async () => {
+              if (!store.settings.geminiApiKey) {
+                triggerFeedback(false, t('Bitte erst Gemini API-Key in Menü → KI-Import hinterlegen', 'Set Gemini API key in Settings → AI Import first'));
+                return;
+              }
+              clearTimeout(runtime.correctionTimer);
+              clearInterval(runtime.correctionTick);
+              aiBtn.disabled = true;
+              aiBtn.textContent = '⏳…';
+              try {
+                if (typeof generateContrastHintWithAi === 'function') {
+                  const tip = await generateContrastHintWithAi(targetEntry, wrongEntry);
+                  if (tip) {
+                    targetEntry.kanjiHint = tip;
+                    persist();
+                    if (noteInp) noteInp.value = tip;
+                    $('corrReason').textContent = `✨ ${tip}`;
+                    $('corrReasonBox').classList.remove('hidden');
+                    triggerFeedback(true, t('✨ Kanji-Unterschied gespeichert ✓', '✨ Contrast tip saved ✓'));
+                  }
+                }
+              } catch (e) {
+                triggerFeedback(false, t('KI gerade nicht erreichbar', 'AI unavailable right now'));
+              } finally {
+                aiBtn.disabled = false;
+                aiBtn.textContent = `✨ ${t('KI-Hilfe', 'AI Tip')}`;
+              }
+            };
+          }
+        } else {
+          contrastBox.classList.add('hidden');
+          contrastBox.innerHTML = '';
+        }
+      }
 
       const speakBtn = $('corrSpeakBtn');
       speakBtn.classList.toggle('hidden', !speak);
@@ -2968,6 +3304,8 @@ Lesson notes:
       if (runtime.activeGame === 'sumo') store.bestSumo = Math.max(store.bestSumo || 0, runtime.score);
       if (runtime.activeGame === 'koi') store.bestKoi = Math.max(store.bestKoi || 0, runtime.score);
       if (runtime.activeGame === 'shinkansen') store.bestShinkansen = Math.max(store.bestShinkansen || 0, runtime.score);
+      if (runtime.activeGame === 'forge') store.bestForge = Math.max(store.bestForge || 0, runtime.score);
+      if (runtime.activeGame === 'izakaya') store.bestIzakaya = Math.max(store.bestIzakaya || 0, runtime.score);
 
       persist();
       if (!skipGameHitSfx) sfx.gameHit(runtime.activeGame, runtime.streak);
@@ -3161,58 +3499,349 @@ Lesson notes:
     // Dojo-Garten, Shinobi-Ränge & Goshuin-Stempelbuch liegen separat in dojo.js
     // (eigenständig erweiterbar, ohne Spiele oder Vokabellisten zu beeinflussen).
 
+    function getIsoWeekKey(d = new Date()) {
+      const tmp = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      const dayNum = tmp.getUTCDay() || 7;
+      tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+      return `${tmp.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+    }
+
+    function grantRestPass(reasonText = '') {
+      const cur = typeof store.restPasses === 'number' ? store.restPasses : 0;
+      if (cur >= 3) return false;
+      store.restPasses = Math.min(3, cur + 1);
+      persist();
+      if (typeof triggerFeedback === 'function') {
+        triggerFeedback(true, `🍵 +1 ${t('Onsen-Ruhetag', 'Onsen Rest Pass')} (${store.restPasses}/3)${reasonText ? ` · ${reasonText}` : ''}`);
+      }
+      return true;
+    }
+
     function updateDailyStreakNow() {
       const today = new Date().toISOString().slice(0, 10);
       if (store.lastPlayDate === today) return;
-      const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-      store.dailyStreak = store.lastPlayDate === yest ? (store.dailyStreak || 0) + 1 : 1;
+      if (!store.restPassMeta || typeof store.restPassMeta !== 'object') {
+        store.restPassMeta = { lastRecordWeek: '', streakRewardedAt: 0, onsenCleanDays: 0, lastOnsenCleanDate: '' };
+      }
+      if (!Array.isArray(store.restPassUsedDates)) store.restPassUsedDates = [];
+
+      if (store.lastPlayDate) {
+        const lastTs = Date.parse(`${store.lastPlayDate}T00:00:00Z`);
+        const todayTs = Date.parse(`${today}T00:00:00Z`);
+        const gapDays = Number.isFinite(lastTs) && Number.isFinite(todayTs) ? Math.round((todayTs - lastTs) / 86400000) : 99;
+        if (gapDays === 1) {
+          store.dailyStreak = (store.dailyStreak || 0) + 1;
+        } else if (gapDays > 1) {
+          const missedDays = gapDays - 1;
+          const avail = typeof store.restPasses === 'number' ? store.restPasses : 0;
+          if (avail >= missedDays && (store.dailyStreak || 0) > 0) {
+            // Automatischer Urlaubs-/Pausenschutz durch 🍵 Onsen-Ruhetag(e)!
+            store.restPasses = avail - missedDays;
+            store.restPassUsedDates.push(today);
+            store.dailyStreak = (store.dailyStreak || 0) + 1;
+            setTimeout(() => {
+              if (typeof triggerFeedback === 'function') {
+                triggerFeedback(true, t(`🍵 ${missedDays} Onsen-Ruhetag(e) genutzt – dein 🔥 ${store.dailyStreak}-Tage-Streak bleibt heil!`, `🍵 Used ${missedDays} Rest Pass(es) — your 🔥 ${store.dailyStreak}-day streak survived!`));
+              }
+            }, 600);
+          } else {
+            store.dailyStreak = 1;
+          }
+        }
+      } else {
+        store.dailyStreak = 1;
+      }
       store.lastPlayDate = today;
+
+      // Alle 7 Tage Streak am Stück → +1 🍵 Onsen-Ruhetag!
+      const curS = store.dailyStreak || 0;
+      if (curS >= 7 && curS % 7 === 0 && (store.restPassMeta.streakRewardedAt || 0) !== curS) {
+        store.restPassMeta.streakRewardedAt = curS;
+        grantRestPass(t(`🔥 ${curS} Tage Streak!`, `🔥 ${curS}-day streak!`));
+      }
     }
 
-    // Fairer, von der Listengröße unabhängiger Runden-Score (0–1000 ★)
+    // ==================== SCHRIFTROLLEN-ARCHIV, SIEGELBRUCH & SENSEI-STORY ====================
+    const SEAL_STORIES = {
+      first: {
+        icon: '🏮',
+        badgeDe: 'Sensei · Erstes Wachssiegel', badgeEn: 'Sensei · First Wax Seal',
+        titleDe: 'Schriftrolle versiegelt! (+100 🪙)', titleEn: 'Scroll Sealed! (+100 🪙)',
+        audioDe: 'sounds/intro/seal_first_de.m4a', audioEn: 'sounds/intro/seal_first_en.m4a',
+        de: 'ふむ……見事だ！(Fumu… migoto da!) Ausgezeichnet, junger Ninja! Du hast deine erste Schriftrolle vollständig gemeistert. Ich drücke nun das rote Wachssiegel des Dojos darauf und verwahre sie sicher in unserem Archiv. Doch vergiss niemals: Wissen ist wie ein Katana — pflege es im Onsen, sonst setzt es Rost an!',
+        en: 'Fumu… migoto da! Splendid work, young ninja! You have mastered your very first scroll completely. I now press the dojo’s crimson wax seal upon it and place it safely in our archive. Yet never forget: knowledge is like a katana — temper it in the Onsen, or it will gather rust!'
+      },
+      broken: {
+        icon: '💔',
+        badgeDe: 'Sensei · Siegelbruch (−50 🪙)', badgeEn: 'Sensei · Broken Seal (−50 🪙)',
+        titleDe: 'Das rote Wachssiegel ist gesprungen!', titleEn: 'The Crimson Wax Seal Cracked!',
+        audioDe: 'sounds/intro/seal_broken_de.m4a', audioEn: 'sounds/intro/seal_broken_en.m4a',
+        de: 'おっと……Oh weh, junger Ninja! Im Dampf des Onsen hat der Nebel des Vergessens an einer deiner versiegelten Schriftrollen genagt — das rote Wachssiegel ist gesprungen! Ich habe sie dir zurück auf den Übungstisch gelegt. Ein neues Siegel kostet 50 Koban. Schärfe die wackeligen Wörter kurz nach, dann kehrt sie voller Ehre ins Archiv zurück!',
+        en: 'Otto… Alas, young ninja! In the steam of the Onsen, the mist of forgetting has worn away one of your sealed scrolls — its crimson wax seal has cracked! I have placed it back upon your training table. Forging a new seal costs 50 Koban. Sharpen those shaky words once more, and it shall return to the archive with honor!'
+      },
+      restored: {
+        icon: '⚔️',
+        badgeDe: 'Sensei · Siegel erneuert', badgeEn: 'Sensei · Seal Restored',
+        titleDe: 'Die Klinge glänzt wieder!', titleEn: 'Your Blade Gleams Once More!',
+        audioDe: 'sounds/intro/seal_restored_de.m4a', audioEn: 'sounds/intro/seal_restored_en.m4a',
+        de: '素晴らしい！(Subarashii!) Die Klinge glänzt wieder! Dein Wissen sitzt fester als zuvor — das rote Siegel hält nun doppelt so stark. Zurück ins Archiv mit dieser Schriftrolle!',
+        en: 'Subarashii! Your blade gleams once more! Your memory stands sharper than before — this crimson seal now holds twice as strong. Back into the archive goes your scroll!'
+      }
+    };
+
+    let sealStoryAudioEl = null;
+    function playSealStoryAudio(type) {
+      const s = SEAL_STORIES[type];
+      if (!s || !store.settings.speechEnabled) return;
+      const isEn = store.settings && store.settings.lang === 'en';
+      const src = isEn ? s.audioEn : s.audioDe;
+      try {
+        if (sealStoryAudioEl) { sealStoryAudioEl.pause(); sealStoryAudioEl.currentTime = 0; }
+        sealStoryAudioEl = new Audio(`${src}?v=87`);
+        sealStoryAudioEl.volume = 1.0;
+        const p = sealStoryAudioEl.play();
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) {}
+    }
+
+    function showSealStoryModal(type, listName = '') {
+      const s = SEAL_STORIES[type];
+      const modal = $('sealStoryModal');
+      if (!s || !modal) return;
+      const isEn = store.settings && store.settings.lang === 'en';
+      if ($('sealStoryIcon')) $('sealStoryIcon').textContent = s.icon;
+      if ($('sealStoryBadge')) $('sealStoryBadge').textContent = isEn ? s.badgeEn : s.badgeDe;
+      if ($('sealStoryTitle')) $('sealStoryTitle').textContent = isEn ? s.titleEn : s.titleDe;
+      if ($('sealStoryText')) $('sealStoryText').textContent = isEn ? s.en : s.de;
+      const pill = $('sealStoryListPill');
+      if (pill) {
+        pill.textContent = listName ? `📜 ${listName}` : '';
+        pill.classList.toggle('hidden', !listName);
+      }
+      if ($('sealStoryReplayAudioBtn')) $('sealStoryReplayAudioBtn').onclick = () => playSealStoryAudio(type);
+      modal.classList.remove('hidden');
+      playSealStoryAudio(type);
+    }
+
+    function archiveListNow(listName, { showStoryIfFirst = true, isRestore = false } = {}) {
+      if (!listName || !store.lists.includes(listName)) return;
+      if (!Array.isArray(store.archivedLists)) store.archivedLists = [];
+      if (!Array.isArray(store.sealedListsEver)) store.sealedListsEver = [];
+      if (!Array.isArray(store.brokenSealLists)) store.brokenSealLists = [];
+      if (!store.sealStorySeen) store.sealStorySeen = { first: false, broken: false, restored: false };
+
+      if (!store.archivedLists.includes(listName)) store.archivedLists.push(listName);
+      store.brokenSealLists = store.brokenSealLists.filter(x => x !== listName);
+      // Aus aktiven Listen entfernen, damit der Arbeitstisch sauber bleibt (Onsen läuft weiter!)
+      store.activeLists = store.activeLists.filter(x => x !== listName);
+      syncSelectedListsWithActive();
+
+      if (isRestore) {
+        if (!store.sealStorySeen.restored) {
+          store.sealStorySeen.restored = true;
+          setTimeout(() => showSealStoryModal('restored', listName), 450);
+        } else {
+          triggerFeedback(true, `🏮 ${listName} ${t('wieder versiegelt ✓', 're-sealed ✓')}`);
+        }
+      } else {
+        // Erstmalige 100%-Prämie (+100 Koban, kein Exploit bei erneutem Versiegeln!)
+        if (!store.sealedListsEver.includes(listName)) {
+          store.sealedListsEver.push(listName);
+          store.totalXp = (store.totalXp || 0) + 100;
+        }
+        if (showStoryIfFirst && !store.sealStorySeen.first) {
+          store.sealStorySeen.first = true;
+          setTimeout(() => showSealStoryModal('first', listName), 450);
+        } else {
+          triggerFeedback(true, `📦 ${listName} ${t('versiegelt & archiviert (+100 🪙)!', 'sealed & archived (+100 🪙)!')}`);
+        }
+      }
+      persist();
+      checkAchievements();
+    }
+
+    function checkArchivedListSealBreak(entryId) {
+      if (!entryId || !Array.isArray(store.archivedLists) || store.archivedLists.length === 0) return;
+      const entry = store.entries.find(e => e.id === entryId);
+      if (!entry || !entry.list || !store.archivedLists.includes(entry.list)) return;
+
+      const listEntries = getEntriesForList(entry.list);
+      const lapsedCount = listEntries.filter(e => {
+        const s = store.srs && store.srs[e.id];
+        return s && s.streak === 0 && (s.wrongCount || 0) >= 1;
+      }).length;
+      const threshold = Math.max(2, Math.ceil(listEntries.length * 0.15));
+      if (lapsedCount < threshold) return;
+
+      // SIEGELBRUCH! Liste ploppt aus dem Archiv + kostet 50 Koban Reparatur!
+      store.archivedLists = store.archivedLists.filter(x => x !== entry.list);
+      if (!Array.isArray(store.brokenSealLists)) store.brokenSealLists = [];
+      if (!store.brokenSealLists.includes(entry.list)) store.brokenSealLists.push(entry.list);
+      if (!store.activeLists.includes(entry.list)) store.activeLists.unshift(entry.list);
+
+      const bal = typeof getKobanBalance === 'function' ? getKobanBalance() : (store.totalXp || 0);
+      const penalty = Math.min(50, Math.max(0, bal));
+      if (penalty > 0 && typeof ensureDojoMeta === 'function') {
+        const meta = ensureDojoMeta();
+        meta.spentKoban = (meta.spentKoban || 0) + penalty;
+      }
+
+      if (!store.sealStorySeen) store.sealStorySeen = { first: false, broken: false, restored: false };
+      if (!store.sealStorySeen.broken) {
+        store.sealStorySeen.broken = true;
+        setTimeout(() => showSealStoryModal('broken', entry.list), 550);
+      } else {
+        triggerFeedback(false, t(`💔 Siegel gebrochen: „${entry.list}“ (−${penalty} 🪙) zurück auf dem Übungstisch!`, `💔 Seal cracked: “${entry.list}” (−${penalty} 🪙) back on your training table!`));
+      }
+      persist();
+    }
+
+    // ==================== ECHTE NINJA-ACHIEVEMENTS ====================
+    const NINJA_ACHIEVEMENTS = [
+      {
+        id: 'ach_bento_chef', icon: '🍱', rewardKoban: 60,
+        de: 'Bento-Koch', en: 'Bento Chef',
+        descDe: '5 eigene Eselsbrücken oder Notizen gespeichert', descEn: 'Saved 5 personal mnemonics or notes',
+        check: () => (store.entries || []).filter(e => Boolean((e.notes && e.notes.trim()) || (e.kanjiHint && e.kanjiHint.trim()))).length >= 5
+      },
+      {
+        id: 'ach_archivist', icon: '📦', rewardKoban: 100,
+        de: 'Schriftrollen-Hüter', en: 'Scroll Keeper',
+        descDe: '3 Schriftrollen versiegelt im Archiv', descEn: '3 scrolls sealed in the archive',
+        check: () => (store.archivedLists || []).length >= 3
+      },
+      {
+        id: 'ach_kanji_smith', icon: '⛩️', rewardKoban: 80,
+        de: 'Kanji-Schmied', en: 'Kanji Smith',
+        descDe: 'Kanji-Schmiede erfolgreich gemeistert', descEn: 'Mastered a Kanji Forge round',
+        check: () => (store.bestForge || 0) >= 100
+      },
+      {
+        id: 'ach_izakaya', icon: '🏮', rewardKoban: 80,
+        de: 'Izakaya-Stammgast', en: 'Izakaya Regular',
+        descDe: 'Izakaya-Mini-Satz erfolgreich gemeistert', descEn: 'Completed an Izakaya Sentence round',
+        check: () => (store.bestIzakaya || 0) >= 100
+      },
+      {
+        id: 'ach_onsen_devoted', icon: '♨️', rewardKoban: 100,
+        de: 'Onsen-Treue', en: 'Onsen Devotee',
+        descDe: '50 Wörter im Onsen gepflegt', descEn: '50 words sharpened in the Onsen',
+        check: () => ((store.srsStats && store.srsStats.clearedTotal) || 0) >= 50
+      },
+      {
+        id: 'ach_flame_14', icon: '🔥', rewardKoban: 150,
+        de: 'Eiserne Flamme', en: 'Iron Flame',
+        descDe: '14 Tage Lern-Streak erreicht', descEn: 'Reached a 14-day learning streak',
+        check: () => Math.max(store.dailyStreak || 0, (store.dojoMeta && store.dojoMeta.maxStreak) || 0) >= 14
+      },
+      {
+        id: 'ach_flawless_kanji', icon: '⚡', rewardKoban: 90,
+        de: 'Makelloses Kanji', en: 'Flawless Kanji',
+        descDe: 'Eine anspruchsvolle Runde ≥ 920 ★ abgeschlossen', descEn: 'Finished a tough round at ≥ 920 ★',
+        check: () => Object.values(store.listRecords || {}).some(r => r && (r.bestRating || 0) >= 920) || ((store.srsStats && store.srsStats.bestRating) || 0) >= 920
+      },
+      {
+        id: 'ach_nemesis_slayer', icon: '🎯', rewardKoban: 120,
+        de: 'Stolperstein besiegt', en: 'Nemesis Slayer',
+        descDe: 'Ein Verwechslungs-Wort im Onsen auf Serie ≥ 4 gebracht', descEn: 'Brought a confused word to SRS streak ≥ 4',
+        check: () => Object.keys(store.confusions || {}).some(id => store.srs && store.srs[id] && (store.srs[id].streak || 0) >= 4)
+      }
+    ];
+
+    function checkAchievements() {
+      if (!store.achievements || typeof store.achievements !== 'object') store.achievements = {};
+      const today = new Date().toISOString().slice(0, 10);
+      const unlockedNow = [];
+      NINJA_ACHIEVEMENTS.forEach(a => {
+        if (store.achievements[a.id]) return;
+        try {
+          if (a.check()) {
+            store.achievements[a.id] = today;
+            store.totalXp = (store.totalXp || 0) + (a.rewardKoban || 50);
+            unlockedNow.push(a);
+          }
+        } catch (e) {}
+      });
+      if (unlockedNow.length > 0) {
+        persist();
+        const first = unlockedNow[0];
+        triggerFeedback(true, `🏅 ${t('Achievement', 'Achievement')}: ${first.icon} ${store.settings.lang === 'en' ? first.en : first.de} (+${first.rewardKoban} 🪙)`);
+      }
+      return unlockedNow;
+    }
+
+    // Faire, qualitätsorientierte Runden-Wertung (0–1000 ★): 600 ★ Genauigkeit + 250 ★ Modus-Tiefe + 150 ★ Fluss!
     function computeRoundRating(isMemory = false) {
       const solved = runtime.solved || 0;
       if (solved <= 0) return 0;
       const mistakes = isMemory ? Math.max(0, (runtime.memMoves || 0) - (runtime.memMatched || 0)) : (runtime.sessionMistakes ? runtime.sessionMistakes.length : 0);
       const acc = solved / Math.max(1, solved + mistakes);
-      const accPts = Math.round(acc * 500);
+      const accPts = Math.round(acc * 600);
 
-      let speedPts = 0;
+      // Modus-Tiefe (max. 250 ★): Kanji, freies Schreiben, Schmiede, Izakaya, Shinkansen & Mix geben volle Tiefe; einfache Kana-Auswahl etwas weniger
+      const g = runtime.activeGame || runtime.setupGame || '';
+      const jp = activeJpDisplay();
+      let depthFactor = 0.72;
+      if (['forge', 'izakaya', 'meteor', 'shinkansen'].includes(g)) depthFactor = 1.0;
+      else if (g === 'sumo' || g === 'kanji' || (g === 'snap' && activeSnapMode() !== 'reverse')) depthFactor = jp === 'kana' ? 0.84 : 0.96;
+      else if (isMemory) depthFactor = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.memoryVariant === 'kana_kanji') ? 0.92 : 0.78;
+      else depthFactor = jp === 'kanji' ? 0.90 : 0.76;
+      const depthPts = Math.round(250 * depthFactor * (0.4 + 0.6 * acc));
+
+      // Ruhiger Lernfluss / Konstanz (max. 150 ★ — kein hektischer Klickzwang!)
+      let flowPts = 0;
       if (isMemory) {
         const eff = Math.min(1, (runtime.memTotalPairs || 1) / Math.max(1, runtime.memMoves || 1));
-        speedPts = Math.round(eff * 350);
+        flowPts = Math.round(eff * 150);
       } else {
         const avgMs = runtime.responseTimes.length > 0
           ? runtime.responseTimes.reduce((a, b) => a + b, 0) / runtime.responseTimes.length
-          : 3500;
-        speedPts = avgMs <= 1200 ? 350 : avgMs >= 6000 ? 0 : Math.round(((6000 - avgMs) / 4800) * 350);
+          : 4000;
+        const paceScore = avgMs <= 2600 ? 90 : (avgMs >= 8500 ? 20 : Math.round(20 + ((8500 - avgMs) / 5900) * 70));
+        const streakBonus = Math.min(60, (runtime.maxStreak || 0) * 12);
+        flowPts = Math.min(150, paceScore + streakBonus);
       }
-      const streakPts = Math.min(150, (runtime.maxStreak || 0) * 25);
-      return Math.min(1000, accPts + speedPts + streakPts);
+      return Math.min(1000, accPts + depthPts + flowPts);
     }
 
     function awardRoundGamification(isMemory = false) {
       const rating = computeRoundRating(isMemory);
-      if (runtime.solved <= 0) return { rating: 0, xpEarned: 0, isNewRecord: false, isSrs: false, clearedSrs: false, label: '' };
+      if (runtime.solved <= 0) return { rating: 0, xpEarned: 0, isNewRecord: false, isSrs: false, clearedSrs: false, label: '', earnedRestPass: false };
 
       updateDailyStreakNow();
+      const today = new Date().toISOString().slice(0, 10);
+      if (!store.restPassMeta || typeof store.restPassMeta !== 'object') {
+        store.restPassMeta = { lastRecordWeek: '', streakRewardedAt: 0, onsenCleanDays: 0, lastOnsenCleanDate: '' };
+      }
+
       const isOnsenAuto = Boolean(runtime.tutorContext && runtime.tutorContext.isOnsenAuto);
       const isTutor = Boolean(runtime.tutorContext) && !isOnsenAuto;
       const isSrs = isOnsenAuto || (!isTutor && runtime.cfg.source === 'due_only');
-      const baseXp = runtime.solved * 8 + Math.round(rating / 25);
-      // Tutor = volle Koban, Onsen = 1,8× Bonus, freie Extra-Spiele = bewusst nur ganz wenige Koban (~25%)!
+      // Neu kalkulierte, ausgewogene Koban-Ökonomie:
+      // Tutor: ~25–32 Koban/Runde | Onsen: 1,25× (+25 Bonus max. 1×/Tag) | Freies Spiel: ~30%
+      const baseXp = runtime.solved * 3 + Math.round(rating / 100);
       let xpEarned = isSrs
-        ? Math.round(baseXp * 1.8)
-        : (isTutor ? baseXp : Math.max(4, Math.round(baseXp * 0.25)));
+        ? Math.round(baseXp * 1.25)
+        : (isTutor ? baseXp : Math.max(4, Math.round(baseXp * 0.30)));
       let clearedSrs = false;
       let isNewRecord = false;
+      let earnedRestPass = false;
       let label = '';
 
       if (isSrs) {
         if (!store.srsStats) store.srsStats = { bestRating: 0, clearedTotal: 0, clearedRounds: 0, xp: 0 };
         if (getDueEntries().length === 0) {
           clearedSrs = true;
-          xpEarned += 100;
+          if (store.restPassMeta.lastOnsenCleanDate !== today) {
+            xpEarned += 25;
+            store.restPassMeta.lastOnsenCleanDate = today;
+            store.restPassMeta.onsenCleanDays = (store.restPassMeta.onsenCleanDays || 0) + 1;
+            if (store.restPassMeta.onsenCleanDays % 3 === 0) {
+              if (grantRestPass(t('3× Onsen geleert!', '3× Onsen cleared!'))) earnedRestPass = true;
+            }
+          }
           store.srsStats.clearedRounds = (store.srsStats.clearedRounds || 0) + 1;
         }
         if (rating > (store.srsStats.bestRating || 0)) {
@@ -3220,7 +3849,7 @@ Lesson notes:
           isNewRecord = true;
         }
         store.srsStats.xp = (store.srsStats.xp || 0) + xpEarned;
-        label = '🔁 Repeat-Stapel';
+        label = '♨️ Onsen';
       } else {
         const lists = runtime.tutorContext ? runtime.tutorContext.lists : runtime.gameSelectedLists;
         const recKey = lists && lists.length === 1 ? lists[0] : formatListsLabel(lists || []);
@@ -3242,10 +3871,18 @@ Lesson notes:
         }
       }
 
+      // Echte Belohnung beim Rekordbrechen (≥ 850 ★, max. 1× pro Woche): +1 🍵 Onsen-Ruhetag!
+      const weekKey = getIsoWeekKey();
+      if (isNewRecord && rating >= 850 && store.restPassMeta.lastRecordWeek !== weekKey) {
+        store.restPassMeta.lastRecordWeek = weekKey;
+        if (grantRestPass(t(`Neuer Rekord ${rating} ★!`, `New Record ${rating} ★!`))) earnedRestPass = true;
+      }
+
       store.totalXp = (store.totalXp || 0) + xpEarned;
       persist();
+      checkAchievements();
       const goshuin = typeof syncGoshuinProgress === 'function' ? syncGoshuinProgress() : { newlyUnlocked: [] };
-      return { rating, xpEarned, isNewRecord, isSrs, clearedSrs, label, newStamps: goshuin.newlyUnlocked };
+      return { rating, xpEarned, isNewRecord, isSrs, clearedSrs, earnedRestPass, label, newStamps: goshuin.newlyUnlocked };
     }
 
     function endSession(completedGoal = false) {
@@ -3277,12 +3914,13 @@ Lesson notes:
       $('overTutorBanner').classList.toggle('hidden', !showReward);
       if (showReward) {
         const headlineParts = reward.xpEarned > 0 ? [`🪙 +${reward.xpEarned} Koban`] : [completedGoal ? t('✓ Runde abgeschlossen', '✓ Round completed') : t('Runde beendet', 'Round finished')];
-        if (reward.isSrs) headlineParts.push('2× SRS-Bonus');
+        if (reward.isSrs) headlineParts.push('1,25× Onsen-Bonus');
+        if (reward.earnedRestPass) headlineParts.push('🍵 +1 Ruhetag!');
         if (reward.isNewRecord) headlineParts.unshift('🏆 NEUER REKORD!');
         $('overTutorMsg').textContent = headlineParts.join(' • ');
         $('overRewardSub').textContent = reward.xpEarned > 0
           ? (reward.clearedSrs
-            ? `✨ Repeat-Stapel komplett auf 0! (+100 Bonus-XP) • Wertung: ${reward.rating} ★`
+            ? `✨ Onsen komplett auf 0! (+25 Bonus-Koban) • Wertung: ${reward.rating} ★`
             : `Runden-Wertung: ${reward.rating} / 1000 ★${reward.label ? ` (${reward.label})` : ''}`)
           : '';
         const mEl = $('overMasteryLine');
@@ -3511,28 +4149,39 @@ Lesson notes:
       return blocks;
     }
 
-    function getStepsForTutorBlock(blockEntries) {
+    function hasForgeableKanji(entry) {
+      if (!hasDistinctKanji(entry)) return false;
+      const chars = extractKanjiChars(entry.kanji);
+      return chars.some(ch => {
+        const info = getKanjiMetaInfo(ch, entry);
+        const parts = String((info && info[1]) || '').split('+').map(s => s.trim()).filter(Boolean);
+        return parts.length >= 2;
+      });
+    }
+
+    function getStepsForTutorBlock(blockEntries, blockIdx = 0) {
       const kanjiWords = blockEntries.filter(hasDistinctKanji);
-      // Phase 1: Jedes Spiel ein neues japanisches Erlebnis (0 Kanji!)
+      const forgeWords = kanjiWords.filter(hasForgeableKanji);
+      // Phase 1 (gestrafft ~40% schneller!): Intro -> Erkennen -> Bauen/Schreiben -> Memory (NACH Koi & Bambus!)
       const steps = [
         { id: 'p1_intro', phase: 1 },
-        { id: 'p1_match', phase: 1 },
-        { id: 'p1_koi', phase: 1 },
-        { id: 'p1_bamboo', phase: 1 },
-        { id: 'p1_bingo', phase: 1 },
-        { id: 'p1_write_2', phase: 1 },
-        { id: 'p1_meteor_kana', phase: 1 }
+        { id: (blockIdx % 2 === 0 ? 'p1_koi' : 'p1_bingo'), phase: 1 },
+        { id: (blockIdx % 2 === 0 ? 'p1_bamboo' : 'p1_write_2'), phase: 1 },
+        { id: 'p1_match', phase: 1 }
       ];
-      // Phase 2: Erst wenn Kana & Schreiben sitzen, kommen die Kanji dazu!
+      // Phase 2 (Kanji): Erst kennenlernen -> Sumo (aktives Wiedererkennen!) -> Kanji-Schmiede (Bausteine!) -> Memory (Festigung zuletzt!)
       if (kanjiWords.length > 0) {
         steps.push({ id: 'p2_intro', phase: 2 });
-        steps.push({ id: 'p2_kana_kanji', phase: 2 });
         steps.push({ id: 'p2_sumo', phase: 2 });
+        if (forgeWords.length >= 2) steps.push({ id: 'p2_forge', phase: 2 });
+        steps.push({ id: 'p2_kana_kanji', phase: 2 });
       }
-      // Phase 3: Abwechslungsreicher Tempo-Mix (Shinkansen, Sushi-Band, Shuriken-Abwehr)
-      steps.push({ id: 'p3_shinkansen', phase: 3 });
-      steps.push({ id: 'p3_kanji_catch', phase: 3 });
-      steps.push({ id: 'p3_meteor', phase: 3 });
+      // Phase 3 (Tempo-Mix): 2 rotierende Action-Spiele je Block (alle 3 im Abschluss-Finale!)
+      const p3Pool = ['p3_shinkansen', 'p3_kanji_catch', 'p3_meteor'];
+      const p3A = p3Pool[blockIdx % 3];
+      const p3B = p3Pool[(blockIdx + 1) % 3];
+      steps.push({ id: p3A, phase: 3 });
+      steps.push({ id: p3B, phase: 3 });
       return steps;
     }
 
@@ -3554,14 +4203,21 @@ Lesson notes:
         let totalSteps = 0;
         let doneSteps = 0;
         blocks.forEach((b, idx) => {
-          const steps = getStepsForTutorBlock(b);
+          const steps = getStepsForTutorBlock(b, idx);
           totalSteps += steps.length;
           if (idx < (prog.completedBlocks || 0)) doneSteps += steps.length;
           else if (idx === (prog.blockIdx || 0) && (prog.completedBlocks || 0) < blocks.length) {
             doneSteps += Math.min(steps.length, prog.stepIdx || 0);
           }
         });
-        if (totalSteps > 0) return Math.min(100, Math.round((doneSteps / totalSteps) * 100));
+        if (totalSteps > 0) {
+          const rawPct = Math.min(100, Math.round((doneSteps / totalSteps) * 100));
+          // Falls das Siegel einer vormals 100%-Liste gebrochen ist, ehrlich unter 100% anzeigen!
+          if (key && Array.isArray(store.brokenSealLists) && store.brokenSealLists.includes(key) && rawPct >= 100) {
+            return 85;
+          }
+          return rawPct;
+        }
       }
       // Fallback für ältere gespeicherte wordStages
       const total = entries.reduce((sum, e) => sum + Math.min(7, getWordStageRec(e).stage || 0), 0);
@@ -3583,12 +4239,14 @@ Lesson notes:
       p1_write_2:       { icon: '✍️', de: ['Bento: Frei schreiben',      'Nur nach Bedeutung – ohne Bild-Hilfe. Wörter mit Tipp kommen nochmal!'], en: ['Bento: Free Recall',       'From meaning alone — words needing hints repeat until clean!'] },
       p1_meteor_kana:   { icon: '🥷', de: ['Ninja-Springen (Ruhig)',      'Springe von Dach zu Dach – kurze Wörter zuerst, noch ohne Kanji!'],      en: ['Roof Jump (Calm)',         'Leap from roof to roof — shorter words first, no Kanji yet!'] },
       p_weak_review:    { icon: '♨️', de: ['Onsen: Wackel-Wörter',        'Nur die Wörter, die eben noch gewackelt haben – ruhig & ohne Zeitdruck!'], en: ['Onsen: Shaky Words',       'Only the words that wobbled — calm & untimed!'] },
-      p2_kana_kanji:    { icon: '🎴', de: ['Hanafuda: Kana ↔ Kanji',      'Jetzt kommen die Kanji! Verknüpfe deine Kana-Wörter mit ihren Kanji.'],  en: ['Hanafuda: Kana ↔ Kanji',   'Now Kanji enter! Match each Kana reading with its Kanji.'] },
+      p2_kana_kanji:    { icon: '🎴', de: ['Hanafuda: Kana ↔ Kanji',      'Festige deine neuen Kanji: verbinde jedes Kanji mit seiner Lesung!'],  en: ['Hanafuda: Kana ↔ Kanji',   'Lock in your new Kanji: match each Kanji with its reading!'] },
       p2_sumo:          { icon: '🤼', de: ['Sumo-Kampf: Kanji-Duell',     'Schiebe deinen Gegner im Dohyo mit jeder richtigen Kanji-Bedeutung raus!'], en: ['Sumo Match: Kanji Duel',   'Push your rival out of the Dohyo with every right Kanji!'] },
+      p2_forge:         { icon: '⛩️', de: ['Kanji-Schmiede: Bausteine',   'Schmiede jedes Kanji aus seinen echten Radikal-Bausteinen zusammen!'],    en: ['Kanji Forge: Radicals',    'Forge each Kanji from its real radical building blocks!'] },
       p2_kanji_meaning: { icon: '🀄', de: ['Kanji ↔ Bedeutung',           'Erkenne die Kanji ohne Kana-Hilfe – ohne Zeitdruck.'],                   en: ['Kanji ↔ Meaning',          'Recognize each Kanji without Kana — untimed.'] },
-      p3_shinkansen:    { icon: '🚅', de: ['Shinkansen: Ausstiegstür',    'Unten ist dein Ticket – wenn die Schiebetür aufgeht: Mitte tippen zum Aussteigen oder roten Tür-zu-Knopf drücken!'], en: ['Shinkansen: Sliding Doors', 'Check your ticket below — when the doors open, tap the platform to get off or press Close Door!'] },
-      p3_kanji_catch:   { icon: '🍣', de: ['Sushi-Band: Schnell-Lesen',   'Unten siehst du deine Bestellung (+ Audio) – schnapp dir blitzschnell den richtigen Teller vom laufenden Band!'], en: ['Sushi Belt: Speed Reading', 'Check your order at the bottom (+ audio) — grab the right plate off the moving belt fast!'] },
-      p3_meteor:        { icon: '🥷', de: ['Ninja-Springen: Mix',         'Kana, Bedeutung & Kanji gemischt – springe rechtzeitig aufs nächste Dach!'], en: ['Roof Jump: Mix',         'Kana, meaning & Kanji mixed — leap to the next roof in time!'] }
+      p3_shinkansen:    { icon: '🚅', de: ['Shinkansen: Ausstiegstür',    'Unten ist dein Ticket – bis zu 5 Halte, manchmal fährt der Zug sogar durch!'], en: ['Shinkansen: Sliding Doors', 'Check your ticket below — up to 5 stops, and sometimes the train passes right through!'] },
+      p3_kanji_catch:   { icon: '🍣', de: ['Sushi-Band: Rush-Hour',       'Schnapp dir den richtigen Teller – in der 2. Hälfte startet die Rush-Hour!'], en: ['Sushi Belt: Rush Hour',    'Grab the right plate — Rush Hour kicks in during the second half!'] },
+      p3_meteor:        { icon: '🥷', de: ['Ninja-Springen: Kanji & Wort','Bedeutung oder Kanji – niemals bloßes Kana-Abtippen! Springe rechtzeitig!'], en: ['Roof Jump: Kanji & Meaning','Meaning or Kanji — never bare Kana copying! Leap in time!'] },
+      onsen_izakaya:    { icon: '🏮', de: ['Izakaya: Mini-Satz-Lücke',    'Wähle das passende Wort oder Kanji für den echten japanischen Alltagssatz!'], en: ['Izakaya: Sentence Gap',    'Pick the right word or Kanji to complete the real Japanese sentence!'] }
     };
 
     function getTutorProgressSnapshot(ctx) {
@@ -3614,13 +4272,13 @@ Lesson notes:
       const totalBlocks = blocks.length;
       const blockIdx = Math.min(totalBlocks - 1, ctx.blockIdx || 0);
       const stepIdx = ctx.stepIdx || 0;
-      const stepsInCurBlock = getStepsForTutorBlock(blocks[blockIdx]);
+      const stepsInCurBlock = getStepsForTutorBlock(blocks[blockIdx], blockIdx);
       const totalSteps = ctx.totalSteps || stepsInCurBlock.length;
 
       let totalAllSteps = 0;
       let doneBeforeCur = 0;
       blocks.forEach((b, idx) => {
-        const len = getStepsForTutorBlock(b).length;
+        const len = getStepsForTutorBlock(b, idx).length;
         totalAllSteps += len;
         if (idx < blockIdx) doneBeforeCur += len;
         else if (idx === blockIdx) doneBeforeCur += Math.min(len, stepIdx);
@@ -3737,7 +4395,7 @@ Lesson notes:
         return;
       }
 
-      const steps = getStepsForTutorBlock(ctx.blockEntries || []);
+      const steps = getStepsForTutorBlock(ctx.blockEntries || [], ctx.blockIdx || 0);
       const totalSteps = ctx.totalSteps || steps.length || 1;
       const totalBlocks = ctx.totalBlocks || 1;
       const nextStep = steps[ctx.stepIdx + 1] || null;
@@ -3753,6 +4411,11 @@ Lesson notes:
 
       prog.pendingWeakCheck = false;
       prog.pendingWeakPhase = null;
+      if (ctx.stepId === 'p_weak_review' && ctx.lists && ctx.lists.length === 1 && Array.isArray(store.brokenSealLists) && store.brokenSealLists.includes(ctx.lists[0])) {
+        archiveListNow(ctx.lists[0], { isRestore: true });
+        return;
+      }
+
       if (ctx.stepIdx + 1 < totalSteps) {
         prog.stepIdx = ctx.stepIdx + 1;
       } else {
@@ -3763,6 +4426,10 @@ Lesson notes:
         } else {
           prog.blockIdx = Math.max(0, totalBlocks - 1);
           prog.stepIdx = totalSteps;
+          // Liste hat gerade 100% erreicht → feierlich versiegeln & ins Schriftrollen-Archiv!
+          if (ctx.lists && ctx.lists.length === 1) {
+            archiveListNow(ctx.lists[0], { showStoryIfFirst: true, isRestore: false });
+          }
         }
       }
       persist();
@@ -3794,7 +4461,7 @@ Lesson notes:
         ? Math.max(0, Math.min(blocks.length - 1, forcedStep.blockIdx))
         : Math.max(0, Math.min(blocks.length - 1, prog.blockIdx || 0));
       let blockEntries = blocks[blockIdx];
-      let steps = getStepsForTutorBlock(blockEntries);
+      let steps = getStepsForTutorBlock(blockEntries, blockIdx);
       let stepIdx = hasForced
         ? Math.max(0, Math.min(steps.length - 1, forcedStep.stepIdx || 0))
         : Math.max(0, Math.min(steps.length - 1, prog.stepIdx || 0));
@@ -3802,7 +4469,16 @@ Lesson notes:
       let step = steps[stepIdx] || steps[0];
       let weakReviewEntries = [];
 
-      if (isGrandFinale) {
+      // Falls diese Liste ein gebrochenes Wachssiegel hat: gezielt die wackeligen Wörter nachschärfen, um das Siegel zu reparieren!
+      const isBrokenSealList = lists.length === 1 && Array.isArray(store.brokenSealLists) && store.brokenSealLists.includes(lists[0]);
+      if (isBrokenSealList && !hasForced) {
+        const shakyEntries = allEntries.filter(e => {
+          const s = getEntrySrs(e);
+          return s && (s.streak === 0 || isItemDue(s));
+        });
+        weakReviewEntries = shakyEntries.length > 0 ? shakyEntries.slice(0, 8) : allEntries.slice(0, 6);
+        step = { id: 'p_weak_review', phase: weakReviewEntries.some(hasDistinctKanji) ? 2 : 1 };
+      } else if (isGrandFinale) {
         const finaleSteps = [
           { id: 'p3_shinkansen', phase: 3 },
           { id: 'p3_kanji_catch', phase: 3 },
@@ -3827,7 +4503,7 @@ Lesson notes:
               prog.stepIdx = 0;
               blockIdx = prog.blockIdx;
               blockEntries = blocks[blockIdx];
-              steps = getStepsForTutorBlock(blockEntries);
+              steps = getStepsForTutorBlock(blockEntries, blockIdx);
               stepIdx = 0;
               step = steps[0];
             }
@@ -4067,6 +4743,20 @@ Lesson notes:
             }
           };
           launchSumo(lists);
+        } else if (step.id === 'p2_forge') {
+          const forgePool = kanjiInBlock.filter(hasForgeableKanji);
+          runtime.tutorContext = {
+            ...baseCtx,
+            poolEntries: forgePool.length > 0 ? forgePool : kanjiInBlock,
+            introducedEntries: unlockedEntries,
+            overrides: {
+              jpDisplay: 'kanji',
+              promptDisplay: store.settings.lang === 'en' ? 'en' : 'de',
+              quietAudio: true
+            }
+          };
+          if (typeof launchKanjiForge === 'function') launchKanjiForge(lists);
+          else launchSumo(lists);
         } else if (step.id === 'p2_kanji_meaning') {
           runtime.tutorContext = {
             ...baseCtx,
@@ -4220,6 +4910,52 @@ Lesson notes:
       });
     }
 
+    // Nur bei bekannten Homophonen (z. B. はし, あめ, かき) oder explizit hinterlegtem Pitch ein dezentes Fähnchen anzeigen!
+    const RELEVANT_PITCH_KANA = new Set(['はし', 'あめ', 'かき', 'さけ', 'かみ', 'くも', 'いる', 'きる', 'ふる', 'あつい', 'はやい', 'かえる', 'きく', 'とる', 'みる', 'あう', 'つく', 'なく', 'はな', 'いし', 'いま', 'かぜ', 'しろ', 'よる']);
+
+    function syncIntroNextState() {
+      const nextBtn = $('tIntroNextBtn');
+      const total = runtime.tutorIntroQueue.length;
+      if (!nextBtn) return;
+      const done = Boolean(runtime.introStepReady);
+      nextBtn.classList.toggle('opacity-55', !done);
+      nextBtn.textContent = runtime.tutorIntroIdx + 1 >= total
+        ? (done ? t('Los geht’s ▶', 'Let’s go ▶') : t('Tippe das Wort / decke Bausteine auf →', 'Practice / unveil parts first →'))
+        : (done ? t('Weiter →', 'Next →') : t('Kurz üben oder Weiter →', 'Practice or Next →'));
+    }
+
+    function checkIntroPracticeInput(fromSubmit = false) {
+      const e = runtime.tutorIntroQueue[runtime.tutorIntroIdx];
+      const inp = $('tIntroPracticeInput');
+      const slots = $('tIntroPracticeSlots');
+      if (!e || !inp) return;
+      const isJpMode = store.settings.inputMode === 'jp';
+      if (!isJpMode && !runtime.isComposing) {
+        const { kana, buffer } = convertRomajiStream(inp.value);
+        if (fromSubmit && buffer === 'n') inp.value = kana + 'ん';
+        else inp.value = kana + buffer;
+      }
+      const raw = inp.value.trim();
+      const targetToks = tokenizeKanaWord(normalizeKana(e.kana));
+      const typedToks = tokenizeKanaWord(normalizeKana(raw));
+      if (slots) {
+        slots.innerHTML = targetToks.map((tok, i) => {
+          const got = typedToks[i];
+          const ok = got === tok;
+          return `<span class="px-1.5 py-0.5 rounded-lg text-xs font-black jp border ${
+            ok ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200'
+              : (got ? 'bg-rose-500/20 border-rose-400 text-rose-200' : 'bg-slate-900 border-slate-700 text-slate-500')
+          }">${escapeHtml(ok ? tok : (got || '・'))}</span>`;
+        }).join('');
+      }
+      if (matchesJapaneseAnswer(raw, e)) {
+        runtime.introStepReady = true;
+        inp.classList.add('border-emerald-400', 'text-emerald-200');
+        sfx.hit(1);
+        syncIntroNextState();
+      }
+    }
+
     function renderTutorIntroCard() {
       const e = runtime.tutorIntroQueue[runtime.tutorIntroIdx];
       if (!e) {
@@ -4241,34 +4977,130 @@ Lesson notes:
       }
       persist();
 
+      runtime.introStepReady = false;
       $('tIntroCounter').textContent = `${runtime.tutorIntroIdx + 1} / ${total}`;
       $('tIntroEmoji').textContent = e.scene || '🇯🇵';
       $('tIntroDe').textContent = e.de;
       $('tIntroEn').textContent = e.en;
-      $('tIntroBridge').textContent = e.bridge || `${e.kana} = ${e.de}`;
+      const shownBridge = (phase === 2 && e.kanjiHint) ? e.kanjiHint : (e.bridge || `${e.kana} = ${e.de}`);
+      $('tIntroBridge').textContent = shownBridge;
+
+      // Persönliche Notiz nur anzeigen, wenn wirklich eine existiert (Minimalismus!)
+      const notePill = $('tIntroNoteBadge');
+      if (notePill) {
+        const hasNote = Boolean(e.notes && e.notes.trim() && e.notes.trim() !== shownBridge.trim());
+        notePill.textContent = hasNote ? `📝 ${e.notes.trim()}` : '';
+        notePill.classList.toggle('hidden', !hasNote);
+      }
+
+      // Pitch-Accent NUR anzeigen, wenn explizit gesetzt ODER bei relevantem Homophon (z. B. はし)!
+      const pitchBadge = $('tIntroPitchBadge');
+      if (pitchBadge) {
+        const showPitch = Boolean(e.pitch && e.pitch.trim()) || RELEVANT_PITCH_KANA.has(normalizeKana(e.kana));
+        if (showPitch && e.pitch) {
+          pitchBadge.textContent = `🎵 ${e.pitch}`;
+          pitchBadge.classList.remove('hidden');
+        } else if (showPitch) {
+          pitchBadge.textContent = `🎵 ${t('Achtung Tonhöhe!', 'Watch pitch!')}`;
+          pitchBadge.classList.remove('hidden');
+        } else {
+          pitchBadge.classList.add('hidden');
+        }
+      }
+
+      // Inline-Edit-Drawer zunächst geschlossen halten & Felder vorbelegen
+      const editDrawer = $('tIntroEditDrawer');
+      if (editDrawer) editDrawer.classList.add('hidden');
+      if ($('tIntroEditBridge')) $('tIntroEditBridge').value = e.bridge || '';
+      if ($('tIntroEditKanjiHint')) $('tIntroEditKanjiHint').value = e.kanjiHint || '';
+      if ($('tIntroEditNotes')) $('tIntroEditNotes').value = e.notes || '';
+      if ($('tIntroEditPitch')) $('tIntroEditPitch').value = e.pitch || '';
+      if ($('tIntroEditExampleJp')) $('tIntroEditExampleJp').value = e.exampleJp || '';
+      if ($('tIntroEditExampleDe')) $('tIntroEditExampleDe').value = e.exampleDe || '';
+
+      const practiceWrap = $('tIntroPracticeWrap');
+      const skipKnownBtn = $('tIntroSkipKnownBtn');
+      const bridgeBox = $('tIntroBridgeBox');
 
       if (phase === 1) {
-        // Phase 1: Kana + Klang + Bedeutung (NOCH KEIN KANJI!)
-        $('tIntroStageBadge').textContent = t('✨ Neues Wort (Kana & Klang)', '✨ New Word (Kana & Sound)');
+        // Phase 1: Minimalistisches Kana-Bento + 1× selbst tippen zum Verankern!
+        $('tIntroStageBadge').textContent = t('🍱 Neues Wort (Kana & Klang)', '🍱 New Word (Kana & Sound)');
         $('tIntroScriptWrap').classList.remove('hidden');
         $('tIntroKanji').textContent = e.kana;
         $('tIntroKana').textContent = e.romaji || kanaToApproxRomaji(e.kana);
         $('tIntroKanjiBox').classList.add('hidden');
+        if (bridgeBox) bridgeBox.classList.remove('hidden');
+        if (skipKnownBtn) skipKnownBtn.classList.remove('hidden');
+
+        if (practiceWrap) {
+          practiceWrap.classList.remove('hidden');
+          const inp = $('tIntroPracticeInput');
+          if (inp) {
+            inp.value = '';
+            inp.classList.remove('border-emerald-400', 'text-emerald-200');
+            const isJp = store.settings.inputMode === 'jp';
+            inp.readOnly = !isJp;
+            inp.setAttribute('inputmode', isJp ? 'text' : 'none');
+            inp.placeholder = isJp ? t('Kana 1× selbst tippen…', 'Type Kana once…') : t('Unten 1× selbst tippen…', 'Tap Kana once below…');
+          }
+          const kbd = $('tIntroRomajiKbd');
+          if (kbd) {
+            kbd.classList.toggle('hidden', store.settings.inputMode === 'jp');
+            if (!kbd.dataset.mounted) {
+              mountRomajiKeyboard('tIntroRomajiKbd', 'intro');
+              kbd.dataset.mounted = '1';
+            }
+          }
+          checkIntroPracticeInput(false);
+        }
         sfx.speak(e.kana, false, 'ja-JP');
       } else {
-        // Phase 2: Kanji + Lesung + Bausteine (ruhig, Audio nur per 🔊-Button)
+        // Phase 2: 2-Schritt Kanji-Teishoku — Bausteine nacheinander aufdecken!
         sfx.stop();
-        $('tIntroStageBadge').textContent = t('漢 Kanji kennenlernen', '漢 Meet the Kanji');
+        $('tIntroStageBadge').textContent = t('漢 Kanji-Teishoku (Aufdecken)', '漢 Kanji Teishoku (Unveil)');
         $('tIntroScriptWrap').classList.remove('hidden');
         $('tIntroKanji').textContent = e.kanji || e.kana;
         const readLine = e.readings && e.readings !== e.kana ? `${e.kana} • ${e.readings}` : e.kana;
         $('tIntroKana').textContent = readLine;
         $('tIntroKanjiBox').classList.remove('hidden');
-        renderKanjiBreakdownBoxes(e, $('tIntroComponentsList'), $('tIntroRelatedWrap'), $('tIntroRelatedList'), true);
+        if (practiceWrap) practiceWrap.classList.add('hidden');
+        if (skipKnownBtn) skipKnownBtn.classList.add('hidden');
+
+        // Bausteine interaktiv zum schrittweisen Aufdecken rendern!
+        const compWrap = $('tIntroComponentsList');
+        renderKanjiBreakdownBoxes(e, compWrap, $('tIntroRelatedWrap'), $('tIntroRelatedList'), true);
+        const rows = compWrap ? [...compWrap.children] : [];
+        if (rows.length > 0) {
+          let revealedCount = 0;
+          if (bridgeBox) bridgeBox.classList.add('opacity-40');
+          rows.forEach((rowEl, idx) => {
+            const innerHtml = rowEl.innerHTML;
+            const ch = extractKanjiChars(e.kanji)[idx] || '漢';
+            rowEl.dataset.revealed = '0';
+            rowEl.className = 'bg-indigo-500/15 border-2 border-dashed border-indigo-400/55 rounded-xl px-3 py-2.5 cursor-pointer transition hover:border-indigo-300 active:scale-[0.98]';
+            rowEl.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="jp text-2xl font-black text-indigo-200">${escapeHtml(ch)}</span><span class="text-xs font-black text-indigo-300">👆 ${t('Baustein aufdecken', 'Tap to unveil')}</span></div>`;
+            rowEl.addEventListener('click', () => {
+              if (rowEl.dataset.revealed === '1') return;
+              rowEl.dataset.revealed = '1';
+              rowEl.className = 'bg-slate-950/85 border border-emerald-400/50 rounded-xl px-3 py-2 space-y-1.5 anim-pop';
+              rowEl.innerHTML = innerHtml;
+              sfx.keyTick();
+              revealedCount++;
+              if (revealedCount >= rows.length) {
+                runtime.introStepReady = true;
+                if (bridgeBox) bridgeBox.classList.remove('opacity-40');
+                syncIntroNextState();
+              }
+            });
+          });
+        } else {
+          runtime.introStepReady = true;
+          if (bridgeBox) bridgeBox.classList.remove('opacity-40');
+        }
       }
 
       $('tIntroPrevBtn').classList.toggle('opacity-40', runtime.tutorIntroIdx === 0);
-      $('tIntroNextBtn').textContent = runtime.tutorIntroIdx + 1 >= total ? t('Los geht’s ▶', 'Let’s go ▶') : t('Weiter →', 'Next →');
+      syncIntroNextState();
       if ($('tIntroCard')) $('tIntroCard').scrollTop = 0;
       updateTutorProgressStrip();
     }
@@ -4307,32 +5139,57 @@ Lesson notes:
       const ranked = [...(dueEntries || [])].sort((a, b) => {
         const sa = getEntrySrs(a) || { streak: 0, wrongCount: 0, dueAt: 0 };
         const sb = getEntrySrs(b) || { streak: 0, wrongCount: 0, dueAt: 0 };
-        const scoreA = (sa.streak === 0 ? 100 : 0) + (sa.wrongCount || 0) * 15;
-        const scoreB = (sb.streak === 0 ? 100 : 0) + (sb.wrongCount || 0) * 15;
+        const confA = getTopConfusionPartnerIds(a.id).length > 0 ? 25 : 0;
+        const confB = getTopConfusionPartnerIds(b.id).length > 0 ? 25 : 0;
+        const scoreA = (sa.streak === 0 ? 100 : 0) + (sa.wrongCount || 0) * 15 + confA;
+        const scoreB = (sb.streak === 0 ? 100 : 0) + (sb.wrongCount || 0) * 15 + confB;
         if (scoreB !== scoreA) return scoreB - scoreA;
         return (sa.dueAt || 0) - (sb.dueAt || 0);
       });
       ranked.forEach(e => grouped[classifyOnsenBucket(e)].push(e));
+
+      // Erzfeind-Paare gezielt zusammen in den Kanji/Speed-Batch ziehen, damit man sie direkt gegeneinander übt!
+      const allMap = new Map(getAllEntries().map(e => [e.id, e]));
+      const enrichWithNemesis = (list, maxLen = 8) => {
+        const out = [];
+        const seen = new Set();
+        for (const e of list) {
+          if (out.length >= maxLen) break;
+          if (seen.has(e.id)) continue;
+          seen.add(e.id);
+          out.push(e);
+          const partners = getTopConfusionPartnerIds(e.id);
+          if (partners.length > 0 && out.length < maxLen) {
+            const pEntry = allMap.get(partners[0]);
+            if (pEntry && !seen.has(pEntry.id) && isEntryIntroduced(pEntry)) {
+              seen.add(pEntry.id);
+              out.push(pEntry);
+            }
+          }
+        }
+        return out;
+      };
 
       const queue = [];
       const order = ['kana', 'kanji', 'speed'];
       order.forEach(bucket => {
         const list = grouped[bucket];
         if (!list.length) return;
-        const batch = list.slice(0, 8);
+        const batch = bucket === 'kana' ? list.slice(0, 8) : enrichWithNemesis(list, 8);
         const rot = runtime.onsenGameRot[bucket] || 0;
         let choices;
         if (bucket === 'kana') {
           choices = batch.length >= 3
             ? ['p1_koi', 'p1_bamboo', 'p1_match', 'p1_bingo', 'p1_write_2']
-            : ['p1_bamboo', 'p1_write_2', 'p1_meteor_kana'];
+            : ['p1_bamboo', 'p1_write_2'];
         } else if (bucket === 'kanji') {
+          const hasForge = batch.filter(hasForgeableKanji).length >= 2;
           choices = batch.length >= 3
-            ? ['p2_sumo', 'p2_kana_kanji', 'p2_kanji_meaning']
+            ? (hasForge ? ['p2_sumo', 'p2_forge', 'p2_kana_kanji', 'onsen_izakaya'] : ['p2_sumo', 'p2_kana_kanji', 'onsen_izakaya'])
             : ['p2_sumo', 'p2_kanji_meaning'];
         } else {
           choices = batch.length >= 3
-            ? ['p3_shinkansen', 'p3_kanji_catch', 'p3_meteor']
+            ? ['p3_shinkansen', 'onsen_izakaya', 'p3_kanji_catch', 'p3_meteor']
             : ['p3_meteor', 'p3_shinkansen'];
         }
         const stepId = choices[rot % choices.length];
@@ -4414,6 +5271,14 @@ Lesson notes:
         } else if (sid === 'p2_sumo') {
           runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: langPrompt, quietAudio: true } };
           launchSumo(lists);
+        } else if (sid === 'p2_forge') {
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: langPrompt, quietAudio: true } };
+          if (typeof launchKanjiForge === 'function') launchKanjiForge(lists);
+          else launchSumo(lists);
+        } else if (sid === 'onsen_izakaya') {
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: langPrompt, quietAudio: true } };
+          if (typeof launchIzakaya === 'function') launchIzakaya(lists);
+          else launchSumo(lists);
         } else if (sid === 'p2_kanji_meaning') {
           runtime.tutorContext = { ...baseCtx, overrides: { snapMode: 'reverse', jpDisplay: 'kanji', promptDisplay: langPrompt, noTimer: true, exactQueue: true, quietAudio: true } };
           launchSnap(lists);
@@ -4430,7 +5295,7 @@ Lesson notes:
       };
 
       runtime.tutorContext = baseCtx;
-      const briefSub = `${meta.icon} ${pool.length} ${t(pool.length === 1 ? 'Wort' : 'Wörter', pool.length === 1 ? 'word' : 'words')} · 2× Koban`;
+      const briefSub = `${meta.icon} ${pool.length} ${t(pool.length === 1 ? 'Wort' : 'Wörter', pool.length === 1 ? 'word' : 'words')} · 1,25× Koban`;
       showTutorGameBrief(item.stepId, briefSub, startNow);
     }
 
@@ -4483,7 +5348,7 @@ Lesson notes:
       if (srs.bestRating > 0) {
         rows.push({
           key: '__SRS__',
-          label: t('🔁 Repeat-Stapel (2× XP)', '🔁 Repeat Stack (2× XP)'),
+          label: t('♨️ Onsen-Stapel (1,25× 🪙)', '♨️ Onsen Stack (1.25× 🪙)'),
           rating: srs.bestRating || 0,
           speed: srs.clearedTotal ? `${srs.clearedTotal} ✓` : '',
           trophy: '⚡',
@@ -4493,13 +5358,35 @@ Lesson notes:
       }
 
       rows.sort((a, b) => b.rating - a.rating);
-      if ($('rankingModalTitle')) $('rankingModalTitle').textContent = t('Bestleistungen', 'Personal Records');
-      if ($('rankingModalSub')) $('rankingModalSub').textContent = t('Deine Rekorde & Pokale', 'Your records & trophies');
+      if ($('rankingModalTitle')) $('rankingModalTitle').textContent = t('Bestleistungen & Erfolge', 'Records & Achievements');
+      if ($('rankingModalSub')) $('rankingModalSub').textContent = t('Qualität, Ruhetage & echte Ninja-Meilensteine', 'Quality, Rest Passes & real Ninja milestones');
       if ($('rankingModalStreak')) $('rankingModalStreak').textContent = `🔥 ${store.dailyStreak || 0}`;
       if ($('rankingModalKoban')) $('rankingModalKoban').textContent = `🪙 ${typeof getKobanBalance === 'function' ? getKobanBalance() : (store.totalXp || 0)}`;
       if ($('rankingModalTrophies')) $('rankingModalTrophies').textContent = `👹 ${countMasteredLists()}`;
       if ($('rankingModalTrophiesLbl')) $('rankingModalTrophiesLbl').textContent = t('Gemeistert', 'Mastered');
       if ($('rankingModalSoon')) $('rankingModalSoon').textContent = t('👥 Mitglieder-Rangliste folgt bald!', '👥 Member leaderboard coming soon!');
+
+      // 🍵 Onsen-Ruhetage anzeigen
+      if ($('rankingRestPassCount')) $('rankingRestPassCount').textContent = `${store.restPasses || 0} / 3 🍵`;
+
+      // 🏅 Echte Ninja-Achievements rendern
+      const achWrap = $('rankingAchievementsWrap');
+      if (achWrap) {
+        const isEn = store.settings && store.settings.lang === 'en';
+        achWrap.innerHTML = NINJA_ACHIEVEMENTS.map(a => {
+          const got = Boolean(store.achievements && store.achievements[a.id]);
+          return `
+            <div class="rounded-xl p-2.5 border ${got ? 'bg-amber-500/15 border-amber-400/50' : 'bg-slate-950/70 border-slate-800 opacity-65'}">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-base leading-none">${a.icon}</span>
+                <span class="text-[9px] font-black ${got ? 'text-emerald-300' : 'text-amber-300/80'}">${got ? '✓' : `+${a.rewardKoban}🪙`}</span>
+              </div>
+              <div class="text-[11px] font-black ${got ? 'text-white' : 'text-slate-300'} mt-1 leading-tight">${escapeHtml(isEn ? a.en : a.de)}</div>
+              <div class="text-[9px] font-semibold text-slate-400 mt-0.5 leading-snug">${escapeHtml(isEn ? a.descEn : a.descDe)}</div>
+            </div>
+          `;
+        }).join('');
+      }
 
       if (rows.length === 0) {
         box.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">${t('Spiele eine Runde, um Rekorde zu sammeln 🏆', 'Play a round to start setting records 🏆')}</div>`;
@@ -4600,7 +5487,7 @@ Lesson notes:
         const blocks = splitIntoBalancedBlocks(selEntries);
         const prog = store.tutorProgress && store.tutorProgress[tKey] ? store.tutorProgress[tKey] : null;
         const curBlockIdx = prog ? Math.min(blocks.length - 1, prog.blockIdx || 0) : 0;
-        const curBlockSteps = blocks[curBlockIdx] ? getStepsForTutorBlock(blocks[curBlockIdx]).length : 1;
+        const curBlockSteps = blocks[curBlockIdx] ? getStepsForTutorBlock(blocks[curBlockIdx], curBlockIdx).length : 1;
         const curStepNum = prog ? Math.min(curBlockSteps, (prog.stepIdx || 0) + 1) : 1;
         const pct = computeMasteryPct(selEntries, tKey);
         const trophy = getTrophyForPct(pct);

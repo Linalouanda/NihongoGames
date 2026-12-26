@@ -11,15 +11,15 @@
   <meta name="apple-mobile-web-app-title" content="頑張RUN" />
   <meta name="theme-color" content="#faf7f0" id="metaThemeColor" />
   <meta name="referrer" content="no-referrer" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=86" />
-  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=86" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=87" />
+  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png?v=87" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=86" />
+  <link rel="stylesheet" href="styles.css?v=87" />
 </head>
 <body class="arcade-bg select-none">
 
@@ -33,7 +33,7 @@
       <!-- Außerhalb von Spielen: Ruhige Marken-Leiste -->
       <div id="topNavTabs" class="flex-1 min-w-0 flex items-center justify-between gap-1.5">
         <button id="brandHomeBtn" type="button" class="flex items-center gap-2 min-w-0 text-left cursor-pointer active:scale-95 transition rounded-xl pr-1" title="Zurück zum Hauptmenü">
-          <img src="logo-mark.png?v=86" alt="頑張RUN" onerror="this.outerHTML='<span class=&quot;w-8 h-8 rounded-xl bg-slate-900 border-2 border-rose-500/50 flex items-center justify-center text-lg shrink-0&quot;>🥷</span>'" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-700/80 object-cover shrink-0 shadow-sm" />
+          <img src="logo-mark.png?v=87" alt="頑張RUN" onerror="this.outerHTML='<span class=&quot;w-8 h-8 rounded-xl bg-slate-900 border-2 border-rose-500/50 flex items-center justify-center text-lg shrink-0&quot;>🥷</span>'" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-700/80 object-cover shrink-0 shadow-sm" />
           <div class="leading-tight shrink-0">
             <div class="font-black text-base sm:text-lg text-white tracking-tight whitespace-nowrap pr-1"><span class="jp">頑張</span><span class="text-rose-500 italic inline-block pr-1">RUN</span></div>
           </div>
@@ -108,7 +108,7 @@
             <button id="tutorRepeatQuickBtn" type="button" class="py-2.5 px-3 rounded-2xl bg-amber-500/15 border border-amber-400/45 text-amber-300 text-base font-black tabular-nums flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition shadow-sm" title="Onsen-Wiederholung">
               <span>♨️</span>
               <span id="tutorDueCount">0</span>
-              <span id="tutorOnsen2xPill" class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">2×</span>
+              <span id="tutorOnsen2xPill" class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">1,25×</span>
             </button>
           </div>
         </div>
@@ -175,46 +175,76 @@
       </div>
     </section>
 
-    <!-- ==================== WORT-BENTO-KARTE (RUHIG & LUFTIG) ==================== -->
-    <section id="tutorIntroView" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-3.5 sm:p-4 gap-3">
+    <!-- ==================== WORT-BENTO-KARTE (INTERAKTIVES 2-SCHRITT-TEISHOKU) ==================== -->
+    <section id="tutorIntroView" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-3 sm:p-4 gap-2.5">
       <div class="shrink-0 flex items-center justify-between gap-2">
         <span id="tIntroStageBadge" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-xs font-black text-emerald-300 truncate">🍱 Neues Wort</span>
-        <div class="flex items-center gap-2 shrink-0">
-          <span id="tIntroCounter" class="text-sm font-black text-slate-400 tabular-nums">1 / 6</span>
-          <button id="tIntroQuitBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-900 border-2 border-slate-800 text-sm font-black text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="tIntroEditToggleBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-900 border border-amber-400/40 text-xs font-black text-amber-300 flex items-center justify-center cursor-pointer" title="Eselsbrücke / Notiz anpassen">✏️</button>
+          <span id="tIntroCounter" class="text-xs font-black text-slate-400 tabular-nums px-1">1 / 6</span>
+          <button id="tIntroQuitBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-900 border-2 border-slate-800 text-xs font-black text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
         </div>
       </div>
 
       <div id="tIntroCard" class="flex-1 min-h-0 scroll-area bento-tray flex flex-col justify-start text-center gap-2.5">
         <!-- Bento Hauptfach: Reisbett mit Wort & Klang -->
-        <div class="bento-cell-rice p-4 space-y-2 w-full">
-          <div id="tIntroEmoji" class="text-6xl leading-none">🏛️</div>
+        <div class="bento-cell-rice p-3.5 space-y-1.5 w-full relative">
+          <span id="tIntroPitchBadge" class="hidden absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/45 text-[10px] font-black text-indigo-200 jp"></span>
+          <div id="tIntroEmoji" class="text-5xl leading-none">🏛️</div>
 
-          <div id="tIntroScriptWrap" class="hidden space-y-1 pt-1">
-            <div id="tIntroKanji" class="jp text-4xl font-black text-white">大使館</div>
-            <div id="tIntroKana" class="jp text-lg font-bold text-cyan-300">たいしかん</div>
+          <div id="tIntroScriptWrap" class="hidden space-y-0.5 pt-0.5">
+            <div id="tIntroKanji" class="jp text-3xl sm:text-4xl font-black text-white">大使館</div>
+            <div id="tIntroKana" class="jp text-base sm:text-lg font-bold text-cyan-300">たいしかん</div>
           </div>
 
-          <div class="flex items-center justify-center gap-2.5 pt-1">
-            <button id="tIntroPlayBtn" type="button" class="px-5 py-2.5 btn-3d btn-3d-noren font-black text-sm flex items-center gap-1.5 cursor-pointer">
+          <div class="flex items-center justify-center gap-2 pt-1">
+            <button id="tIntroPlayBtn" type="button" class="px-4 py-2 btn-3d btn-3d-noren font-black text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
               <span>🔊</span><span data-i18n="btnListen">Anhören</span>
             </button>
-            <button id="tIntroSlowBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-slate-800 border-2 border-slate-700 text-slate-200 font-extrabold text-sm flex items-center gap-1 cursor-pointer">
+            <button id="tIntroSlowBtn" type="button" class="px-3.5 py-2 rounded-2xl bg-slate-800 border-2 border-slate-700 text-slate-200 font-extrabold text-xs sm:text-sm flex items-center gap-1 cursor-pointer">
               <span>🐢</span><span data-i18n="btnSlow">Langsam</span>
             </button>
           </div>
         </div>
 
+        <!-- Inline Quick-Edit Drawer (nur sichtbar wenn ✏️ angetippt!) -->
+        <div id="tIntroEditDrawer" class="hidden w-full bento-cell-side p-3 text-left space-y-2 border-2 border-amber-400/50 anim-pop">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-black uppercase tracking-wider text-amber-300">✏️ Begriff direkt anpassen</span>
+            <button id="tIntroAiBridgeBtn" type="button" class="px-2 py-0.5 rounded-lg bg-indigo-500/20 border border-indigo-400/45 text-[10px] font-black text-indigo-200 cursor-pointer">✨ Neue KI-Eselsbrücke</button>
+          </div>
+          <div class="space-y-1">
+            <label class="text-[10px] font-bold text-slate-400">🐴 Klang-Eselsbrücke</label>
+            <input id="tIntroEditBridge" type="text" placeholder="Eselsbrücke…" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-[10px] font-bold text-slate-400">漢 Kanji-Merkbild (optische Hilfe)</label>
+            <input id="tIntroEditKanjiHint" type="text" placeholder="z. B. Ohr + Hand = nehmen…" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-400" />
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <input id="tIntroEditNotes" type="text" placeholder="📝 Persönliche Notiz…" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400" />
+            <input id="tIntroEditPitch" type="text" placeholder="🎵 Pitch (z. B. は↓し)" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs jp text-white focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <input id="tIntroEditExampleJp" type="text" placeholder="🏮 Beispielsatz (JP)" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs jp text-white focus:outline-none focus:border-emerald-400" />
+            <input id="tIntroEditExampleDe" type="text" placeholder="Übersetzung (DE/EN)" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div class="flex justify-end gap-1.5 pt-0.5">
+            <button id="tIntroEditCancelBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 cursor-pointer">Abbrechen</button>
+            <button id="tIntroEditSaveBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black cursor-pointer">💾 Speichern</button>
+          </div>
+        </div>
+
         <!-- Bento Beilagen-Fächer -->
-        <div class="w-full bento-cell-side p-3.5 space-y-0.5">
+        <div class="w-full bento-cell-side p-3 space-y-0.5">
           <div class="text-[10px] font-black uppercase tracking-wider text-emerald-400">🍱 Bedeutung</div>
-          <div id="tIntroDe" class="text-xl font-black text-white leading-snug">Botschaft</div>
-          <div id="tIntroEn" class="text-sm font-bold text-slate-400">embassy</div>
+          <div id="tIntroDe" class="text-lg sm:text-xl font-black text-white leading-snug">Botschaft</div>
+          <div id="tIntroEn" class="text-xs sm:text-sm font-bold text-slate-400">embassy</div>
         </div>
 
         <div id="tIntroKanjiBox" class="hidden w-full space-y-2 text-left">
           <div class="bento-cell-side p-3 space-y-2">
-            <div class="text-xs font-black uppercase tracking-wider text-indigo-300" data-i18n="lblComponents">🧩 Bausteine</div>
+            <div class="text-xs font-black uppercase tracking-wider text-indigo-300" data-i18n="lblComponents">🧩 Bausteine (antippen zum Aufdecken)</div>
             <div id="tIntroComponentsList" class="space-y-1.5 text-sm"></div>
           </div>
           <div id="tIntroRelatedWrap" class="hidden bento-cell-side p-3 space-y-1.5">
@@ -223,15 +253,29 @@
           </div>
         </div>
 
-        <div class="w-full bento-cell-side p-3.5 text-left">
-          <div class="text-xs font-black uppercase tracking-wider text-amber-300" data-i18n="lblMnemonic">🐴 Eselsbrücke</div>
-          <p id="tIntroBridge" class="text-base font-bold text-amber-100 mt-1 leading-snug"></p>
+        <div id="tIntroBridgeBox" class="w-full bento-cell-side p-3 text-left transition-opacity">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black uppercase tracking-wider text-amber-300" data-i18n="lblMnemonic">🐴 Eselsbrücke</span>
+            <button id="tIntroSkipKnownBtn" type="button" class="hidden px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-[10px] font-black text-emerald-300 cursor-pointer">✓ Kann ich schon</button>
+          </div>
+          <p id="tIntroBridge" class="text-sm sm:text-base font-bold text-amber-100 mt-1 leading-snug"></p>
+          <p id="tIntroNoteBadge" class="hidden text-xs font-bold text-cyan-200 mt-1.5 pt-1.5 border-t border-slate-700/60 leading-snug"></p>
+        </div>
+
+        <!-- Phase 1 Mini-Interaktion: Kana 1× kurz selbst tippen! -->
+        <div id="tIntroPracticeWrap" class="hidden w-full bento-cell-side p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2 px-0.5">
+            <span class="text-[10px] font-black uppercase tracking-wider text-cyan-300">✍️ 1× selbst tippen zum Merken</span>
+            <div id="tIntroPracticeSlots" class="flex flex-wrap items-center justify-end gap-1"></div>
+          </div>
+          <input id="tIntroPracticeInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Unten tippen…" class="w-full bg-slate-950 border-2 border-cyan-500/45 focus:border-cyan-400 rounded-xl px-3 py-1.5 text-center jp font-black text-lg text-white focus:outline-none" />
+          <div id="tIntroRomajiKbd" class="rkbd-wrap space-y-1 pt-0.5"></div>
         </div>
       </div>
 
-      <div class="shrink-0 flex items-center gap-2.5">
-        <button id="tIntroPrevBtn" type="button" class="px-5 py-3.5 rounded-2xl bg-slate-900 border-2 border-slate-800 text-base font-black text-slate-200 cursor-pointer">←</button>
-        <button id="tIntroNextBtn" type="button" class="flex-1 py-3.5 px-5 btn-3d btn-3d-matcha font-black text-base cursor-pointer" data-i18n="btnNextArrow">Weiter →</button>
+      <div class="shrink-0 flex items-center gap-2">
+        <button id="tIntroPrevBtn" type="button" class="px-4 py-3 rounded-2xl bg-slate-900 border-2 border-slate-800 text-base font-black text-slate-200 cursor-pointer">←</button>
+        <button id="tIntroNextBtn" type="button" class="flex-1 py-3 px-4 btn-3d btn-3d-matcha font-black text-sm sm:text-base cursor-pointer" data-i18n="btnNextArrow">Weiter →</button>
       </div>
     </section>
 
@@ -325,7 +369,7 @@
         <div class="grid grid-cols-2 gap-3">
           <button type="button" data-open-setup="meteor" class="setup-trigger col-span-2 card-3d p-4 flex items-center justify-between text-left gap-3 transition cursor-pointer">
             <div class="flex items-center gap-3.5">
-              <img src="logo-mark.png?v=86" alt="Ninja-Springen" onerror="this.outerHTML='<span class=&quot;w-12 h-12 rounded-2xl bg-indigo-500/15 border-2 border-indigo-400/40 flex items-center justify-center text-2xl shrink-0&quot;>🥷</span>'" class="w-12 h-12 rounded-2xl border-2 border-indigo-400/50 object-cover shrink-0 shadow-sm" />
+              <img src="logo-mark.png?v=87" alt="Ninja-Springen" onerror="this.outerHTML='<span class=&quot;w-12 h-12 rounded-2xl bg-indigo-500/15 border-2 border-indigo-400/40 flex items-center justify-center text-2xl shrink-0&quot;>🥷</span>'" class="w-12 h-12 rounded-2xl border-2 border-indigo-400/50 object-cover shrink-0 shadow-sm" />
               <div>
                 <div class="font-black text-base text-white" data-i18n="hubMeteorTitle">Ninja-Springen</div>
                 <div class="text-xs font-semibold text-slate-400 mt-0.5" data-i18n="hubMeteorSub">Springe von Dach zu Dach • Tempo wählbar</div>
@@ -437,6 +481,28 @@
               <div class="text-xs font-semibold text-slate-400 mt-0.5" data-i18n="hubShinkansenSub">Fahrt zum Mount Fuji</div>
             </div>
           </button>
+
+          <button type="button" data-open-setup="forge" class="setup-trigger card-3d p-4 flex flex-col justify-between text-left gap-3 transition cursor-pointer">
+            <div class="flex items-center justify-between w-full">
+              <span class="w-12 h-12 rounded-2xl bg-indigo-500/15 border-2 border-indigo-400/45 flex items-center justify-center text-2xl">⛩️</span>
+              <span id="bestForgeTag" class="text-xs font-extrabold text-slate-400">0</span>
+            </div>
+            <div>
+              <div class="font-black text-base text-white" data-i18n="hubForgeTitle">Kanji-Schmiede</div>
+              <div class="text-xs font-semibold text-slate-400 mt-0.5" data-i18n="hubForgeSub">Bausteine zusammenschmieden</div>
+            </div>
+          </button>
+
+          <button type="button" data-open-setup="izakaya" class="setup-trigger card-3d p-4 flex flex-col justify-between text-left gap-3 transition cursor-pointer">
+            <div class="flex items-center justify-between w-full">
+              <span class="w-12 h-12 rounded-2xl bg-amber-500/15 border-2 border-amber-400/45 flex items-center justify-center text-2xl">🏮</span>
+              <span id="bestIzakayaTag" class="text-xs font-extrabold text-slate-400">0</span>
+            </div>
+            <div>
+              <div class="font-black text-base text-white" data-i18n="hubIzakayaTitle">Izakaya-Satz</div>
+              <div class="text-xs font-semibold text-slate-400 mt-0.5" data-i18n="hubIzakayaSub">Mini-Satz Lückentext</div>
+            </div>
+          </button>
         </div>
       </div>
 
@@ -444,7 +510,7 @@
         <button id="hubRepeatBtn" type="button" class="w-full card-3d px-4 py-3.5 flex items-center justify-between transition cursor-pointer">
           <span class="flex items-center gap-2.5 text-base font-black text-amber-300">
             <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 14c0-2 1.5-2.5 1.5-4.5S8 7 8 5"/><path d="M12 14c0-2 1.5-2.5 1.5-4.5S12 7 12 5"/><path d="M16 14c0-2 1.5-2.5 1.5-4.5S16 7 16 5"/><path d="M4 17c2 2.5 14 2.5 16 0"/></svg>
-            <span data-i18n="repeatStackTitle">Onsen-Wiederholung</span><span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">2× XP</span>
+            <span data-i18n="repeatStackTitle">Onsen-Wiederholung</span><span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">1,25× 🪙</span>
           </span>
           <span class="flex items-center gap-2">
             <span id="navRepeatBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-400 text-slate-950">0</span>
@@ -686,9 +752,9 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
               <h2 class="text-base font-black text-amber-300">♨️ <span data-i18n="repeatStackTitle">Onsen-Wiederholung</span> (<span id="repeatDueTotal">0</span>)</h2>
-              <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">⚡ 2× XP</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">⚡ 1,25× 🪙</span>
             </div>
-            <p id="repeatStatsSub" class="text-xs text-slate-300 mt-0.5">Rekord: — • Alle auf 0 = +100 Bonus-XP</p>
+            <p id="repeatStatsSub" class="text-xs text-slate-300 mt-0.5">Rekord: — • Alle auf 0 = +25 Bonus-Koban</p>
           </div>
           <button id="repeatBackBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 shrink-0 whitespace-nowrap cursor-pointer" data-i18n="btnBack">← Zurück</button>
         </div>
@@ -736,6 +802,21 @@
             </div>
             <input id="decksSearchInput" type="text" data-i18n-ph="phSearchLists" placeholder="Listen durchsuchen..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" />
             <div id="decksChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-0.5"></div>
+          </div>
+        </details>
+
+        <!-- 1b. Versiegeltes Schriftrollen-Archiv (100% gemeisterte Listen) -->
+        <details id="secDecksArchive" class="hidden bg-slate-900/90 border border-amber-400/40 rounded-2xl p-3.5 group">
+          <summary class="flex items-center justify-between gap-2 cursor-pointer list-none">
+            <span class="text-xs font-black uppercase tracking-wider text-amber-300">📦 Schriftrollen-Archiv (100 % Versiegelt)</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="decksArchiveSummary" class="px-2 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-[10px] font-black text-amber-200">0</span>
+              <span class="text-slate-400 text-xs">▾</span>
+            </div>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-slate-800/80 space-y-2">
+            <p class="text-[11px] text-slate-400 leading-snug">Diese Schriftrollen sind versiegelt & laufen im Onsen weiter. Wenn Wörter im Onsen verblassen, bricht das Siegel (−50 🪙) und sie kehren zurück auf deinen Übungstisch!</p>
+            <div id="decksArchiveList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           </div>
         </details>
 
@@ -948,6 +1029,24 @@
               <button type="button" data-ttsrate="1.12" class="ttsrate-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer" data-i18n="speedFast">Schnell</button>
             </div>
           </div>
+          <div class="space-y-2 pt-2 border-t border-slate-800/70">
+            <div class="text-[11px] font-bold text-slate-300">⚡ Sprach-Engine (iPhone / Offline vs. Online)</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-ttsengine="system" class="ttsengine-pill py-2 px-2 rounded-xl text-xs font-extrabold cursor-pointer">⚡ iPhone-Stimme (0ms)</button>
+              <button type="button" data-ttsengine="hd" class="ttsengine-pill py-2 px-2 rounded-xl text-xs font-extrabold cursor-pointer">🌐 Google HD-Audio</button>
+            </div>
+            <div id="jaVoicePickerWrap" class="space-y-1">
+              <label for="settingJaVoiceSelect" class="text-[10px] font-bold text-slate-400">Japanische Stimme (z. B. O-ren Enhanced):</label>
+              <select id="settingJaVoiceSelect" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs font-bold text-cyan-200 focus:outline-none focus:border-cyan-400"></select>
+              <p class="text-[10px] text-slate-400 leading-snug">iPhone-Tipp: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Japanisch → <b>O-ren (Erweitert)</b> laden & hier auswählen.</p>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-slate-800/70">
+            <button id="toggleGlobalDistBtn" type="button" class="w-full py-2.5 px-3 rounded-xl border text-xs font-extrabold flex items-center justify-between cursor-pointer">
+              <span>🌐 Bekannte Wörter (alle Listen) als 50/50-Ablenkung</span>
+              <span id="globalDistStateLabel">An</span>
+            </button>
+          </div>
         </div>
       </details>
 
@@ -1123,7 +1222,7 @@
         </div>
       </details>
 
-      <div class="text-center text-xs font-bold text-slate-400 pb-2">頑張RUN • v86</div>
+      <div class="text-center text-xs font-bold text-slate-400 pb-2">頑張RUN • v87</div>
     </section>
 
     <!-- ==================== SPIEL 1: KAITEN-SUSHI LAUFBAND (CLEAN & MINIMAL!) ==================== -->
@@ -1731,6 +1830,52 @@
       </div>
     </section>
 
+    <!-- ==================== SPIEL 10: KANJI-SCHMIEDE (BAUSTEINE ZUSAMMENSETZEN) ==================== -->
+    <section id="gameForge" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-3 gap-2.5">
+      <div class="shrink-0 card-3d p-3.5 text-center space-y-1.5 relative">
+        <span id="forgeCounterPill" class="absolute top-2.5 left-3 px-2 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/45 text-[10px] font-black text-indigo-200 tabular-nums">⛩️ 1/6</span>
+        <button id="forgeAudioBtn" type="button" class="absolute top-2.5 right-3 w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 text-cyan-300 flex items-center justify-center cursor-pointer" title="Anhören">🔊</button>
+        <div id="forgeEmoji" class="text-3xl leading-none">⚒️</div>
+        <div id="forgeMeaning" class="text-xl sm:text-2xl font-black text-white leading-tight px-8">nehmen</div>
+        <div id="forgeReading" class="jp text-sm font-black text-cyan-300">とる</div>
+        <div id="forgeWordHint" class="text-[11px] font-bold text-slate-400"></div>
+      </div>
+
+      <!-- Schmiede-Amboss: Gewählte Bausteine -->
+      <div class="flex-1 min-h-0 flex flex-col justify-center items-center gap-2.5 px-2">
+        <div id="forgeResultKanji" class="hidden jp text-6xl font-black text-amber-300 anim-pop drop-shadow">取</div>
+        <div id="forgeSlotsWrap" class="flex flex-wrap items-center justify-center gap-2"></div>
+        <div id="forgeTipLine" class="text-xs font-bold text-amber-200 text-center min-h-[18px]"></div>
+      </div>
+
+      <!-- Baustein-Auswahl -->
+      <div class="shrink-0 space-y-2">
+        <div id="forgePartsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        <div class="flex items-center justify-between gap-2">
+          <button id="forgeResetBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-black text-slate-300 cursor-pointer">↺ Leeren</button>
+          <button id="forgeHintBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-amber-400/15 border border-amber-400/45 text-xs font-black text-amber-300 cursor-pointer">💡 Baustein-Tipp</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SPIEL 11: IZAKAYA-MINI-SATZ (LÜCKENTEXT · ONSEN & SPIELE) ==================== -->
+    <section id="gameIzakaya" class="hidden flex-1 flex flex-col justify-between overflow-hidden max-w-lg w-full mx-auto p-3 gap-3">
+      <div class="shrink-0 card-3d p-4 space-y-2.5 relative">
+        <div class="flex items-center justify-between gap-2">
+          <span id="izaProgressPill" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-[11px] font-black text-amber-200 tabular-nums">🏮 1/6</span>
+          <button id="izaAudioBtn" type="button" class="w-9 h-9 rounded-xl btn-3d btn-3d-yuzu flex items-center justify-center cursor-pointer" title="Satz anhören">🔊</button>
+        </div>
+        <div id="izaSentenceJp" class="jp text-xl sm:text-2xl font-black text-white leading-relaxed text-center py-2"></div>
+        <div id="izaSentenceDe" class="text-xs sm:text-sm font-bold text-slate-300 text-center bg-slate-950/60 rounded-xl px-3 py-2 border border-slate-800"></div>
+      </div>
+
+      <div id="izaChoicesGrid" class="flex-1 min-h-0 grid grid-cols-2 gap-2.5 content-center"></div>
+
+      <div class="shrink-0 text-center text-[11px] font-bold text-slate-400">
+        <span id="izaFooterHint">🏮 Wähle das passende Wort für die Lücke!</span>
+      </div>
+    </section>
+
     <!-- ==================== RUNDE BEENDET / AUSWERTUNG (NICHT BEI MEMORY) ==================== -->
     <section id="gameOverScreen" class="hidden flex-1 scroll-area p-4 max-w-lg w-full mx-auto flex flex-col justify-between gap-4">
       <div class="space-y-4">
@@ -1821,6 +1966,8 @@
           <div id="corrCorrectSub" class="text-xs font-bold text-emerald-200 mt-1"></div>
         </div>
       </div>
+
+      <div id="corrContrastBox" class="hidden bg-indigo-500/10 border border-indigo-400/35 rounded-2xl p-2.5"></div>
 
       <div id="corrReasonBox" class="bg-amber-500/10 border border-amber-500/35 rounded-2xl p-2.5">
         <div class="text-[10px] font-black uppercase tracking-wider text-amber-300" data-i18n="corrWhyMnemonic">💡 Warum / Eselsbrücke</div>
@@ -1934,12 +2081,39 @@
             </div>
           </div>
 
-          <div class="space-y-1 pb-2">
+          <div class="space-y-1">
             <div class="flex items-center justify-between gap-2">
-              <label class="text-[10px] font-black uppercase tracking-wider text-slate-400" data-i18n="lblMnemonicNotePlain">Eselsbrücke / Notiz</label>
+              <label class="text-[10px] font-black uppercase tracking-wider text-slate-400" data-i18n="lblMnemonicNotePlain">Eselsbrücke (Klang)</label>
               <button id="editEntryGenBridgeBtn" type="button" class="px-2 py-0.5 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-[10px] font-black text-indigo-200 cursor-pointer" data-i18n="btnGenBridge">🎲 KI-Eselsbrücke</button>
             </div>
-            <textarea id="editEntryBridge" rows="3" data-i18n-ph="phEnterMnemonic" placeholder="Merkhilfe eingeben..." class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-amber-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400"></textarea>
+            <textarea id="editEntryBridge" rows="2" data-i18n-ph="phEnterMnemonic" placeholder="Klang-Eselsbrücke eingeben..." class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-amber-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400"></textarea>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-[10px] font-black uppercase tracking-wider text-indigo-300">漢 Kanji-Merkbild (optische Hilfe)</label>
+            <input id="editEntryKanjiHint" type="text" placeholder="z. B. 耳 Ohr + 又 Hand = nehmen…" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-indigo-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="space-y-1 min-w-0">
+              <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">📝 Notiz</label>
+              <input id="editEntryNotes" type="text" placeholder="Eigene Notiz…" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
+            </div>
+            <div class="space-y-1 min-w-0">
+              <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">🎵 Pitch (optional)</label>
+              <input id="editEntryPitch" type="text" placeholder="z. B. は↓し" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white focus:outline-none focus:border-cyan-400" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pb-2">
+            <div class="space-y-1 min-w-0">
+              <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">🏮 Beispielsatz (JP)</label>
+              <input id="editEntryExampleJp" type="text" placeholder="日本語の例文…" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs jp text-white focus:outline-none focus:border-emerald-400" />
+            </div>
+            <div class="space-y-1 min-w-0">
+              <label class="text-[10px] font-black uppercase tracking-wider text-slate-400">Übersetzung</label>
+              <input id="editEntryExampleDe" type="text" placeholder="Bedeutung…" class="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-400" />
+            </div>
           </div>
         </div>
 
@@ -1994,7 +2168,25 @@
             <div id="rankingModalTrophiesLbl" class="text-[10px] font-bold text-slate-400 mt-0.5">Gemeistert</div>
           </div>
         </div>
-        <div id="tutorRankingList" class="space-y-2"></div>
+        <!-- Onsen-Ruhetage (Urlaubstag / Streak-Schutz) -->
+        <div id="rankingRestPassWrap" class="rounded-2xl bg-emerald-500/10 border border-emerald-400/40 p-3 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-emerald-300">🍵 Onsen-Ruhetage (Streak-Schutz)</span>
+            <span id="rankingRestPassCount" class="px-2 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-400/50 text-xs font-black text-emerald-200 tabular-nums">0 / 3</span>
+          </div>
+          <p id="rankingRestPassDesc" class="text-[11px] font-semibold text-slate-300 leading-snug">Schützt deinen Streak automatisch bei 1 Urlaubs- oder Pausentag! Verdienbar durch Rekordbrechen (≥ 850 ★), 7 Tage Streak oder 3× Onsen auf 0.</p>
+        </div>
+
+        <!-- Echte Ninja-Achievements -->
+        <div class="space-y-2">
+          <div class="text-xs font-black uppercase tracking-wider text-amber-300">🏅 Ninja-Achievements</div>
+          <div id="rankingAchievementsWrap" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <div class="space-y-2 pt-1 border-t border-slate-800/70">
+          <div class="text-xs font-black uppercase tracking-wider text-cyan-300">📊 Listen-Bestleistungen</div>
+          <div id="tutorRankingList" class="space-y-2"></div>
+        </div>
         <div id="rankingModalSoon" class="rounded-2xl border border-dashed border-slate-700/80 bg-slate-950/40 px-3 py-2.5 text-center text-[11px] font-bold text-slate-400">
           👥 Mitglieder-Rangliste folgt bald!
         </div>
@@ -2075,12 +2267,31 @@
     </div>
   </div>
 
-  <script src="core.js?v=86"></script>
-  <script src="regions/tokyo.js?v=86"></script>
-  <script src="regions/chubu.js?v=86"></script>
-  <script src="regions/kansai.js?v=86"></script>
-  <script src="dojo.js?v=86"></script>
-  <script src="games.js?v=86"></script>
-  <script src="intro.js?v=86"></script>
+  <!-- ==================== SENSEI-SCHRIFTROLLEN-SIEGEL STORY MODAL ==================== -->
+  <div id="sealStoryModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-[65] flex items-center justify-center p-4">
+    <div class="card-3d max-w-md w-full p-5 space-y-3.5 shadow-2xl border-2 border-amber-400/60 anim-pop">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="sealStoryIcon" class="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-400/50 flex items-center justify-center text-2xl shrink-0">🥷</span>
+          <div class="min-w-0">
+            <div id="sealStoryBadge" class="text-[10px] font-black uppercase tracking-wider text-amber-300">Sensei · Schriftrollen-Archiv</div>
+            <h3 id="sealStoryTitle" class="text-base font-black text-white leading-tight truncate">Das rote Wachssiegel</h3>
+          </div>
+        </div>
+        <button id="sealStoryReplayAudioBtn" type="button" class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-400/50 text-amber-200 flex items-center justify-center shrink-0 cursor-pointer" title="Sensei anhören">🔊</button>
+      </div>
+      <div id="sealStoryListPill" class="hidden px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-800 text-xs font-black text-cyan-200 text-center"></div>
+      <p id="sealStoryText" class="text-sm font-semibold text-slate-200 leading-relaxed"></p>
+      <button id="sealStoryCloseBtn" type="button" class="w-full py-3 rounded-2xl btn-3d btn-3d-matcha font-black text-sm cursor-pointer">Verstanden, Sensei! 🙇</button>
+    </div>
+  </div>
+
+  <script src="core.js?v=87"></script>
+  <script src="regions/tokyo.js?v=87"></script>
+  <script src="regions/chubu.js?v=87"></script>
+  <script src="regions/kansai.js?v=87"></script>
+  <script src="dojo.js?v=87"></script>
+  <script src="games.js?v=87"></script>
+  <script src="intro.js?v=87"></script>
 </body>
 </html>

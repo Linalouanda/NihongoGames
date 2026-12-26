@@ -11,7 +11,7 @@ window.JAPAN_REGIONS.push({
   de: 'Chūbu · Mount Fuji',
   en: 'Chūbu · Mt. Fuji',
   icon: '🗻',
-  ticketCost: 800, // Shinkansen-Ticket nach Abschluss aller 10 Tokio-Stempel!
+  ticketCost: 1500, // Shinkansen-Ticket nach Abschluss aller 10 Tokio-Stempel!
   accent: '#0ea5e9',
   stamps: [
     {
@@ -31,10 +31,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Shizuoka • Teefelder', placeEn: 'Shizuoka • Tea Fields',
       factDe: 'Rund 40 % des japanischen Grüntees wachsen auf Shizuokas sonnigen Hügeln.',
       factEn: 'Around 40% of Japan’s green tea grows on Shizuoka’s sunny hills.',
-      reqDe: '2 neue Listen (100 %) & 4 Tage Regions-Streak', reqEn: '2 new full lists (100%) & 4-day streak',
-      check: s => s.masteredLists >= 2 && s.streak >= 4,
-      progress: s => `👹 ${Math.min(2, s.masteredLists)}/2 · 🔥 ${Math.min(4, s.streak)}/4`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 2) + Math.min(1, s.streak / 4)) / 2) * 100))
+      reqDe: '2 neue Listen (100 %) & 28 Tage Streak', reqEn: '2 new full lists (100%) & 28-day streak',
+      check: s => s.masteredLists >= 2 && s.streak >= 28,
+      progress: s => `👹 ${Math.min(2, s.masteredLists)}/2 · 🔥 ${Math.min(28, s.streak)}/28`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 2) + Math.min(1, s.streak / 28)) / 2) * 100))
     },
     {
       id: 'cb_kawaguchi', kanji: '河口', hanko: '逆富士', souvenir: '🌊',
@@ -64,10 +64,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Chureito-Pagode', placeEn: 'Chureito Pagoda',
       factDe: '398 Stufen führen hinauf zur berühmten roten 5-stöckigen Pagode vor dem Fuji.',
       factEn: '398 steps climb up to the iconic red 5-story pagoda facing Mt. Fuji.',
-      reqDe: '7 neue Listen (100 %) & 7 Tage Regions-Streak', reqEn: '7 new full lists (100%) & 7-day streak',
-      check: s => s.masteredLists >= 7 && s.streak >= 7,
-      progress: s => `👹 ${Math.min(7, s.masteredLists)}/7 · 🔥 ${Math.min(7, s.streak)}/7`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 7) + Math.min(1, s.streak / 7)) / 2) * 100))
+      reqDe: '7 neue Listen (100 %) & 40 Tage Streak', reqEn: '7 new full lists (100%) & 40-day streak',
+      check: s => s.masteredLists >= 7 && s.streak >= 40,
+      progress: s => `👹 ${Math.min(7, s.masteredLists)}/7 · 🔥 ${Math.min(40, s.streak)}/40`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 7) + Math.min(1, s.streak / 40)) / 2) * 100))
     },
     {
       id: 'cb_matsumoto', kanji: '松本', hanko: '烏城', souvenir: '⚔️',
@@ -97,10 +97,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Takayama • Altstadt', placeEn: 'Takayama • Old Town',
       factDe: 'Traditionelle Holz-Handwerkskunst & rote Sarubobo-Puppen aus Hida.',
       factEn: 'Famous for Edo-period carpentry and red Sarubobo lucky charms.',
-      reqDe: '12 neue Listen (100 %) & 10 Tage Regions-Streak', reqEn: '12 new full lists & 10-day streak',
-      check: s => s.masteredLists >= 12 && s.streak >= 10,
-      progress: s => `👹 ${Math.min(12, s.masteredLists)}/12 · 🔥 ${Math.min(10, s.streak)}/10`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 12) + Math.min(1, s.streak / 10)) / 2) * 100))
+      reqDe: '12 neue Listen (100 %) & 52 Tage Streak', reqEn: '12 new full lists & 52-day streak',
+      check: s => s.masteredLists >= 12 && s.streak >= 52,
+      progress: s => `👹 ${Math.min(12, s.masteredLists)}/12 · 🔥 ${Math.min(52, s.streak)}/52`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 12) + Math.min(1, s.streak / 52)) / 2) * 100))
     },
     {
       id: 'cb_nagano', kanji: '長野', hanko: '雪猿', souvenir: '🐒',
@@ -119,10 +119,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Kanazawa • Kenroku-en', placeEn: 'Kanazawa • Kenroku-en',
       factDe: 'Einer der drei schönsten Landschaftsgärten Japans – berühmt für Blattgold.',
       factEn: 'One of Japan’s three finest gardens, famed for gold leaf & stone lanterns.',
-      reqDe: '15 neue Listen (100 %), 14 Tage Streak & 2.500 Koban', reqEn: '15 new lists, 14-day streak & 2,500 Koban',
-      check: s => s.masteredLists >= 15 && s.streak >= 14 && s.totalKoban >= 2500,
-      progress: s => `👹 ${Math.min(15, s.masteredLists)}/15 · 🔥 ${Math.min(14, s.streak)}/14`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 15) + Math.min(1, s.streak / 14) + Math.min(1, s.totalKoban / 2500)) / 3) * 100))
+      reqDe: '15 neue Listen (100 %), 65 Tage Streak & 2.500 Koban', reqEn: '15 new lists, 65-day streak & 2,500 Koban',
+      check: s => s.masteredLists >= 15 && s.streak >= 65 && s.totalKoban >= 2500,
+      progress: s => `👹 ${Math.min(15, s.masteredLists)}/15 · 🔥 ${Math.min(65, s.streak)}/65`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 15) + Math.min(1, s.streak / 65) + Math.min(1, s.totalKoban / 2500)) / 3) * 100))
     }
   ],
   renderPostcard(unlockedSet, extrasHtml = '') {

@@ -14,15 +14,15 @@ const UPCOMING_REGIONS_PREVIEW = [
   { id: 'okinawa',  jp: '沖縄',   icon: '🌺', de: 'Okinawa',            en: 'Okinawa' }
 ];
 
-// 6 Ninja Wetter-Jutsu (忍術 · 4 Jahreszeiten + 2 Nacht-Jutsu):
-// Jedes Jutsu lässt sich ENTWEDER durch Disziplin-Streak (kostenlos!) ODER durch Koban-Münzen meistern!
+// 6 Ninja Wetter-Jutsu (忍術 · 4 Jahreszeiten + 2 kombinierbare Prestige-Add-ons!):
+// Jahreszeiten: über nahtlosen Streak ODER Koban; Feuerwerk & Laternen: besonders wertvolle, kombinierbare Koban-Highlights!
 const POSTCARD_EXTRAS = [
-  { id: 'spring',   group: 'season', icon: '🌸', streakReq: 3,  cost: 150, de: 'Sakura-Jutsu (春)',       en: 'Sakura Jutsu (春)' },
-  { id: 'summer',   group: 'season', icon: '🌻', streakReq: 5,  cost: 250, de: 'Glühwürmchen-Jutsu (夏)', en: 'Firefly Jutsu (夏)' },
-  { id: 'autumn',   group: 'season', icon: '🍁', streakReq: 7,  cost: 380, de: 'Herbstwind-Jutsu (秋)',   en: 'Autumn Wind Jutsu (秋)' },
-  { id: 'winter',   group: 'season', icon: '❄️', streakReq: 10, cost: 500, de: 'Schnee-Jutsu (冬)',       en: 'Snow Jutsu (冬)' },
-  { id: 'hanabi',   group: 'addon',  icon: '🎆', streakReq: 12, cost: 550, de: 'Hanabi-Jutsu (花火)',     en: 'Hanabi Jutsu (花火)' },
-  { id: 'lanterns', group: 'addon',  icon: '🏮', streakReq: 14, cost: 650, de: 'Laternen-Jutsu (天灯)',   en: 'Lantern Jutsu (天灯)' }
+  { id: 'spring',   group: 'season', icon: '🌸', streakReq: 7,  cost: 600,  de: 'Sakura-Jutsu (春)',       en: 'Sakura Jutsu (春)' },
+  { id: 'summer',   group: 'season', icon: '🌻', streakReq: 12, cost: 850,  de: 'Glühwürmchen-Jutsu (夏)', en: 'Firefly Jutsu (夏)' },
+  { id: 'autumn',   group: 'season', icon: '🍁', streakReq: 16, cost: 1150, de: 'Herbstwind-Jutsu (秋)',   en: 'Autumn Wind Jutsu (秋)' },
+  { id: 'winter',   group: 'season', icon: '❄️', streakReq: 21, cost: 1500, de: 'Schnee-Jutsu (冬)',       en: 'Snow Jutsu (冬)' },
+  { id: 'hanabi',   group: 'addon',  icon: '🎆', streakReq: 0,  cost: 2400, de: 'Hanabi-Jutsu (花火)',     en: 'Hanabi Jutsu (花火)' },
+  { id: 'lanterns', group: 'addon',  icon: '🏮', streakReq: 0,  cost: 3000, de: 'Laternen-Jutsu (天灯)',   en: 'Lantern Jutsu (天灯)' }
 ];
 
 function getJapanRegions() {
@@ -121,11 +121,14 @@ function getGoshuinStatsSnapshot() {
 
 function getScaledExtraForRegion(ex, reg) {
   const order = (reg && reg.order) ? reg.order : 1;
-  const mult = 1 + Math.max(0, order - 1) * 0.5; // Tokio 1×, Chūbu 1.5×, Kansai 2×, danach +0.5× je Region
+  // Tokio 1×, Chūbu 1.8×, Kansai 2.8× (danach +1.0× je Region)
+  const costMult = order <= 1 ? 1 : (order === 2 ? 1.8 : 2.8 + Math.max(0, order - 3) * 1.0);
+  // Nahtlos weiterlaufende Streak-Ziele für Jahreszeiten (Add-ons Hanabi & Laternen bleiben exklusive Koban-Highlights!)
+  const streakOffset = order <= 1 ? 0 : (order === 2 ? 32 : 76 + Math.max(0, order - 3) * 45);
   return {
     ...ex,
-    streakReq: Math.round(ex.streakReq * mult),
-    cost: Math.round((ex.cost * mult) / 25) * 25
+    streakReq: ex.streakReq > 0 ? (ex.streakReq + streakOffset) : 0,
+    cost: Math.round((ex.cost * costMult) / 50) * 50
   };
 }
 
@@ -175,8 +178,7 @@ function getStatsForRegion(reg, rawStats) {
   const base = meta.regionBaselines && meta.regionBaselines[reg.id];
   if (!base) return rawStats;
   const delta = k => Math.max(0, (rawStats[k] || 0) - (base[k] || 0));
-  const rs = meta.regionStreaks && meta.regionStreaks[reg.id];
-  const regStreak = rs ? Math.max(rs.count || 0, rs.maxCount || 0) : 0;
+  // WICHTIG: Der Lern-Streak läuft beim Regionswechsel nahtlos weiter (fängt NICHT wieder bei 0 an!)
   return {
     ...rawStats,
     xp: delta('xp'),
@@ -184,7 +186,7 @@ function getStatsForRegion(reg, rawStats) {
     masteredLists: delta('masteredLists'),
     lists50: delta('lists50'),
     tutorSteps: delta('tutorSteps'),
-    streak: regStreak,
+    streak: rawStats.streak || 0,
     plays: delta('plays'),
     srsMastered: delta('srsMastered'),
     onsenCleared: delta('onsenCleared')
@@ -469,7 +471,9 @@ function togglePostcardExtra(extraId, targetRegionId = null) {
     const bal = getKobanBalance();
     if (bal < scaled.cost) {
       if (typeof triggerFeedback === 'function') {
-        triggerFeedback(false, t(`🔥 ${scaled.streakReq} Tage Regions-Streak oder ${scaled.cost} 🪙 nötig`, `Need 🔥 ${scaled.streakReq}-day region streak or ${scaled.cost} 🪙`));
+        triggerFeedback(false, scaled.streakReq > 0
+          ? t(`🔥 ${scaled.streakReq} Tage Streak oder ${scaled.cost} 🪙 nötig`, `Need 🔥 ${scaled.streakReq}-day streak or ${scaled.cost} 🪙`)
+          : t(`✨ Prestige-Jutsu: ${scaled.cost} 🪙 nötig (mit jeder Jahreszeit kombinierbar!)`, `✨ Prestige Jutsu: ${scaled.cost} 🪙 needed (combinable with any season!)`));
       }
       return;
     }
@@ -566,8 +570,9 @@ function renderDojoSanctuary() {
       host.innerHTML = activeReg.renderPostcard(regState.unlockedSet, extrasSvg);
     }
 
-    // 3. Die 3 großen Kacheln unter der Postkarte (Streak • Koban • Reisebuch)
-    if ($('tutorStreakBadge')) $('tutorStreakBadge').textContent = `🔥 ${sync.stats.streak}`;
+    // 3. Die 3 großen Kacheln unter der Postkarte (Streak + ggf. 🍵 Ruhetage • Koban • Reisebuch)
+    const restCount = (typeof store !== 'undefined' && store && store.restPasses) || 0;
+    if ($('tutorStreakBadge')) $('tutorStreakBadge').textContent = restCount > 0 ? `🔥 ${sync.stats.streak} · 🍵${restCount}` : `🔥 ${sync.stats.streak}`;
     if ($('tutorXpBadge')) $('tutorXpBadge').textContent = `🪙 ${sync.stats.kobanBalance}`;
     if ($('goshuinBtnLabel')) $('goshuinBtnLabel').textContent = `${regState.count}/${regState.total}`;
   } catch (err) {
@@ -753,7 +758,7 @@ function renderGoshuinModal() {
             <span class="text-[11px] font-black truncate">${escapeHtml(isEn ? ex.en : ex.de)}</span>
           </span>
           <span class="text-[10px] font-black shrink-0 tabular-nums ${active ? 'text-emerald-300' : (unlocked ? 'text-slate-400' : 'text-amber-300')}">${
-            unlocked ? (active ? 'AN ✓' : 'AUS') : (regState.isOpen ? `🔥${scaled.streakReq} / ${scaled.cost}🪙` : '🔒')
+            unlocked ? (active ? 'AN ✓' : 'AUS') : (regState.isOpen ? (scaled.streakReq > 0 ? `🔥${scaled.streakReq} / ${scaled.cost}🪙` : `✨ ${scaled.cost}🪙`) : '🔒')
           }</span>
         `;
         btn.addEventListener('click', () => togglePostcardExtra(ex.id, reg.id));

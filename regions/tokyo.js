@@ -43,10 +43,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Shibuya • Hachikō', placeEn: 'Shibuya • Hachikō',
       factDe: 'Der treue Akita-Hund Hachikō wartete neun Jahre lang am Bahnhof Shibuya.',
       factEn: 'Loyal Akita dog Hachikō waited at Shibuya Station for nine years.',
-      reqDe: '3 komplette Listen (100 %) & 3 Tage Streak', reqEn: '3 full lists (100%) & 3-day streak',
-      check: s => s.masteredLists >= 3 && s.streak >= 3,
-      progress: s => `👹 ${Math.min(3, s.masteredLists)}/3 · 🔥 ${Math.min(3, s.streak)}/3`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 3) + Math.min(1, s.streak / 3)) / 2) * 100))
+      reqDe: '3 komplette Listen (100 %) & 5 Tage Streak', reqEn: '3 full lists (100%) & 5-day streak',
+      check: s => s.masteredLists >= 3 && s.streak >= 5,
+      progress: s => `👹 ${Math.min(3, s.masteredLists)}/3 · 🔥 ${Math.min(5, s.streak)}/5`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 3) + Math.min(1, s.streak / 5)) / 2) * 100))
     },
     {
       id: 'tk_tower', kanji: '芝塔', hanko: '東京', souvenir: '🗼',
@@ -65,10 +65,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Odaiba • Rainbow Bridge', placeEn: 'Odaiba • Rainbow Bridge',
       factDe: 'Die 798 m lange Hängebrücke über der Tokio-Bucht leuchtet abends in bunten Farben.',
       factEn: 'This 798 m suspension bridge across Tokyo Bay glows with colorful lights at night.',
-      reqDe: '5 komplette Listen (100 %) & 5 Tage Streak', reqEn: '5 full lists (100%) & 5-day streak',
-      check: s => s.masteredLists >= 5 && s.streak >= 5,
-      progress: s => `👹 ${Math.min(5, s.masteredLists)}/5 · 🔥 ${Math.min(5, s.streak)}/5`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 5) + Math.min(1, s.streak / 5)) / 2) * 100))
+      reqDe: '5 komplette Listen (100 %) & 10 Tage Streak', reqEn: '5 full lists (100%) & 10-day streak',
+      check: s => s.masteredLists >= 5 && s.streak >= 10,
+      progress: s => `👹 ${Math.min(5, s.masteredLists)}/5 · 🔥 ${Math.min(10, s.streak)}/10`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 5) + Math.min(1, s.streak / 10)) / 2) * 100))
     },
     {
       id: 'tk_sumida', kanji: '隅田', hanko: '屋形', souvenir: '⛵',
@@ -98,10 +98,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Meiji-Schrein • Harajuku', placeEn: 'Meiji Shrine • Harajuku',
       factDe: 'Mitten in der Megastadt umgibt ein ruhiger Wald aus 100.000 Bäumen den Schrein.',
       factEn: 'A tranquil forest of 100,000 trees surrounds the shrine right inside Tokyo.',
-      reqDe: '8 komplette Listen (100 %) & 7 Tage Streak', reqEn: '8 full lists (100%) & 7-day streak',
-      check: s => s.masteredLists >= 8 && s.streak >= 7,
-      progress: s => `👹 ${Math.min(8, s.masteredLists)}/8 · 🔥 ${Math.min(7, s.streak)}/7`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 8) + Math.min(1, s.streak / 7)) / 2) * 100))
+      reqDe: '8 komplette Listen (100 %) & 16 Tage Streak', reqEn: '8 full lists (100%) & 16-day streak',
+      check: s => s.masteredLists >= 8 && s.streak >= 16,
+      progress: s => `👹 ${Math.min(8, s.masteredLists)}/8 · 🔥 ${Math.min(16, s.streak)}/16`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 8) + Math.min(1, s.streak / 16)) / 2) * 100))
     },
     {
       id: 'tk_skytree', kanji: '押上', hanko: '晴空', souvenir: '✨',
@@ -120,10 +120,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Kaiserpalast • Nijūbashi', placeEn: 'Imperial Palace • Nijūbashi',
       factDe: 'Der Kaiserpalast ruht auf den gewaltigen Steinmauern der alten Edo-Burg – eine ruhige grüne Oase mitten in Tokio.',
       factEn: 'The Imperial Palace rests on the massive stone walls of Edo Castle — a tranquil oasis right in central Tokyo.',
-      reqDe: '10 komplette Listen (100 %) & 10 Tage Streak', reqEn: '10 full lists (100%) & 10-day streak',
-      check: s => s.masteredLists >= 10 && s.streak >= 10,
-      progress: s => `👹 ${Math.min(10, s.masteredLists)}/10 · 🔥 ${Math.min(10, s.streak)}/10`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 10) + Math.min(1, s.streak / 10)) / 2) * 100))
+      reqDe: '10 komplette Listen (100 %) & 21 Tage Streak', reqEn: '10 full lists (100%) & 21-day streak',
+      check: s => s.masteredLists >= 10 && s.streak >= 21,
+      progress: s => `👹 ${Math.min(10, s.masteredLists)}/10 · 🔥 ${Math.min(21, s.streak)}/21`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 10) + Math.min(1, s.streak / 21)) / 2) * 100))
     }
   ],
   renderPostcard(unlockedSet, extrasHtml = '') {

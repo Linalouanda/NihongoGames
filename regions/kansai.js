@@ -11,7 +11,7 @@ window.JAPAN_REGIONS.push({
   de: 'Kansai · Kyoto & Nara',
   en: 'Kansai · Kyoto & Nara',
   icon: '⛩️',
-  ticketCost: 1600, // Shinkansen-Ticket nach Abschluss aller 10 Chūbu-Stempel!
+  ticketCost: 3200, // Shinkansen-Ticket nach Abschluss aller 10 Chūbu-Stempel!
   accent: '#f59e0b',
   stamps: [
     {
@@ -31,10 +31,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Arashiyama • Bambuswald', placeEn: 'Arashiyama Bamboo Grove',
       factDe: 'Das Rascheln der hohen Bambushalme zählt zu Japans offiziellen Klanglandschaften.',
       factEn: 'The rustling bamboo stalks are listed among Japan’s 100 Soundscapes.',
-      reqDe: '4 neue Listen (100 %) & 5 Tage Regions-Streak', reqEn: '4 new full lists (100%) & 5-day streak',
-      check: s => s.masteredLists >= 4 && s.streak >= 5,
-      progress: s => `👹 ${Math.min(4, s.masteredLists)}/4 · 🔥 ${Math.min(5, s.streak)}/5`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 4) + Math.min(1, s.streak / 5)) / 2) * 100))
+      reqDe: '4 neue Listen (100 %) & 75 Tage Streak', reqEn: '4 new full lists (100%) & 75-day streak',
+      check: s => s.masteredLists >= 4 && s.streak >= 75,
+      progress: s => `👹 ${Math.min(4, s.masteredLists)}/4 · 🔥 ${Math.min(75, s.streak)}/75`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 4) + Math.min(1, s.streak / 75)) / 2) * 100))
     },
     {
       id: 'ks_nara', kanji: '奈良', hanko: '鹿苑', souvenir: '🦌',
@@ -64,10 +64,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Gion • Laternen-Gasse', placeEn: 'Gion • Lantern District',
       factDe: 'Abends erleuchten rote Papierlaternen die alten Teehäuser in Gion.',
       factEn: 'At dusk, warm paper lanterns glow along Gion’s wooden teahouses.',
-      reqDe: '10 neue Listen (100 %) & 10 Tage Regions-Streak', reqEn: '10 new full lists & 10-day streak',
-      check: s => s.masteredLists >= 10 && s.streak >= 10,
-      progress: s => `👹 ${Math.min(10, s.masteredLists)}/10 · 🔥 ${Math.min(10, s.streak)}/10`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 10) + Math.min(1, s.streak / 10)) / 2) * 100))
+      reqDe: '10 neue Listen (100 %) & 90 Tage Streak', reqEn: '10 new full lists & 90-day streak',
+      check: s => s.masteredLists >= 10 && s.streak >= 90,
+      progress: s => `👹 ${Math.min(10, s.masteredLists)}/10 · 🔥 ${Math.min(90, s.streak)}/90`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 10) + Math.min(1, s.streak / 90)) / 2) * 100))
     },
     {
       id: 'ks_dotonbori', kanji: '道頓', hanko: '大阪', souvenir: '🐙',
@@ -97,10 +97,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Kinkaku-ji • Goldener Pavillon', placeEn: 'Kinkaku-ji Golden Pavilion',
       factDe: 'Die oberen beiden Stockwerke sind vollständig mit echtem Blattgold überzogen.',
       factEn: 'Its upper two floors are completely covered in shimmering gold leaf.',
-      reqDe: '16 neue Listen (100 %), 15 Tage Streak & 3.000 Koban', reqEn: '16 new lists, 15-day streak & 3,000 Koban',
-      check: s => s.masteredLists >= 16 && s.streak >= 15 && s.totalKoban >= 3000,
-      progress: s => `👹 ${Math.min(16, s.masteredLists)}/16 · 🔥 ${Math.min(15, s.streak)}/15`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 16) + Math.min(1, s.streak / 15) + Math.min(1, s.totalKoban / 3000)) / 3) * 100))
+      reqDe: '16 neue Listen (100 %), 105 Tage Streak & 3.000 Koban', reqEn: '16 new lists, 105-day streak & 3,000 Koban',
+      check: s => s.masteredLists >= 16 && s.streak >= 105 && s.totalKoban >= 3000,
+      progress: s => `👹 ${Math.min(16, s.masteredLists)}/16 · 🔥 ${Math.min(105, s.streak)}/105`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 16) + Math.min(1, s.streak / 105) + Math.min(1, s.totalKoban / 3000)) / 3) * 100))
     },
     {
       id: 'ks_himeji', kanji: '姫路', hanko: '白鷺', souvenir: '🦢',
@@ -119,10 +119,10 @@ window.JAPAN_REGIONS.push({
       placeDe: 'Kyoto • Großmeister-Nacht', placeEn: 'Kyoto • Grandmaster Night',
       factDe: 'Tsukimi – im Herbst feiert ganz Japan das ruhige Betrachten des Vollmonds.',
       factEn: 'Tsukimi is Japan’s beloved autumn tradition of admiring the harvest moon.',
-      reqDe: '20 neue Listen (100 %), 21 Tage Streak & 4.500 Koban', reqEn: '20 new lists, 21-day streak & 4,500 Koban',
-      check: s => s.masteredLists >= 20 && s.streak >= 21 && s.totalKoban >= 4500,
-      progress: s => `👹 ${Math.min(20, s.masteredLists)}/20 · 🔥 ${Math.min(21, s.streak)}/21`,
-      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 20) + Math.min(1, s.streak / 21) + Math.min(1, s.totalKoban / 4500)) / 3) * 100))
+      reqDe: '20 neue Listen (100 %), 120 Tage Streak & 4.500 Koban', reqEn: '20 new lists, 120-day streak & 4,500 Koban',
+      check: s => s.masteredLists >= 20 && s.streak >= 120 && s.totalKoban >= 4500,
+      progress: s => `👹 ${Math.min(20, s.masteredLists)}/20 · 🔥 ${Math.min(120, s.streak)}/120`,
+      pct: s => Math.min(100, Math.round(((Math.min(1, s.masteredLists / 20) + Math.min(1, s.streak / 120) + Math.min(1, s.totalKoban / 4500)) / 3) * 100))
     }
   ],
   renderPostcard(unlockedSet, extrasHtml = '') {
