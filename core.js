@@ -982,8 +982,9 @@
         }
         if (statusEl) {
           const engine = (store && store.settings && store.settings.ttsEngine === 'hd') ? 'HD-Audio' : 'System';
+          const isEn = Boolean(store && store.settings && store.settings.lang === 'en');
           const vLabel = this.isIOS
-            ? t('iPhone-Stimme (iOS-System)', 'iPhone Voice (iOS System)')
+            ? (isEn ? 'iPhone Voice (iOS System)' : 'iPhone-Stimme (iOS-System)')
             : (this.jaVoice ? this.jaVoice.name : 'System');
           statusEl.textContent = engine === 'System' ? `⚡ ${vLabel}` : '🌐 Google HD-Audio';
         }
@@ -1069,7 +1070,7 @@
       sampleFileUrl(name) {
         const m4aSamples = new Set(['forge_strike', 'forge_complete', 'izakaya_noren', 'izakaya_ok']);
         const ext = m4aSamples.has(name) ? 'm4a' : 'mp3';
-        return `sounds/${name}.${ext}?v=88`;
+        return `sounds/${name}.${ext}?v=89`;
       }
       playSampleHtmlFallback(name, opts = {}, fallbackFn = null) {
         if (!store.settings.soundEffects || !name) return;
