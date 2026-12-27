@@ -495,6 +495,7 @@
         promptDisplay: 'visual_text',
         difficulty: 'medium',
         shinBtnSide: 'left',
+        izakayaShowTrans: true,
         gameErrorExplain: defaultGameErrorExplain(),
         geminiApiKey: '',
         geminiModel: 'gemini-helium',
@@ -881,19 +882,23 @@
         this.audioEl.preload = 'auto';
         this.audioEl.setAttribute('playsinline', '');
         this.audioEl.setAttribute('webkit-playsinline', '');
-        this.sfxFallbackEl = new Audio();
-        this.sfxFallbackEl.preload = 'auto';
-        this.sfxFallbackEl.setAttribute('playsinline', '');
-        this.sfxFallbackEl.setAttribute('webkit-playsinline', '');
-        this.sfxFallbackEl2 = new Audio();
-        this.sfxFallbackEl2.preload = 'auto';
-        this.sfxFallbackEl2.setAttribute('playsinline', '');
-        this.sfxFallbackEl2.setAttribute('webkit-playsinline', '');
+        this.sfxPool = [0, 1, 2, 3].map(() => {
+          const a = new Audio();
+          a.preload = 'auto';
+          a.setAttribute('playsinline', '');
+          a.setAttribute('webkit-playsinline', '');
+          a._unlocked = false;
+          a._stopTimer = null;
+          return a;
+        });
+        this.sfxPoolIdx = 0;
+        this.sfxFallbackEl = this.sfxPool[0];
+        this.sfxFallbackEl2 = this.sfxPool[1];
         this.sfxFallbackIdx = 0;
         this.sfxFallbackStopTimer = null;
         this.lastSfxAt = 0;
         this.iosResumeTimer = null;
-        this.silentWav = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+        this.silentWav = this.buildSilentLoopWavUrl(0.05);
         this.iosUnmuteEl = null;
         this.iosUnmuteUrl = null;
         this.hasNativeAudioSession = ('audioSession' in navigator);
@@ -909,10 +914,10 @@
           window.speechSynthesis.addEventListener('voiceschanged', () => this.refreshVoices());
         }
       }
-      buildSilentLoopWavUrl() {
+      buildSilentLoopWavUrl(durSec = 1.0) {
         try {
           const sampleRate = 8000;
-          const numSamples = 8000; // 1,0 s mathematische Null-Stille (8-bit PCM = 0x80)
+          const numSamples = Math.max(200, Math.round(sampleRate * durSec)); // mathematische Null-Stille (8-bit PCM = 0x80)
           const buf = new ArrayBuffer(44 + numSamples);
           const view = new DataView(buf);
           const wStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
@@ -1091,8 +1096,27 @@
             } catch (e) {}
           };
           unlockEl(this.audioEl, 'audioElUnlocked');
-          unlockEl(this.sfxFallbackEl, 'sfxFallbackUnlocked');
-          unlockEl(this.sfxFallbackEl2, 'sfxFallback2Unlocked');
+          if (Array.isArray(this.sfxPool)) {
+            this.sfxPool.forEach(el => {
+              if (!el || el._unlocked || (el.src && !el.paused && !el.ended)) return;
+              try {
+                el.src = this.silentWav;
+                el.volume = 0.01;
+                const p = el.play();
+                if (p && p.then) {
+                  p.then(() => {
+                    try { el.pause(); el.currentTime = 0; } catch (e) {}
+                    el.volume = 1.0;
+                    el._unlocked = true;
+                    this.unlocked = true;
+                  }).catch(() => { el.volume = 1.0; });
+                } else {
+                  el.volume = 1.0;
+                  el._unlocked = true;
+                }
+              } catch (e) {}
+            });
+          }
         }
         // 3) iOS Safari SpeechSynthesis 1× innerhalb einer echten User-Geste (click/touchend) aufwecken!
         try {
@@ -1153,30 +1177,44 @@
           'amb_forge', 'amb_shinkansen', 'amb_sumo'
         ]);
         const ext = m4aSamples.has(name) ? 'm4a' : 'mp3';
-        return `sounds/${name}.${ext}?v=92`;
+        return `sounds/${name}.${ext}?v=95`;
       }
       playSampleHtmlFallback(name, opts = {}, fallbackFn = null) {
         if (!store.settings.soundEffects || !name) return;
         const { vol = 0.25, rate = 1.0, maxDur = 0, skipIfSpeaking = false } = opts;
         if (skipIfSpeaking && this.isSpeaking) return;
         try {
-          this.sfxFallbackIdx = (this.sfxFallbackIdx + 1) % 2;
-          const el = this.sfxFallbackIdx === 0 ? this.sfxFallbackEl : (this.sfxFallbackEl2 || this.sfxFallbackEl);
+          const pool = Array.isArray(this.sfxPool) && this.sfxPool.length ? this.sfxPool : [this.sfxFallbackEl];
+          // Bevorzuge ein entsperrtes, gerade freies <audio>-Element aus dem Pool
+          let el = pool.find(a => a && a._unlocked && (a.paused || a.ended))
+            || pool.find(a => a && (a.paused || a.ended));
+          if (!el) {
+            this.sfxPoolIdx = (this.sfxPoolIdx + 1) % pool.length;
+            el = pool[this.sfxPoolIdx];
+          }
           if (!el) { if (typeof fallbackFn === 'function') fallbackFn(); return; }
-          clearTimeout(this.sfxFallbackStopTimer);
-          el.pause();
-          el.src = this.sampleFileUrl(name);
+          clearTimeout(el._stopTimer);
+          const url = this.sampleFileUrl(name);
+          const sameSrc = Boolean(el.src && el.src.endsWith(url));
+          if (sameSrc) {
+            try { el.pause(); el.currentTime = 0; } catch (e) {}
+          } else {
+            try { el.pause(); } catch (e) {}
+            el.src = url;
+          }
           const boosted = Math.min(1.0, vol * 1.35);
-          el.volume = Math.max(0.15, Math.min(1.0, this.isSpeaking ? boosted * 0.72 : boosted));
+          el.volume = Math.max(0.18, Math.min(1.0, this.isSpeaking ? boosted * 0.72 : boosted));
           el.playbackRate = Math.max(0.5, Math.min(2.0, rate));
           if (name !== 'ui_key') this.lastSfxAt = Date.now();
           const p = el.play();
-          if (p && p.catch) {
-            p.catch(() => { if (typeof fallbackFn === 'function') fallbackFn(); });
+          if (p && p.then) {
+            p.then(() => { el._unlocked = true; }).catch(() => {
+              if (typeof fallbackFn === 'function') fallbackFn();
+            });
           }
           if (maxDur > 0) {
-            this.sfxFallbackStopTimer = setTimeout(() => {
-              try { el.pause(); } catch (e) {}
+            el._stopTimer = setTimeout(() => {
+              try { el.pause(); el.currentTime = 0; } catch (e) {}
             }, Math.round(maxDur * 1000));
           }
         } catch (e) {
@@ -1371,6 +1409,27 @@
         const { vol = 0.25, rate = 1.0, delay = 0, maxDur = 0, layer = false, skipIfSpeaking = false } = opts;
         if (skipIfSpeaking && this.isSpeaking) return;
         this.ensureIosPlaybackSession();
+
+        // Auf iOS Safari schaltet speechSynthesis den WebAudio AudioContext oft stumm (auch bei state==='running').
+        // HTML5-<audio> aus dem entsperrten Pool spielt dagegen zuverlässig & synchron neben der Stimme!
+        if (this.isIOS) {
+          const playIos = () => {
+            if (!store.settings.soundEffects) return;
+            if (skipIfSpeaking && this.isSpeaking) return;
+            this.playSampleHtmlFallback(name, opts, fallbackFn);
+          };
+          if (delay > 0) {
+            const tid = setTimeout(() => {
+              this.pendingSfxTimers = this.pendingSfxTimers.filter(t => t !== tid);
+              playIos();
+            }, Math.round(delay * 1000));
+            this.pendingSfxTimers.push(tid);
+          } else {
+            playIos();
+          }
+          return;
+        }
+
         const ctx = this.ensureCtx();
         if (!ctx) {
           this.playSampleHtmlFallback(name, opts, fallbackFn);

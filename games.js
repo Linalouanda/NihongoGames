@@ -50,7 +50,13 @@
       $('setupSnapExtra').classList.toggle('hidden', gameType !== 'snap');
       $('setupMeteorExtra').classList.toggle('hidden', gameType !== 'meteor');
       if ($('setupShinkansenExtra')) $('setupShinkansenExtra').classList.toggle('hidden', gameType !== 'shinkansen');
+      if ($('setupIzakayaExtra')) $('setupIzakayaExtra').classList.toggle('hidden', gameType !== 'izakaya');
       $('setupTypingModeBox').classList.toggle('hidden', !(gameType === 'meteor' || (gameType === 'snap' && runtime.cfg.snapMode !== 'reverse')));
+      const izaTransOn = store.settings.izakayaShowTrans !== false;
+      document.querySelectorAll('.izatrans-pill').forEach(p => {
+        const on = (p.dataset.izatrans === 'on') === izaTransOn;
+        p.className = `izatrans-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-amber-400 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
+      });
 
       const diffHints = { easy: t('Klar verschieden', 'Clearly distinct'), medium: t('Gemischt', 'Mixed'), hard: t('Super ähnlich!', 'Very similar!') };
       $('difficultyHintText').textContent = diffHints[store.settings.difficulty] || t('Gemischt', 'Mixed');
@@ -4831,7 +4837,9 @@
       runtime.izaSentence = null;
       runtime.izaLock = false;
       runtime.izaAdvanceFn = null;
-      runtime.izaShowTrans = true;
+      const isOnsen = Boolean((runtime.tutorContext && runtime.tutorContext.isOnsenAuto) || runtime.cfg.source === 'due_only');
+      runtime.izaIsOnsen = isOnsen;
+      runtime.izaShowTrans = isOnsen ? false : (store.settings.izakayaShowTrans !== false);
       runtime.izaDishes = [];
       if ($('izaDishTray')) $('izaDishTray').textContent = '';
 
@@ -4856,12 +4864,15 @@
       runtime.izaSentence = buildIzakayaSentence(target, jpDisp);
       runtime.izaLock = false;
       runtime.izaAdvanceFn = null;
+      runtime.izaShowTrans = runtime.izaIsOnsen ? false : (store.settings.izakayaShowTrans !== false);
       runtime.promptShownAt = Date.now();
       sfx.izakayaNoren();
-      // Direkt beim Laden des neuen Satzes die Bedeutung (DE/EN) ansagen — ohne die japanische Lösung zu verraten!
-      const cueLang = (store.settings && store.settings.lang === 'en') ? 'en-US' : 'de-DE';
-      const cueText = String(runtime.izaSentence.transBefore || '').replace(/\[|\]/g, '').trim();
-      if (cueText) sfx.speak(cueText, false, cueLang);
+      // Übersetzung NUR ansagen, wenn sie aktiviert ist (im Onsen standardmäßig aus → Kontext verstehen, per 👁️ DE/EN anfragbar!)
+      if (runtime.izaShowTrans) {
+        const cueLang = (store.settings && store.settings.lang === 'en') ? 'en-US' : 'de-DE';
+        const cueText = String(runtime.izaSentence.transBefore || '').replace(/\[|\]/g, '').trim();
+        if (cueText) sfx.speak(cueText, false, cueLang);
+      }
 
       const goalDisp = runtime.sessionGoalTotal || runtime.sessionPool.length || 6;
       if ($('izaProgressPill')) $('izaProgressPill').textContent = `🏮 ${Math.min(goalDisp, runtime.solved + 1)}/${goalDisp}`;
@@ -7065,11 +7076,26 @@ ${rawNotes}`;
     }
     if ($('izaHintBtn')) {
       $('izaHintBtn').addEventListener('click', () => {
+        sfx.unlock(true);
         runtime.izaShowTrans = !runtime.izaShowTrans;
+        if (!runtime.izaIsOnsen) {
+          store.settings.izakayaShowTrans = runtime.izaShowTrans;
+          persist();
+        }
         if ($('izaSentenceDe')) $('izaSentenceDe').classList.toggle('hidden', !runtime.izaShowTrans);
         $('izaHintBtn').textContent = runtime.izaShowTrans ? '👁️ DE/EN' : '🙈 DE/EN';
+        if (runtime.izaShowTrans && !runtime.izaLock && runtime.izaSentence) {
+          const cueLang = (store.settings && store.settings.lang === 'en') ? 'en-US' : 'de-DE';
+          const cueText = String(runtime.izaSentence.transBefore || '').replace(/\[|\]/g, '').trim();
+          if (cueText) sfx.speak(cueText, false, cueLang);
+        }
       });
     }
+    document.querySelectorAll('.izatrans-pill').forEach(p => p.addEventListener('click', () => {
+      store.settings.izakayaShowTrans = p.dataset.izatrans === 'on';
+      persist();
+      openGameSetup('izakaya');
+    }));
     if ($('izaBoardCard')) {
       $('izaBoardCard').addEventListener('click', () => {
         if (typeof runtime.izaAdvanceFn === 'function') runtime.izaAdvanceFn();
