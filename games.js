@@ -5,18 +5,17 @@
      */
     function renderPlayHub() {
       updateRepeatBadges();
-      const recLbl = t('Rekord', 'Best');
-      $('bestKanjiTag').textContent = `${recLbl} ${store.bestKanji}`;
-      $('bestMemoryTag').textContent = `${recLbl} ${store.bestMemory}`;
-      $('bestBingoTag').textContent = store.bestBingoBlitz > 0 ? `Blitz ${store.bestBingoBlitz}` : `${recLbl} ${store.bestBingo}`;
-      $('bestSnapTag').textContent = `${recLbl} ${store.bestSnap}`;
-      $('bestMeteorTag').textContent = `${recLbl} ${store.bestMeteor}`;
-      if ($('bestBambooTag')) $('bestBambooTag').textContent = `${recLbl} ${store.bestBamboo || 0}`;
-      if ($('bestSumoTag')) $('bestSumoTag').textContent = `${recLbl} ${store.bestSumo || 0}`;
-      if ($('bestKoiTag')) $('bestKoiTag').textContent = `${recLbl} ${store.bestKoi || 0}`;
-      if ($('bestShinkansenTag')) $('bestShinkansenTag').textContent = `${recLbl} ${store.bestShinkansen || 0}`;
-      if ($('bestForgeTag')) $('bestForgeTag').textContent = `${recLbl} ${store.bestForge || 0}`;
-      if ($('bestIzakayaTag')) $('bestIzakayaTag').textContent = `${recLbl} ${store.bestIzakaya || 0}`;
+      $('bestKanjiTag').textContent = `🏆 ${store.bestKanji}`;
+      $('bestMemoryTag').textContent = `🏆 ${store.bestMemory}`;
+      $('bestBingoTag').textContent = store.bestBingoBlitz > 0 ? `⚡ ${store.bestBingoBlitz}` : `🏆 ${store.bestBingo}`;
+      $('bestSnapTag').textContent = `🏆 ${store.bestSnap}`;
+      $('bestMeteorTag').textContent = `🏆 ${store.bestMeteor}`;
+      if ($('bestBambooTag')) $('bestBambooTag').textContent = `🏆 ${store.bestBamboo || 0}`;
+      if ($('bestSumoTag')) $('bestSumoTag').textContent = `🏆 ${store.bestSumo || 0}`;
+      if ($('bestKoiTag')) $('bestKoiTag').textContent = `🏆 ${store.bestKoi || 0}`;
+      if ($('bestShinkansenTag')) $('bestShinkansenTag').textContent = `🏆 ${store.bestShinkansen || 0}`;
+      if ($('bestForgeTag')) $('bestForgeTag').textContent = `🏆 ${store.bestForge || 0}`;
+      if ($('bestIzakayaTag')) $('bestIzakayaTag').textContent = `🏆 ${store.bestIzakaya || 0}`;
 
       const mastered = Object.values(store.srs).filter(r => r.streak >= 2).length;
       $('hubMasteredCount').textContent = `${mastered} / ${getAllEntries().length}`;
@@ -222,8 +221,8 @@
       $('repeatDueTotal').textContent = due.length;
       const srs = store.srsStats || { bestRating: 0, clearedTotal: 0 };
       $('repeatStatsSub').textContent = srs.bestRating > 0
-        ? `🏆 ${t('Rekord', 'Best')}: ${srs.bestRating} ★ • ${srs.clearedTotal || 0} ${t('gerettet • Auf 0 = +25 Bonus-Koban', 'cleared • Clear to 0 = +25 Bonus Koban')}`
-        : t('Alle fälligen Einträge • Auf 0 räumen = +25 Bonus-Koban (1×/Tag)', 'All due entries • Clear to 0 = +25 Bonus Koban (1×/day)');
+        ? `🏆 ${srs.bestRating} ★ • ${srs.clearedTotal || 0} ✓`
+        : '';
 
       const startBtn = $('onsenAutoStartBtn');
       const startLbl = $('onsenAutoStartLabel');
@@ -4521,6 +4520,7 @@
      * ============================================================================
      */
     const IZAKAYA_CONTEXT_MAP = {
+      // Verben
       'たべる': { jp: 'おなかが すいたから、ラーメンを【 ＿＿ 】。', de: 'Weil ich Hunger habe, [esse] ich Ramen.', en: 'I’m hungry, so I [eat] ramen.' },
       'のむ': { jp: 'のどが かわいたから、つめたい みずを【 ＿＿ 】。', de: 'Weil ich Durst habe, [trinke] ich kaltes Wasser.', en: 'I’m thirsty, so I [drink] cold water.' },
       'かう': { jp: 'スーパーで あたらしい りんごを【 ＿＿ 】。', de: 'Ich [kaufe] frische Äpfel im Supermarkt.', en: 'I [buy] fresh apples at the supermarket.' },
@@ -4536,29 +4536,151 @@
       'かく': { jp: 'ノートに にほんごの かんじを【 ＿＿ 】。', de: 'Ich [schreibe] japanische Kanji ins Heft.', en: 'I [write] Japanese Kanji in my notebook.' },
       'でる': { jp: 'あさ はちじに いえを【 ＿＿ 】。', de: 'Morgens um 8 Uhr [verlasse] ich das Haus.', en: 'At 8 a.m. I [leave] the house.' },
       'あう': { jp: 'えきの まえで ともだちに【 ＿＿ 】。', de: 'Vor dem Bahnhof [treffe] ich einen Freund.', en: 'I [meet] my friend in front of the station.' },
-      'すき': { jp: 'わたしは すしと ラーメンが【 ＿＿ 】です。', de: 'Ich [mag] Sushi und Ramen.', en: 'I [like] sushi and ramen.' },
-      'あたらしい': { jp: 'きのう【 ＿＿ 】くつを かいました。', de: 'Gestern habe ich [neue] Schuhe gekauft.', en: 'Yesterday I bought [new] shoes.' },
-      'ほん': { jp: 'としょかんで にほんごの【 ＿＿ 】を かります。', de: 'In der Bibliothek leihe ich ein Japanisch-[Buch].', en: 'I borrow a Japanese [book] at the library.' },
-      'くるま': { jp: 'みちに あかい【 ＿＿ 】が はしっています。', de: 'Auf der Straße fährt ein rotes [Auto].', en: 'A red [car] is driving on the road.' },
-      'いえ': { jp: 'しごとの あとで【 ＿＿ 】へ かえります。', de: 'Nach der Arbeit kehre ich nach [Hause] zurück.', en: 'After work I return [home].' },
-      'へや': { jp: 'わたしの【 ＿＿ 】に ベッドと つくえが あります。', de: 'In meinem [Zimmer] stehen ein Bett und ein Schreibtisch.', en: 'There is a bed and desk in my [room].' },
-      'しごと': { jp: 'げつようびから きんようびまで【 ＿＿ 】を します。', de: 'Von Montag bis Freitag mache ich [Arbeit].', en: 'From Monday to Friday I do [work].' },
+      'する': { jp: 'まいにち にほんごの べんきょうを【 ＿＿ 】。', de: 'Jeden Tag [mache] ich Japanisch-Übungen.', en: 'Every day I [do] Japanese study.' },
+      'ある': { jp: 'つくえの うえに ほんが【 ＿＿ 】。', de: 'Auf dem Tisch [gibt es / liegt] ein Buch.', en: 'There [is] a book on the desk.' },
+      'いる': { jp: 'こうえんに いぬが【 ＿＿ 】。', de: 'Im Park [ist] ein Hund.', en: 'There [is] a dog in the park.' },
+      'わかる': { jp: 'この にほんごの いみが よく【 ＿＿ 】。', de: 'Ich [verstehe] die Bedeutung gut.', en: 'I [understand] this meaning well.' },
+      'おきる': { jp: 'まいあさ しちじに【 ＿＿ 】。', de: 'Jeden Morgen [stehe ich um 7 Uhr auf].', en: 'Every morning I [wake up] at seven.' },
+      'ねる': { jp: 'よる じゅういちじに【 ＿＿ 】。', de: 'Abends um 23 Uhr [gehe ich schlafen].', en: 'I [sleep] at 11 p.m.' },
+      'はたらく': { jp: 'おおきい かいしゃで【 ＿＿ 】。', de: 'Ich [arbeite] in einer großen Firma.', en: 'I [work] at a big company.' },
+      'やすむ': { jp: 'つかれたから すこし【 ＿＿ 】。', de: 'Weil ich müde bin, [ruhe ich mich aus].', en: 'I’m tired, so I [rest] a little.' },
+      'あそぶ': { jp: 'こうえんで ともだちと【 ＿＿ 】。', de: 'Im Park [spiele] ich mit Freunden.', en: 'I [play] with friends in the park.' },
+      'およぐ': { jp: 'なつに うみで【 ＿＿ 】のが すきです。', de: 'Im Sommer [schwimme] ich gern im Meer.', en: 'In summer I like to [swim] in the sea.' },
+      'はしる': { jp: 'あさ こうえんを【 ＿＿ 】。', de: 'Morgens [renne/jogge] ich im Park.', en: 'In the morning I [run] in the park.' },
+      'あるく': { jp: 'えきまで じゅっぷん【 ＿＿ 】。', de: 'Ich [gehe zu Fuß] zehn Minuten zum Bahnhof.', en: 'I [walk] ten minutes to the station.' },
+      'のる': { jp: 'あさ でんしゃに【 ＿＿ 】。', de: 'Morgens [steige] ich in den Zug [ein].', en: 'In the morning I [get on] the train.' },
+      'おりる': { jp: 'つぎの えきで【 ＿＿ 】。', de: 'An der nächsten Station [steige ich aus].', en: 'I [get off] at the next station.' },
+      'まつ': { jp: 'えきの まえで ともだちを【 ＿＿ 】。', de: 'Vor dem Bahnhof [warte] ich auf meinen Freund.', en: 'I [wait] for my friend in front of the station.' },
+      'つかう': { jp: 'まいにち パソコンを【 ＿＿ 】。', de: 'Jeden Tag [benutze] ich den Computer.', en: 'Every day I [use] a computer.' },
+      'つくる': { jp: 'よる おいしい ごはんを【 ＿＿ 】。', de: 'Abends [koche/mache] ich leckeres Essen.', en: 'In the evening I [make] delicious food.' },
+      'うる': { jp: 'この みせで くだものを【 ＿＿ 】。', de: 'In diesem Laden [verkauft] man Obst.', en: 'They [sell] fruit at this shop.' },
+      'かす': { jp: 'ともだちに かさを【 ＿＿ 】。', de: 'Ich [leihe] meinem Freund einen Schirm.', en: 'I [lend] an umbrella to my friend.' },
+      'かりる': { jp: 'としょかんで ほんを【 ＿＿ 】。', de: 'In der Bibliothek [leihe] ich ein Buch [aus].', en: 'I [borrow] a book from the library.' },
+      'おしえる': { jp: 'せんせいが にほんごを【 ＿＿ 】。', de: 'Der Lehrer [unterrichtet] Japanisch.', en: 'The teacher [teaches] Japanese.' },
+      'ならう': { jp: 'にほんごを【 ＿＿ 】のが たのしいです。', de: 'Japanisch zu [lernen] macht Spaß.', en: 'It is fun to [learn] Japanese.' },
+      'はなす': { jp: 'ともだちと にほんごで【 ＿＿ 】。', de: 'Ich [spreche] mit Freunden auf Japanisch.', en: 'I [speak] Japanese with friends.' },
+      'わすれる': { jp: 'かさを でんしゃに【 ＿＿ 】ことが あります。', de: 'Manchmal [vergesse] ich den Schirm im Zug.', en: 'Sometimes I [forget] my umbrella on the train.' },
+      'おぼえる': { jp: 'あたらしい かんじを【 ＿＿ 】。', de: 'Ich [merke mir] neue Kanji.', en: 'I [memorize] new Kanji.' },
+      'あける': { jp: 'あついから まどを【 ＿＿ 】。', de: 'Weil es heiß ist, [öffne] ich das Fenster.', en: 'It’s hot, so I [open] the window.' },
+      'しめる': { jp: 'さむいから ドアを【 ＿＿ 】。', de: 'Weil es kalt ist, [schließe] ich die Tür.', en: 'It’s cold, so I [close] the door.' },
+      'つける': { jp: 'くらいから でんきを【 ＿＿ 】。', de: 'Weil es dunkel ist, [schalte] ich das Licht [ein].', en: 'It’s dark, so I [turn on] the light.' },
+      'けす': { jp: 'ねる まえに でんきを【 ＿＿ 】。', de: 'Vor dem Schlafen [mache] ich das Licht [aus].', en: 'Before sleeping I [turn off] the light.' },
+      'きる': { jp: 'さむいから コートを【 ＿＿ 】。', de: 'Weil es kalt ist, [ziehe] ich einen Mantel [an].', en: 'It’s cold, so I [wear] a coat.' },
+      'ぬぐ': { jp: 'いえに はいる とき くつを【 ＿＿ 】。', de: 'Beim Betreten des Hauses [zieht] man die Schuhe [aus].', en: 'When entering a house, you [take off] your shoes.' },
+      'あらう': { jp: 'ごはんの まえに てを【 ＿＿ 】。', de: 'Vor dem Essen [wasche] ich die Hände.', en: 'Before eating I [wash] my hands.' },
+      'かえる': { jp: 'しごとの あとで いえへ【 ＿＿ 】。', de: 'Nach der Arbeit [kehre] ich nach Hause [zurück].', en: 'After work I [return] home.' },
+      'はいる': { jp: 'よる おふろに【 ＿＿ 】。', de: 'Abends [gehe] ich ins Bad [hinein].', en: 'In the evening I [enter] the bath.' },
+      'すわる': { jp: 'いすに【 ＿＿ 】のが らくです。', de: 'Auf dem Stuhl zu [sitzen] ist bequem.', en: 'It’s comfortable to [sit] on a chair.' },
+      'たつ': { jp: 'でんしゃの なかで【 ＿＿ 】。', de: 'Ich [stehe] im Zug.', en: 'I [stand] in the train.' },
+      'ふる': { jp: 'きょうは あめが【 ＿＿ 】そうです。', de: 'Heute soll es [regnen / fallen].', en: 'It looks like rain will [fall] today.' },
+      'なくす': { jp: 'かぎを【 ＿＿ 】と こまります。', de: 'Wenn man den Schlüssel [verliert], ist es blöd.', en: 'It’s trouble if you [lose] your key.' },
+      'すむ': { jp: 'とうきょうに【 ＿＿ 】のが ゆめです。', de: 'In Tokio zu [wohnen] ist mein Traum.', en: 'It’s my dream to [live] in Tokyo.' },
+      // Positionen & Richtungen
+      'まえ': { jp: 'えきの【 ＿＿ 】で ともだちに あいます。', de: 'Ich treffe einen Freund [vor] dem Bahnhof.', en: 'I meet a friend [in front of] the station.' },
+      'うしろ': { jp: 'がっこうの【 ＿＿ 】に こうえんが あります。', de: '[Hinter] der Schule gibt es einen Park.', en: 'There is a park [behind] the school.' },
+      'うえ': { jp: 'つくえの【 ＿＿ 】に ほんが あります。', de: '[Auf/oben] auf dem Tisch liegt ein Buch.', en: 'There is a book [on top of] the desk.' },
+      'した': { jp: 'いすの【 ＿＿ 】に ねこが います。', de: '[Unter] dem Stuhl ist eine Katze.', en: 'There is a cat [under] the chair.' },
+      'なか': { jp: 'かばんの【 ＿＿ 】に かぎが あります。', de: '[In/innen] in der Tasche ist der Schlüssel.', en: 'The key is [inside] the bag.' },
+      'そと': { jp: 'てんきが いいから【 ＿＿ 】で あそびます。', de: 'Das Wetter ist schön, also spielen wir [draußen].', en: 'The weather is nice, so we play [outside].' },
+      'みぎ': { jp: 'つぎの かどを【 ＿＿ 】へ まがります。', de: 'An der nächsten Ecke biege ich nach [rechts] ab.', en: 'At the next corner I turn [right].' },
+      'ひだり': { jp: 'ぎんこうは【 ＿＿ 】に あります。', de: 'Die Bank befindet sich [links].', en: 'The bank is on the [left].' },
+      'となり': { jp: 'えきの【 ＿＿ 】に コンビニが あります。', de: '[Neben] dem Bahnhof ist ein Konbini.', en: 'There is a convenience store [next to] the station.' },
+      'ちかく': { jp: 'いえの【 ＿＿ 】に スーパーが あります。', de: 'In der [Nähe] meines Hauses gibt es einen Supermarkt.', en: 'There is a supermarket [near] my house.' },
+      'あいだ': { jp: 'ぎんこうと ほんやの【 ＿＿ 】に カフェが あります。', de: '[Zwischen] der Bank und dem Buchladen ist ein Café.', en: 'There is a café [between] the bank and bookstore.' },
+      'よこ': { jp: 'つくえの【 ＿＿ 】に かばんを おきます。', de: 'Ich stelle die Tasche [neben/seitlich] den Tisch.', en: 'I put the bag [beside] the desk.' },
+      'そば': { jp: 'えきの【 ＿＿ 】に おいしい みせが あります。', de: '[Direkt neben] dem Bahnhof gibt es ein leckeres Lokal.', en: 'There is a tasty shop [beside] the station.' },
+      // Pronomen, Demonstrativa & Fragewörter
+      'わたし': { jp: '【 ＿＿ 】は にほんごを べんきょうしています。', de: '[Ich] lerne Japanisch.', en: '[I] am studying Japanese.' },
+      'あなた': { jp: '【 ＿＿ 】の なまえは なんですか。', de: 'Wie ist [dein] Name?', en: 'What is [your] name?' },
+      'じぶん': { jp: '【 ＿＿ 】で りょうりを つくります。', de: 'Ich koche [selbst].', en: 'I cook by [myself].' },
+      'みな': { jp: '【 ＿＿ 】で いっしょに ごはんを たべます。', de: 'Wir essen [alle] zusammen.', en: 'We [all] eat together.' },
+      'みんな': { jp: '【 ＿＿ 】で しゃしんを とりましょう。', de: 'Lass uns [alle] zusammen ein Foto machen.', en: 'Let’s [everyone] take a photo together.' },
+      'だれ': { jp: 'あの ひとは【 ＿＿ 】ですか。', de: '[Wer] ist die Person dort?', en: '[Who] is that person?' },
+      'どなた': { jp: 'しつれいですが、【 ＿＿ 】ですか。', de: 'Entschuldigung, [wer] sind Sie (höflich)?', en: 'Excuse me, [who] are you (polite)?' },
+      'どこ': { jp: 'すみません、トイレは【 ＿＿ 】ですか。', de: 'Entschuldigung, [wo] ist die Toilette?', en: 'Excuse me, [where] is the restroom?' },
+      'いつ': { jp: 'にほんへ【 ＿＿ 】いきますか。', de: '[Wann] fährst du nach Japan?', en: '[When] are you going to Japan?' },
+      'どうして': { jp: '【 ＿＿ 】にほんごを べんきょうしていますか。', de: '[Warum] lernst du Japanisch?', en: '[Why] are you studying Japanese?' },
+      'どちら': { jp: 'おちゃと コーヒーと、【 ＿＿ 】が いいですか。', de: 'Tee oder Kaffee — [welches] möchtest du?', en: 'Tea or coffee — [which one] would you like?' },
+      'これ': { jp: 'すみません、【 ＿＿ 】を ください。', de: 'Entschuldigung, [das hier] bitte.', en: 'Excuse me, [this one] please.' },
+      'それ': { jp: '【 ＿＿ 】は わたしの かさです。', de: '[Das dort] ist mein Regenschirm.', en: '[That] is my umbrella.' },
+      'あれ': { jp: '【 ＿＿ 】は ふじさんです。', de: '[Das dort drüben] ist der Mount Fuji.', en: '[That over there] is Mt. Fuji.' },
+      'この': { jp: '【 ＿＿ 】ラーメンは とても おいしいです。', de: '[Diese] Ramen sind sehr lecker.', en: '[This] ramen is very delicious.' },
+      'その': { jp: '【 ＿＿ 】ほんを みせて ください。', de: 'Zeig mir bitte [jenes/das] Buch.', en: 'Please show me [that] book.' },
+      'ここ': { jp: '【 ＿＿ 】に すわっても いいですか。', de: 'Darf ich [hier] sitzen?', en: 'May I sit [here]?' },
+      'そこ': { jp: '【 ＿＿ 】に かばんを おいて ください。', de: 'Stell die Tasche bitte [dort] hin.', en: 'Please put the bag [there].' },
+      // Zeit
+      'いま': { jp: '【 ＿＿ 】なんじ ですか。', de: 'Wie spät ist es [jetzt]?', en: 'What time is it [now]?' },
+      'きょう': { jp: '【 ＿＿ 】は いい てんき ですね。', de: '[Heute] ist schönes Wetter, oder?', en: '[Today] is nice weather, isn’t it?' },
+      'あした': { jp: '【 ＿＿ 】ともだちに あいます。', de: '[Morgen] treffe ich einen Freund.', en: '[Tomorrow] I will meet a friend.' },
+      'きのう': { jp: '【 ＿＿ 】えいがを みました。', de: '[Gestern] habe ich einen Film geschaut.', en: '[Yesterday] I watched a movie.' },
+      'あさ': { jp: '【 ＿＿ 】コーヒーを のみます。', de: 'Am [Morgen] trinke ich Kaffee.', en: 'In the [morning] I drink coffee.' },
+      'ひる': { jp: '【 ＿＿ 】に ラーメンを たべます。', de: 'Am [Mittag] esse ich Ramen.', en: 'At [noon] I eat ramen.' },
+      'よる': { jp: '【 ＿＿ 】ほんを よみます。', de: 'Am [Abend / in der Nacht] lese ich ein Buch.', en: 'At [night] I read a book.' },
+      'とき': { jp: 'ひまな【 ＿＿ 】おんがくを ききます。', de: '[Wenn / zur Zeit] ich frei habe, höre ich Musik.', en: '[When] I have free time, I listen to music.' },
       'じかん': { jp: 'えきまで どのくらい【 ＿＿ 】が かかりますか。', de: 'Wie viel [Zeit] dauert es bis zum Bahnhof?', en: 'How much [time] does it take to the station?' },
-      'かいしゃ': { jp: 'まいあさ でんしゃで【 ＿＿ 】へ いきます。', de: 'Jeden Morgen fahre ich mit dem Zug zur [Firma].', en: 'Every morning I commute to the [company] by train.' },
+      'はる': { jp: '【 ＿＿ 】に さくらが さきます。', de: 'Im [Frühling] blühen die Kirschblüten.', en: 'In [spring] the cherry blossoms bloom.' },
+      'なつ': { jp: '【 ＿＿ 】は とても あついです。', de: 'Der [Sommer] ist sehr heiß.', en: '[Summer] is very hot.' },
+      'あき': { jp: '【 ＿＿ 】は すずしくて きもちいいです。', de: 'Der [Herbst] ist kühl und angenehm.', en: '[Autumn] is cool and pleasant.' },
+      'ふゆ': { jp: '【 ＿＿ 】に ゆきが ふります。', de: 'Im [Winter] fällt Schnee.', en: 'In [winter] it snows.' },
+      // Personen
+      'ひと': { jp: 'あの【 ＿＿ 】は とても しんせつです。', de: 'Die [Person] dort ist sehr freundlich.', en: 'That [person] is very kind.' },
+      'がいこくじん': { jp: 'とうきょうには【 ＿＿ 】が たくさん います。', de: 'In Tokio gibt es viele [Ausländer].', en: 'There are many [foreigners] in Tokyo.' },
+      'せんせい': { jp: 'やまださんは にほんごの【 ＿＿ 】です。', de: 'Herr Yamada ist Japanisch-[Lehrer].', en: 'Mr. Yamada is a Japanese [teacher].' },
+      'がくせい': { jp: 'わたしは だいがくの【 ＿＿ 】です。', de: 'Ich bin Uni-[Student].', en: 'I am a university [student].' },
+      'ともだち': { jp: 'しゅうまつに【 ＿＿ 】と あそびます。', de: 'Am Wochenende unternehme ich etwas mit [Freunden].', en: 'On weekends I hang out with [friends].' },
       'こども': { jp: 'こうえんで【 ＿＿ 】が げんきに あそんでいます。', de: 'Im Park spielen [Kinder] fröhlich.', en: '[Children] are playing happily in the park.' },
       'ちち': { jp: 'わたしの【 ＿＿ 】は まいにち コーヒーを のみます。', de: 'Mein [Vater] trinkt jeden Tag Kaffee.', en: 'My [father] drinks coffee every day.' },
       'はは': { jp: 'わたしの【 ＿＿ 】の りょうりは おいしいです。', de: 'Das Essen meiner [Mutter] ist lecker.', en: 'My [mother]’s cooking is delicious.' },
+      'おとこ': { jp: 'あそこに【 ＿＿ 】の ひとが います。', de: 'Dort drüben steht ein [Mann].', en: 'There is a [man] over there.' },
+      'おんな': { jp: 'あそこに【 ＿＿ 】の ひとが います。', de: 'Dort drüben steht eine [Frau].', en: 'There is a [woman] over there.' },
+      'おばさん': { jp: 'あした【 ＿＿ 】の いえへ いきます。', de: 'Morgen besuche ich das Haus meiner [Tante].', en: 'Tomorrow I visit my [aunt]’s house.' },
+      // Orte & Dinge
+      'がっこう': { jp: 'まいあさ はちじに【 ＿＿ 】へ いきます。', de: 'Jeden Morgen um 8 Uhr gehe ich zur [Schule].', en: 'Every morning at 8 I go to [school].' },
+      'かいしゃ': { jp: 'まいあさ でんしゃで【 ＿＿ 】へ いきます。', de: 'Jeden Morgen fahre ich mit dem Zug zur [Firma].', en: 'Every morning I commute to the [company] by train.' },
+      'いえ': { jp: 'しごとの あとで【 ＿＿ 】へ かえります。', de: 'Nach der Arbeit kehre ich nach [Hause] zurück.', en: 'After work I return [home].' },
+      'へや': { jp: 'わたしの【 ＿＿ 】に ベッドと つくえが あります。', de: 'In meinem [Zimmer] stehen ein Bett und ein Schreibtisch.', en: 'There is a bed and desk in my [room].' },
+      'えき': { jp: '【 ＿＿ 】から いえまで あるいて ごふんです。', de: 'Vom [Bahnhof] nach Hause sind es 5 Minuten zu Fuß.', en: 'It is a 5-minute walk from the [station] to my house.' },
+      'ところ': { jp: 'きょうとは とても きれいな【 ＿＿ 】です。', de: 'Kyoto ist ein sehr schöner [Ort].', en: 'Kyoto is a very beautiful [place].' },
+      'ほん': { jp: 'としょかんで にほんごの【 ＿＿ 】を かります。', de: 'In der Bibliothek leihe ich ein Japanisch-[Buch].', en: 'I borrow a Japanese [book] at the library.' },
+      'くるま': { jp: 'みちに あかい【 ＿＿ 】が はしっています。', de: 'Auf der Straße fährt ein rotes [Auto].', en: 'A red [car] is driving on the road.' },
+      'しごと': { jp: 'げつようびから きんようびまで【 ＿＿ 】を します。', de: 'Von Montag bis Freitag mache ich [Arbeit].', en: 'From Monday to Friday I do [work].' },
+      'もの': { jp: 'かばんに たいせつな【 ＿＿ 】を いれます。', de: 'Ich packe wichtige [Dinge] in die Tasche.', en: 'I put important [things] in the bag.' },
+      'もんだい': { jp: 'この テストの【 ＿＿ 】は すこし むずかしいです。', de: 'Diese Prüfungs-[Aufgabe] ist etwas schwer.', en: 'This test [question/problem] is a bit hard.' },
       'みず': { jp: 'あつい ひに つめたい【 ＿＿ 】を のみます。', de: 'An heißen Tagen trinke ich kaltes [Wasser].', en: 'On hot days I drink cold [water].' },
       'さかな': { jp: 'うみで とれた しんせんな【 ＿＿ 】を たべます。', de: 'Ich esse frischen [Fisch] aus dem Meer.', en: 'I eat fresh [fish] caught from the sea.' },
-      'にく': { jp: 'やきにくやで おいしい【 ＿＿ 】を やきます。', de: 'Im Yakiniku-Lokal grille ich leckeres [Fleisch].', en: 'I grill delicious [meat] at the yakiniku shop.' }
+      'にく': { jp: 'やきにくやで おいしい【 ＿＿ 】を やきます。', de: 'Im Yakiniku-Lokal grille ich leckeres [Fleisch].', en: 'I grill delicious [meat] at the yakiniku shop.' },
+      'あめ': { jp: 'こどもに あまい【 ＿＿ 】を あげます。', de: 'Ich gebe dem Kind ein süßes [Bonbon].', en: 'I give the child a sweet [candy].' },
+      'はがき': { jp: 'にほんから ともだちに【 ＿＿ 】を だします。', de: 'Ich schicke meinem Freund eine [Postkarte] aus Japan.', en: 'I send a [postcard] to my friend from Japan.' },
+      // Adjektive & Adverbien
+      'すき': { jp: 'わたしは すしと ラーメンが【 ＿＿ 】です。', de: 'Ich [mag] Sushi und Ramen.', en: 'I [like] sushi and ramen.' },
+      'よい': { jp: 'きょうは とても【 ＿＿ 】てんき ですね。', de: 'Heute ist wirklich [gutes] Wetter, oder?', en: 'Today is really [good] weather, isn’t it?' },
+      'あたらしい': { jp: 'きのう【 ＿＿ 】くつを かいました。', de: 'Gestern habe ich [neue] Schuhe gekauft.', en: 'Yesterday I bought [new] shoes.' },
+      'おいしい': { jp: 'この ラーメンは とても【 ＿＿ 】です。', de: 'Diese Ramen sind sehr [lecker].', en: 'This ramen is very [delicious].' },
+      'まずい': { jp: 'この りょうりは ちょっと【 ＿＿ 】です。', de: 'Dieses Gericht schmeckt leider [ungenießbar].', en: 'This dish tastes [bad].' },
+      'ぬるい': { jp: 'この おちゃは もう【 ＿＿ 】ですね。', de: 'Dieser Tee ist schon [lauwarm], oder?', en: 'This tea is already [lukewarm], isn’t it?' },
+      'きれい': { jp: 'この こうえんは とても【 ＿＿ 】です。', de: 'Dieser Park ist sehr [schön / sauber].', en: 'This park is very [pretty / clean].' },
+      'まっすぐ': { jp: 'この みちを【 ＿＿ 】いって ください。', de: 'Gehen Sie diese Straße bitte [geradeaus].', en: 'Please go [straight ahead] along this street.' },
+      'ちょっと': { jp: 'すみません、【 ＿＿ 】まって ください。', de: 'Entschuldigung, warte bitte [kurz / ein bisschen].', en: 'Excuse me, please wait [a bit].' },
+      'すぐに': { jp: 'でんわを したら【 ＿＿ 】きて くれました。', de: 'Als ich anrief, kam er [sofort].', en: 'When I called, they came [immediately].' },
+      'まだ': { jp: 'しゅくだいは【 ＿＿ 】おわって いません。', de: 'Die Hausaufgaben sind [noch] nicht fertig.', en: 'The homework is [not yet] finished.' },
+      'よく': { jp: 'しゅうまつに【 ＿＿ 】カフェへ いきます。', de: 'Am Wochenende gehe ich [oft] ins Café.', en: 'On weekends I [often] go to a café.' },
+      'ちょうど': { jp: 'いま【 ＿＿ 】じゅうにじ です。', de: 'Es ist jetzt [genau] 12 Uhr.', en: 'It is [exactly] 12 o’clock now.' }
     };
 
     const IZAKAYA_DISHES = ['🍢', '🍜', '🥟', '🍶', '🍣', '🍡', '🍤', '🍱'];
 
+    function cleanMeaningForSentence(raw) {
+      return String(raw || '')
+        .replace(/\([^)]*\)/g, '')
+        .replace(/\s+/g, ' ')
+        .trim() || String(raw || '').trim();
+    }
+
     function buildIzakayaSentence(entry, jpDisp = 'both') {
       const displayTarget = jpDisp === 'kana' ? entry.kana : (entry.kanji || entry.kana);
       const langEn = store.settings && store.settings.lang === 'en';
-      const meaning = langEn ? (entry.en || entry.de) : entry.de;
+      const rawMeaning = langEn ? (entry.en || entry.de) : entry.de;
+      const meaning = cleanMeaningForSentence(rawMeaning);
       const k = normalizeKana(entry.kana);
       const wordExplain = `${entry.kanji || entry.kana}${hasDistinctKanji(entry) ? ` (${entry.kana})` : ''} = ${meaning}`;
 
@@ -4589,30 +4711,24 @@
         };
       }
 
-      // 3) Natürlicher Satz-Rahmen je nach Wortart — IMMER mit vollständiger deutscher/englischer Satz-Übersetzung!
+      // 3) Semantisch sicherer Satz-Rahmen (verhindert Unsinn wie „wo gibt es vor, vorne?“!)
+      const deClean = cleanMeaningForSentence(entry.de || '');
       const deLow = String(entry.de || '').toLowerCase();
       const enLow = String(entry.en || '').toLowerCase();
-      const isVerb = /(ます|る|う|く|ぐ|す|つ|ぬ|ぶ|む)$/.test(k) && (enLow.startsWith('to ') || deLow.includes('(verb') || deLow.includes('(trans') || /en$/.test(deLow.split(/[,/(]/)[0].trim()));
-      const isIAdj = k.endsWith('い') && k.length >= 2 && !isVerb && (deLow.includes('adj') || enLow.includes('adj') || !k.endsWith('たい'));
+      const firstDe = deClean.split(/[,/]/)[0].trim();
+      const isDeLower = /^[a-zäöüß]/.test(firstDe);
       const isNaAdj = deLow.includes('na-adj') || enLow.includes('na-adj');
+      const isVerb = enLow.startsWith('to ') || deLow.includes('(verb') || deLow.includes('(trans') || deLow.includes('(intrans');
+      const nounEndingI = /(せい|さい|かい|だい|たい|まい|ない|らい|けい|てい|めい|れい|へい|えい|すい|るい|がい|ばい|ぱい|ざい)$/.test(k);
+      const isIAdj = !isVerb && !isNaAdj && k.endsWith('い') && k.length >= 2 && (
+        deLow.includes('i-adj') || enLow.includes('i-adj') || (!nounEndingI && isDeLower && !/en$/.test(firstDe))
+      );
 
-      if (isVerb) {
-        const jp = 'きょう、ここで【 ＿＿ 】つもりです。';
-        const trans = langEn
-          ? `Today I plan to [${meaning}] here.`
-          : `Heute habe ich vor, hier [${meaning}].`;
-        return {
-          jpGap: jp,
-          jpFull: jp.replace('【 ＿＿ 】', displayTarget),
-          transBefore: trans,
-          afterExplain: `${trans.replace(/\[|\]/g, '')} · ${wordExplain}`
-        };
-      }
       if (isIAdj) {
         const jp = 'これは とても【 ＿＿ 】ですね。';
         const trans = langEn
-          ? `This is really very [${meaning}], isn’t it?`
-          : `Das ist wirklich sehr [${meaning}], oder?`;
+          ? `This is very [${meaning}], isn’t it?`
+          : `Das ist sehr [${meaning}], oder?`;
         return {
           jpGap: jp,
           jpFull: jp.replace('【 ＿＿ 】', displayTarget),
@@ -4621,10 +4737,10 @@
         };
       }
       if (isNaAdj) {
-        const jp = 'ここは とても【 ＿＿ 】な ところです。';
+        const jp = 'とても【 ＿＿ 】ですね。';
         const trans = langEn
-          ? `This is a very [${meaning}] place.`
-          : `Das hier ist ein sehr [${meaning}]-Ort.`;
+          ? `It is very [${meaning}], isn’t it?`
+          : `Es ist sehr [${meaning}], oder?`;
         return {
           jpGap: jp,
           jpFull: jp.replace('【 ＿＿ 】', displayTarget),
@@ -4632,10 +4748,59 @@
           afterExplain: `${trans.replace(/\[|\]/g, '')} · ${wordExplain}`
         };
       }
-      const jp = 'すみません、【 ＿＿ 】は どこに ありますか。';
+
+      // Echte Orte / Gebäude
+      const isPlace = /\b(bahnhof|schule|laden|geschäft|krankenhaus|bank|post|park|hotel|restaurant|flughafen|kino|bibliothek|museum|tempel|schrein|universität|apotheke|bäckerei|supermarkt|café|toilette|zimmer|küche|garten|büro|markt|halle|station|shop|store|hospital|school|library|office|room|building)\b/i.test(`${deLow} ${enLow}`);
+      if (isPlace && !isVerb) {
+        const jp = 'すみません、【 ＿＿ 】は どこですか。';
+        const trans = langEn
+          ? `Excuse me, where is [${meaning}]?`
+          : `Entschuldigung, wo ist [${meaning}]?`;
+        return {
+          jpGap: jp,
+          jpFull: jp.replace('【 ＿＿ 】', displayTarget),
+          transBefore: trans,
+          afterExplain: `${trans.replace(/\[|\]/g, '')} · ${wordExplain}`
+        };
+      }
+
+      // Essen & Trinken
+      const foodEmojis = ['🍜', '🍣', '🍙', '🍱', '🍛', '🍡', '🍢', '🍤', '🥟', '🍰', '🍞', '🍎', '🍊', '🍌', '🍇', '🍓', '🥕', '🥩', '🐟', '🍗', '🍳', '🥛', '☕', '🍵', '🍺', '🍶'];
+      const isFood = /\b(tee|kaffee|wasser|bier|wein|milch|saft|brot|reis|suppe|fleisch|fisch|gemüse|obst|apfel|ei|salz|zucker|kuchen|nudeln|ramen|sushi|essen|mahlzeit|frühstück|mittagessen|abendessen|tea|coffee|water|beer|milk|juice|bread|rice|soup|meat|fish|vegetable|fruit|apple|egg|salt|sugar|cake|noodle)\b/i.test(`${deLow} ${enLow}`)
+        || foodEmojis.some(em => String(entry.scene || '').includes(em));
+      if (isFood && !isVerb) {
+        const jp = 'きょうは【 ＿＿ 】を たのみます。';
+        const trans = langEn
+          ? `Today I’ll order [${meaning}].`
+          : `Heute bestelle ich [${meaning}].`;
+        return {
+          jpGap: jp,
+          jpFull: jp.replace('【 ＿＿ 】', displayTarget),
+          transBefore: trans,
+          afterExplain: `${trans.replace(/\[|\]/g, '')} · ${wordExplain}`
+        };
+      }
+
+      // Personen / Berufe
+      const isPerson = /\b(lehrer|schüler|student|arzt|freund|ausländer|kind|mann|frau|vater|mutter|bruder|schwester|chef|polizist|gast|kunde|nachbar|person|mensch|onkel|tante|oma|opa|ehemann|ehefrau|teacher|student|doctor|friend|foreigner|child|father|mother|brother|sister|person)\b/i.test(`${deLow} ${enLow}`);
+      if (isPerson && !isVerb) {
+        const jp = 'あの ひとは【 ＿＿ 】です。';
+        const trans = langEn
+          ? `That person is [${meaning}].`
+          : `Die Person dort ist [${meaning}].`;
+        return {
+          jpGap: jp,
+          jpFull: jp.replace('【 ＿＿ 】', displayTarget),
+          transBefore: trans,
+          afterExplain: `${trans.replace(/\[|\]/g, '')} · ${wordExplain}`
+        };
+      }
+
+      // Universeller, IMMER sinnvoller Satz für alle übrigen Wörter (Verben, abstrakte Nomen, Adverbien, Zahlen, eigene Vokabeln)
+      const jp = 'にほんごで「【 ＿＿ 】」と いいます。';
       const trans = langEn
-        ? `Excuse me, where is [${meaning}]?`
-        : `Entschuldigung, wo gibt es [${meaning}]?`;
+        ? `In Japanese you say [${meaning}].`
+        : `Auf Japanisch sagt man [${meaning}].`;
       return {
         jpGap: jp,
         jpFull: jp.replace('【 ＿＿ 】', displayTarget),
@@ -6418,16 +6583,20 @@ ${rawNotes}`;
         const on = p.dataset.autobackup === abMode;
         p.className = `autobackup-pill py-2 rounded-xl text-xs font-extrabold cursor-pointer ${on ? 'bg-emerald-400 text-slate-950' : 'bg-slate-950 text-slate-400 border border-slate-800'}`;
       });
-      if ($('setSumAudio')) {
+      if ($('setSumDisplay')) {
         const fTag = fSize === 'xlarge' ? ' • A++' : (fSize === 'large' ? ' • A+' : '');
         const tIcon = curTheme === 'dark' ? '🌙' : '☀️';
-        $('setSumAudio').textContent = `${tIcon} • ${(s.lang || 'de').toUpperCase()}${fTag} • ${s.speechEnabled ? '🔊' : '🔇'}`;
+        $('setSumDisplay').textContent = `${tIcon} • ${(s.lang || 'de').toUpperCase()}${fTag}`;
+      }
+      if ($('setSumAudio')) {
+        const sfxIcon = s.soundEffects ? '🔔' : '🔕';
+        const ttsIcon = s.speechEnabled ? '🔊' : '🔇';
+        $('setSumAudio').textContent = `${sfxIcon} ${ttsIcon}`;
       }
       if ($('setSumInput')) {
-        const kbdTxt = s.inputMode === 'jp' ? t('📱 JP', '📱 JP') : '⌨️ App';
+        const kbdTxt = s.inputMode === 'jp' ? '📱 JP' : '⌨️ App';
         const polTxt = errPol === 'never' ? '🔴' : (errPol === 'always' ? '📖' : '🧠');
-        const corrTxt = s.correctionMode === 'timed' ? `⏱️ ${s.correctionSeconds}s` : t('👆 Manuell', '👆 Manual');
-        $('setSumInput').textContent = `${kbdTxt} • ${polTxt} ${corrTxt}`;
+        $('setSumInput').textContent = `${kbdTxt} • ${polTxt}`;
       }
       if ($('setSumBackup')) {
         const modeTxt = abMode === 'off' ? t('Aus', 'Off') : (abMode === 'weekly' ? t('Wöchentlich', 'Weekly') : t('Täglich', 'Daily'));

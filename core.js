@@ -885,11 +885,19 @@
         this.sfxFallbackEl.preload = 'auto';
         this.sfxFallbackEl.setAttribute('playsinline', '');
         this.sfxFallbackEl.setAttribute('webkit-playsinline', '');
+        this.sfxFallbackEl2 = new Audio();
+        this.sfxFallbackEl2.preload = 'auto';
+        this.sfxFallbackEl2.setAttribute('playsinline', '');
+        this.sfxFallbackEl2.setAttribute('webkit-playsinline', '');
+        this.sfxFallbackIdx = 0;
         this.sfxFallbackStopTimer = null;
+        this.lastSfxAt = 0;
+        this.iosResumeTimer = null;
         this.silentWav = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
         this.iosUnmuteEl = null;
         this.iosUnmuteUrl = null;
-        if (this.isIOS) this.initIosUnmuteBridge();
+        this.hasNativeAudioSession = ('audioSession' in navigator);
+        if (this.isIOS && !this.hasNativeAudioSession) this.initIosUnmuteBridge();
         this.jaVoices = [];
         this.ttsBlobCache = new Map();
         this.lastEngineUsed = (store.settings && store.settings.ttsEngine === 'hd') ? 'HD-Audio' : 'System-TTS';
@@ -1084,6 +1092,7 @@
           };
           unlockEl(this.audioEl, 'audioElUnlocked');
           unlockEl(this.sfxFallbackEl, 'sfxFallbackUnlocked');
+          unlockEl(this.sfxFallbackEl2, 'sfxFallback2Unlocked');
         }
         // 3) iOS Safari SpeechSynthesis 1× innerhalb einer echten User-Geste (click/touchend) aufwecken!
         try {
@@ -1144,20 +1153,23 @@
           'amb_forge', 'amb_shinkansen', 'amb_sumo'
         ]);
         const ext = m4aSamples.has(name) ? 'm4a' : 'mp3';
-        return `sounds/${name}.${ext}?v=91`;
+        return `sounds/${name}.${ext}?v=92`;
       }
       playSampleHtmlFallback(name, opts = {}, fallbackFn = null) {
         if (!store.settings.soundEffects || !name) return;
         const { vol = 0.25, rate = 1.0, maxDur = 0, skipIfSpeaking = false } = opts;
         if (skipIfSpeaking && this.isSpeaking) return;
         try {
-          const el = this.sfxFallbackEl;
+          this.sfxFallbackIdx = (this.sfxFallbackIdx + 1) % 2;
+          const el = this.sfxFallbackIdx === 0 ? this.sfxFallbackEl : (this.sfxFallbackEl2 || this.sfxFallbackEl);
           if (!el) { if (typeof fallbackFn === 'function') fallbackFn(); return; }
           clearTimeout(this.sfxFallbackStopTimer);
           el.pause();
           el.src = this.sampleFileUrl(name);
-          el.volume = Math.max(0.05, Math.min(1.0, this.isSpeaking ? vol * 0.52 : vol));
+          const boosted = Math.min(1.0, vol * 1.35);
+          el.volume = Math.max(0.15, Math.min(1.0, this.isSpeaking ? boosted * 0.72 : boosted));
           el.playbackRate = Math.max(0.5, Math.min(2.0, rate));
+          if (name !== 'ui_key') this.lastSfxAt = Date.now();
           const p = el.play();
           if (p && p.catch) {
             p.catch(() => { if (typeof fallbackFn === 'function') fallbackFn(); });
@@ -1235,13 +1247,24 @@
         }
         // Ambience sanft ducken beim Sprechen & nach dem Sprechen sauber wieder anheben (inkl. iOS AudioContext-Recovery!)
         try {
+          clearTimeout(this.iosResumeTimer);
           if (!this.isSpeaking) {
             this.ensureIosPlaybackSession();
-            if (this.ctx && this.ctx.state !== 'running') {
-              const rp = this.ctx.resume();
-              if (rp && rp.then) rp.then(() => this.ensureDesiredAmbience()).catch(() => {});
-            } else {
-              this.ensureDesiredAmbience();
+            const recoverAudio = () => {
+              try {
+                if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
+                if (this.ctx && this.ctx.state !== 'running') {
+                  const rp = this.ctx.resume();
+                  if (rp && rp.then) rp.then(() => this.ensureDesiredAmbience()).catch(() => {});
+                } else {
+                  this.ensureDesiredAmbience();
+                }
+              } catch (e) {}
+            };
+            recoverAudio();
+            if (this.isIOS) {
+              // iOS gibt die SpeechSynthesis-Audiosession oft erst ~120ms nach onend frei
+              this.iosResumeTimer = setTimeout(recoverAudio, 160);
             }
           }
           if (this.ctx && this.ambienceNodes && this.ambienceNodes.master) {
@@ -1255,7 +1278,7 @@
             const baseHtmlVol = Math.min(0.45, Math.max(0.08, this.ambienceBaseVol * 0.55));
             this.ambienceEl.volume = this.isSpeaking ? Math.max(0.03, baseHtmlVol * 0.32) : baseHtmlVol;
           }
-          // Laufende SFX beim Einsetzen der Stimme sanft abblenden
+          // Laufende SFX beim Einsetzen der Stimme nur leicht dämpfen, damit sie hörbar bleiben
           if (this.isSpeaking && this.ctx && this.activeSfx.length > 0) {
             const now = this.ctx.currentTime;
             this.activeSfx.forEach(item => {
@@ -1263,7 +1286,7 @@
                 if (item.gain) {
                   item.gain.gain.cancelScheduledValues(now);
                   item.gain.gain.setValueAtTime(Math.max(0.0001, item.gain.gain.value), now);
-                  item.gain.exponentialRampToValueAtTime(Math.max(0.0008, item.vol * 0.38), now + 0.06);
+                  item.gain.exponentialRampToValueAtTime(Math.max(0.001, item.vol * 0.72), now + 0.06);
                 }
               } catch (e) {}
             });
@@ -1369,7 +1392,9 @@
               try {
                 if (!layer) this.stopAllSfx();
                 const now = ctx.currentTime;
-                const effVol = this.isSpeaking ? vol * 0.52 : vol;
+                const boosted = Math.min(1.0, vol * 1.35);
+                const effVol = this.isSpeaking ? boosted * 0.72 : boosted;
+                if (name !== 'ui_key') this.lastSfxAt = Date.now();
                 const src = ctx.createBufferSource();
                 src.buffer = buf;
                 src.playbackRate.setValueAtTime(Math.max(0.5, Math.min(2.0, rate)), now);
@@ -1738,7 +1763,7 @@
               started = true;
               if (ctx.state === 'running') launchNode();
               else if (!this.isIOS) this.startAmbienceHtmlFallback(sampleName, this.ambienceBaseVol, mySeq, kind);
-              else launchNode(); // Auf iOS startet Node sofort beim nächsten Tap / ctx.resume()
+              // Auf iOS: nicht in suspended/interrupted starten — ensureDesiredAmbience() startet sauber beim nächsten running-State!
             }, 220);
           }
         });
@@ -1786,7 +1811,7 @@
         this.playSample('ui_hit', { vol: 0.24, rate, maxDur: 0.55 }, () => this.beep(520, 780, 0.09, 'sine', 0.06));
       }
       bingo() {
-        this.playSample('jr_chime', { vol: 0.25, maxDur: 0.75 }, () => this.beep(523, 784, 0.12, 'sine', 0.08));
+        this.playSample('jr_chime', { vol: 0.45, maxDur: 0.75 }, () => this.beep(523, 784, 0.12, 'sine', 0.12));
       }
       miss() {
         this.playSample('ui_miss', { vol: 0.22, maxDur: 0.45 }, () => this.beep(220, 150, 0.12, 'sine', 0.06));
@@ -1921,11 +1946,14 @@
             synth.cancel();
             this.lastSynthCancelAt = Date.now();
           }
-          // Auf iOS Safari verschluckt WebKit .speak() still, wenn es 0 ms nach .cancel() aufgerufen wird -> kurz warten!
+          // Auf iOS Safari verschluckt WebKit .speak() still, wenn es 0 ms nach .cancel() aufgerufen wird,
+          // und unterbricht gerade gestartete SFX sofort — daher kurzen Vorsprung für laufende SFX lassen!
           const sinceCancel = Date.now() - (this.lastSynthCancelAt || 0);
           const minGap = this.isIOS ? 85 : 25;
-          if (sinceCancel < minGap) {
-            this.speakTimer = setTimeout(run, minGap - sinceCancel);
+          const sfxWait = this.isIOS ? Math.max(0, 220 - (Date.now() - (this.lastSfxAt || 0))) : 0;
+          const waitMs = Math.max(sinceCancel < minGap ? (minGap - sinceCancel) : 0, sfxWait);
+          if (waitMs > 0) {
+            this.speakTimer = setTimeout(run, waitMs);
           } else {
             run();
           }
@@ -2455,95 +2483,97 @@ Lesson notes:
         repeatStackTitle: 'Onsen-Wiederholung', repeatDueBonus: 'fällig • Warm auffrischen',
         recordsTitle: '🏆 Dojo-Rekorde & Rangliste',
         lblGermanFlag: '🇩🇪 Deutsch', lblEnglishFlag: '🇬🇧 Englisch',
-        lblComponents: '🧩 Setzt sich zusammen aus', lblKnownFrom: '🔗 Kennst du auch von',
-        lblMnemonic: '🐴 Eselsbrücke', lblMnemonicNote: '🐴 Eselsbrücke / Notiz',
-        lblMnemonicNotePlain: 'Eselsbrücke / Notiz', lblList: 'Liste',
+        lblComponents: '🧩 Bausteine', lblKnownFrom: '🔗 Verwandt',
+        lblMnemonic: '🐴 Eselsbrücke', lblMnemonicNote: '🐴 Eselsbrücke',
+        lblMnemonicNotePlain: 'Eselsbrücke', lblList: 'Liste',
         lblGermanReq: 'Deutsch *', lblEnglish: 'Englisch', lblEntriesWord: 'Einträge',
-        hubKanjiTitle: 'Sushi-Band', hubKanjiSub: 'Kanji-Reflex vom Laufband',
-        hubMemoryTitle: 'Hanafuda', hubMemorySub: 'Memory • Bis 6×6 Paare',
-        hubBingoTitle: 'Automat', hubBingoSub: 'Wort-Bingo & 1-Min-Blitz',
-        hubSnapTitle: 'Bento-Tippen', hubSnapSub: 'Schreiben & +1 Kana Hilfe',
-        hubBambooTitle: 'Bambuswald', hubBambooSub: 'Kana-Silben zusammenbauen',
-        hubSumoTitle: 'Sumo-Kampf', hubSumoSub: 'Duell im Dohyo-Ring',
-        hubKoiTitle: 'Koi-Teich', hubKoiSub: 'Schwimmende Kois fangen',
-        hubShinkansenTitle: 'Shinkansen', hubShinkansenSub: 'Aussteigen oder Tür zu',
-        hubMeteorTitle: 'Ninja-Springen', hubMeteorSub: 'Springe von Dach zu Dach • Tempo wählbar',
-        hubMasteredLabel: 'Langzeit-Gemeistert',
-        setupDiffTitle: 'Schwierigkeit (Ähnlichkeit)', diffEasy: '🟢 Leicht', diffMedium: '🟡 Mittel', diffHard: '🔴 Schwer',
-        setupErrTitle: 'Bei Fehler (dieses Spiel)', errExplainOn: '📖 Mit Fehler-Erklärung', errExplainOff: '🔴 Nur rotes Licht',
-        setupJpDispTitle: 'Japanisch-Darstellung', jpDispBoth: '漢+あ Beides',
-        setupPromptDispTitle: 'Bedeutung / Hinweis', setupKeyboardTitle: 'Tastatur-Eingabe',
-        inpAppShort: '⌨️ App-Tastatur', inpPhoneShort: '📱 Handy-Tastatur',
-        inpAppLong: '⌨️ App-Tastatur (Romaji)', inpPhoneLong: '📱 Handy-Tastatur (JP)',
-        setupSourceTitle: 'Stapel-Quelle', srcDue: '🔁 Fällige',
-        setupFallSpeed: 'Fall-Tempo', speedCalm: 'Ruhig', speedSlow: 'Langsam', speedNormal: 'Normal', speedFast: 'Schnell',
-        setupMemoryPairs: 'Spielfeldgröße (Paare)', setupBingoMode: 'Bingo-Modus',
+        hubKanjiTitle: 'Sushi-Band', hubKanjiSub: '',
+        hubMemoryTitle: 'Hanafuda', hubMemorySub: '',
+        hubBingoTitle: 'Automat', hubBingoSub: '',
+        hubSnapTitle: 'Bento-Tippen', hubSnapSub: '',
+        hubBambooTitle: 'Bambuswald', hubBambooSub: '',
+        hubSumoTitle: 'Sumo-Kampf', hubSumoSub: '',
+        hubKoiTitle: 'Koi-Teich', hubKoiSub: '',
+        hubShinkansenTitle: 'Shinkansen', hubShinkansenSub: '',
+        hubMeteorTitle: 'Ninja-Springen', hubMeteorSub: '',
+        hubMasteredLabel: 'Gemeistert',
+        setupDiffTitle: 'Schwierigkeit', diffEasy: '🟢 Leicht', diffMedium: '🟡 Mittel', diffHard: '🔴 Schwer',
+        setupErrTitle: 'Fehler-Hilfe', errExplainOn: '📖 Immer', errExplainOff: '🔴 Aus',
+        setupJpDispTitle: 'Japanisch', jpDispBoth: '漢+あ Beides',
+        setupPromptDispTitle: 'Hinweis', setupKeyboardTitle: 'Tastatur',
+        inpAppShort: '⌨️ App', inpPhoneShort: '📱 Handy',
+        inpAppLong: '⌨️ App', inpPhoneLong: '📱 Handy',
+        setupSourceTitle: 'Quelle', srcDue: '🔁 Fällige',
+        setupFallSpeed: 'Tempo', speedCalm: 'Ruhig', speedSlow: 'Langsam', speedNormal: 'Normal', speedFast: 'Schnell',
+        setupMemoryPairs: 'Paare', setupBingoMode: 'Modus',
         bingoClassic: '🎯 Klassisch', bingoBlitz: '⏱️ 1-Min-Blitz', setupBingoCall: 'Ansage',
         bingoHintAudio: 'Hinweis + 🔊', bingoNoAudio: 'Ohne 🔊', bingoAudioOnly: 'Nur 🔊', setupBoard: 'Spielfeld',
-        setupSnapMode: 'Snap Modus', snapActiveType: '⌨️ Aktiv tippen', snapReverseChoice: '🔄 Reverse (Auswahl)',
-        setupTimerTitle: 'Zeitdruck', snapNoTimer: '🕊️ Ohne Zeitdruck', snapWithTimer: '⏱️ Mit Timer',
-        setupStartSpeed: 'Start-Tempo', setupSpeedCurve: 'Tempo-Verlauf',
-        speedConstant: '📏 Gleichbleibend', speedAccel: '🚀 Schneller werdend',
-        setupMeteorLen: '📏 Wortlänge', meteorLenAll: '📚 Alle Wörter', meteorLenShort: '⚡ Nur kurze (≤ 5 Kana)',
-        setupShinPace: '🚅 Express-Tempo', shinTimed: '⚡ Express (5s)',
-        setupShinSide: '🔴 Tür-Knopf & Ticket', settingsShinSide: '🚅 Shinkansen: Tür-Knopf & Ticket',
-        shinSideLeft: '🔴 閉 Links · 🎫 Rechts', shinSideRight: '🎫 Links · 🔴 閉 Rechts',
-        bamBuildLbl: '🎍 Dein Bambushalm', koiPromptLbl: 'Fange den richtigen Koi',
-        shinQuestionLbl: '🚉 Bahnsteig • ホーム', btnFalse: 'Tür zu', btnTrue: '🚪 Aussteigen!',
-        setupPickLists: 'Listen wählen',
-        decksHeaderTitle: '📚 Listen & Datenbank', decksHeaderSub: 'Liste antippen zum Bearbeiten • ☑ zum Aktivieren',
-        decksActiveLabel: 'Aktive Listen', decksRowHint: '☑ Aktivieren • Name tippen zum Öffnen • 🗑️ Löschen',
-        decksAddTitle: 'Liste & Eintrag hinzufügen', decksAddSub: 'Jeder Eintrag funktioniert in allen Spielen • bei Kanji ist die Lesung Pflicht',
-        bulkTitle: 'Massen-Import / Export', bulkTargetLabel: 'Ziel-Liste:',
+        setupSnapMode: 'Modus', snapActiveType: '⌨️ Tippen', snapReverseChoice: '🔄 Auswahl',
+        setupTimerTitle: 'Timer', snapNoTimer: '🕊️ Ohne', snapWithTimer: '⏱️ Mit Timer',
+        setupStartSpeed: 'Tempo', setupSpeedCurve: 'Verlauf',
+        speedConstant: '📏 Gleich', speedAccel: '🚀 Schneller',
+        setupMeteorLen: 'Wortlänge', meteorLenAll: '📚 Alle', meteorLenShort: '⚡ Kurz (≤ 5)',
+        setupShinPace: 'Tempo', shinTimed: '⚡ Express (5s)',
+        setupShinSide: 'Tür-Knopf', settingsShinSide: '🚅 Shinkansen',
+        shinSideLeft: '🔴 Links · 🎫 Rechts', shinSideRight: '🎫 Links · 🔴 Rechts',
+        bamBuildLbl: '🎍 Bambus', koiPromptLbl: '',
+        shinQuestionLbl: '', btnFalse: 'Tür zu', btnTrue: '🚪 Aussteigen',
+        setupPickLists: 'Listen',
+        decksHeaderTitle: '📚 Listen', decksHeaderSub: '',
+        decksActiveLabel: 'Aktive Listen', decksRowHint: '',
+        decksAddTitle: '➕ Manuell anlegen', decksAddSub: '',
+        bulkTitle: '📥 Massen-Import / Export', bulkTargetLabel: 'Ziel-Liste:',
         bulkFormatPrefix: 'Format:', bulkFormatSuffix: '(oder JSON)',
-        settingsTitle: '⚙️ Einstellungen & Anleitung', settingsSub: 'Audio, Tastatur, KI-Import, Backup & Anleitung',
-        settingsIntroTitle: 'Sensei-Einführung & App-Tour',
-        settingsIntroSub: 'Geschichte & Erklärung aller Funktionen mit Stimme neu starten',
-        btnReplayIntro: '🎬 Intro & Tour', btnReplayTour: '🧭 Nur App-Tour',
-        lblUiLang: 'Sprache der App',
-        settingsInputCorrTitle: '⌨️ Tastatur & Korrekturen',
+        settingsTitle: '⚙️ Einstellungen', settingsSub: '',
+        settingsDisplayTitle: '🎨 Anzeige & Sprache',
+        settingsAudioOnly: '🔊 Audio & Stimme',
+        settingsIntroTitle: 'Sensei-Intro & Tour',
+        settingsIntroSub: '',
+        btnReplayIntro: '🎬 Intro & Tour', btnReplayTour: '🧭 App-Tour',
+        lblUiLang: 'Sprache',
+        settingsInputCorrTitle: '🎮 Steuerung & Korrektur',
         settingsBackupTitle: '💾 Backup & Daten',
-        backupFileHeading: 'Vollständiges Backup (.json)',
-        backupFileSub: 'Speichert alle Listen, Vokabeln, Kanji, Eselsbrücken, Tutor-Fortschritt, Repeat-Stapel, XP & Rekorde (ohne API-Key).',
-        btnDownloadBackup: '📥 Backup speichern', btnUploadBackup: '📤 Backup laden',
-        autoBackupHeading: '🔄 Automatisches Backup',
-        autoBackupSub: 'Erstellt automatisch lokale Sicherungspunkte im Browser (max. 5) und erinnert dich mit 1 Klick an die Dateisicherung.',
+        backupFileHeading: 'Backup (.json)',
+        backupFileSub: '',
+        btnDownloadBackup: '📥 Export (.json)', btnUploadBackup: '📤 Import (.json)',
+        autoBackupHeading: '🔄 Auto-Backup',
+        autoBackupSub: '',
         autoOff: 'Aus', autoDaily: 'Täglich', autoWeekly: 'Wöchentlich',
-        autoSnapsTitle: 'Lokale Sicherungspunkte', btnCreateSnap: '📸 Jetzt sichern',
-        autoBackupDueTitle: '💾 Automatisches Backup fällig',
-        autoBackupDueSub: 'Fortschritte & Vokabeln jetzt als Datei sichern',
-        settingsKbdTitle: '⌨️ Tastatur & Kana', settingsCorrTitle: '🔍 Fehler-Erklärungen',
-        settingsCorrSub: 'Smart erkennt automatisch, wann ein Erklär-Popup hilft (sonst nur kurzes rotes Flash-Licht).',
-        corrPolicySmart: '🧠 Smart (Auto)', corrPolicyAlways: '📖 Immer', corrPolicyNever: '🔴 Nur Rot',
-        errExplainSmart: '🧠 Smart (Auto)',
-        corrManual: '👆 Manuell / Klick außen', corrTimed: '⏱️ Sekunden-Pause', corrTimerDuration: 'Anzeigedauer bei Timer:',
-        settingsLangAudio: '🎨 Design, Sprache & 🔊 Audio',
-        lblThemeMode: '🎨 Farbschema', themeLight: '☀️ Hell (Washi)', themeDark: '🌙 Dunkel (Nacht)',
-        lblFontSize: '🔍 Schriftgröße (Lesbarkeit)',
-        fontNormal: 'A Normal', fontLarge: 'A+ Groß', fontXLarge: 'A++ Extra',
-        lblSfx: '🔔 Soundeffekte', lblTts: '🗣️ Sprachausgabe',
-        lblSpeechSpeed: 'Sprechtempo:', guideTitle: '📖 Anleitung & Import-Prompt',
-        guideSysTitle: '🧭 3-Phasen-Tutor, Listen & KI-Import', guideGamesTitle: '🎮 Spiele, grüne Kana-Slots & Backup',
-        guidePromptTitle: '📋 Externer Import-Prompt (optional)',
-        guidePromptIntro: 'Falls du deine Notizen lieber extern in ChatGPT / Claude o. Ä. umwandelst: Prompt kopieren, Notizen einfügen und unter 📚 Listen → Massen-Import einfügen.',
-        restoreTitle: 'JLPT-N5-Standardsets wiederherstellen',
-        restoreSub: 'Stellt gelöschte Standard-Sets wieder her (eigene Listen bleiben erhalten).',
-        kanjiCatchLine: 'Fang-Linie', memPairsLbl: 'Paare', memMovesLbl: 'Züge',
-        memNotPair: '❌ Kein Paar – tippe oben aufs Feld zum Schließen', memAllFound: '🎉 Alle Paare gefunden!',
-        bingoTargetWord: 'Gesuchtes Wort',
+        autoSnapsTitle: 'Snapshots', btnCreateSnap: '📸 Sichern',
+        autoBackupDueTitle: '💾 Backup fällig',
+        autoBackupDueSub: '',
+        settingsKbdTitle: '⌨️ Tastatur', settingsCorrTitle: '🔍 Fehler-Hilfe',
+        settingsCorrSub: '',
+        corrPolicySmart: '🧠 Smart', corrPolicyAlways: '📖 Immer', corrPolicyNever: '🔴 Aus',
+        errExplainSmart: '🧠 Smart',
+        corrManual: '👆 Tippen', corrTimed: '⏱️ Timer', corrTimerDuration: 'Timer:',
+        settingsLangAudio: '🔊 Audio & Stimme',
+        lblThemeMode: 'Farbschema', themeLight: '☀️ Hell', themeDark: '🌙 Dunkel',
+        lblFontSize: 'Schriftgröße',
+        fontNormal: 'A', fontLarge: 'A+', fontXLarge: 'A++',
+        lblSfx: '🔔 Effekte', lblTts: '🗣️ Stimme',
+        lblSpeechSpeed: 'Tempo', guideTitle: '🧭 Tour & Hilfe',
+        guideSysTitle: '🧭 Lern-System', guideGamesTitle: '🎮 Spiele & Backup',
+        guidePromptTitle: '📋 Import-Prompt',
+        guidePromptIntro: '',
+        restoreTitle: 'JLPT-N5 Standardsets',
+        restoreSub: '',
+        kanjiCatchLine: '', memPairsLbl: 'Paare', memMovesLbl: 'Züge',
+        memNotPair: '❌ Kein Paar', memAllFound: '🎉 Alle Paare gefunden!',
+        bingoTargetWord: '',
         statPoints: 'Punkte', statSolved: 'Gelöst', statAvgSpeed: 'Ø Tempo',
-        overMissedTitle: '🔍 Fehler-Auswertung & Merkhilfen', overRepeatDuePrefix: '🔁 Fällige direkt wiederholen',
-        corrYourChoice: 'Deine Eingabe', corrCorrect: 'Richtig', corrWhyMnemonic: '💡 Warum / Eselsbrücke',
-        corrTapOutside: 'Tippe außerhalb des Fensters zum Schließen',
-        dupExisting: 'Bestehender Eintrag', dupIncoming: 'Neuer Eintrag',
-        dupReplace: '✏️ Bestehenden ändern (Überschreiben)', dupAddNew: '➕ Als neuen Eintrag anlegen', dupSkip: '⏭️ Überspringen',
-        aiImportTitle: '✨ KI-Import aus Notizen',
-        aiImportSub: 'Füge deine Japanisch-Unterrichtsnotizen ein – die KI erstellt automatisch Kana, Kanji, Lesungen, Übersetzungen, Eselsbrücken & Emojis.',
+        overMissedTitle: '🔍 Fehler', overRepeatDuePrefix: '🔁 Fällige wiederholen',
+        corrYourChoice: 'Deine Wahl', corrCorrect: 'Richtig', corrWhyMnemonic: '💡 Eselsbrücke',
+        corrTapOutside: '',
+        dupExisting: 'Bestehend', dupIncoming: 'Neu',
+        dupReplace: '✏️ Überschreiben', dupAddNew: '➕ Neu anlegen', dupSkip: '⏭️ Überspringen',
+        aiImportTitle: '✨ KI-Import',
+        aiImportSub: '',
         aiTargetNew: '➕ Neue Liste', aiTargetExisting: '📂 Bestehende Liste', badgeManual: 'Manuell',
-        btnAiConvert: '✨ Mit KI umwandeln', btnDiscard: '✕ Verwerfen', btnGenBridge: '🎲 KI-Eselsbrücke',
-        settingsAiTitle: '✨ KI-Import (Gemini API)',
-        settingsAiSub: 'Wandelt deine Unterrichtsnotizen direkt in der App in fertige Vokabeln um. Dein Key bleibt nur lokal auf diesem Gerät (localStorage).',
-        settingsAiGetKey: 'Kostenlosen Key holen ↗', btnSaveKey: 'Key speichern', btnTestKey: 'Testen',
+        btnAiConvert: '✨ Umwandeln', btnDiscard: '✕ Verwerfen', btnGenBridge: '🎲 KI-Brücke',
+        settingsAiTitle: '✨ KI-Import',
+        settingsAiSub: '',
+        settingsAiGetKey: 'Key holen ↗', btnSaveKey: 'Speichern', btnTestKey: 'Testen',
         phAiNewList: 'Oder neuer Listenname (z.B. 15.12.2026)...',
         phAiNotes: 'Unterrichtsnotizen hier einfügen (z.B. りにゅうしょく baby food, しんちょう height...)...',
         phCustomNote: 'Eigene Eselsbrücke oder Notiz...', phSearchLists: 'Listen durchsuchen...',
@@ -2570,95 +2600,97 @@ Lesson notes:
         repeatStackTitle: 'Onsen Review', repeatDueBonus: 'due • warm refresh',
         recordsTitle: '🏆 Dojo Records & Rankings',
         lblGermanFlag: '🇩🇪 German', lblEnglishFlag: '🇬🇧 English',
-        lblComponents: '🧩 Built from (Radicals)', lblKnownFrom: '🔗 You also know from',
-        lblMnemonic: '🐴 Mnemonic', lblMnemonicNote: '🐴 Mnemonic / Note',
-        lblMnemonicNotePlain: 'Mnemonic / Note', lblList: 'List',
+        lblComponents: '🧩 Parts', lblKnownFrom: '🔗 Related',
+        lblMnemonic: '🐴 Mnemonic', lblMnemonicNote: '🐴 Mnemonic',
+        lblMnemonicNotePlain: 'Mnemonic', lblList: 'List',
         lblGermanReq: 'German *', lblEnglish: 'English', lblEntriesWord: 'entries',
-        hubKanjiTitle: 'Sushi Belt', hubKanjiSub: 'Catch Kanji off the belt',
-        hubMemoryTitle: 'Hanafuda', hubMemorySub: 'Memory • Up to 6×6 pairs',
-        hubBingoTitle: 'Jihanki', hubBingoSub: 'Vending Bingo & 1-Min Blitz',
-        hubSnapTitle: 'Bento Typing', hubSnapSub: 'Write Kana & +1 Kana hint',
-        hubBambooTitle: 'Bamboo Grove', hubBambooSub: 'Build words from Kana tiles',
-        hubSumoTitle: 'Sumo Match', hubSumoSub: 'Duel in the Dohyo ring',
-        hubKoiTitle: 'Koi Pond', hubKoiSub: 'Catch swimming Koi fish',
-        hubShinkansenTitle: 'Shinkansen', hubShinkansenSub: 'Step off or close door',
-        hubMeteorTitle: 'Ninja Jump', hubMeteorSub: 'Leap across rooftops • Pace selectable',
-        hubMasteredLabel: 'Long-term Mastered',
-        setupDiffTitle: 'Difficulty (Similarity)', diffEasy: '🟢 Easy', diffMedium: '🟡 Medium', diffHard: '🔴 Hard',
-        setupErrTitle: 'On Mistake (this game)', errExplainOn: '📖 Error Explanation', errExplainOff: '🔴 Red Flash Only',
-        setupJpDispTitle: 'Japanese Script', jpDispBoth: '漢+あ Both',
-        setupPromptDispTitle: 'Meaning / Prompt', setupKeyboardTitle: 'Keyboard Input',
-        inpAppShort: '⌨️ App Keyboard', inpPhoneShort: '📱 Phone Keyboard',
-        inpAppLong: '⌨️ App Keyboard (Romaji)', inpPhoneLong: '📱 Phone Keyboard (JP)',
-        setupSourceTitle: 'Deck Source', srcDue: '🔁 Due Only',
-        setupFallSpeed: 'Fall Speed', speedCalm: 'Calm', speedSlow: 'Slow', speedNormal: 'Normal', speedFast: 'Fast',
-        setupMemoryPairs: 'Board Size (Pairs)', setupBingoMode: 'Bingo Mode',
-        bingoClassic: '🎯 Classic', bingoBlitz: '⏱️ 1-Min Blitz', setupBingoCall: 'Prompt Call',
+        hubKanjiTitle: 'Sushi Belt', hubKanjiSub: '',
+        hubMemoryTitle: 'Hanafuda', hubMemorySub: '',
+        hubBingoTitle: 'Jihanki', hubBingoSub: '',
+        hubSnapTitle: 'Bento Typing', hubSnapSub: '',
+        hubBambooTitle: 'Bamboo Grove', hubBambooSub: '',
+        hubSumoTitle: 'Sumo Match', hubSumoSub: '',
+        hubKoiTitle: 'Koi Pond', hubKoiSub: '',
+        hubShinkansenTitle: 'Shinkansen', hubShinkansenSub: '',
+        hubMeteorTitle: 'Ninja Jump', hubMeteorSub: '',
+        hubMasteredLabel: 'Mastered',
+        setupDiffTitle: 'Difficulty', diffEasy: '🟢 Easy', diffMedium: '🟡 Medium', diffHard: '🔴 Hard',
+        setupErrTitle: 'Error Help', errExplainOn: '📖 Always', errExplainOff: '🔴 Off',
+        setupJpDispTitle: 'Japanese', jpDispBoth: '漢+あ Both',
+        setupPromptDispTitle: 'Prompt', setupKeyboardTitle: 'Keyboard',
+        inpAppShort: '⌨️ App', inpPhoneShort: '📱 Phone',
+        inpAppLong: '⌨️ App', inpPhoneLong: '📱 Phone',
+        setupSourceTitle: 'Source', srcDue: '🔁 Due',
+        setupFallSpeed: 'Speed', speedCalm: 'Calm', speedSlow: 'Slow', speedNormal: 'Normal', speedFast: 'Fast',
+        setupMemoryPairs: 'Pairs', setupBingoMode: 'Mode',
+        bingoClassic: '🎯 Classic', bingoBlitz: '⏱️ 1-Min Blitz', setupBingoCall: 'Prompt',
         bingoHintAudio: 'Prompt + 🔊', bingoNoAudio: 'No 🔊', bingoAudioOnly: '🔊 Only', setupBoard: 'Board',
-        setupSnapMode: 'Snap Mode', snapActiveType: '⌨️ Active Typing', snapReverseChoice: '🔄 Reverse (Choice)',
-        setupTimerTitle: 'Timer', snapNoTimer: '🕊️ Untimed', snapWithTimer: '⏱️ Timed',
-        setupStartSpeed: 'Start Speed', setupSpeedCurve: 'Speed Curve',
-        speedConstant: '📏 Constant', speedAccel: '🚀 Accelerating',
-        setupMeteorLen: '📏 Word Length', meteorLenAll: '📚 All Words', meteorLenShort: '⚡ Short only (≤ 5 Kana)',
-        setupShinPace: '🚅 Express Pace', shinTimed: '⚡ Express (5s)',
-        setupShinSide: '🔴 Door Button & Ticket', settingsShinSide: '🚅 Shinkansen: Door Button & Ticket',
-        shinSideLeft: '🔴 閉 Left · 🎫 Right', shinSideRight: '🎫 Left · 🔴 閉 Right',
-        bamBuildLbl: '🎍 Your Bamboo Stalk', koiPromptLbl: 'Catch the matching Koi',
-        shinQuestionLbl: '🚉 Platform • ホーム', btnFalse: 'Close', btnTrue: '🚪 Get Off!',
-        setupPickLists: 'Choose Lists',
-        decksHeaderTitle: '📚 Lists & Database', decksHeaderSub: 'Tap a list to edit words • ☑ to activate',
-        decksActiveLabel: 'Active Lists', decksRowHint: '☑ Activate • Tap name to open • 🗑️ Delete',
-        decksAddTitle: 'Add List & Entry', decksAddSub: 'Every entry works in all games • Kanji reading is mandatory when Kanji is set',
-        bulkTitle: 'Bulk Import / Export', bulkTargetLabel: 'Target List:',
+        setupSnapMode: 'Mode', snapActiveType: '⌨️ Typing', snapReverseChoice: '🔄 Choice',
+        setupTimerTitle: 'Timer', snapNoTimer: '🕊️ Off', snapWithTimer: '⏱️ Timed',
+        setupStartSpeed: 'Speed', setupSpeedCurve: 'Curve',
+        speedConstant: '📏 Steady', speedAccel: '🚀 Faster',
+        setupMeteorLen: 'Length', meteorLenAll: '📚 All', meteorLenShort: '⚡ Short (≤ 5)',
+        setupShinPace: 'Pace', shinTimed: '⚡ Express (5s)',
+        setupShinSide: 'Door Button', settingsShinSide: '🚅 Shinkansen',
+        shinSideLeft: '🔴 Left · 🎫 Right', shinSideRight: '🎫 Left · 🔴 Right',
+        bamBuildLbl: '🎍 Bamboo', koiPromptLbl: '',
+        shinQuestionLbl: '', btnFalse: 'Close', btnTrue: '🚪 Exit',
+        setupPickLists: 'Lists',
+        decksHeaderTitle: '📚 Lists', decksHeaderSub: '',
+        decksActiveLabel: 'Active Lists', decksRowHint: '',
+        decksAddTitle: '➕ Add Manually', decksAddSub: '',
+        bulkTitle: '📥 Bulk Import / Export', bulkTargetLabel: 'Target List:',
         bulkFormatPrefix: 'Format:', bulkFormatSuffix: '(or JSON)',
-        settingsTitle: '⚙️ Settings & Guide', settingsSub: 'Audio, keyboard, AI import, backup & guide',
-        settingsIntroTitle: 'Sensei Intro & App Tour',
-        settingsIntroSub: 'Replay the dojo story & guided walkthrough with voiceover',
-        btnReplayIntro: '🎬 Intro & Tour', btnReplayTour: '🧭 Tour Only',
-        lblUiLang: 'App Language',
-        settingsInputCorrTitle: '⌨️ Keyboard & Corrections',
+        settingsTitle: '⚙️ Settings', settingsSub: '',
+        settingsDisplayTitle: '🎨 Display & Language',
+        settingsAudioOnly: '🔊 Audio & Voice',
+        settingsIntroTitle: 'Sensei Intro & Tour',
+        settingsIntroSub: '',
+        btnReplayIntro: '🎬 Intro & Tour', btnReplayTour: '🧭 App Tour',
+        lblUiLang: 'Language',
+        settingsInputCorrTitle: '🎮 Controls & Corrections',
         settingsBackupTitle: '💾 Backup & Data',
-        backupFileHeading: 'Full Backup (.json)',
-        backupFileSub: 'Saves all lists, vocabulary, Kanji, mnemonics, Tutor progress, Repeat stack, XP & records (excludes API key).',
-        btnDownloadBackup: '📥 Save Backup', btnUploadBackup: '📤 Load Backup',
-        autoBackupHeading: '🔄 Automatic Backup',
-        autoBackupSub: 'Automatically creates local browser snapshots (up to 5) and reminds you with a 1-tap file export.',
+        backupFileHeading: 'Backup (.json)',
+        backupFileSub: '',
+        btnDownloadBackup: '📥 Export (.json)', btnUploadBackup: '📤 Import (.json)',
+        autoBackupHeading: '🔄 Auto-Backup',
+        autoBackupSub: '',
         autoOff: 'Off', autoDaily: 'Daily', autoWeekly: 'Weekly',
-        autoSnapsTitle: 'Local Snapshots', btnCreateSnap: '📸 Save Snapshot',
-        autoBackupDueTitle: '💾 Automatic Backup Due',
-        autoBackupDueSub: 'Save your progress & vocabulary as a file now',
-        settingsKbdTitle: '⌨️ Keyboard & Kana', settingsCorrTitle: '🔍 Error Explanations',
-        settingsCorrSub: 'Smart automatically shows an explanation only when helpful (otherwise just a quick red flash).',
-        corrPolicySmart: '🧠 Smart (Auto)', corrPolicyAlways: '📖 Always', corrPolicyNever: '🔴 Red Only',
-        errExplainSmart: '🧠 Smart (Auto)',
-        corrManual: '👆 Manual / Tap Outside', corrTimed: '⏱️ Auto Timer', corrTimerDuration: 'Timer duration:',
-        settingsLangAudio: '🎨 Theme, Language & 🔊 Audio',
-        lblThemeMode: '🎨 Color Theme', themeLight: '☀️ Light (Washi)', themeDark: '🌙 Dark (Night)',
-        lblFontSize: '🔍 Font Size (Readability)',
-        fontNormal: 'A Normal', fontLarge: 'A+ Large', fontXLarge: 'A++ Extra',
-        lblSfx: '🔔 Sound Effects', lblTts: '🗣️ Speech Audio',
-        lblSpeechSpeed: 'Speech speed:', guideTitle: '📖 Guide & Import Prompt',
-        guideSysTitle: '🧭 3-Phase Tutor, Lists & AI Import', guideGamesTitle: '🎮 Games, Green Kana Slots & Backup',
-        guidePromptTitle: '📋 External Import Prompt (optional)',
-        guidePromptIntro: 'If you prefer converting notes externally in ChatGPT / Claude etc.: copy this prompt, paste notes, and import under 📚 Lists → Bulk Import.',
-        restoreTitle: 'Restore JLPT N5 Default Sets',
-        restoreSub: 'Restores deleted default sets (your custom lists stay intact).',
-        kanjiCatchLine: 'Catch Line', memPairsLbl: 'Pairs', memMovesLbl: 'Moves',
-        memNotPair: '❌ Not a pair – tap the board above to close', memAllFound: '🎉 All pairs found!',
-        bingoTargetWord: 'Target Word',
+        autoSnapsTitle: 'Snapshots', btnCreateSnap: '📸 Save',
+        autoBackupDueTitle: '💾 Backup Due',
+        autoBackupDueSub: '',
+        settingsKbdTitle: '⌨️ Keyboard', settingsCorrTitle: '🔍 Error Help',
+        settingsCorrSub: '',
+        corrPolicySmart: '🧠 Smart', corrPolicyAlways: '📖 Always', corrPolicyNever: '🔴 Off',
+        errExplainSmart: '🧠 Smart',
+        corrManual: '👆 Tap', corrTimed: '⏱️ Timer', corrTimerDuration: 'Timer:',
+        settingsLangAudio: '🔊 Audio & Voice',
+        lblThemeMode: 'Theme', themeLight: '☀️ Light', themeDark: '🌙 Dark',
+        lblFontSize: 'Font Size',
+        fontNormal: 'A', fontLarge: 'A+', fontXLarge: 'A++',
+        lblSfx: '🔔 Effects', lblTts: '🗣️ Voice',
+        lblSpeechSpeed: 'Speed', guideTitle: '🧭 Tour & Help',
+        guideSysTitle: '🧭 Learning System', guideGamesTitle: '🎮 Games & Backup',
+        guidePromptTitle: '📋 Import Prompt',
+        guidePromptIntro: '',
+        restoreTitle: 'JLPT N5 Default Sets',
+        restoreSub: '',
+        kanjiCatchLine: '', memPairsLbl: 'Pairs', memMovesLbl: 'Moves',
+        memNotPair: '❌ Not a pair', memAllFound: '🎉 All pairs found!',
+        bingoTargetWord: '',
         statPoints: 'Points', statSolved: 'Solved', statAvgSpeed: 'Avg Speed',
-        overMissedTitle: '🔍 Mistakes & Mnemonics', overRepeatDuePrefix: '🔁 Review Due Items Now',
-        corrYourChoice: 'Your Input', corrCorrect: 'Correct', corrWhyMnemonic: '💡 Why / Mnemonic',
-        corrTapOutside: 'Tap outside this box to close',
-        dupExisting: 'Existing Entry', dupIncoming: 'New Entry',
-        dupReplace: '✏️ Update Existing (Overwrite)', dupAddNew: '➕ Save as New Entry', dupSkip: '⏭️ Skip',
-        aiImportTitle: '✨ AI Import from Notes',
-        aiImportSub: 'Paste your Japanese lesson notes — AI automatically generates Kana, Kanji, mandatory readings, translations, mnemonics & emojis.',
+        overMissedTitle: '🔍 Mistakes', overRepeatDuePrefix: '🔁 Review Due',
+        corrYourChoice: 'Your Choice', corrCorrect: 'Correct', corrWhyMnemonic: '💡 Mnemonic',
+        corrTapOutside: '',
+        dupExisting: 'Existing', dupIncoming: 'New',
+        dupReplace: '✏️ Overwrite', dupAddNew: '➕ Save New', dupSkip: '⏭️ Skip',
+        aiImportTitle: '✨ AI Import',
+        aiImportSub: '',
         aiTargetNew: '➕ New List', aiTargetExisting: '📂 Existing List', badgeManual: 'Manual',
-        btnAiConvert: '✨ Convert with AI', btnDiscard: '✕ Discard', btnGenBridge: '🎲 AI Mnemonic',
-        settingsAiTitle: '✨ AI Import (Gemini API)',
-        settingsAiSub: 'Converts your lesson notes directly inside the app. Your API key stays strictly local on this device (localStorage).',
-        settingsAiGetKey: 'Get free key ↗', btnSaveKey: 'Save Key', btnTestKey: 'Test',
+        btnAiConvert: '✨ Convert', btnDiscard: '✕ Discard', btnGenBridge: '🎲 AI Hint',
+        settingsAiTitle: '✨ AI Import',
+        settingsAiSub: '',
+        settingsAiGetKey: 'Get key ↗', btnSaveKey: 'Save', btnTestKey: 'Test',
         phAiNewList: 'Or new list name (e.g. Lesson 12)...',
         phAiNotes: 'Paste your lesson notes here (e.g. りにゅうしょく baby food, しんちょう height...)...',
         phCustomNote: 'Your own mnemonic or note...', phSearchLists: 'Search lists...',
