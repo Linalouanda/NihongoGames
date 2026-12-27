@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=98" />
+  <link rel="stylesheet" href="styles.css?v=99" />
 </head>
 <body class="arcade-bg select-none">
 
@@ -1203,7 +1203,7 @@
         </div>
       </details>
 
-      <div class="text-center text-[11px] font-bold text-slate-500 pb-2">頑張RUN • v98</div>
+      <div class="text-center text-[11px] font-bold text-slate-500 pb-2">頑張RUN • v99</div>
     </section>
 
     <!-- ==================== SPIEL 1: KAITEN-SUSHI LAUFBAND (CLEAN & MINIMAL!) ==================== -->
@@ -1864,45 +1864,45 @@
               <span id="forgeMeaning" class="text-xl sm:text-2xl font-black text-white leading-tight">nehmen</span>
               <span id="forgeReading" class="jp text-sm font-black text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-lg border border-amber-400/30">とる</span>
             </div>
-            <div id="forgeWordHint" class="text-[11px] font-bold text-indigo-200/90 leading-tight mt-0.5"></div>
+            <div id="forgeWordHint" class="empty:hidden text-[11px] font-bold text-indigo-200/90 leading-tight mt-0.5"></div>
           </div>
           <button id="forgeAudioBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-900/90 border border-indigo-400/40 text-amber-200 flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition" title="Anhören">🔊</button>
         </div>
 
-        <!-- MITTE: Ruhige Kanji-Gussform über schlanker Amboss-Silhouette (antippbar zum Weitergehen nach Schmieden) -->
-        <div id="forgeAnvilZone" class="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center gap-2.5 py-1 cursor-pointer">
-          <div class="flex items-center justify-center gap-2 min-h-[42px]">
-            <div id="forgeResultKanji" class="hidden jp text-5xl font-black text-amber-300 forge-kanji-forged leading-none">取</div>
-            <span id="forgeHammerIcon" class="text-2xl leading-none select-none opacity-85">🔨</span>
+        <!-- MITTE: Glühendes Kanji über dem Amboss + leuchtende Amboss-Felder zum Reinziehen -->
+        <div id="forgeAnvilZone" class="relative z-10 flex-1 min-h-0 flex flex-col items-center justify-center gap-2 py-1 cursor-pointer">
+          <div class="flex items-center justify-center gap-2 min-h-[54px]">
+            <div id="forgeResultKanji" class="hidden jp text-6xl font-black text-amber-300 forge-kanji-forged leading-none drop-shadow-[0_0_24px_rgba(251,146,60,0.95)]">取</div>
+            <span id="forgeHammerIcon" class="text-3xl leading-none select-none opacity-85">🔨</span>
           </div>
-          <!-- Räumliche Kanji-Gussform -->
-          <div id="forgeSlotsWrap" class="flex items-center justify-center w-full px-1"></div>
 
-          <!-- Schlanke, mystische Amboss-Silhouette mit glühender Klinge -->
-          <svg class="w-44 h-9 opacity-85 drop-shadow-lg shrink-0" viewBox="0 0 260 54" fill="none">
-            <defs>
-              <linearGradient id="bladeSteelGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#fef08a"/>
-                <stop offset="40%" stop-color="#f97316"/>
-                <stop offset="80%" stop-color="#cbd5e1"/>
-                <stop offset="100%" stop-color="#ffffff"/>
-              </linearGradient>
-            </defs>
-            <g id="forgeBladeGroup" class="forge-blade-heat-0">
-              <path d="M88 15 L218 11 Q235 8 245 2 Q237 14 219 18 L88 20 Z" fill="url(#bladeSteelGrad)" opacity="0.92"/>
-              <ellipse id="forgeBladeHotspot" cx="122" cy="16" rx="30" ry="4.5" fill="#fde047" opacity="0.65"/>
-            </g>
-            <path d="M56 18 H204 L218 25 L190 32 H70 L42 25 Z" fill="#1e1b2e" stroke="#6366f1" stroke-opacity="0.45" stroke-width="1.5"/>
-            <path d="M86 32 H174 L182 48 H78 Z" fill="#0f0d1a" stroke="#475569" stroke-opacity="0.5" stroke-width="1.4"/>
-            <rect x="74" y="19.5" width="112" height="2.5" rx="1.2" fill="#f97316" opacity="0.75"/>
-          </svg>
+          <!-- Amboss-Oberfläche mit direkt eingelassenen glühenden Feldern -->
+          <div class="w-full flex flex-col items-center">
+            <div id="forgeSlotsWrap" class="flex items-center justify-center w-full px-1 -mb-1.5 relative z-10"></div>
+            <svg class="w-56 h-10 opacity-90 drop-shadow-xl shrink-0" viewBox="0 0 260 54" fill="none">
+              <defs>
+                <linearGradient id="bladeSteelGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#fef08a"/>
+                  <stop offset="40%" stop-color="#f97316"/>
+                  <stop offset="80%" stop-color="#cbd5e1"/>
+                  <stop offset="100%" stop-color="#ffffff"/>
+                </linearGradient>
+              </defs>
+              <g id="forgeBladeGroup" class="forge-blade-heat-0">
+                <ellipse id="forgeBladeHotspot" cx="130" cy="14" rx="58" ry="6" fill="#f97316" opacity="0.45"/>
+              </g>
+              <path d="M22 14 H238 L256 22 L202 31 H58 L4 22 Z" fill="#1e1b2e" stroke="#f59e0b" stroke-opacity="0.42" stroke-width="1.5"/>
+              <path d="M78 31 H182 L192 50 H68 Z" fill="#0f0d1a" stroke="#475569" stroke-opacity="0.5" stroke-width="1.4"/>
+              <rect x="64" y="15.5" width="132" height="3" rx="1.5" fill="#f97316" opacity="0.72"/>
+            </svg>
+          </div>
           <div id="forgeTipLine" class="empty:hidden text-[11px] sm:text-xs font-extrabold text-amber-100 bg-slate-950/75 rounded-xl px-3 py-1 border border-amber-400/30 text-center leading-snug max-w-full"></div>
         </div>
       </div>
 
-      <!-- UNTEN: Luftige Kanji-Bausteine + klare Hilfe-Leiste (Reset • Tipp • Lösung) -->
-      <div class="shrink-0 space-y-3 pt-0.5">
-        <div id="forgePartsGrid" class="grid grid-cols-3 gap-2.5"></div>
+      <!-- UNTEN: Eisengitter mit greifbaren Kanji-Bausteinen + klare Hilfe-Leiste -->
+      <div class="shrink-0 space-y-2.5 pt-0.5">
+        <div id="forgePartsGrid" class="forge-grate-tray rounded-2xl p-2.5 grid grid-cols-3 gap-2.5"></div>
         <div class="flex items-center gap-2">
           <button id="forgeResetBtn" type="button" class="px-3.5 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 text-xs font-black text-slate-300 cursor-pointer shrink-0" title="Zurücksetzen">↺</button>
           <button id="forgeHintBtn" type="button" class="flex-1 py-2.5 px-3 rounded-2xl bg-amber-400/15 border border-amber-400/50 text-xs font-black text-amber-200 cursor-pointer">💡 Tipp</button>
@@ -2430,12 +2430,12 @@
     </div>
   </div>
 
-  <script src="core.js?v=98"></script>
-  <script src="regions/tokyo.js?v=98"></script>
-  <script src="regions/chubu.js?v=98"></script>
-  <script src="regions/kansai.js?v=98"></script>
-  <script src="dojo.js?v=98"></script>
-  <script src="games.js?v=98"></script>
-  <script src="intro.js?v=98"></script>
+  <script src="core.js?v=99"></script>
+  <script src="regions/tokyo.js?v=99"></script>
+  <script src="regions/chubu.js?v=99"></script>
+  <script src="regions/kansai.js?v=99"></script>
+  <script src="dojo.js?v=99"></script>
+  <script src="games.js?v=99"></script>
+  <script src="intro.js?v=99"></script>
 </body>
 </html>

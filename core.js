@@ -1390,17 +1390,17 @@
       }
       preloadGameSamples(viewId) {
         const map = {
-          gameKanji: ['amb_sushi', 'sushi_plate', 'sushi_welcome', 'sushi_shout1', 'sushi_shout2', 'sushi_shout3', 'ui_miss'],
-          gameShinkansen: ['amb_shinkansen', 'jr_door_open', 'jr_door_close', 'jr_chime', 'ui_miss'],
-          gameBingo: ['amb_ninja', 'vending_coin', 'vending_can', 'ui_hit', 'ui_miss'],
-          gameSnap: ['amb_sushi', 'bento_open', 'bento_eat', 'bento_munch', 'ui_key', 'ui_miss'],
-          gameBamboo: ['amb_bamboo', 'bamboo_clack', 'bamboo_water', 'ui_miss'],
-          gameSumo: ['amb_sumo', 'sumo_hyoshigi', 'sumo_slap', 'sumo_drum', 'sumo_cheer', 'ui_miss'],
-          gameKoi: ['amb_koi', 'koi_splash', 'ui_miss'],
-          gameMeteor: ['amb_ninja', 'ninja_whoosh', 'ui_key', 'ui_miss'],
-          gameMemory: ['amb_bamboo', 'hanafuda_flip', 'hanafuda_match', 'ui_miss'],
-          gameForge: ['amb_forge', 'forge_strike', 'forge_complete', 'ui_miss'],
-          gameIzakaya: ['amb_sushi', 'izakaya_noren', 'izakaya_ok', 'sushi_shout1', 'sushi_shout2', 'sushi_shout3', 'ui_miss']
+          gameKanji: ['sushi_plate', 'sushi_welcome', 'sushi_shout1', 'sushi_shout2', 'sushi_shout3', 'ui_miss'],
+          gameShinkansen: ['jr_door_open', 'jr_door_close', 'jr_chime', 'ui_miss'],
+          gameBingo: ['vending_coin', 'vending_can', 'ui_hit', 'ui_miss'],
+          gameSnap: ['bento_open', 'bento_eat', 'bento_munch', 'ui_key', 'ui_miss'],
+          gameBamboo: ['bamboo_clack', 'bamboo_water', 'ui_miss'],
+          gameSumo: ['sumo_hyoshigi', 'sumo_slap', 'sumo_drum', 'sumo_cheer', 'ui_miss'],
+          gameKoi: ['koi_splash', 'ui_miss'],
+          gameMeteor: ['ninja_whoosh', 'ui_key', 'ui_miss'],
+          gameMemory: ['hanafuda_flip', 'hanafuda_match', 'ui_miss'],
+          gameForge: ['forge_strike', 'forge_complete', 'ui_miss'],
+          gameIzakaya: ['izakaya_noren', 'izakaya_ok', 'sushi_shout1', 'sushi_shout2', 'sushi_shout3', 'ui_miss']
         };
         if (map[viewId]) this.preloadSamples(map[viewId]);
       }
@@ -1700,132 +1700,12 @@
         else this.stopAmbience(true);
       }
       ensureDesiredAmbience() {
-        if (!store.settings.soundEffects || !this.desiredAmbienceKind) return;
-        const hasWebRunning = Boolean(this.ambienceNodes && this.ctx && this.ctx.state === 'running');
-        const hasHtmlRunning = Boolean(this.ambienceElActive && this.ambienceEl && !this.ambienceEl.paused);
-        if (!hasWebRunning && !hasHtmlRunning) {
-          this.startAmbience(this.desiredAmbienceKind, true);
-        } else if (hasWebRunning && this.ambienceNodes.master) {
-          try {
-            const now = this.ctx.currentTime;
-            const target = this.isSpeaking ? Math.max(0.015, this.ambienceBaseVol * 0.30) : this.ambienceBaseVol;
-            this.ambienceNodes.master.gain.cancelScheduledValues(now);
-            this.ambienceNodes.master.gain.setTargetAtTime(target, now, 0.18);
-          } catch (e) {}
-        }
+        // Hintergrund-Soundscapes bewusst deaktiviert (nur klare Spiel-Effekte & Stimme!)
+        return;
       }
-      startAmbienceHtmlFallback(sampleName, targetVol, mySeq, kind) {
-        if (!store.settings.soundEffects || mySeq !== this.ambienceSeq || this.desiredAmbienceKind !== kind) return;
-        try {
-          const el = this.ambienceEl;
-          if (!el) return;
-          const url = this.sampleFileUrl(sampleName);
-          if (!el.src || !el.src.endsWith(url)) el.src = url;
-          el.loop = true;
-          const htmlBase = Math.min(0.45, Math.max(0.08, targetVol * 0.55));
-          el.volume = this.isSpeaking ? Math.max(0.03, htmlBase * 0.32) : htmlBase;
-          const p = el.play();
-          this.ambienceElActive = true;
-          if (p && p.catch) p.catch(() => { this.ambienceElActive = false; });
-        } catch (e) {
-          this.ambienceElActive = false;
-        }
-      }
-      startAmbience(kind, forceRestart = false) {
-        const fileMap = {
-          bamboo: 'amb_bamboo',
-          koi: 'amb_koi',
-          ninja: 'amb_ninja',
-          sushi: 'amb_sushi',
-          izakaya: 'amb_sushi',
-          forge: 'amb_forge',
-          shinkansen: 'amb_shinkansen',
-          sumo: 'amb_sumo',
-          memory: 'amb_bamboo',
-          bento: 'amb_sushi',
-          bingo: 'amb_ninja'
-        };
-        // Kalibriert auf die echte RMS-Lautstärke der Dateien (amb_bamboo liegt bei -44 dB RMS, daher Faktor ~2.8 nötig!)
-        const volMap = {
-          bamboo: 2.8,
-          koi: 0.36,
-          ninja: 0.34,
-          sushi: 0.26,
-          izakaya: 0.28,
-          forge: 0.42,
-          shinkansen: 0.32,
-          sumo: 0.34,
-          memory: 2.2,
-          bento: 0.18,
-          bingo: 0.24
-        };
-        const sampleName = fileMap[kind];
-        if (!sampleName) { this.stopAmbience(true); return; }
-        this.desiredAmbienceKind = kind;
-        if (!store.settings.soundEffects) { this.stopAmbience(false); return; }
-        if (!forceRestart && this.ambienceKind === kind && ((this.ambienceNodes && this.ctx && this.ctx.state === 'running') || (this.ambienceElActive && this.ambienceEl && !this.ambienceEl.paused))) {
-          return;
-        }
-        this.stopAmbience(false);
-        const mySeq = ++this.ambienceSeq;
-        this.ambienceKind = kind;
-        this.ambienceBaseVol = volMap[kind] || 0.28;
-        this.ensureIosPlaybackSession();
-
-        this.loadSample(sampleName).then(buf => {
-          if (mySeq !== this.ambienceSeq || this.desiredAmbienceKind !== kind || !store.settings.soundEffects) return;
-          if (!buf) {
-            // Fallback auf HTML5-<audio loop> (funktioniert z. B. auch bei lokalem file://!)
-            this.startAmbienceHtmlFallback(sampleName, this.ambienceBaseVol, mySeq, kind);
-            return;
-          }
-          const ctx = this.ensureCtx();
-          if (!ctx) {
-            this.startAmbienceHtmlFallback(sampleName, this.ambienceBaseVol, mySeq, kind);
-            return;
-          }
-          const launchNode = () => {
-            if (mySeq !== this.ambienceSeq || this.desiredAmbienceKind !== kind || !store.settings.soundEffects) return;
-            try {
-              if (this.ambienceElActive && this.ambienceEl) {
-                try { this.ambienceEl.pause(); } catch (e) {}
-                this.ambienceElActive = false;
-              }
-              const now = ctx.currentTime;
-              const src = ctx.createBufferSource();
-              src.buffer = buf;
-              src.loop = true;
-              const master = ctx.createGain();
-              const targetVol = this.isSpeaking ? Math.max(0.015, this.ambienceBaseVol * 0.30) : this.ambienceBaseVol;
-              master.gain.setValueAtTime(0.0001, now);
-              master.gain.linearRampToValueAtTime(targetVol, now + 0.65);
-              src.connect(master);
-              master.connect(ctx.destination);
-              src.start(now);
-              this.ambienceNodes = { src, master };
-            } catch (e) {
-              this.startAmbienceHtmlFallback(sampleName, this.ambienceBaseVol, mySeq, kind);
-            }
-          };
-          if (ctx.state === 'running') {
-            launchNode();
-          } else {
-            let started = false;
-            const p = ctx.resume();
-            if (p && typeof p.then === 'function') {
-              p.then(() => {
-                if (!started && ctx.state === 'running') { started = true; launchNode(); }
-              }).catch(() => {});
-            }
-            setTimeout(() => {
-              if (started || mySeq !== this.ambienceSeq || this.desiredAmbienceKind !== kind) return;
-              started = true;
-              if (ctx.state === 'running') launchNode();
-              else if (!this.isIOS) this.startAmbienceHtmlFallback(sampleName, this.ambienceBaseVol, mySeq, kind);
-              // Auf iOS: nicht in suspended/interrupted starten — ensureDesiredAmbience() startet sauber beim nächsten running-State!
-            }, 220);
-          }
-        });
+      startAmbienceHtmlFallback() { return; }
+      startAmbience() {
+        this.stopAmbience(true);
       }
       stopAmbience(clearDesired = true) {
         this.ambienceSeq++;

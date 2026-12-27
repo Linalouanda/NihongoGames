@@ -4125,22 +4125,10 @@
       if ($('forgeMeaning')) $('forgeMeaning').textContent = store.settings.lang === 'en' ? (entry.en || entry.de) : entry.de;
       if ($('forgeReading')) $('forgeReading').textContent = entry.kana;
       if ($('forgeWordHint')) {
-        if (spec.mode === 'compound') {
-          $('forgeWordHint').textContent = t(
-            `Setze die ${spec.items.length} Kanji an die richtige Stelle (Feld antippbar!)`,
-            `Place the ${spec.items.length} Kanji in their slots (tap any slot!)`
-          );
-        } else if (spec.positional) {
-          const masked = (entry.kanji && entry.kanji.length > 1) ? ` in ${entry.kanji.replace(spec.ch, '【？】')}` : '';
-          $('forgeWordHint').textContent = t(
-            `Schmiede ${spec.items.length} Bausteine${masked} an die richtige Position!`,
-            `Forge ${spec.items.length} radicals${masked} into the right positions!`
-          );
+        if (spec.mode !== 'compound' && entry.kanji && entry.kanji.length > 1) {
+          $('forgeWordHint').textContent = entry.kanji.replace(spec.ch, '【？】');
         } else {
-          $('forgeWordHint').textContent = t(
-            `Schmiede die ${spec.items.length} Bausteine im Tiegel zusammen`,
-            `Forge the ${spec.items.length} radicals together in the crucible`
-          );
+          $('forgeWordHint').textContent = '';
         }
       }
       if ($('forgeResultKanji')) {
@@ -4332,7 +4320,9 @@
       }
       slotsWrap.appendChild(frame);
 
-      grid.className = runtime.forgeOptions.length > 6 ? 'grid grid-cols-4 gap-1.5' : 'grid grid-cols-3 gap-2';
+      grid.className = runtime.forgeOptions.length > 6
+        ? 'forge-grate-tray rounded-2xl p-2 grid grid-cols-4 gap-2'
+        : 'forge-grate-tray rounded-2xl p-2.5 grid grid-cols-3 gap-2.5';
       grid.innerHTML = '';
       runtime.forgeOptions.forEach(opt => {
         const btn = document.createElement('button');
@@ -4354,11 +4344,22 @@
     }
 
     function attachForgeDragAndTap(btn, opt) {
-      let dragging = false;
+      let movedDist = 0;
       let startX = 0;
       let startY = 0;
       let ghost = null;
       let hoveredSlotEl = null;
+
+      const setSlotsBeacon = (on) => {
+        document.querySelectorAll('#forgeSlotsWrap [data-forge-slot]').forEach(el => {
+          const sIdx = parseInt(el.dataset.forgeSlot, 10);
+          if (!Number.isNaN(sIdx) && !runtime.forgePlaced[sIdx]) {
+            el.classList.toggle('forge-slot-beacon', on);
+          } else {
+            el.classList.remove('forge-slot-beacon');
+          }
+        });
+      };
 
       const clearHover = () => {
         if (hoveredSlotEl) {
@@ -4368,31 +4369,33 @@
       };
       const cleanup = () => {
         clearHover();
+        setSlotsBeacon(false);
         if (ghost) { ghost.remove(); ghost = null; }
         btn.style.opacity = '';
-        dragging = false;
       };
 
       btn.addEventListener('pointerdown', ev => {
         if (runtime.forgeLock || runtime.correctionOpen || opt.used) return;
+        ev.preventDefault();
         sfx.unlock(true);
         startX = ev.clientX;
         startY = ev.clientY;
-        dragging = false;
+        movedDist = 0;
         try { btn.setPointerCapture(ev.pointerId); } catch (e) {}
 
+        // SOFORT sichtbar abheben beim Antippen, damit Drag & Drop sofort fühlbar & klar ist!
+        btn.style.opacity = '0.22';
+        ghost = document.createElement('div');
+        ghost.className = 'forge-drag-ghost';
+        ghost.innerHTML = `<span class="jp text-3xl font-black leading-none">${escapeHtml(opt.symbol)}</span>`;
+        ghost.style.left = `${ev.clientX}px`;
+        ghost.style.top = `${ev.clientY}px`;
+        document.body.appendChild(ghost);
+        setSlotsBeacon(true);
+
         const onMove = moveEv => {
-          const dx = moveEv.clientX - startX;
-          const dy = moveEv.clientY - startY;
-          if (!dragging && Math.hypot(dx, dy) > 8) {
-            dragging = true;
-            btn.style.opacity = '0.35';
-            ghost = document.createElement('div');
-            ghost.className = 'forge-drag-ghost';
-            ghost.innerHTML = `<span class="jp text-3xl font-black leading-none">${escapeHtml(opt.symbol)}</span>`;
-            document.body.appendChild(ghost);
-          }
-          if (dragging && ghost) {
+          movedDist = Math.max(movedDist, Math.hypot(moveEv.clientX - startX, moveEv.clientY - startY));
+          if (ghost) {
             ghost.style.left = `${moveEv.clientX}px`;
             ghost.style.top = `${moveEv.clientY}px`;
             const under = document.elementFromPoint(moveEv.clientX, moveEv.clientY);
@@ -4415,22 +4418,22 @@
           btn.removeEventListener('pointerup', onUp);
           btn.removeEventListener('pointercancel', onCancel);
           try { btn.releasePointerCapture(upEv.pointerId); } catch (e) {}
-          const wasDragging = dragging;
           const under = document.elementFromPoint(upEv.clientX, upEv.clientY);
           const slotEl = under && under.closest ? under.closest('[data-forge-slot]') : null;
-          const inMold = Boolean(under && under.closest && under.closest('#forgeSlotsWrap'));
+          const inAnvil = Boolean(under && under.closest && (under.closest('#forgeSlotsWrap') || under.closest('#forgeAnvilZone')));
           cleanup();
-          if (wasDragging) {
-            if (slotEl) {
-              const sIdx = parseInt(slotEl.dataset.forgeSlot, 10);
-              if (!Number.isNaN(sIdx) && !runtime.forgePlaced[sIdx]) {
-                handleForgePartTap(opt, btn, sIdx);
-              }
-            } else if (inMold && runtime.forgeTarget && !runtime.forgeTarget.positional) {
-              handleForgePartTap(opt, btn, -1);
+          if (slotEl) {
+            const sIdx = parseInt(slotEl.dataset.forgeSlot, 10);
+            if (!Number.isNaN(sIdx) && !runtime.forgePlaced[sIdx]) {
+              handleForgePartTap(opt, btn, sIdx);
             }
-          } else {
+          } else if (inAnvil && movedDist > 18) {
+            // Auf den Amboss gezogen -> ins nächste freie Feld einrasten
             handleForgePartTap(opt, btn, -1);
+          } else if (movedDist <= 10) {
+            // Kurzes Antippen ohne Ziehen: kurz die Amboss-Felder aufleuchten lassen als visuelles Signal!
+            setSlotsBeacon(true);
+            setTimeout(() => setSlotsBeacon(false), 650);
           }
         };
 
