@@ -4147,13 +4147,8 @@
         $('forgeResultKanji').textContent = spec.mode === 'compound' ? spec.word : spec.ch;
         $('forgeResultKanji').classList.add('hidden');
       }
-      const firstLbl = spec.items[0] ? spec.items[0].slotLabel : '';
-      if ($('forgeTipLine')) {
-        $('forgeTipLine').textContent = spec.positional
-          ? t(`Aktives Feld: ${firstLbl} (oder anderes Feld in der Gussform antippen!)`, `Active slot: ${firstLbl} (or tap another slot in the mold!)`)
-          : t(`Tippe ${spec.items.length} passende Bausteine für den Tiegel`, `Tap ${spec.items.length} matching radicals for the crucible`);
-      }
-      if ($('forgeHintBtn')) $('forgeHintBtn').textContent = t('🔥 Schmiede-Tipp', '🔥 Forge Hint');
+      if ($('forgeTipLine')) $('forgeTipLine').textContent = '';
+      if ($('forgeHintBtn')) $('forgeHintBtn').textContent = t('💡 Tipp', '💡 Hint');
 
       // Direkt beim Laden des neuen Wortes die japanische Lesung abspielen!
       sfx.speak(entry.kana, false, 'ja-JP');
@@ -4170,6 +4165,7 @@
 
       const el = document.createElement('button');
       el.type = 'button';
+      el.dataset.forgeSlot = String(idx);
       el.disabled = Boolean(chosen) || runtime.forgeLock || !target.positional;
       const padCls = compact ? 'px-2 py-1 min-w-[54px] min-h-[38px]' : 'px-3 py-1.5 min-w-[74px] min-h-[48px]';
       if (chosen) {
@@ -4184,8 +4180,8 @@
             if (runtime.forgeLock || runtime.forgePlaced[idx]) return;
             runtime.forgeActiveSlot = idx;
             target.hintStage = 0;
-            if ($('forgeHintBtn')) $('forgeHintBtn').textContent = t('🔥 Schmiede-Tipp', '🔥 Forge Hint');
-            if ($('forgeTipLine')) $('forgeTipLine').textContent = t(`Aktives Feld: ${item.slotLabel}`, `Active slot: ${item.slotLabel}`);
+            if ($('forgeHintBtn')) $('forgeHintBtn').textContent = t('💡 Tipp', '💡 Hint');
+            if ($('forgeTipLine')) $('forgeTipLine').textContent = '';
             renderForgeBoard();
           });
         }
@@ -4239,6 +4235,7 @@
         box.className = `forge-enc-outer ${outerChosen ? 'forge-enc-outer-filled' : (outerActive ? 'forge-enc-outer-active' : '')}`;
         const hdr = document.createElement('button');
         hdr.type = 'button';
+        hdr.dataset.forgeSlot = '0';
         hdr.disabled = Boolean(outerChosen) || runtime.forgeLock;
         hdr.className = 'flex items-center justify-between gap-2 px-2 py-0.5 rounded-lg bg-stone-950/65 text-left cursor-pointer';
         hdr.innerHTML = outerChosen
@@ -4349,18 +4346,116 @@
         } else {
           btn.innerHTML = `<span class="jp text-2xl font-black leading-none">${escapeHtml(opt.symbol)}</span><span class="text-[10px] font-extrabold text-orange-200 leading-tight mt-1 max-w-full truncate">${escapeHtml(opt.label)}</span>`;
         }
-        btn.addEventListener('click', () => handleForgePartTap(opt, btn));
+        if (!opt.used && !runtime.forgeLock) {
+          attachForgeDragAndTap(btn, opt);
+        }
         grid.appendChild(btn);
       });
     }
 
-    function handleForgePartTap(opt, btnEl) {
+    function attachForgeDragAndTap(btn, opt) {
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let ghost = null;
+      let hoveredSlotEl = null;
+
+      const clearHover = () => {
+        if (hoveredSlotEl) {
+          hoveredSlotEl.classList.remove('forge-slot-drop-hover');
+          hoveredSlotEl = null;
+        }
+      };
+      const cleanup = () => {
+        clearHover();
+        if (ghost) { ghost.remove(); ghost = null; }
+        btn.style.opacity = '';
+        dragging = false;
+      };
+
+      btn.addEventListener('pointerdown', ev => {
+        if (runtime.forgeLock || runtime.correctionOpen || opt.used) return;
+        sfx.unlock(true);
+        startX = ev.clientX;
+        startY = ev.clientY;
+        dragging = false;
+        try { btn.setPointerCapture(ev.pointerId); } catch (e) {}
+
+        const onMove = moveEv => {
+          const dx = moveEv.clientX - startX;
+          const dy = moveEv.clientY - startY;
+          if (!dragging && Math.hypot(dx, dy) > 8) {
+            dragging = true;
+            btn.style.opacity = '0.35';
+            ghost = document.createElement('div');
+            ghost.className = 'forge-drag-ghost';
+            ghost.innerHTML = `<span class="jp text-3xl font-black leading-none">${escapeHtml(opt.symbol)}</span>`;
+            document.body.appendChild(ghost);
+          }
+          if (dragging && ghost) {
+            ghost.style.left = `${moveEv.clientX}px`;
+            ghost.style.top = `${moveEv.clientY}px`;
+            const under = document.elementFromPoint(moveEv.clientX, moveEv.clientY);
+            const slotEl = under && under.closest ? under.closest('[data-forge-slot]') : null;
+            if (slotEl !== hoveredSlotEl) {
+              clearHover();
+              if (slotEl) {
+                const sIdx = parseInt(slotEl.dataset.forgeSlot, 10);
+                if (!Number.isNaN(sIdx) && !runtime.forgePlaced[sIdx]) {
+                  hoveredSlotEl = slotEl;
+                  hoveredSlotEl.classList.add('forge-slot-drop-hover');
+                }
+              }
+            }
+          }
+        };
+
+        const onUp = upEv => {
+          btn.removeEventListener('pointermove', onMove);
+          btn.removeEventListener('pointerup', onUp);
+          btn.removeEventListener('pointercancel', onCancel);
+          try { btn.releasePointerCapture(upEv.pointerId); } catch (e) {}
+          const wasDragging = dragging;
+          const under = document.elementFromPoint(upEv.clientX, upEv.clientY);
+          const slotEl = under && under.closest ? under.closest('[data-forge-slot]') : null;
+          const inMold = Boolean(under && under.closest && under.closest('#forgeSlotsWrap'));
+          cleanup();
+          if (wasDragging) {
+            if (slotEl) {
+              const sIdx = parseInt(slotEl.dataset.forgeSlot, 10);
+              if (!Number.isNaN(sIdx) && !runtime.forgePlaced[sIdx]) {
+                handleForgePartTap(opt, btn, sIdx);
+              }
+            } else if (inMold && runtime.forgeTarget && !runtime.forgeTarget.positional) {
+              handleForgePartTap(opt, btn, -1);
+            }
+          } else {
+            handleForgePartTap(opt, btn, -1);
+          }
+        };
+
+        const onCancel = () => {
+          btn.removeEventListener('pointermove', onMove);
+          btn.removeEventListener('pointerup', onUp);
+          btn.removeEventListener('pointercancel', onCancel);
+          cleanup();
+        };
+
+        btn.addEventListener('pointermove', onMove);
+        btn.addEventListener('pointerup', onUp);
+        btn.addEventListener('pointercancel', onCancel);
+      });
+    }
+
+    function handleForgePartTap(opt, btnEl, forcedSlotIdx = -1) {
       if (runtime.forgeLock || runtime.correctionOpen || !runtime.forgeTarget || opt.used) return;
       sfx.unlock(true);
       const target = runtime.forgeTarget;
 
-      // Aktives freies Feld bestimmen
-      let slotIdx = runtime.forgeActiveSlot;
+      // Ziel-Feld bestimmen (beim Drag & Drop exakt das Zielfeld, sonst aktives freies Feld)
+      let slotIdx = (forcedSlotIdx >= 0 && forcedSlotIdx < target.items.length && !runtime.forgePlaced[forcedSlotIdx])
+        ? forcedSlotIdx
+        : runtime.forgeActiveSlot;
       if (slotIdx < 0 || slotIdx >= target.items.length || runtime.forgePlaced[slotIdx]) {
         slotIdx = runtime.forgePlaced.findIndex(x => !x);
         runtime.forgeActiveSlot = slotIdx;
@@ -4388,7 +4483,7 @@
       if (isRightNow) {
         opt.used = true;
         target.hintStage = 0;
-        if ($('forgeHintBtn')) $('forgeHintBtn').textContent = t('🔥 Schmiede-Tipp', '🔥 Forge Hint');
+        if ($('forgeHintBtn')) $('forgeHintBtn').textContent = t('💡 Tipp', '💡 Hint');
         runtime.forgePlaced[slotIdx] = opt;
         const nextEmpty = runtime.forgePlaced.findIndex(x => !x);
         runtime.forgeActiveSlot = nextEmpty >= 0 ? nextEmpty : 0;
@@ -7388,13 +7483,8 @@ ${listStr}`;
         runtime.forgeActiveSlot = 0;
         runtime.forgeTarget.hintStage = 0;
         runtime.forgeOptions.forEach(o => { o.used = false; });
-        if ($('forgeHintBtn')) $('forgeHintBtn').textContent = t('🔥 Schmiede-Tipp', '🔥 Forge Hint');
-        if ($('forgeTipLine')) {
-          const firstLbl = runtime.forgeTarget.items[0] ? runtime.forgeTarget.items[0].slotLabel : '';
-          $('forgeTipLine').textContent = runtime.forgeTarget.positional
-            ? t(`Amboss geleert — starte wieder mit ${firstLbl}!`, `Anvil cleared — start again with ${firstLbl}!`)
-            : t('Amboss geleert — wähle die passenden Bausteine!', 'Anvil cleared — pick the matching radicals!');
-        }
+        if ($('forgeHintBtn')) $('forgeHintBtn').textContent = t('💡 Tipp', '💡 Hint');
+        if ($('forgeTipLine')) $('forgeTipLine').textContent = '';
         renderForgeBoard();
       });
     }

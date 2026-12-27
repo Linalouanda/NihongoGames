@@ -2268,11 +2268,47 @@
     html:not(.theme-dark) #gameForge .forge-furnace .text-amber-100 { color: #fef3c7 !important; }
     html:not(.theme-dark) #gameForge .forge-furnace .text-amber-200 { color: #fde68a !important; }
     html:not(.theme-dark) #gameForge .forge-furnace .text-amber-300 { color: #fcd34d !important; }
+    html:not(.theme-dark) #gameForge .forge-furnace .text-indigo-200\/90 { color: #c7d2fe !important; }
     html:not(.theme-dark) #gameForge .forge-furnace .text-orange-200 { color: #fed7aa !important; }
     html:not(.theme-dark) #gameForge .forge-furnace .text-rose-200 { color: #fecdd3 !important; }
     html:not(.theme-dark) #gameForge .forge-furnace .text-slate-300 { color: #e7e5e4 !important; }
+    html:not(.theme-dark) #gameForge .forge-furnace .bg-slate-950\/75,
+    html:not(.theme-dark) #gameForge .forge-furnace .bg-slate-950\/70,
+    html:not(.theme-dark) #gameForge #forgeTipLine {
+      background-color: rgba(15, 11, 28, 0.86) !important;
+      color: #fef3c7 !important;
+      border-color: rgba(251, 191, 36, 0.35) !important;
+    }
     html:not(.theme-dark) #gameForge .forge-stone-btn,
     html:not(.theme-dark) #gameForge .forge-stone-btn * { color: #fef3c7 !important; }
+    #gameForge .forge-stone-btn {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .forge-drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      transform: translate(-50%, -65%) scale(1.14);
+      padding: 10px 16px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #312e81 0%, #1e1b4b 100%);
+      border: 2px solid #fbbf24;
+      color: #fef3c7;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65), 0 0 18px rgba(251, 191, 36, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .forge-slot-drop-hover {
+      border-color: #fde047 !important;
+      background: rgba(250, 204, 21, 0.28) !important;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.65) !important;
+      transform: scale(1.06);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
 
     /* ==================== SPIEL 11: IZAKAYA-YOKOCHO (KNALLBUNTE SHIBUYA-NEONGASSE, LATERNEN & KIFUDA!) ==================== */
     .izakaya-stage {
