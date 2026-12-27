@@ -4410,8 +4410,15 @@
           // handleEntrySuccess spielt automatisch sfx.gameHit('forge') -> sfx.forgeComplete()!
           handleEntrySuccess(target.entry, 26, 4800, `⚒️ ${forgedText} ✓`, Boolean(target.usedHint));
           if (runtime.activeGame === 'forge') store.bestForge = Math.max(store.bestForge || 0, runtime.score);
-          const advance = () => { if (runtime.activeGame === 'forge') nextForgeRound(); };
-          sfx.speakThen(target.entry.kana, advance, { minDelayMs: 900, afterEndMs: 260 });
+          let moved = false;
+          const advance = () => {
+            if (moved || runtime.activeGame !== 'forge') return;
+            moved = true;
+            runtime.forgeAdvanceFn = null;
+            nextForgeRound();
+          };
+          runtime.forgeAdvanceFn = advance;
+          sfx.speakThen(target.entry.kana, advance, { minDelayMs: 2100, afterEndMs: 450 });
         } else {
           sfx.forgeStrike();
           const nextItem = target.items[nextEmpty];
@@ -4518,6 +4525,50 @@
         return;
       }
       handleForgePartTap(matchOpt, null);
+    }
+
+    function useForgeSolution() {
+      if (runtime.activeGame !== 'forge' || runtime.forgeLock || !runtime.forgeTarget) return;
+      sfx.unlock(true);
+      runtime.forgeLock = true;
+      const target = runtime.forgeTarget;
+      // Alle Felder mit der richtigen Lösung füllen
+      target.items.forEach((it, idx) => {
+        const opt = runtime.forgeOptions.find(o => o.symbol === it.symbol && !runtime.forgePlaced.includes(o));
+        if (opt) { opt.used = true; runtime.forgePlaced[idx] = opt; }
+      });
+      renderForgeBoard();
+      const forgedText = target.mode === 'compound' ? target.word : target.ch;
+      if ($('forgeResultKanji')) {
+        $('forgeResultKanji').textContent = forgedText;
+        $('forgeResultKanji').classList.remove('hidden');
+      }
+      const recipe = target.mode === 'compound'
+        ? target.items.map(i => `${i.symbol} (${i.meaning})`).join(' + ')
+        : target.items.map(i => `${i.symbol} (${i.label})`).join(' + ');
+      if ($('forgeTipLine')) $('forgeTipLine').textContent = `👁️ ${forgedText} = ${recipe} — ${t('Tippen für weiter →', 'Tap to continue →')}`;
+
+      handleEntryFailure(target.entry, {
+        icon: target.entry.scene || '⛩️',
+        userChoice: t('Lösung angezeigt', 'Solution shown'),
+        correctMain: `${forgedText} (${target.entry.kana})`,
+        correctSub: `${target.entry.de} • ${target.entry.en}`,
+        reason: `${forgedText} → ${recipe}`,
+        speak: target.entry.kana
+      }, '', 0.5);
+      if (runtime.tutorContext && runtime.forgeQueue.length < 18 && !runtime.forgeQueue.includes(target.entry)) {
+        runtime.forgeQueue.push(target.entry);
+      }
+      let moved = false;
+      const advance = () => {
+        if (moved || runtime.activeGame !== 'forge') return;
+        moved = true;
+        runtime.forgeAdvanceFn = null;
+        if (runtime.lives <= 0) endSession(false);
+        else nextForgeRound();
+      };
+      runtime.forgeAdvanceFn = advance;
+      sfx.speakThen(target.entry.kana, advance, { minDelayMs: 2500, afterEndMs: 500 });
     }
 
     /**
@@ -4889,7 +4940,7 @@
         $('izaSentenceDe').classList.toggle('hidden', !runtime.izaShowTrans);
       }
       if ($('izaHintBtn')) {
-        $('izaHintBtn').textContent = runtime.izaShowTrans ? '👁️ DE/EN' : '🙈 DE/EN';
+        $('izaHintBtn').textContent = runtime.izaShowTrans ? t('🙈 Ausblenden', '🙈 Hide') : t('💡 Übersetzung', '💡 Translation');
       }
       if ($('izaStampBadge')) $('izaStampBadge').classList.add('hidden');
       if ($('izaChefSpeech')) {
@@ -5041,11 +5092,48 @@
       }
     }
 
-    /**
-     * ============================================================================
-     * 19. LERNEN, EINHEITLICHE LISTEN & DUBLETTEN-ENGINE
-     * ============================================================================
-     */
+    function useIzakayaSolution() {
+      if (runtime.activeGame !== 'izakaya' || runtime.izaLock || runtime.correctionOpen || !runtime.izaTarget) return;
+      sfx.unlock(true);
+      runtime.izaLock = true;
+      const target = runtime.izaTarget;
+      const sent = runtime.izaSentence;
+      const jpDisp = activeJpDisplay();
+      const solvedDisplay = jpDisp === 'kana' ? target.kana : (target.kanji || target.kana);
+
+      if ($('izaSentenceJp')) {
+        $('izaSentenceJp').innerHTML = escapeHtml(sent.jpGap)
+          .replace('【 ＿＿ 】', `<span class="inline-block px-2 py-0.5 mx-0.5 rounded-xl bg-amber-200 border-2 border-amber-700 text-amber-950 font-black">${escapeHtml(solvedDisplay)}</span>`);
+      }
+      if ($('izaSentenceDe')) {
+        $('izaSentenceDe').textContent = sent.afterExplain;
+        $('izaSentenceDe').classList.remove('hidden');
+      }
+      if ($('izaStampBadge')) $('izaStampBadge').classList.remove('hidden');
+
+      handleEntryFailure(target, {
+        icon: target.scene || '🏮',
+        userChoice: t('Lösung angezeigt', 'Solution shown'),
+        correctMain: `${target.kanji || target.kana}${hasDistinctKanji(target) ? ` (${target.kana})` : ''}`,
+        correctSub: `${target.de} • ${target.en}`,
+        reason: sent.afterExplain,
+        speak: target.kana
+      }, '', 0.5);
+      if (runtime.tutorContext && runtime.izaQueue.length < 18 && !runtime.izaQueue.includes(target)) {
+        runtime.izaQueue.push(target);
+      }
+      let moved = false;
+      const advanceNow = () => {
+        if (moved || runtime.activeGame !== 'izakaya') return;
+        moved = true;
+        runtime.izaAdvanceFn = null;
+        sfx.stop();
+        if (runtime.lives <= 0) endSession(false);
+        else nextIzakayaRound();
+      };
+      runtime.izaAdvanceFn = advanceNow;
+      sfx.speakThen(sent.jpFull, advanceNow, { minDelayMs: 2200, afterEndMs: 450 });
+    }
     function getLearnFilteredEntries() {
       if (runtime.learnFilter === '__TUTOR__' && runtime.tutorContext && runtime.tutorContext.lists) {
         return getEntriesForLists(runtime.tutorContext.lists);
@@ -6944,6 +7032,182 @@ ${rawNotes}`;
       renderTutorTab();
     });
 
+    async function upgradeAllUserLists() {
+      const btn = $('upgradeListsBtn');
+      const statusEl = $('upgradeListsStatus');
+      if (!btn || btn.disabled) return;
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      if (statusEl) {
+        statusEl.classList.remove('hidden');
+        statusEl.className = 'text-[11px] font-bold text-cyan-300 leading-snug';
+        statusEl.textContent = t('🔄 Gleiche Listen lokal ab…', '🔄 Syncing lists locally…');
+      }
+
+      try {
+        // 1) Lokaler Abgleich mit neuester Standard-Datenbank + Dubletten-Bereinigung (ohne Fortschritt zu verlieren!)
+        const defaults = createDefaultMasterEntries();
+        const defByKey = new Map();
+        defaults.forEach(d => {
+          const key = `${normalizeKana(d.kana)}::${String(d.kanji || d.kana).trim()}`;
+          defByKey.set(key, d);
+          defByKey.set(normalizeKana(d.kana), d);
+        });
+
+        let localUpdated = 0;
+        let deduped = 0;
+
+        // Exakte Dubletten zusammenführen (höheren Fortschritt behalten)
+        const seen = new Map();
+        const kept = [];
+        store.entries.forEach(e => {
+          const key = `${normalizeKana(e.kana)}::${String(e.kanji || e.kana).trim()}`;
+          if (!seen.has(key)) {
+            seen.set(key, e);
+            kept.push(e);
+          } else {
+            const prev = seen.get(key);
+            const prevScore = ((store.srs && store.srs[prev.id] && store.srs[prev.id].streak) || 0) + ((ensureWordStageRec(prev).stage || 0) * 3);
+            const curScore = ((store.srs && store.srs[e.id] && store.srs[e.id].streak) || 0) + ((ensureWordStageRec(e).stage || 0) * 3);
+            const winner = curScore > prevScore ? e : prev;
+            const loser = winner === e ? prev : e;
+            if (!winner.readings && loser.readings) winner.readings = loser.readings;
+            if (!winner.bridge && loser.bridge) winner.bridge = loser.bridge;
+            if (!winner.kanjiHint && loser.kanjiHint) winner.kanjiHint = loser.kanjiHint;
+            if (!winner.exampleJp && loser.exampleJp) { winner.exampleJp = loser.exampleJp; winner.exampleDe = loser.exampleDe || ''; }
+            if (winner === e) {
+              const idx = kept.indexOf(prev);
+              if (idx >= 0) kept[idx] = e;
+              seen.set(key, e);
+            }
+            deduped++;
+          }
+        });
+        store.entries = kept;
+
+        // Fehlende Felder aus neuester Standard-Datenbank ergänzen (eigene Eselsbrücken/Notizen bleiben unberührt!)
+        store.entries.forEach(e => {
+          let changed = false;
+          const exact = defByKey.get(`${normalizeKana(e.kana)}::${String(e.kanji || e.kana).trim()}`) || defByKey.get(normalizeKana(e.kana));
+          if (!e.romaji && e.kana) { e.romaji = kanaToApproxRomaji(e.kana); changed = true; }
+          if (exact) {
+            if (hasDistinctKanji(e) && (!e.readings || !String(e.readings).trim()) && exact.readings) { e.readings = exact.readings; changed = true; }
+            if ((!e.scene || e.scene === '🇯🇵') && exact.scene) { e.scene = exact.scene; changed = true; }
+            const genericBridge = !e.bridge || e.bridge.trim() === `${e.kana} = ${e.de}`;
+            if (genericBridge && exact.bridge) { e.bridge = exact.bridge; changed = true; }
+          }
+          if (changed) localUpdated++;
+        });
+        persist();
+
+        // 2) Optionaler KI-Feinschliff (wenn Gemini API Key aktiv ist!)
+        const apiKey = (store.settings.geminiApiKey || '').trim();
+        let aiUpdated = 0;
+        let aiPartsAdded = 0;
+        if (apiKey) {
+          if (!store.kanjiMeta) store.kanjiMeta = {};
+          const needAi = store.entries.filter(e => {
+            if (!e || !e.kana) return false;
+            const hasK = hasDistinctKanji(e);
+            const missingReadings = hasK && (!e.readings || !String(e.readings).trim());
+            const missingParts = hasK && extractKanjiChars(e.kanji).some(ch => !KANJI_COMPONENTS[ch] && !store.kanjiMeta[ch]);
+            const missingBridge = !e.bridge || !String(e.bridge).trim() || e.bridge.trim() === `${e.kana} = ${e.de}`;
+            const isCustom = !DEFAULT_LISTS.includes(e.list);
+            const missingExample = isCustom && (!e.exampleJp || !String(e.exampleJp).trim());
+            return missingReadings || missingParts || missingBridge || missingExample;
+          }).slice(0, 48); // max. 48 pro Durchlauf (4 Batches à 12), jederzeit erneut startbar!
+
+          if (needAi.length > 0) {
+            const batchSize = 12;
+            for (let i = 0; i < needAi.length; i += batchSize) {
+              const batch = needAi.slice(i, i + batchSize);
+              if (statusEl) {
+                statusEl.textContent = t(
+                  `✨ KI ergänzt ${Math.min(i + batch.length, needAi.length)} / ${needAi.length} Wörter…`,
+                  `✨ AI enriching ${Math.min(i + batch.length, needAi.length)} / ${needAi.length} words…`
+                );
+              }
+              const listStr = batch.map((e, idx) => `${idx}: kana="${e.kana}", kanji="${e.kanji || ''}", de="${e.de}", en="${e.en || ''}"`).join('\n');
+              const prompt = `Enrich these Japanese vocabulary entries with missing metadata for a learning app. Return ONLY valid JSON: { "items": [ { "index": 0, "readings": "...", "kanjiHint": "...", "bridge": "...", "exampleJp": "...", "exampleDe": "...", "kanjiParts": [ { "char": "取", "meaning": "nehmen", "breakdown": "耳 Ohr + 又 Hand" } ] } ] }.
+Rules:
+- "readings": main Kun/On readings if kanji is present, else "".
+- "kanjiHint": concise visual German Kanji memory tip if kanji is present, else "".
+- "bridge": punchy German phonetic mnemonic (max 12 words, no Romaji prefix).
+- "exampleJp": natural short N5/N4 Japanese sentence containing the exact word (kanji if present, else kana).
+- "exampleDe": natural German translation of exampleJp.
+- "kanjiParts": radical breakdown for each Kanji character in the word.
+
+Entries:
+${listStr}`;
+              const { text } = await callGeminiInteractions(prompt, false);
+              const cleanJson = text.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+              const parsed = JSON.parse(cleanJson);
+              const resItems = Array.isArray(parsed.items) ? parsed.items : (Array.isArray(parsed) ? parsed : []);
+              resItems.forEach(ri => {
+                const target = batch[Number(ri.index)];
+                if (!target) return;
+                let touched = false;
+                if (hasDistinctKanji(target) && (!target.readings || !String(target.readings).trim()) && ri.readings) {
+                  target.readings = String(ri.readings).trim(); touched = true;
+                }
+                if (hasDistinctKanji(target) && (!target.kanjiHint || !String(target.kanjiHint).trim()) && ri.kanjiHint) {
+                  target.kanjiHint = String(ri.kanjiHint).trim(); touched = true;
+                }
+                const genericBridge = !target.bridge || target.bridge.trim() === `${target.kana} = ${target.de}`;
+                if (genericBridge && ri.bridge) {
+                  target.bridge = cleanMnemonicOutput(String(ri.bridge), target.kana) || target.bridge; touched = true;
+                }
+                if ((!target.exampleJp || !String(target.exampleJp).trim()) && ri.exampleJp && ri.exampleDe) {
+                  target.exampleJp = String(ri.exampleJp).trim();
+                  target.exampleDe = String(ri.exampleDe).trim();
+                  touched = true;
+                }
+                if (Array.isArray(ri.kanjiParts)) {
+                  ri.kanjiParts.forEach(kp => {
+                    const ch = String(kp && kp.char || '').trim();
+                    const mean = String(kp && kp.meaning || '').trim();
+                    const brk = String(kp && kp.breakdown || '').trim();
+                    if (ch && /^[\u4e00-\u9faf]$/.test(ch) && mean && brk && !KANJI_COMPONENTS[ch] && !store.kanjiMeta[ch]) {
+                      store.kanjiMeta[ch] = [mean, brk];
+                      aiPartsAdded++;
+                    }
+                  });
+                }
+                if (touched) aiUpdated++;
+              });
+              persist();
+            }
+          }
+        }
+
+        renderDecksTab();
+        renderTutorTab();
+        const parts = [];
+        if (localUpdated) parts.push(t(`${localUpdated} lokal ergänzt`, `${localUpdated} local updated`));
+        if (deduped) parts.push(t(`${deduped} Dubletten bereinigt`, `${deduped} duplicates merged`));
+        if (aiUpdated || aiPartsAdded) parts.push(t(`✨ ${aiUpdated} per KI + ${aiPartsAdded} Kanji-Bausteine`, `✨ ${aiUpdated} via AI + ${aiPartsAdded} Kanji parts`));
+        const summary = parts.length
+          ? `✓ ${parts.join(' • ')}`
+          : (apiKey
+              ? t('✓ Alle Listen sind bereits auf dem neuesten Stand!', '✓ All lists are already up to date!')
+              : t('✓ Lokaler Abgleich fertig (mit Gemini Key ergänzt auch die KI Beispielsätze & Bausteine).', '✓ Local sync done (with Gemini Key, AI also adds sentences & parts).'));
+        if (statusEl) {
+          statusEl.className = 'text-[11px] font-bold text-emerald-300 leading-snug';
+          statusEl.textContent = summary;
+        }
+        triggerFeedback(true, t('Listen abgeglichen ✓', 'Lists synced ✓'));
+      } catch (err) {
+        if (statusEl) {
+          statusEl.className = 'text-[11px] font-bold text-rose-300 leading-snug';
+          statusEl.textContent = err && err.message ? err.message : t('Abgleich abgebrochen', 'Sync interrupted');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+      }
+    }
+    if ($('upgradeListsBtn')) $('upgradeListsBtn').addEventListener('click', upgradeAllUserLists);
+
     $('restoreDefaultsBtn').addEventListener('click', () => {
       showConfirmModal(
         'JLPT-N5-Standardsets wiederherstellen?',
@@ -7135,6 +7399,12 @@ ${rawNotes}`;
       });
     }
     if ($('forgeHintBtn')) $('forgeHintBtn').addEventListener('click', useForgeHint);
+    if ($('forgeSolveBtn')) $('forgeSolveBtn').addEventListener('click', useForgeSolution);
+    if ($('forgeAnvilZone')) {
+      $('forgeAnvilZone').addEventListener('click', () => {
+        if (typeof runtime.forgeAdvanceFn === 'function') runtime.forgeAdvanceFn();
+      });
+    }
     if ($('forgeAudioBtn')) {
       $('forgeAudioBtn').addEventListener('click', () => {
         sfx.unlock(true);
@@ -7161,7 +7431,7 @@ ${rawNotes}`;
           persist();
         }
         if ($('izaSentenceDe')) $('izaSentenceDe').classList.toggle('hidden', !runtime.izaShowTrans);
-        $('izaHintBtn').textContent = runtime.izaShowTrans ? '👁️ DE/EN' : '🙈 DE/EN';
+        $('izaHintBtn').textContent = runtime.izaShowTrans ? t('🙈 Ausblenden', '🙈 Hide') : t('💡 Übersetzung', '💡 Translation');
         if (runtime.izaShowTrans && !runtime.izaLock && runtime.izaSentence) {
           const cueLang = (store.settings && store.settings.lang === 'en') ? 'en-US' : 'de-DE';
           const cueText = String(runtime.izaSentence.transBefore || '').replace(/\[|\]/g, '').trim();
@@ -7169,6 +7439,7 @@ ${rawNotes}`;
         }
       });
     }
+    if ($('izaSolveBtn')) $('izaSolveBtn').addEventListener('click', useIzakayaSolution);
     document.querySelectorAll('.izatrans-pill').forEach(p => p.addEventListener('click', () => {
       store.settings.izakayaShowTrans = p.dataset.izatrans === 'on';
       persist();
