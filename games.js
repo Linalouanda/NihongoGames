@@ -27,17 +27,17 @@
       showOnlyView('setupScreen');
 
       const meta = {
-        kanji: { icon: '🍣', title: t('Sushi-Band', 'Sushi Belt'), sub: t('Kanji & Wörter vom Laufband schnappen', 'Catch Kanji & words off the conveyor belt') },
-        memory: { icon: '🎴', title: t('Hanafuda Memory', 'Hanafuda Memory'), sub: t('Japanische Kartenpaare • Bis 6×6', 'Japanese card pairs • Up to 6×6') },
-        bingo: { icon: '🥤', title: t('Getränkeautomat', 'Jihanki Bingo'), sub: t('Wort-Bingo • Klassisch oder 1-Min-Blitz', 'Word Bingo • Classic or 1-Min Blitz') },
-        snap: { icon: '🍱', title: t('Bento-Tippen', 'Bento Typing'), sub: t('App-Tastatur, +1 Kana Hilfe & Reverse', 'App keyboard, +1 Kana hint & Reverse') },
-        bamboo: { icon: '🎍', title: t('Bambuswald', 'Bamboo Grove'), sub: t('Kana-Silben in richtiger Reihenfolge bauen', 'Assemble Kana syllables in order') },
-        sumo: { icon: '🤼', title: t('Sumo-Kampf', 'Sumo Match'), sub: t('Schiebe deinen Gegner im Dohyo aus dem Ring', 'Push your rival out of the Dohyo ring') },
-        koi: { icon: '🎏', title: t('Koi-Teich', 'Koi Pond'), sub: t('Fange den richtigen schwimmenden Koi-Karpfen', 'Catch the matching swimming Koi fish') },
-        shinkansen: { icon: '🚅', title: t('Shinkansen', 'Shinkansen Doors'), sub: t('0–5 Halte & Express-Durchfahrt • Mitte tippen oder 🔴 Tür zu', '0–5 stops & Express pass-through • Tap platform or 🔴 Close') },
-        forge: { icon: '⛩️', title: t('Kanji-Schmiede', 'Kanji Forge'), sub: t('Schmiede Wort-Kanji der Reihe nach & saubere Radikale', 'Forge compound Kanji in order & clean radicals') },
-        izakaya: { icon: '🏮', title: t('Izakaya-Satz', 'Izakaya Sentence'), sub: t('Lückentext im echten japanischen Mini-Satz (Onsen & Spiele)', 'Fill the gap in real Japanese mini-sentences (Onsen & Play)') },
-        meteor: { icon: '🥷', title: t('Ninja-Springen', 'Roof Jump'), sub: t('Kanji & Bedeutung • Keine bloßen Kana-Abtipp-Wörter', 'Kanji & Meaning • No bare Kana copying') }
+        kanji: { icon: '🍣', title: t('Sushi-Band', 'Sushi Belt'), sub: t('Schnapp dir den passenden Teller vom laufenden Band.', 'Catch the matching plate off the moving belt.') },
+        memory: { icon: '🎴', title: t('Hanafuda', 'Hanafuda'), sub: t('Decke zwei passende Kartenpaare auf.', 'Flip and match pairs of cards.') },
+        bingo: { icon: '🥤', title: t('Automat', 'Jihanki'), sub: t('Tippe das gesuchte Wort im Getränkeautomat an.', 'Tap the matching word in the vending machine.') },
+        snap: { icon: '🍱', title: t('Bento-Tippen', 'Bento Typing'), sub: t('Tippe das Wort auf Japanisch ein, um die Bento-Box aufzuessen.', 'Type the word in Japanese to finish the bento box.') },
+        bamboo: { icon: '🎍', title: t('Bambuswald', 'Bamboo Grove'), sub: t('Setze die Kana-Silben in der richtigen Reihenfolge zusammen.', 'Put the Kana syllables together in the right order.') },
+        sumo: { icon: '🤼', title: t('Sumo-Kampf', 'Sumo Match'), sub: t('Wähle die richtige Antwort und schiebe den Gegner aus dem Ring.', 'Pick the right answer to push your rival out of the ring.') },
+        koi: { icon: '🎏', title: t('Koi-Teich', 'Koi Pond'), sub: t('Tippe den schwimmenden Koi mit dem passenden Wort an.', 'Tap the swimming Koi with the matching word.') },
+        shinkansen: { icon: '🚅', title: t('Shinkansen', 'Shinkansen'), sub: t('Passt der Bahnhof zur Fahrkarte? Tür antippen zum Aussteigen, sonst 🔴 schließen.', 'Does the station match your ticket? Tap the door to exit, or 🔴 to close.') },
+        forge: { icon: '⛩️', title: t('Kanji-Schmiede', 'Kanji Forge'), sub: t('Setze die passenden Bausteine in die Kanji-Form ein.', 'Place the matching parts into the Kanji mold.') },
+        izakaya: { icon: '🏮', title: t('Izakaya-Satz', 'Izakaya Sentence'), sub: t('Wähle das passende Wort für die Lücke im japanischen Satz.', 'Pick the right word to fill the gap in the Japanese sentence.') },
+        meteor: { icon: '🥷', title: t('Ninja-Springen', 'Ninja Jump'), sub: t('Tippe das passende Wort, damit der Ninja zum nächsten Dach springt.', 'Type the matching word so the Ninja leaps to the next roof.') }
       }[gameType];
 
       $('setupGameIcon').textContent = meta.icon;
