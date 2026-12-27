@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=99" />
+  <link rel="stylesheet" href="styles.css?v=100" />
 </head>
 <body class="arcade-bg select-none">
 
@@ -1203,7 +1203,7 @@
         </div>
       </details>
 
-      <div class="text-center text-[11px] font-bold text-slate-500 pb-2">頑張RUN • v99</div>
+      <div class="text-center text-[11px] font-bold text-slate-400 pb-2">頑張RUN • v1.0 • für Äls ♥︎</div>
     </section>
 
     <!-- ==================== SPIEL 1: KAITEN-SUSHI LAUFBAND (CLEAN & MINIMAL!) ==================== -->
@@ -2430,12 +2430,21 @@
     </div>
   </div>
 
-  <script src="core.js?v=99"></script>
-  <script src="regions/tokyo.js?v=99"></script>
-  <script src="regions/chubu.js?v=99"></script>
-  <script src="regions/kansai.js?v=99"></script>
-  <script src="dojo.js?v=99"></script>
-  <script src="games.js?v=99"></script>
-  <script src="intro.js?v=99"></script>
+  <!-- ==================== SIEG / NIEDERLAGE SPLASH (VOR AUSWERTUNG) ==================== -->
+  <div id="roundResultOverlay" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-[70] flex items-center justify-center p-5">
+    <div id="roundResultCard" class="max-w-xs w-full rounded-3xl p-6 text-center space-y-2.5 shadow-2xl border-2 border-emerald-400/80 bg-slate-950/95 anim-pop cursor-pointer">
+      <div id="roundResultIcon" class="text-6xl leading-none">🏆</div>
+      <div id="roundResultTitle" class="text-2xl font-black tracking-wide text-emerald-300">GESCHAFFT!</div>
+      <div id="roundResultSub" class="text-sm font-bold text-amber-200"></div>
+    </div>
+  </div>
+
+  <script src="core.js?v=100"></script>
+  <script src="regions/tokyo.js?v=100"></script>
+  <script src="regions/chubu.js?v=100"></script>
+  <script src="regions/kansai.js?v=100"></script>
+  <script src="dojo.js?v=100"></script>
+  <script src="games.js?v=100"></script>
+  <script src="intro.js?v=100"></script>
 </body>
 </html>

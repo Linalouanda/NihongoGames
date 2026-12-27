@@ -967,6 +967,7 @@
           ? (getDueEntries().length === 0 ? t('✨ Zurück zum Dojo', '✨ Back to Dojo') : t('Weiter im Onsen →', 'Next in Onsen →'))
           : t('Weiter im Tutor →', 'Continue Tutor →');
       }
+      sfx.gameWin();
       $('memoryDoneBar').classList.remove('hidden');
     }
 
@@ -7693,7 +7694,7 @@ ${listStr}`;
     if ($('onsenAutoStartBtn')) $('onsenAutoStartBtn').addEventListener('click', () => startOnsenAutoSession());
 
     // Header Controls
-    $('hudQuitBtn').addEventListener('click', () => endSession(false));
+    $('hudQuitBtn').addEventListener('click', () => endSession(false, true));
     $('muteToggleBtn').addEventListener('click', () => {
       sfx.unlock();
       const anyOn = store.settings.soundEffects || store.settings.speechEnabled;

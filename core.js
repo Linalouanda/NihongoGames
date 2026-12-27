@@ -1174,10 +1174,11 @@
       sampleFileUrl(name) {
         const m4aSamples = new Set([
           'forge_strike', 'forge_complete', 'izakaya_noren', 'izakaya_ok',
-          'amb_forge', 'amb_shinkansen', 'amb_sumo'
+          'amb_forge', 'amb_shinkansen', 'amb_sumo',
+          'heart_loss', 'game_lose', 'game_win'
         ]);
         const ext = m4aSamples.has(name) ? 'm4a' : 'mp3';
-        return `sounds/${name}.${ext}?v=95`;
+        return `sounds/${name}.${ext}?v=100`;
       }
       playSampleHtmlFallback(name, opts = {}, fallbackFn = null) {
         if (!store.settings.soundEffects || !name) return;
@@ -1644,12 +1645,29 @@
         this.playSample('jr_chime', { vol: 0.32, maxDur: 0.68 }, () => this.beep(659, 987, 0.12, 'sine', 0.07));
       }
       forgeStrike() {
-        this.playSample('forge_strike', { vol: 0.44, maxDur: 0.52 }, () => this.beep(980, 1540, 0.14, 'triangle', 0.14));
+        this.playSample('forge_strike', { vol: 0.65, maxDur: 0.70 }, () => this.beep(985, 1520, 0.14, 'triangle', 0.14));
       }
       forgeComplete() {
-        this.playSample('forge_complete', { vol: 0.48, maxDur: 1.05 }, () => {
-          this.beep(880, 1320, 0.18, 'triangle', 0.12, 0);
-          this.beep(1320, 1760, 0.22, 'sine', 0.10, 0.08);
+        this.playSample('forge_complete', { vol: 0.72, maxDur: 1.20 }, () => {
+          this.beep(985, 1520, 0.18, 'triangle', 0.14, 0);
+          this.beep(1318, 1975, 0.24, 'sine', 0.12, 0.12);
+        });
+      }
+      heartLost(half = false) {
+        this.playSample('heart_loss', { vol: 0.68, rate: half ? 1.08 : 0.94, maxDur: 0.48 }, () => {
+          this.beep(330, 220, 0.22, 'sawtooth', 0.12);
+        });
+      }
+      gameWin() {
+        this.playSample('game_win', { vol: 0.72, maxDur: 1.25 }, () => {
+          this.beep(587, 880, 0.15, 'triangle', 0.12, 0);
+          this.beep(880, 1174, 0.28, 'sine', 0.14, 0.16);
+        });
+      }
+      gameLose() {
+        this.playSample('game_lose', { vol: 0.72, maxDur: 1.30 }, () => {
+          this.beep(293, 220, 0.20, 'sawtooth', 0.12, 0);
+          this.beep(220, 165, 0.35, 'sawtooth', 0.12, 0.22);
         });
       }
       izakayaNoren() {
@@ -3760,7 +3778,17 @@ Lesson notes:
           });
         }
       }
-      sfx.miss();
+      if (losesLife && lifeCost > 0) {
+        sfx.heartLost(lifeCost < 1);
+        const heartsEl = $('hudHearts');
+        if (heartsEl) {
+          heartsEl.classList.remove('anim-shake');
+          void heartsEl.offsetWidth;
+          heartsEl.classList.add('anim-shake');
+        }
+      } else {
+        sfx.miss();
+      }
       triggerFeedback(false, toastText);
       updateHud();
     }
@@ -4180,7 +4208,40 @@ Lesson notes:
       return { rating, xpEarned, isNewRecord, isSrs, clearedSrs, earnedRestPass, label, newStamps: goshuin.newlyUnlocked };
     }
 
-    function endSession(completedGoal = false) {
+    function showRoundResultSplash(isWin, reward, onDone) {
+      const ov = $('roundResultOverlay');
+      const card = $('roundResultCard');
+      if (!ov || !card) { if (typeof onDone === 'function') onDone(); return; }
+      clearTimeout(runtime.roundResultTimer);
+      $('roundResultIcon').textContent = isWin ? '🏆' : '💔';
+      $('roundResultTitle').textContent = isWin
+        ? t('GESCHAFFT!', 'VICTORY!')
+        : t('VERLOREN', 'DEFEATED');
+      $('roundResultSub').textContent = isWin
+        ? (reward && reward.xpEarned > 0 ? `🪙 +${reward.xpEarned} Koban` : t('Starke Runde!', 'Great round!'))
+        : t('Alle Herzen verloren', 'Out of hearts');
+      card.className = isWin
+        ? 'max-w-xs w-full rounded-3xl p-6 text-center space-y-2.5 shadow-2xl border-2 border-emerald-400/80 bg-gradient-to-b from-emerald-950/95 to-slate-950/95 anim-pop cursor-pointer'
+        : 'max-w-xs w-full rounded-3xl p-6 text-center space-y-2.5 shadow-2xl border-2 border-rose-500/80 bg-gradient-to-b from-rose-950/95 to-slate-950/95 anim-pop cursor-pointer';
+      $('roundResultTitle').className = isWin
+        ? 'text-2xl font-black tracking-wide text-emerald-300'
+        : 'text-2xl font-black tracking-wide text-rose-300';
+      ov.classList.remove('hidden');
+
+      let closed = false;
+      const finish = () => {
+        if (closed) return;
+        closed = true;
+        clearTimeout(runtime.roundResultTimer);
+        ov.classList.add('hidden');
+        ov.onclick = null;
+        if (typeof onDone === 'function') onDone();
+      };
+      ov.onclick = finish;
+      runtime.roundResultTimer = setTimeout(finish, isWin ? 1650 : 1850);
+    }
+
+    function endSession(completedGoal = false, isManualQuit = false) {
       const finishedGame = runtime.activeGame || runtime.setupGame;
       if (finishedGame === 'memory') {
         stopAllTimers();
@@ -4190,6 +4251,8 @@ Lesson notes:
       }
 
       const wasBlitz = finishedGame === 'bingo' && activeBingoRule() === 'timed60';
+      const lostAllHearts = !isManualQuit && !completedGoal && runtime.lives <= 0;
+      const wonRound = !isManualQuit && (completedGoal || (wasBlitz && runtime.solved > 0));
       stopAllTimers();
       runtime.activeGame = null;
 
@@ -4199,7 +4262,17 @@ Lesson notes:
       }
       const reward = awardRoundGamification(false);
 
-      showOnlyView('gameOverScreen');
+      const openSummary = () => {
+        showOnlyView('gameOverScreen');
+      };
+
+      if (wonRound || lostAllHearts) {
+        if (wonRound) sfx.gameWin();
+        else sfx.gameLose();
+        showRoundResultSplash(wonRound, reward, openSummary);
+      } else {
+        openSummary();
+      }
       const masteryLine = runtime.tutorContext ? buildTutorMasteryStatusLine(runtime.tutorContext, completedGoal) : '';
       const stampLine = reward.newStamps && reward.newStamps.length > 0
         ? reward.newStamps.map(st => `⛩️ ${t('Neuer Stempel', 'New Stamp')}: ${st.kanji} ${store.settings.lang === 'en' ? st.cityEn : st.cityDe}!`).join(' • ')
