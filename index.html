@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=95" />
+  <link rel="stylesheet" href="styles.css?v=96" />
 </head>
 <body class="arcade-bg select-none">
 
@@ -254,20 +254,45 @@
         <div id="tIntroBridgeBox" class="w-full bento-cell-side p-3 text-left transition-opacity">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-black uppercase tracking-wider text-amber-300" data-i18n="lblMnemonic">🐴 Eselsbrücke</span>
-            <button id="tIntroSkipKnownBtn" type="button" class="hidden px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-[10px] font-black text-emerald-300 cursor-pointer">✓ Kann ich schon</button>
           </div>
           <p id="tIntroBridge" class="text-sm sm:text-base font-bold text-amber-100 mt-1 leading-snug"></p>
           <p id="tIntroNoteBadge" class="hidden text-xs font-bold text-cyan-200 mt-1.5 pt-1.5 border-t border-slate-700/60 leading-snug"></p>
         </div>
+      </div>
 
-        <!-- Phase 1 Mini-Interaktion: Kana 1× kurz selbst tippen! -->
-        <div id="tIntroPracticeWrap" class="hidden w-full bento-cell-side p-2.5 space-y-1.5">
-          <div class="flex items-center justify-between gap-2 px-0.5">
-            <span class="text-[10px] font-black uppercase tracking-wider text-cyan-300">✍️ Tippen</span>
-            <div id="tIntroPracticeSlots" class="flex flex-wrap items-center justify-end gap-1"></div>
+      <!-- SCHRITT 2: BENTO-DECKEL DRAUF (AUS DEM KOPF SCHREIBEN, ZERO-SCROLL!) -->
+      <div id="tIntroWriteView" class="hidden flex-1 min-h-0 flex flex-col justify-between gap-2">
+        <!-- Bento-Deckel mit Bedeutung + Spicken -->
+        <div class="bento-tray p-3.5 flex flex-col items-center justify-center text-center gap-2 shrink-0">
+          <div class="w-full flex items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-[10px] font-black text-amber-300">🍱 Deckel drauf</span>
+            <div class="flex items-center gap-1.5">
+              <button id="tIntroWriteAudioBtn" type="button" class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-700 text-sm flex items-center justify-center cursor-pointer" title="Anhören">🔊</button>
+              <button id="tIntroPeekBtn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-900 border border-amber-400/45 text-[11px] font-black text-amber-300 cursor-pointer">👀 Spicken</button>
+            </div>
           </div>
-          <input id="tIntroPracticeInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Unten tippen…" class="w-full bg-slate-950 border-2 border-cyan-500/45 focus:border-cyan-400 rounded-xl px-3 py-1.5 text-center jp font-black text-lg text-white focus:outline-none" />
-          <div id="tIntroRomajiKbd" class="rkbd-wrap space-y-1 pt-0.5"></div>
+
+          <div class="bento-cell-rice w-full p-3 space-y-1">
+            <div id="tIntroWriteEmoji" class="text-4xl leading-none">🏛️</div>
+            <div id="tIntroWriteDe" class="text-xl sm:text-2xl font-black text-white leading-tight">Botschaft</div>
+            <div id="tIntroWriteEn" class="text-xs font-bold text-slate-400">embassy</div>
+            <div id="tIntroWriteSolved" class="hidden pt-1.5 mt-1 border-t border-emerald-400/30">
+              <span id="tIntroWriteSolvedKana" class="jp text-2xl font-black text-emerald-300"></span>
+            </div>
+          </div>
+
+          <!-- Spicken-Streifen (nur sichtbar wenn angetippt!) -->
+          <div id="tIntroPeekBox" class="hidden w-full rounded-xl bg-amber-500/15 border border-amber-400/45 px-3 py-2 text-center space-y-0.5 anim-pop">
+            <div id="tIntroPeekKana" class="jp text-lg font-black text-amber-200"></div>
+            <div id="tIntroPeekBridge" class="text-[11px] font-bold text-amber-100/90 leading-snug"></div>
+          </div>
+        </div>
+
+        <!-- Kompaktes Eingabe- & Tastatur-Dock (passt komplett ohne Scrollen!) -->
+        <div id="tIntroPracticeWrap" class="shrink-0 space-y-1.5">
+          <div id="tIntroPracticeSlots" class="flex flex-wrap items-center justify-center gap-1 min-h-[26px]"></div>
+          <input id="tIntroPracticeInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Aus dem Kopf tippen…" class="w-full bg-slate-950 border-2 border-cyan-500/50 focus:border-cyan-400 rounded-2xl px-3 py-2 text-center jp font-black text-lg text-white focus:outline-none" />
+          <div id="tIntroRomajiKbd" class="rkbd-wrap rkbd-compact space-y-1 pt-0.5"></div>
         </div>
       </div>
 
@@ -1173,7 +1198,7 @@
         </div>
       </details>
 
-      <div class="text-center text-[11px] font-bold text-slate-500 pb-2">頑張RUN • v95</div>
+      <div class="text-center text-[11px] font-bold text-slate-500 pb-2">頑張RUN • v96</div>
     </section>
 
     <!-- ==================== SPIEL 1: KAITEN-SUSHI LAUFBAND (CLEAN & MINIMAL!) ==================== -->
@@ -2193,33 +2218,56 @@
     </div>
   </div>
 
-  <!-- ==================== DUBLETTEN-MODAL ==================== -->
+  <!-- ==================== DUBLETTEN-MODAL (KLAR & EINFACH: 3 DEUTLICHE OPTIONEN) ==================== -->
   <div id="duplicateModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 border-2 border-amber-400/60 rounded-3xl max-w-md w-full p-4 space-y-3 shadow-2xl anim-pop">
       <div class="flex items-center justify-between gap-2">
-        <span id="dupTitle" class="text-sm font-black text-amber-300">⚠️ Dublette erkannt</span>
-        <span id="dupProgress" class="px-2 py-0.5 rounded-full bg-slate-800 text-[10px] font-black text-slate-300">1 / 1</span>
+        <span id="dupTitle" class="text-sm font-black text-amber-300">⚠️ Wort existiert schon</span>
+        <span id="dupProgress" class="px-2 py-0.5 rounded-full bg-slate-800 text-[10px] font-black text-slate-300 tabular-nums">1 / 1</span>
       </div>
-      <p id="dupSubtitle" class="text-xs text-slate-300">Dieser Eintrag existiert bereits in deiner Master-Datenbank. Was möchtest du tun?</p>
+      <p id="dupSubtitle" class="hidden"></p>
 
       <div class="space-y-2">
-        <div class="bg-slate-950 border border-slate-700 rounded-2xl p-3">
-          <div class="text-[10px] font-black uppercase tracking-wider text-slate-400" data-i18n="dupExisting">Bestehender Eintrag</div>
+        <div class="bg-slate-950 border border-slate-700 rounded-2xl p-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-black uppercase tracking-wider text-slate-400" data-i18n="dupExisting">Bereits vorhanden</span>
+            <span id="dupExistingListTag" class="text-[10px] font-bold text-slate-400 truncate"></span>
+          </div>
           <div id="dupExistingView" class="text-xs text-white mt-1 space-y-0.5"></div>
         </div>
-        <div class="bg-cyan-500/10 border border-cyan-400/40 rounded-2xl p-3">
-          <div class="text-[10px] font-black uppercase tracking-wider text-cyan-300" data-i18n="dupIncoming">Neuer Eintrag</div>
+        <div class="bg-cyan-500/10 border border-cyan-400/40 rounded-2xl p-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-black uppercase tracking-wider text-cyan-300" data-i18n="dupIncoming">Neu importiert</span>
+            <span id="dupIncomingListTag" class="text-[10px] font-bold text-cyan-300 truncate"></span>
+          </div>
           <div id="dupIncomingView" class="text-xs text-white mt-1 space-y-0.5"></div>
         </div>
       </div>
 
-      <div class="flex flex-col gap-1.5 pt-1">
-        <button id="dupKeepOldMoveBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer">📂 In Ziel-Liste übernehmen (alte Eselsbrücke behalten)</button>
-        <button id="dupKeepAllMoveBtn" type="button" class="hidden w-full py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-black text-xs cursor-pointer">📂 Alle restlichen übernehmen (alte Eselsbrücken)</button>
-        <button id="dupReplaceBtn" type="button" class="w-full py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs cursor-pointer" data-i18n="dupReplace">✏️ Bestehenden ändern (Überschreiben)</button>
-        <button id="dupAddNewBtn" type="button" class="w-full py-2 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs cursor-pointer" data-i18n="dupAddNew">➕ Als neuen Eintrag anlegen</button>
-        <button id="dupSkipBtn" type="button" class="w-full py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs cursor-pointer" data-i18n="dupSkip">⏭️ Überspringen</button>
-        <button id="dupSkipAllBtn" type="button" class="hidden w-full py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-300 font-bold text-xs cursor-pointer">⏭️ Alle restlichen überspringen</button>
+      <div class="flex flex-col gap-2 pt-0.5">
+        <button id="dupKeepOldMoveBtn" type="button" class="w-full text-left px-3.5 py-2.5 rounded-2xl bg-emerald-400 text-slate-950 cursor-pointer active:scale-[0.99] transition">
+          <div id="dupKeepOldMoveTitle" class="text-xs font-black">📦 In neue Liste verschieben</div>
+          <div id="dupKeepOldMoveSub" class="text-[10px] font-bold opacity-80">Fortschritt &amp; alte Eselsbrücke bleiben erhalten</div>
+        </button>
+
+        <button id="dupReplaceBtn" type="button" class="w-full text-left px-3.5 py-2.5 rounded-2xl bg-amber-400 text-slate-950 cursor-pointer active:scale-[0.99] transition">
+          <div id="dupReplaceTitle" class="text-xs font-black">✏️ Mit neuem Eintrag ersetzen</div>
+          <div id="dupReplaceSub" class="text-[10px] font-bold opacity-80">Überschreibt Text &amp; Eselsbrücke, Fortschritt bleibt</div>
+        </button>
+
+        <button id="dupSkipBtn" type="button" class="w-full text-left px-3.5 py-2.5 rounded-2xl bg-slate-800 border border-slate-700 text-slate-200 cursor-pointer active:scale-[0.99] transition">
+          <div id="dupSkipTitle" class="text-xs font-black">⏭️ Alles behalten wie es ist</div>
+          <div id="dupSkipSub" class="text-[10px] font-semibold text-slate-400">Import wird ignoriert, Wort bleibt in alter Liste</div>
+        </button>
+
+        <!-- Kompakte Stapel-Aktion NUR wenn 2+ Dubletten übrig sind -->
+        <div id="dupBulkRow" class="hidden pt-1.5 mt-0.5 border-t border-slate-800 flex items-center justify-between gap-2">
+          <span id="dupBulkLabel" class="text-[10px] font-bold text-slate-400 shrink-0">Alle restlichen:</span>
+          <div class="flex items-center gap-1.5">
+            <button id="dupKeepAllMoveBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-black text-[11px] cursor-pointer">📦 Alle verschieben</button>
+            <button id="dupSkipAllBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 font-bold text-[11px] cursor-pointer">⏭️ Alle behalten</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -2493,12 +2541,12 @@
     </div>
   </div>
 
-  <script src="core.js?v=95"></script>
-  <script src="regions/tokyo.js?v=95"></script>
-  <script src="regions/chubu.js?v=95"></script>
-  <script src="regions/kansai.js?v=95"></script>
-  <script src="dojo.js?v=95"></script>
-  <script src="games.js?v=95"></script>
-  <script src="intro.js?v=95"></script>
+  <script src="core.js?v=96"></script>
+  <script src="regions/tokyo.js?v=96"></script>
+  <script src="regions/chubu.js?v=96"></script>
+  <script src="regions/kansai.js?v=96"></script>
+  <script src="dojo.js?v=96"></script>
+  <script src="games.js?v=96"></script>
+  <script src="intro.js?v=96"></script>
 </body>
 </html>

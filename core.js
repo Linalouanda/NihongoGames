@@ -5341,11 +5341,74 @@ Lesson notes:
       const nextBtn = $('tIntroNextBtn');
       const total = runtime.tutorIntroQueue.length;
       if (!nextBtn) return;
+      const phase = runtime.tutorIntroStage;
+      const isWriteStep = phase === 1 && runtime.introSubStep === 'write';
+      const isStudyStep = phase === 1 && runtime.introSubStep !== 'write';
+
+      if (isStudyStep) {
+        nextBtn.disabled = false;
+        nextBtn.classList.remove('opacity-45', 'pointer-events-none');
+        nextBtn.textContent = t('🍱 Deckel drauf & schreiben →', '🍱 Close lid & write →');
+        return;
+      }
+
       const done = Boolean(runtime.introStepReady);
+      if (isWriteStep) {
+        nextBtn.disabled = !done;
+        nextBtn.classList.toggle('opacity-45', !done);
+        nextBtn.classList.toggle('pointer-events-none', !done);
+        nextBtn.textContent = runtime.tutorIntroIdx + 1 >= total
+          ? (done ? t('Los geht’s ▶', 'Let’s go ▶') : t('✍️ Erst schreiben…', '✍️ Type word first…'))
+          : (done ? t('Weiter →', 'Next →') : t('✍️ Erst schreiben…', '✍️ Type word first…'));
+        return;
+      }
+
+      nextBtn.disabled = false;
+      nextBtn.classList.remove('pointer-events-none');
       nextBtn.classList.toggle('opacity-55', !done);
       nextBtn.textContent = runtime.tutorIntroIdx + 1 >= total
-        ? (done ? t('Los geht’s ▶', 'Let’s go ▶') : t('Tippe das Wort / decke Bausteine auf →', 'Practice / unveil parts first →'))
-        : (done ? t('Weiter →', 'Next →') : t('Kurz üben oder Weiter →', 'Practice or Next →'));
+        ? (done ? t('Los geht’s ▶', 'Let’s go ▶') : t('Bausteine aufdecken →', 'Unveil parts first →'))
+        : (done ? t('Weiter →', 'Next →') : t('Weiter →', 'Next →'));
+    }
+
+    function openIntroWriteStep() {
+      const e = runtime.tutorIntroQueue[runtime.tutorIntroIdx];
+      if (!e) return;
+      runtime.introSubStep = 'write';
+      runtime.introStepReady = false;
+      if ($('tIntroCard')) $('tIntroCard').classList.add('hidden');
+      if ($('tIntroWriteView')) $('tIntroWriteView').classList.remove('hidden');
+      if ($('tIntroStageBadge')) $('tIntroStageBadge').textContent = t('✍️ Aus dem Kopf schreiben', '✍️ Write from memory');
+      if ($('tIntroWriteEmoji')) $('tIntroWriteEmoji').textContent = e.scene || '🇯🇵';
+      if ($('tIntroWriteDe')) $('tIntroWriteDe').textContent = e.de;
+      if ($('tIntroWriteEn')) $('tIntroWriteEn').textContent = e.en;
+      if ($('tIntroWriteSolved')) $('tIntroWriteSolved').classList.add('hidden');
+      if ($('tIntroWriteSolvedKana')) $('tIntroWriteSolvedKana').textContent = e.kana;
+      if ($('tIntroPeekBox')) $('tIntroPeekBox').classList.add('hidden');
+      if ($('tIntroPeekKana')) $('tIntroPeekKana').textContent = e.kana;
+      if ($('tIntroPeekBridge')) $('tIntroPeekBridge').textContent = e.bridge || '';
+      if ($('tIntroPeekBtn')) $('tIntroPeekBtn').textContent = t('👀 Spicken', '👀 Peek');
+
+      const inp = $('tIntroPracticeInput');
+      if (inp) {
+        inp.value = '';
+        inp.classList.remove('border-emerald-400', 'text-emerald-200');
+        const isJp = store.settings.inputMode === 'jp';
+        inp.readOnly = !isJp;
+        inp.setAttribute('inputmode', isJp ? 'text' : 'none');
+        inp.placeholder = isJp ? t('Kana eintippen…', 'Type Kana…') : t('Unten tippen…', 'Tap below…');
+      }
+      const kbd = $('tIntroRomajiKbd');
+      if (kbd) {
+        kbd.classList.toggle('hidden', store.settings.inputMode === 'jp');
+        if (!kbd.dataset.mounted) {
+          mountRomajiKeyboard('tIntroRomajiKbd', 'intro');
+          kbd.dataset.mounted = '1';
+        }
+      }
+      checkIntroPracticeInput(false);
+      syncIntroNextState();
+      if (store.settings.inputMode === 'jp' && inp) setTimeout(() => inp.focus(), 60);
     }
 
     function checkIntroPracticeInput(fromSubmit = false) {
@@ -5372,10 +5435,13 @@ Lesson notes:
           }">${escapeHtml(ok ? tok : (got || '・'))}</span>`;
         }).join('');
       }
-      if (matchesJapaneseAnswer(raw, e)) {
+      if (!runtime.introStepReady && matchesJapaneseAnswer(raw, e)) {
         runtime.introStepReady = true;
         inp.classList.add('border-emerald-400', 'text-emerald-200');
+        if ($('tIntroWriteSolved')) $('tIntroWriteSolved').classList.remove('hidden');
+        if ($('tIntroPeekBox')) $('tIntroPeekBox').classList.add('hidden');
         sfx.hit(1);
+        sfx.speak(e.kana, false, 'ja-JP');
         syncIntroNextState();
       }
     }
@@ -5401,7 +5467,10 @@ Lesson notes:
       }
       persist();
 
+      runtime.introSubStep = 'study';
       runtime.introStepReady = false;
+      if ($('tIntroCard')) $('tIntroCard').classList.remove('hidden');
+      if ($('tIntroWriteView')) $('tIntroWriteView').classList.add('hidden');
       $('tIntroCounter').textContent = `${runtime.tutorIntroIdx + 1} / ${total}`;
       $('tIntroEmoji').textContent = e.scene || '🇯🇵';
       $('tIntroDe').textContent = e.de;
@@ -5442,53 +5511,26 @@ Lesson notes:
       if ($('tIntroEditExampleJp')) $('tIntroEditExampleJp').value = e.exampleJp || '';
       if ($('tIntroEditExampleDe')) $('tIntroEditExampleDe').value = e.exampleDe || '';
 
-      const practiceWrap = $('tIntroPracticeWrap');
-      const skipKnownBtn = $('tIntroSkipKnownBtn');
       const bridgeBox = $('tIntroBridgeBox');
 
       if (phase === 1) {
-        // Phase 1: Minimalistisches Kana-Bento + 1× selbst tippen zum Verankern!
-        $('tIntroStageBadge').textContent = t('🍱 Neues Wort (Kana & Klang)', '🍱 New Word (Kana & Sound)');
+        // Phase 1, Schritt 1: Ruhiges Kana-Bento (offen) -> Schritt 2 klappt Deckel zu zum Schreiben!
+        $('tIntroStageBadge').textContent = t('🍱 Neues Wort', '🍱 New Word');
         $('tIntroScriptWrap').classList.remove('hidden');
         $('tIntroKanji').textContent = e.kana;
         $('tIntroKana').textContent = e.romaji || kanaToApproxRomaji(e.kana);
         $('tIntroKanjiBox').classList.add('hidden');
         if (bridgeBox) bridgeBox.classList.remove('hidden');
-        if (skipKnownBtn) skipKnownBtn.classList.remove('hidden');
-
-        if (practiceWrap) {
-          practiceWrap.classList.remove('hidden');
-          const inp = $('tIntroPracticeInput');
-          if (inp) {
-            inp.value = '';
-            inp.classList.remove('border-emerald-400', 'text-emerald-200');
-            const isJp = store.settings.inputMode === 'jp';
-            inp.readOnly = !isJp;
-            inp.setAttribute('inputmode', isJp ? 'text' : 'none');
-            inp.placeholder = isJp ? t('Kana 1× selbst tippen…', 'Type Kana once…') : t('Unten 1× selbst tippen…', 'Tap Kana once below…');
-          }
-          const kbd = $('tIntroRomajiKbd');
-          if (kbd) {
-            kbd.classList.toggle('hidden', store.settings.inputMode === 'jp');
-            if (!kbd.dataset.mounted) {
-              mountRomajiKeyboard('tIntroRomajiKbd', 'intro');
-              kbd.dataset.mounted = '1';
-            }
-          }
-          checkIntroPracticeInput(false);
-        }
         sfx.speak(e.kana, false, 'ja-JP');
       } else {
         // Phase 2: 2-Schritt Kanji-Teishoku — Wort direkt vorlesen & Bausteine aufdecken!
         sfx.speak(e.kana, false, 'ja-JP');
-        $('tIntroStageBadge').textContent = t('漢 Kanji-Teishoku (Aufdecken)', '漢 Kanji Teishoku (Unveil)');
+        $('tIntroStageBadge').textContent = t('漢 Kanji-Teishoku', '漢 Kanji Teishoku');
         $('tIntroScriptWrap').classList.remove('hidden');
         $('tIntroKanji').textContent = e.kanji || e.kana;
         const readLine = e.readings && e.readings !== e.kana ? `${e.kana} • ${e.readings}` : e.kana;
         $('tIntroKana').textContent = readLine;
         $('tIntroKanjiBox').classList.remove('hidden');
-        if (practiceWrap) practiceWrap.classList.add('hidden');
-        if (skipKnownBtn) skipKnownBtn.classList.add('hidden');
 
         // Bausteine interaktiv zum schrittweisen Aufdecken rendern!
         const compWrap = $('tIntroComponentsList');

@@ -5562,36 +5562,57 @@
       }
 
       const cur = runtime.dupQueue[runtime.dupIdx];
-      $('dupTitle').textContent = t('⚠️ Dublette erkannt', '⚠️ Duplicate detected');
+      $('dupTitle').textContent = t('⚠️ Wort existiert schon', '⚠️ Word already exists');
       $('dupProgress').textContent = `${runtime.dupIdx + 1} / ${runtime.dupQueue.length}`;
-      $('dupSubtitle').textContent = t(
-        'Ein Eintrag mit gleichem Kana oder Kanji existiert bereits in deiner Master-Datenbank. Was möchtest du tun?',
-        'An entry with the same Kana or Kanji already exists in your database. What would you like to do?'
-      );
+      if ($('dupExistingListTag')) $('dupExistingListTag').textContent = cur.existing.list || '';
+      if ($('dupIncomingListTag')) $('dupIncomingListTag').textContent = cur.incoming.list || '';
       $('dupExistingView').innerHTML = formatEntryCardHtml(cur.existing);
       $('dupIncomingView').innerHTML = formatEntryCardHtml(cur.incoming);
       const remaining = runtime.dupQueue.length - runtime.dupIdx;
       const keepMoveBtn = $('dupKeepOldMoveBtn');
       const keepAllBtn = $('dupKeepAllMoveBtn');
+      const bulkRow = $('dupBulkRow');
       const sameList = cur.existing.list === cur.incoming.list;
       if (keepMoveBtn) {
         keepMoveBtn.classList.toggle('hidden', sameList);
-        keepMoveBtn.textContent = t(
-          `📂 In „${cur.incoming.list}“ übernehmen (alte Eselsbrücke behalten)`,
-          `📂 Move to “${cur.incoming.list}” (keep old mnemonic)`
+        if ($('dupKeepOldMoveTitle')) {
+          $('dupKeepOldMoveTitle').textContent = t(
+            `📦 In „${cur.incoming.list}“ verschieben`,
+            `📦 Move to “${cur.incoming.list}”`
+          );
+        }
+        if ($('dupKeepOldMoveSub')) {
+          $('dupKeepOldMoveSub').textContent = t(
+            'Fortschritt & alte Eselsbrücke bleiben erhalten',
+            'Keeps your progress & existing mnemonic'
+          );
+        }
+      }
+      if ($('dupReplaceTitle')) {
+        $('dupReplaceTitle').textContent = t('✏️ Mit neuem Eintrag ersetzen', '✏️ Replace with new entry');
+      }
+      if ($('dupReplaceSub')) {
+        $('dupReplaceSub').textContent = sameList
+          ? t('Überschreibt Text & Eselsbrücke, Fortschritt bleibt', 'Updates text & mnemonic, keeps progress')
+          : t(`Verschiebt nach „${cur.incoming.list}“ & überschreibt Text (Fortschritt bleibt)`, `Moves to “${cur.incoming.list}” & updates text (keeps progress)`);
+      }
+      if ($('dupSkipTitle')) {
+        $('dupSkipTitle').textContent = t('⏭️ Alles behalten wie es ist', '⏭️ Keep as is');
+      }
+      if ($('dupSkipSub')) {
+        $('dupSkipSub').textContent = t(
+          `Bleibt unverändert in „${cur.existing.list}“`,
+          `Stays unchanged in “${cur.existing.list}”`
         );
       }
+      if (bulkRow) bulkRow.classList.toggle('hidden', remaining <= 1);
+      if ($('dupBulkLabel')) $('dupBulkLabel').textContent = t(`Alle ${remaining}:`, `All ${remaining}:`);
       if (keepAllBtn) {
-        keepAllBtn.classList.toggle('hidden', remaining <= 1 || sameList);
-        keepAllBtn.textContent = t(
-          `📂 Alle ${remaining} übernehmen (alte Eselsbrücken behalten)`,
-          `📂 Move all ${remaining} (keep old mnemonics)`
-        );
+        keepAllBtn.classList.toggle('hidden', sameList);
+        keepAllBtn.textContent = t('📦 Alle verschieben', '📦 Move all');
       }
-      const skipAllBtn = $('dupSkipAllBtn');
-      if (skipAllBtn) {
-        skipAllBtn.classList.toggle('hidden', remaining <= 1);
-        skipAllBtn.textContent = t(`⏭️ Alle restlichen überspringen (${remaining})`, `⏭️ Skip all remaining (${remaining})`);
+      if ($('dupSkipAllBtn')) {
+        $('dupSkipAllBtn').textContent = t('⏭️ Alle behalten', '⏭️ Keep all');
       }
       $('duplicateModal').classList.remove('hidden');
     }
@@ -6059,7 +6080,9 @@ Output ONLY the single mnemonic sentence, no quotes, no prefix, no explanation.`
         const kanjiPart = (it.kanji && it.kanji !== it.kana) ? `<span class="text-white font-black">${escapeHtml(it.kanji)}</span> ` : '';
         const readPart = it.readings ? `<span class="text-amber-300/90">• ${escapeHtml(it.readings)}</span>` : '';
         const dupBadge = it.existingList
-          ? `<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/35 text-[9px] font-black text-emerald-300">♻️ ${escapeHtml(it.existingList)}</span>`
+          ? (it.existingLearned
+              ? `<span class="px-1.5 py-0.5 rounded-md bg-slate-800 border border-slate-600 text-[9px] font-black text-slate-300">✓ ${t('Schon gelernt', 'Learned')} (${escapeHtml(it.existingList)})</span>`
+              : `<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/35 text-[9px] font-black text-emerald-300">📦 ${t('Zieht aus', 'Moves from')} ${escapeHtml(it.existingList)}</span>`)
           : '';
         const toggleBridgeBtn = (it.existingBridge && it.aiBridge && it.existingBridge !== it.aiBridge)
           ? `<button type="button" class="ai-prev-toggle px-1.5 py-0.5 rounded-md bg-slate-800 text-[9px] font-black text-cyan-300 cursor-pointer shrink-0">${it.usingExistingBridge ? t('✨ KI-Text', '✨ AI text') : t('♻️ Alte', '♻️ Old')}</button>`
@@ -6198,6 +6221,11 @@ ${rawNotes}`;
             kanji: hasKanji ? kanjiRaw : kana
           };
           const existing = findDuplicateEntry(candidate);
+          const existingRec = existing ? ensureWordStageRec(existing) : null;
+          const existingLearned = Boolean(existing && (
+            (existingRec && (existingRec.stage || 0) >= 2)
+            || (store.srs && store.srs[existing.id] && (store.srs[existing.id].streak || 0) >= 1)
+          ));
           const hasGoodExistingBridge = Boolean(existing && existing.bridge && existing.bridge.trim() && existing.bridge.trim() !== `${existing.kana} = ${existing.de}`);
           const kanjiParts = Array.isArray(item.kanjiParts) ? item.kanjiParts : [];
           if (!store.kanjiMeta) store.kanjiMeta = {};
@@ -6210,7 +6238,7 @@ ${rawNotes}`;
             }
           });
           normalized.push({
-            selected: true,
+            selected: !existingLearned,
             kana,
             kanji: hasKanji ? kanjiRaw : kana,
             de,
@@ -6218,7 +6246,9 @@ ${rawNotes}`;
             bridge: hasGoodExistingBridge ? existing.bridge.trim() : aiBridge,
             aiBridge,
             existingBridge: hasGoodExistingBridge ? existing.bridge.trim() : '',
+            existingId: existing ? existing.id : '',
             existingList: existing ? existing.list : '',
+            existingLearned,
             usingExistingBridge: hasGoodExistingBridge,
             scene: String(item.scene || (existing && existing.scene) || '🇯🇵').trim() || '🇯🇵',
             readings: readings || (existing && existing.readings) || '',
@@ -6879,18 +6909,39 @@ ${rawNotes}`;
       syncSelectedListsWithActive(targetList);
       persist();
 
-      const payload = chosen.map(({ selected, aiBridge, existingBridge, existingList, usingExistingBridge, ...rest }) => ({ ...rest, list: targetList }));
-      processIncomingEntries(payload, stats => {
-        runtime.aiPreviewItems = [];
-        renderAiPreviewList();
-        $('aiNotesArea').value = '';
-        if (runtime.aiTargetMode === 'new') $('aiNewListInput').value = '';
-        syncAiTargetModeUi();
-        const msg = `+${stats.added} ${t('neu', 'added')}${stats.updated ? ` • ${stats.updated} ${t('geändert', 'updated')}` : ''}${stats.skipped ? ` • ${stats.skipped} ${t('übersprungen', 'skipped')}` : ''} → „${targetList}“`;
-        $('aiImportFeedback').className = 'text-[11px] font-bold text-emerald-300 min-w-0 leading-snug';
-        $('aiImportFeedback').textContent = msg;
-        triggerFeedback(true, msg);
+      // Direkter Import ohne Dubletten-Popup: vorhandene Wörter ziehen sauber in die Ziel-Liste um (Fortschritt bleibt!)
+      let added = 0;
+      let moved = 0;
+      chosen.forEach(it => {
+        const existing = (it.existingId && store.entries.find(e => e.id === it.existingId)) || findDuplicateEntry(it);
+        if (existing) {
+          existing.list = targetList;
+          if (it.bridge && it.bridge.trim()) existing.bridge = it.bridge.trim();
+          if (!existing.readings && it.readings) existing.readings = it.readings;
+          if (!existing.scene && it.scene) existing.scene = it.scene;
+          moved++;
+        } else {
+          const { selected, aiBridge, existingBridge, existingId, existingList, existingLearned, usingExistingBridge, ...clean } = it;
+          store.entries.unshift({ ...clean, list: targetList, id: uid('u') });
+          added++;
+        }
       });
+      syncSelectedListsWithActive(targetList);
+      persist();
+      renderDecksTab();
+      runtime.aiPreviewItems = [];
+      renderAiPreviewList();
+      $('aiNotesArea').value = '';
+      if (runtime.aiTargetMode === 'new') $('aiNewListInput').value = '';
+      syncAiTargetModeUi();
+      const parts = [];
+      if (added) parts.push(`+${added} ${t('neu', 'new')}`);
+      if (moved) parts.push(`📦 ${moved} ${t('umgezogen', 'moved')}`);
+      const msg = `${parts.join(' • ')} → „${targetList}“`;
+      $('aiImportFeedback').className = 'text-[11px] font-bold text-emerald-300 min-w-0 leading-snug';
+      $('aiImportFeedback').textContent = `✓ ${msg}`;
+      triggerFeedback(true, msg);
+      renderTutorTab();
     });
 
     $('restoreDefaultsBtn').addEventListener('click', () => {
@@ -6922,12 +6973,12 @@ ${rawNotes}`;
     $('memoryGrid').addEventListener('click', e => {
       if (runtime.activeGame === 'memory' && runtime.correctionOpen) { e.stopPropagation(); e.preventDefault(); closeCorrection(false); }
     }, true);
-    $('dupKeepOldMoveBtn').addEventListener('click', () => resolveCurrentDuplicate('keep_old_move'));
-    $('dupKeepAllMoveBtn').addEventListener('click', keepOldAndMoveAllRemainingDuplicates);
-    $('dupReplaceBtn').addEventListener('click', () => resolveCurrentDuplicate('replace'));
-    $('dupAddNewBtn').addEventListener('click', () => resolveCurrentDuplicate('add_new'));
-    $('dupSkipBtn').addEventListener('click', () => resolveCurrentDuplicate('skip'));
-    $('dupSkipAllBtn').addEventListener('click', skipAllRemainingDuplicates);
+    if ($('dupKeepOldMoveBtn')) $('dupKeepOldMoveBtn').addEventListener('click', () => resolveCurrentDuplicate('keep_old_move'));
+    if ($('dupKeepAllMoveBtn')) $('dupKeepAllMoveBtn').addEventListener('click', keepOldAndMoveAllRemainingDuplicates);
+    if ($('dupReplaceBtn')) $('dupReplaceBtn').addEventListener('click', () => resolveCurrentDuplicate('replace'));
+    if ($('dupAddNewBtn')) $('dupAddNewBtn').addEventListener('click', () => resolveCurrentDuplicate('add_new'));
+    if ($('dupSkipBtn')) $('dupSkipBtn').addEventListener('click', () => resolveCurrentDuplicate('skip'));
+    if ($('dupSkipAllBtn')) $('dupSkipAllBtn').addEventListener('click', skipAllRemainingDuplicates);
     $('confirmCancelBtn').addEventListener('click', closeConfirmModal);
     $('confirmModal').addEventListener('click', e => { if (e.target === $('confirmModal')) closeConfirmModal(); });
     $('confirmOkBtn').addEventListener('click', () => { const cb = runtime.confirmCallback; closeConfirmModal(); if (typeof cb === 'function') cb(); });
@@ -6945,12 +6996,39 @@ ${rawNotes}`;
       if (e) sfx.speak(e.kana, true, 'ja-JP', 0.65);
     });
     $('tIntroPrevBtn').addEventListener('click', () => {
+      if (runtime.tutorIntroStage === 1 && runtime.introSubStep === 'write') {
+        renderTutorIntroCard();
+        return;
+      }
       if (runtime.tutorIntroIdx > 0) { runtime.tutorIntroIdx--; renderTutorIntroCard(); }
     });
     $('tIntroNextBtn').addEventListener('click', () => {
+      sfx.unlock(true);
+      if (runtime.tutorIntroStage === 1 && runtime.introSubStep !== 'write') {
+        openIntroWriteStep();
+        return;
+      }
+      if (runtime.tutorIntroStage === 1 && runtime.introSubStep === 'write' && !runtime.introStepReady) {
+        return;
+      }
       runtime.tutorIntroIdx++;
       renderTutorIntroCard();
     });
+    if ($('tIntroWriteAudioBtn')) {
+      $('tIntroWriteAudioBtn').addEventListener('click', () => {
+        sfx.unlock(true);
+        const e = runtime.tutorIntroQueue[runtime.tutorIntroIdx];
+        if (e) sfx.speak(e.kana, true, 'ja-JP');
+      });
+    }
+    if ($('tIntroPeekBtn')) {
+      $('tIntroPeekBtn').addEventListener('click', () => {
+        const box = $('tIntroPeekBox');
+        if (!box) return;
+        const hiddenNow = box.classList.toggle('hidden');
+        $('tIntroPeekBtn').textContent = hiddenNow ? t('👀 Spicken', '👀 Peek') : t('🙈 Verstecken', '🙈 Hide');
+      });
+    }
 
     // Interaktive Bento-Teishoku Controls (Direkt bearbeiten, KI-Eselsbrücke, 1x tippen, Kann ich schon)
     if ($('tIntroEditToggleBtn')) {
