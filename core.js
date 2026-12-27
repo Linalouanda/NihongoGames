@@ -256,7 +256,7 @@
     ];
 
     // Eingebettete Baustein-/Radikal-Zerlegung für Stufe 5 (Kanji just-in-time, keine extra Radikal-Liste!)
-    const KANJI_COMPONENTS = {"一": ["eins", "一 ein Strich"], "七": ["sieben", "一 eins + 乚 Haken"], "万": ["zehntausend", "一 eins + 勹 umschließen"], "丈": ["Länge / robust", "十 zehn + 又 Hand"], "三": ["drei", "一 drei Striche"], "上": ["oben", "一 Linie + 卜 darüber"], "下": ["unten", "一 Linie + 卜 darunter"], "両": ["beide", "一 eins + 冂 Rahmen + 山 zwei Teile"], "並": ["aufreihen", "丷 zwei + 业 Basis"], "中": ["Mitte / innen", "口 Rahmen + 丨 Mitte"], "丸": ["rund / Kugel", "九 neun + 丶 Punkt"], "主": ["Herr / Haupt-", "丶 Flamme + 王 König"], "乗": ["einsteigen / fahren", "禾 Korn + 北 zwei Seiten"], "九": ["neun", "丿 Strich + 乙 Bogen"], "乳": ["Milch", "爫 Kralle + 子 Kind + 乚 Brust"], "事": ["Sache / Angelegenheit", "口 Mund + 彐 Hand + 亅 Stab"], "二": ["zwei", "一 zwei Striche"], "五": ["fünf", "一 oben + 乂 kreuzen + 一 unten"], "交": ["kreuzen / Austausch", "亠 Deckel + 父 kreuzen"], "京": ["Hauptstadt", "亠 Dach + 口 Turm + 小 klein"], "人": ["Mensch", "人 zwei Beine"], "今": ["jetzt", "𠆢 Dach + 乛 sammeln"], "仕": ["dienen / Arbeit", "亻 Mensch + 士 Krieger"], "他": ["andere", "亻 Mensch + 也 auch"], "休": ["ausruhen", "亻 Mensch + 木 Baum"], "会": ["treffen", "𠆢 Dach + 云 Wolke/sprechen"], "位": ["Rang / Position", "亻 Mensch + 立 stehen"], "低": ["niedrig", "亻 Mensch + 氐 tief"], "住": ["wohnen", "亻 Mensch + 主 Hausherr"], "体": ["Körper", "亻 Mensch + 本 Wurzel"], "何": ["was", "亻 Mensch + 可 möglich"], "作": ["machen / herstellen", "亻 Mensch + 乍 plötzlich"], "使": ["benutzen / Bote", "亻 Mensch + 吏 Beamter"], "供": ["begleiten / Kind", "亻 Mensch + 共 gemeinsam"], "便": ["bequem / Post", "亻 Mensch + 更 wechseln"], "借": ["leihen", "亻 Mensch + 昔 früher"], "側": ["Seite", "亻 Mensch + 則 Regel"], "傘": ["Regenschirm", "𠆢 Schirmdach + 人 vier Menschen + 十 Griff"], "働": ["arbeiten", "亻 Mensch + 動 bewegen"], "元": ["Ursprung / gesund", "二 zwei + 儿 Mensch"], "兄": ["älterer Bruder", "口 Mund + 儿 Beine"], "先": ["vorher / Lehrer", "牛 Fuß + 儿 Mensch"], "入": ["hineingehen", "入 Eingang"], "全": ["ganz / alle", "𠆢 Dach + 王 König"], "八": ["acht", "八 teilen"], "公": ["öffentlich", "八 teilen + 厶 privat"], "六": ["sechs", "亠 Deckel + 八 acht"], "円": ["Yen / rund", "冂 Rahmen + ┴ innen"], "冊": ["Band / Zählwort Bücher", "冂 Rahmen + 丨 gebundene Streifen"], "再": ["wieder / erneut", "一 eins + 冉 Gestell"], "写": ["kopieren / Foto", "冖 Dach + 与 geben"], "冬": ["Winter", "夂 gehen + 冫 Eis"], "冷": ["kalt / kühl", "冫 Eis + 令 Befehl"], "出": ["hinausgehen", "山 zwei Berge / Schritt hinaus"], "分": ["teilen / Minute", "八 teilen + 刀 Messer"], "切": ["schneiden", "七 sieben + 刀 Messer"], "初": ["Anfang / erst", "衤 Kleidung + 刀 Messer"], "利": ["Nutzen / Vorteil", "禾 Getreide + 刂 Messer"], "前": ["vor / vorne", "丷 oben + 月 Mond + 刂 Messer"], "力": ["Kraft", "力 Muskelarm"], "勉": ["sich anstrengen", "免 entkommen + 力 Kraft"], "動": ["bewegen", "重 schwer + 力 Kraft"], "勢": ["Schwung / Kraft", "埶 setzen + 力 Kraft"], "勤": ["arbeiten / Dienst", "菫 Lehm + 力 Kraft"], "北": ["Norden", "北 zwei Rücken an Rücken"], "匹": ["Zählwort Kleintiere", "匚 Kiste + 儿 Beine"], "医": ["Arzt / Medizin", "匚 Kiste + 矢 Pfeil"], "十": ["zehn", "十 Kreuz"], "千": ["tausend", "丿 Strich + 十 zehn"], "午": ["Mittag", "𠂉 oben + 十 zehn"], "半": ["halb", "丷 zwei + 干 teilen"], "南": ["Süden", "十 oben + 冂 Rahmen + 干 innen"], "危": ["gefährlich", "⺈ Mensch + 厂 Klippe + 厄 knien"], "卵": ["Ei", "卯 zwei Hälften + 丶 Dotter"], "厚": ["dick / tief", "厂 Klippe + 日 Sonne + 子 Kind"], "去": ["weggehen / vergangen", "土 Erde + 厶 weg"], "友": ["Freund", "𠂇 Hand + 又 Hand"], "取": ["nehmen", "耳 Ohr + 又 Hand"], "口": ["Mund", "口 Öffnung"], "古": ["alt", "十 zehn + 口 Mund"], "台": ["Podest / Zählwort Geräte", "厶 privat + 口 Mund"], "右": ["rechts", "𠂇 Hand + 口 Mund"], "号": ["Nummer / Ruf", "口 Mund + 丂 Klang"], "同": ["gleich / selbe", "冂 Rahmen + 一 eins + 口 Mund"], "名": ["Name", "夕 Abend + 口 Mund"], "向": ["Richtung / zuwenden", "丿 oben + 冂 Haus + 口 Fenster"], "吸": ["einatmen / saugen", "口 Mund + 及 erreichen"], "吹": ["blasen / wehen", "口 Mund + 欠 gähnen"], "呂": ["Wirbel / Bad", "口 zwei verbundene Öffnungen"], "味": ["Geschmack", "口 Mund + 未 noch nicht"], "呼": ["rufen", "口 Mund + 乎 Atem"], "咲": ["blühen", "口 Mund + 关 lachen"], "問": ["fragen", "門 Tor + 口 Mund"], "喫": ["genießen / Tee trinken", "口 Mund + 契 Vertrag"], "四": ["vier", "囗 Rahmen + 儿 innen"], "回": ["Mal / drehen", "囗 außen + 口 innen"], "困": ["in Not sein", "囗 Rahmen + 木 Baum"], "図": ["Plan / Zeichnung", "囗 Rahmen + ⺍ Inhalt"], "国": ["Land", "囗 Grenze + 玉 Juwel"], "園": ["Park / Garten", "囗 Mauer + 袁 Gewand"], "土": ["Erde / Boden", "土 Kreuz auf Boden"], "地": ["Boden / Ort", "土 Erde + 也 auch"], "堂": ["Halle / Saal", "尚 hoch + 土 Erde"], "塩": ["Salz", "土 Erde + 監 Becken + 皿 Schale"], "士": ["Gelehrter / Krieger", "十 zehn + 一 Basis"], "声": ["Stimme", "士 oben + 尸 Körper"], "売": ["verkaufen", "士 oben + 冖 Dach + 儿 Beine"], "変": ["verändern / seltsam", "亦 auch + 攵 schlagen"], "夏": ["Sommer", "頁 Kopf + 夂 gehen"], "夕": ["Abend", "夕 Halbmond"], "外": ["außen", "夕 Abend + 卜 Orakel"], "多": ["viel", "夕 zweimal Abend"], "夜": ["Nacht", "亠 Dach + 亻 Mensch + 夕 Abend"], "大": ["groß", "大 Mensch mit offenen Armen"], "天": ["Himmel", "一 über + 大 groß"], "太": ["dick / fett", "大 groß + 丶 Punkt"], "夫": ["Ehemann", "二 zwei + 人 Mensch"], "奥": ["Innen / Ehefrau", "宀 Dach + 米 Reis + 大 groß"], "女": ["Frau", "女 kniende Gestalt"], "好": ["mögen / gut", "女 Frau + 子 Kind"], "妹": ["jüngere Schwester", "女 Frau + 未 noch nicht"], "妻": ["Ehefrau", "十 + 彐 Hand + 女 Frau"], "姉": ["ältere Schwester", "女 Frau + 市 Stadt"], "始": ["beginnen", "女 Frau + 台 Podest"], "婚": ["Heirat", "女 Frau + 昏 Dämmerung"], "嫌": ["nicht mögen", "女 Frau + 兼 doppelt"], "子": ["Kind", "子 Kind mit Armen"], "字": ["Schriftzeichen", "宀 Dach + 子 Kind"], "学": ["lernen / Schule", "⺍ Funken + 冖 Dach + 子 Kind"], "安": ["billig / sicher", "宀 Dach + 女 Frau"], "官": ["Beamter / Amt", "宀 Dach + 㠯 Gebäude"], "室": ["Zimmer / Raum", "宀 Dach + 至 ankommen"], "家": ["Haus / Familie", "宀 Dach + 豕 Schwein"], "宿": ["Herberge / Hausaufgabe", "宀 Dach + 亻 Mensch + 百 hundert"], "寒": ["kalt (Wetter)", "宀 Dach + 井 Stroh + 冫 Eis"], "寝": ["schlafen", "宀 Dach + 丬 Bett + 彐 Hand + 又"], "封": ["versiegeln / Umschlag", "圭 Erde + 寸 Hand"], "小": ["klein", "小 drei kleine Teile"], "少": ["wenig", "小 klein + 丿 Abstrich"], "局": ["Amt / Büro", "尸 Dach + 句 Satz"], "屋": ["Laden / Dach", "尸 Dach + 至 ankommen"], "履": ["Schuhe anziehen", "尸 Körper + 復 Schritt"], "山": ["Berg", "山 drei Gipfel"], "川": ["Fluss", "川 drei Strömungen"], "左": ["links", "𠂇 Hand + 工 Arbeit"], "差": ["Unterschied", "羊 Schaf + 工 Arbeit"], "布": ["Stoff / Tuch", "𠂇 Hand + 巾 Tuch"], "帰": ["heimkehren", "刂 + 彐 Hand + 冖 + 巾 Tuch"], "帽": ["Hut / Mütze", "巾 Tuch + 冒 bedecken"], "干": ["trocknen", "干 Gestell"], "年": ["Jahr", "𠂉 oben + 干 Gestell"], "幹": ["Stamm / Hauptlinie", "十 + 早 + 干 Stamm"], "広": ["weit / breit", "广 Dach + 厶 offen"], "店": ["Laden / Geschäft", "广 Dach + 占 Platz"], "度": ["Mal / Grad", "广 Dach + 廿 + 又 Hand"], "座": ["sitzen / Platz", "广 Dach + 坐 zwei Menschen auf Erde"], "庫": ["Lager / Garage", "广 Dach + 車 Wagen"], "庭": ["Garten / Hof", "广 Dach + 廷 Hof"], "廊": ["Flur / Korridor", "广 Dach + 郎 Raum"], "建": ["bauen", "廴 Weg + 聿 Pinsel"], "弁": ["Box / sprechen", "厶 + 廾 zwei Hände"], "引": ["ziehen", "弓 Bogen + 丨 Sehne"], "弟": ["jüngerer Bruder", "丷 + 弓 Bogen + 丨"], "弱": ["schwach", "弓 zwei Bögen + 冫 Federn"], "張": ["spannen / strecken", "弓 Bogen + 長 lang"], "強": ["stark", "弓 Bogen + 厶 + 虫 Insekt"], "弾": ["spielen (Instrument)", "弓 Bogen + 単 einzeln"], "当": ["treffen / wirklich", "⺍ oben + 彐 Hand"], "待": ["warten", "彳 Schritt + 寺 Tempel"], "後": ["nach / hinten", "彳 Schritt + 幺 Faden + 夂 Fuß"], "徒": ["zu Fuß / Schüler", "彳 Schritt + 走 laufen"], "御": ["höflich / lenken", "彳 Schritt + 卸 steuern"], "忘": ["vergessen", "亡 weg + 心 Herz"], "忙": ["beschäftigt", "忄 Herz + 亡 weg"], "悪": ["schlecht / böse", "亜 unter + 心 Herz"], "意": ["Sinn / Bedeutung", "音 Klang + 心 Herz"], "戸": ["Tür", "戸 Flügeltür"], "所": ["Ort / Stelle", "戸 Tür + 斤 Axt"], "手": ["Hand", "手 Finger"], "押": ["drücken", "扌 Hand + 甲 Panzer"], "持": ["halten / haben", "扌 Hand + 寺 Tempel"], "掃": ["fegen / putzen", "扌 Hand + 彐 + 巾 Besen"], "授": ["lehren / verleihen", "扌 Hand + 受 empfangen"], "撮": ["fotografieren", "扌 Hand + 最 am meisten"], "教": ["lehren / unterrichten", "孝 Kind+alt + 攵 Stock"], "散": ["spazieren / verstreuen", "昔 + 月 + 攵 schlagen"], "文": ["Text / Satz", "文 Muster"], "料": ["Zutat / Gebühr", "米 Reis + 斗 Schöpfmaß"], "新": ["neu", "立 stehen + 木 Baum + 斤 Axt"], "方": ["Richtung / Person", "方 Kompass"], "旅": ["Reise", "方 Fahne + 𠂉 + 氏 Menschen"], "族": ["Familie / Stamm", "方 Fahne + 矢 Pfeil"], "日": ["Tag / Sonne", "日 Sonne"], "早": ["früh", "日 Sonne + 十 Baum"], "明": ["hell / klar", "日 Sonne + 月 Mond"], "映": ["spiegeln / Film", "日 Sonne + 央 Mitte"], "春": ["Frühling", "三 drei + 人 Mensch + 日 Sonne"], "昨": ["gestern", "日 Sonne + 乍 kurz"], "昼": ["Mittag / Tag", "尺 Maß + 旦 Sonnenaufgang"], "時": ["Zeit / Stunde", "日 Sonne + 寺 Tempel"], "晩": ["Abend", "日 Sonne + 免 später"], "晴": ["sonnig / klar", "日 Sonne + 青 blau"], "暇": ["freie Zeit", "日 Sonne + 叚 frei"], "暑": ["heiß (Wetter)", "日 Sonne + 者 Person"], "暖": ["warm", "日 Sonne + 爰 Hand"], "暗": ["dunkel", "日 Sonne + 音 Klang"], "曇": ["bewölkt", "日 Sonne + 雲 Wolke"], "曜": ["Wochentag", "日 Sonne + 羽 Flügel + 隹 Vogel"], "曲": ["Melodie / biegen", "曲 gebogene Form"], "書": ["schreiben", "聿 Pinsel + 日 Blatt"], "月": ["Monat / Mond", "月 Mondsichel"], "有": ["vorhanden / berühmt", "𠂇 Hand + 月 Fleisch"], "服": ["Kleidung", "月 Körper + 卩 + 又 Hand"], "朝": ["Morgen", "十 + 日 Sonne + 十 + 月 Mond"], "木": ["Baum / Holz", "木 Stamm und Äste"], "本": ["Buch / Ursprung", "木 Baum + 一 Wurzel"], "机": ["Schreibtisch", "木 Holz + 几 Tischchen"], "村": ["Dorf", "木 Baum + 寸 Maß"], "来": ["kommen", "木 Baum + 丷 Ähren"], "杯": ["Tasse / Glas", "木 Holz + 不 nicht"], "東": ["Osten", "木 Baum + 日 Sonne dahinter"], "果": ["Frucht / Ergebnis", "田 Frucht + 木 Baum"], "校": ["Schule", "木 Holz + 交 Austausch"], "棚": ["Regal", "木 Holz + 朋 zwei Bretter"], "椅": ["Stuhl", "木 Holz + 奇 seltsam"], "業": ["Arbeit / Beruf", "业 oben + 木 Gestell"], "楽": ["Spaß / Musik", "白 + 幺 + 木 Instrument"], "構": ["Bau / kein Problem", "木 Holz + 冓 Balken"], "横": ["seitlich / quer", "木 Holz + 黄 gelb"], "橋": ["Brücke", "木 Holz + 喬 hoch"], "機": ["Maschine / Flugzeug", "木 Holz + 幾 fein"], "次": ["nächste", "冫 Eis + 欠 gähnen"], "欲": ["wollen / Begierde", "谷 Tal + 欠 verlangen"], "歌": ["Lied / singen", "哥 zweimal Stimme + 欠 Atem"], "止": ["anhalten / stoppen", "止 Fußabdruck"], "歩": ["gehen / Schritt", "止 Fuß + 少 Schritt"], "歯": ["Zahn", "止 oben + 米 Zähne + 凵 Kiefer"], "歳": ["Jahre alt", "止 + 戈 + 少 Zeit"], "死": ["sterben", "歹 Knochen + 匕 Mensch"], "段": ["Stufe / Treppe", "𠂆 Klippe + 殳 Werkzeug"], "母": ["Mutter", "母 Frau mit Punkten"], "毎": ["jeder / täglich", "𠂉 oben + 母 Mutter"], "気": ["Geist / Energie / Luft", "气 Dampf + メ Kreuz"], "水": ["Wasser", "水 Fluss mit Tropfen"], "汚": ["schmutzig", "氵 Wasser + 亏 krumm"], "池": ["Teich", "氵 Wasser + 也 auch"], "河": ["Fluss", "氵 Wasser + 可 möglich"], "油": ["Öl", "氵 Wasser + 由 Ursache"], "泳": ["schwimmen", "氵 Wasser + 永 ewig"], "洋": ["Ozean / westlich", "氵 Wasser + 羊 Schaf"], "洗": ["waschen", "氵 Wasser + 先 vorher"], "派": ["Stil / schick", "氵 Wasser + 𠂆 Zweig"], "浴": ["baden / duschen", "氵 Wasser + 谷 Tal"], "海": ["Meer", "氵 Wasser + 毎 täglich"], "消": ["löschen / ausmachen", "氵 Wasser + 肖 klein"], "涼": ["kühl / frisch", "氵 Wasser + 京 Hauptstadt"], "渡": ["überqueren / geben", "氵 Wasser + 度 Maß"], "漢": ["China / Kanji", "氵 Wasser + 艹 + 夫"], "濯": ["Wäsche waschen", "氵 Wasser + 羽 Flügel + 隹 Vogel"], "火": ["Feuer", "火 Flammen"], "灰": ["Asche / grau", "厂 Dach + 火 Feuer"], "点": ["Punkt / einschalten", "占 oben + 灬 Feuer"], "熱": ["heiß / Fieber", "埶 + 灬 Feuer"], "父": ["Vater", "父 gekreuzte Äxte"], "牛": ["Kuh / Rind", "牛 Hörner"], "物": ["Ding / Sache", "牛 Rind + 勿 Teil"], "犬": ["Hund", "大 groß + 丶 Punkt"], "狭": ["eng / schmal", "犭 Tier + 夹 klemmen"], "猫": ["Katze", "犭 Tier + 苗 Spross"], "玄": ["Eingang / tief", "亠 + 幺 Faden"], "理": ["Grund / ordnen", "王 Edelstein + 里 Dorf"], "瓶": ["Flasche", "并 + 瓦 Tongefäß"], "甘": ["süß", "廿 + 一 etwas im Mund"], "生": ["Leben / Schüler", "生 sprießende Pflanze"], "田": ["Reisfeld", "田 vier Parzellen"], "男": ["Mann", "田 Feld + 力 Kraft"], "町": ["Stadtteil / Städtchen", "田 Feld + 丁 Straße"], "画": ["Bild / Plan", "一 + 田 Feld + 凵 Rahmen"], "留": ["bleiben / Studium", "卯 + 田 Feld"], "番": ["Nummer / Reihe", "釆 + 田 Feld"], "疲": ["müde", "疒 Krankheit + 皮 Haut"], "病": ["Krankheit", "疒 Krankheit + 丙 Kern"], "痛": ["Schmerz", "疒 Krankheit + 甬 durch"], "白": ["weiß", "丶 Strahl + 日 Sonne"], "百": ["hundert", "一 eins + 白 weiß"], "皆": ["alle", "比 Vergleich + 白 weiß"], "皿": ["Teller", "皿 flache Schale"], "目": ["Auge", "目 Auge mit Pupille"], "真": ["wahr / echt / Foto", "十 + 目 Auge + ハ"], "着": ["ankommen / tragen", "羊 Schaf + 目 Auge"], "知": ["wissen / kennen", "矢 Pfeil + 口 Mund"], "短": ["kurz", "矢 Pfeil + 豆 Bohne"], "石": ["Stein", "厂 Klippe + 口 Fels"], "砂": ["Sand / Zucker", "石 Stein + 少 wenig"], "碗": ["Schale / Schüssel", "石 Stein + 宛 rund"], "磨": ["putzen / polieren", "麻 Hanf + 石 Stein"], "社": ["Firma / Schrein", "礻 Altar + 土 Erde"], "私": ["ich / privat", "禾 Getreide + 厶 privat"], "秋": ["Herbst", "禾 Getreide + 火 Feuer"], "空": ["Himmel / leer", "穴 Höhle + 工 Arbeit"], "窓": ["Fenster", "穴 Öffnung + 厶 + 心 Herz"], "立": ["stehen", "立 Mensch auf Boden"], "章": ["Kapitel / Abzeichen", "立 stehen + 早 früh / Abschnitt"], "符": ["Ticket / Zeichen", "⺮ Bambus + 付 anfügen"], "筆": ["Pinsel / Stift", "⺮ Bambus + 聿 schreiben"], "筒": ["Rohr / Hülle", "⺮ Bambus + 同 gleich"], "答": ["Antwort", "⺮ Bambus + 合 passen"], "箱": ["Kiste / Schachtel", "⺮ Bambus + 相 gegenseitig"], "箸": ["Essstäbchen", "⺮ Bambus + 者 Person"], "米": ["Reis", "米 Körner"], "糖": ["Zucker", "米 Reis + 唐 fein"], "紅": ["rot / schwarzer Tee", "糸 Faden + 工 Arbeit"], "紙": ["Papier", "糸 Faden + 氏 Familie"], "細": ["dünn / fein", "糸 Faden + 田 Feld"], "終": ["enden / Schluss", "糸 Faden + 冬 Winter"], "結": ["binden / heiraten", "糸 Faden + 吉 Glück"], "絵": ["Bild / Zeichnung", "糸 Faden + 会 treffen"], "緑": ["grün", "糸 Faden + 录 Wasser"], "緒": ["zusammen / Schnur", "糸 Faden + 者 Person"], "線": ["Linie / Bahnlinie", "糸 Faden + 泉 Quelle"], "締": ["zubinden / schließen", "糸 Faden + 帝 Kaiser"], "練": ["üben / trainieren", "糸 Faden + 東 Osten"], "縦": ["senkrecht / längs", "糸 Faden + 従 folgen"], "置": ["hinstellen / legen", "罒 Netz + 直 gerade"], "習": ["lernen / üben", "羽 Flügel + 白 weiß"], "者": ["Person", "耂 alt + 日 Sonne"], "耳": ["Ohr", "耳 Ohrmuschel"], "聞": ["hören / fragen", "門 Tor + 耳 Ohr"], "肉": ["Fleisch", "冂 Stück + 人 zwei Fasern"], "背": ["Rücken / Größe", "北 Rücken + 月 Körper"], "脱": ["ausziehen", "月 Körper + 兑 lösen"], "腹": ["Bauch", "月 Körper + 复 voll"], "自": ["selbst", "自 Nase"], "船": ["Schiff / Boot", "舟 Boot + 八 + 口"], "良": ["gut", "丶 + 艮 solide"], "色": ["Farbe", "⺈ oben + 巴 Gestalt"], "花": ["Blume", "艹 Gras + 化 wandeln"], "若": ["jung", "艹 Gras + 右 rechts"], "英": ["Englisch / Blüte", "艹 Gras + 央 Mitte"], "茶": ["Tee", "艹 Gras + 人 Mensch + 木 Baum"], "荷": ["Gepäck", "艹 Gras + 何 was"], "菓": ["Süßigkeit", "艹 Gras + 果 Frucht"], "菜": ["Gemüse", "艹 Gras + 采 pflücken"], "葉": ["Blatt / Wort", "艹 Gras + 世 Welt + 木 Baum"], "蔵": ["Lager / Kühlschrank", "艹 Gras + 臣 + 戈"], "薄": ["dünn / blass", "艹 Gras + 氵 Wasser + 専"], "薬": ["Medizin", "艹 Gras + 楽 Heilung"], "行": ["gehen", "彳 Schritt + 亍 Kreuzung"], "西": ["Westen", "西 Vogelnest"], "見": ["sehen", "目 Auge + 儿 Beine"], "覚": ["merken / aufwachen", "⺍ + 冖 + 見 sehen"], "親": ["Eltern / freundlich", "立 stehen + 木 Baum + 見 sehen"], "角": ["Ecke / Horn", "⺈ + 用 Horn"], "言": ["sagen / Wort", "言 Schallwellen aus Mund"], "計": ["messen / Uhr", "言 Wort + 十 zehn"], "話": ["sprechen / Geschichte", "言 Wort + 舌 Zunge"], "誌": ["Zeitschrift", "言 Wort + 志 Wille"], "誕": ["Geburt", "言 Wort + 延 lang"], "語": ["Sprache", "言 Wort + 五 fünf + 口 Mund"], "読": ["lesen", "言 Wort + 売 verkaufen"], "誰": ["wer", "言 Wort + 隹 Vogel"], "警": ["warnen / Polizei", "敬 achten + 言 Wort"], "豚": ["Schwein", "月 Fleisch + 豕 Schwein"], "貝": ["Muschel / Geld", "目 + ハ Muschel"], "財": ["Vermögen / Geldbeutel", "貝 Geld + 才 Talent"], "買": ["kaufen", "罒 Netz + 貝 Geld"], "貸": ["verleihen", "代 ersetzen + 貝 Geld"], "賑": ["lebhaft / belebt", "貝 Geld + 辰 viel"], "質": ["Qualität / Frage", "斤 zwei Äxte + 貝 Wert"], "赤": ["rot", "土 Erde + 火 Glut"], "走": ["rennen / laufen", "土 Erde + 止 Fuß"], "起": ["aufstehen / aufwachen", "走 laufen + 己 selbst"], "足": ["Fuß / genügen", "口 Knie + 止 Fuß"], "車": ["Auto / Wagen", "車 Achse und Räder"], "転": ["rollen / Fahrrad", "車 Wagen + 云 drehen"], "軽": ["leicht (Gewicht)", "車 Wagen + 圣 leicht"], "辛": ["scharf / hart", "立 + 十 Nadel"], "辞": ["Wort / Wörterbuch", "舌 Zunge + 辛 scharf"], "辺": ["Gegend / Nähe", "辶 Weg + 刀 Seite"], "近": ["nah", "辶 Weg + 斤 Axt"], "返": ["zurückgeben", "辶 Weg + 反 zurück"], "週": ["Woche", "辶 Weg + 周 Runde"], "遅": ["spät / langsam", "辶 Weg + 犀 Nashorn"], "遊": ["spielen", "辶 Weg + 方 + 子 Kind"], "過": ["vorbeigehen / zu sehr", "辶 Weg + 咼 Wirbel"], "道": ["Weg / Straße", "辶 Weg + 首 Kopf"], "達": ["erreichen / Plural", "辶 Weg + 幸 Glück"], "違": ["anders / falsch", "辶 Weg + 韋 herum"], "遠": ["weit / fern", "辶 Weg + 袁 weit"], "邪": ["Erkältung / böse", "牙 Zahn + 阝 Ort"], "部": ["Teil / Zimmer", "立 + 口 + 阝 Ort"], "郵": ["Post", "垂 hängen + 阝 Ort"], "酒": ["Alkohol / Sake", "氵 Wasser + 酉 Krug"], "醤": ["Sojasauce", "将 + 酉 Krug"], "重": ["schwer / wichtig", "千 + 里 Dorf"], "野": ["Feld / Gemüse", "里 Dorf + 予 offen"], "金": ["Gold / Geld / Freitag", "𠆢 Dach + 王 + 丷 Nuggets"], "鉄": ["Eisen / Bahn", "金 Metall + 失"], "鉛": ["Blei / Bleistift", "金 Metall + 㕣 Tal"], "銀": ["Silber / Bank", "金 Metall + 艮 fest"], "鍵": ["Schlüssel", "金 Metall + 建 bauen"], "長": ["lang / Chef", "長 langes Haar"], "門": ["Tor", "門 Doppeltür"], "閉": ["schließen", "門 Tor + 才 Riegel"], "開": ["öffnen", "門 Tor + 开 öffnen"], "間": ["Zwischenraum / Zeit", "門 Tor + 日 Sonne"], "関": ["Grenze / betreffen", "門 Tor + 关 Riegel"], "降": ["herunterkommen / regnen", "阝 Hügel + 夂 + 㐄"], "院": ["Institut / Krankenhaus", "阝 Hügel + 完 fertig"], "除": ["entfernen / aufräumen", "阝 Hügel + 余 Rest"], "階": ["Stockwerk / Treppe", "阝 Hügel + 皆 alle"], "隣": ["Nachbar / nebenan", "阝 Hügel + 米 + 舛"], "雑": ["gemischt / Zeitschrift", "九 + 木 + 隹 Vogel"], "難": ["schwierig", "𦰩 + 隹 Vogel"], "雨": ["Regen", "雨 Wolke mit Tropfen"], "雪": ["Schnee", "雨 Regen + 彐 fegen"], "雲": ["Wolke", "雨 Regen + 云 Wolke"], "零": ["Null", "雨 Regen + 令 Tropfen"], "電": ["Strom / Elektrizität", "雨 Regen + 申 Blitz"], "青": ["blau / grün", "生 sprießen + 月"], "静": ["ruhig / leise", "青 blau + 争 Streit"], "面": ["Gesicht / Fläche", "面 Maske"], "靴": ["Schuh", "革 Leder + 化 formen"], "鞄": ["Tasche", "革 Leder + 包 einpacken"], "音": ["Klang / Geräusch", "立 stehen + 日 Mund"], "頃": ["ungefähr (Zeit)", "匕 + 頁 Kopf"], "頭": ["Kopf", "豆 Bohne + 頁 Kopf"], "頼": ["bitten / verlassen", "束 Bündel + 頁 Kopf"], "題": ["Thema / Aufgabe", "是 richtig + 頁 Kopf"], "顔": ["Gesicht", "彦 + 頁 Kopf"], "風": ["Wind / Stil", "几 Segel + 虫 Insekt"], "飛": ["fliegen", "飛 Flügel"], "食": ["essen / Nahrung", "𠆢 Dach + 良 gut"], "飯": ["Reis / Mahlzeit", "飠 Essen + 反 zurück"], "飲": ["trinken", "飠 Essen + 欠 gähnen"], "飴": ["Bonbon", "飠 Essen + 台 Podest"], "館": ["Gebäude / Halle", "飠 Essen + 官 Amt"], "駅": ["Bahnhof", "馬 Pferd + 尺 Station"], "高": ["hoch / teuer", "高 hoher Turm"], "魚": ["Fisch", "魚 Kopf, Körper, Flosse"], "鳥": ["Vogel", "鳥 Vogel mit Federn"], "鳴": ["zwitschern / klingeln", "口 Mund + 鳥 Vogel"], "鶏": ["Huhn", "奚 + 鳥 Vogel"], "鹸": ["Seife", "鹵 Salz + 僉 alle"], "黄": ["gelb", "艹 + 田 Feld + ハ"], "黒": ["schwarz", "里 + 灬 Feuer/Ruß"], "鼻": ["Nase", "自 Nase + 田 + 廾"], "離": ["trennen / weg", "离 + 隹 Vogel"], "込": ["hineingehen / voll", "辶 Weg + 入 hinein"], "鍋": ["Topf", "金 Metall + 咼 rund"], "混": ["mischen", "氵 Wasser + 昆 zusammen"], "身": ["Körper / selbst", "身 gewölbter Bauch"], "測": ["messen", "氵 Wasser + 則 Regel"], "吊": ["aufhängen", "口 + 巾 Tuch"], "革": ["Leder", "革 Tierhaut"], "看": ["anschauen / Schild", "手 Hand über + 目 Auge"], "板": ["Brett / Tafel", "木 Holz + 反 flach"], "産": ["hervorbringen / Produkt", "立 + 厂 + 生 Leben"], "無": ["ohne / nichts", "無 + 灬 Feuer"], "察": ["untersuchen / Polizei", "宀 Dach + 祭 prüfen"], "落": ["fallen / verlieren", "艹 Gras + 氵 Wasser + 各"], "席": ["Sitzplatz", "广 Dach + 廿 + 巾 Tuch"], "苦": ["bitter / schwer", "艹 Gras + 古 alt"], "探": ["suchen", "扌 Hand + 罙 tief"], "参": ["teilnehmen", "厶 + 大 + 彡"], "加": ["hinzufügen", "力 Kraft + 口 Mund"], "未": ["noch nicht", "木 Baum + kurzer Strich oben"], "末": ["Ende / Spitze", "木 Baum + langer Strich oben"], "寺": ["Tempel", "土 Erde + 寸 Maß"], "送": ["senden / bringen", "辶 Weg + 关"], "届": ["liefern", "尸 + 由"], "研": ["forschen / schleifen", "石 Stein + 开"], "究": ["erforschen", "穴 Höhle + 九 neun"], "世": ["Welt", "世 drei Jahrzehnte"], "界": ["Welt / Grenze", "田 Feld + 介 dazwischen"], "都": ["Metropole", "者 Person + 阝 Stadt"], "市": ["Stadt / Markt", "亠 + 巾 Marktstand"], "県": ["Präfektur", "目 + 𠃋 + 小"], "区": ["Bezirk", "匚 Rahmen + 乂"], "通": ["passieren / pendeln", "辶 Weg + 甬 durch"], "運": ["transportieren / Glück", "辶 Weg + 軍 Truppe"], "急": ["eilen / dringend", "⺈ + 彐 + 心 Herz"], "思": ["denken", "田 Kopf + 心 Herz"], "考": ["überlegen", "耂 alt + 丂"], "感": ["fühlen", "咸 + 心 Herz"], "心": ["Herz / Geist", "心 Herz"], "愛": ["Liebe", "爫 + 冖 + 心 Herz + 夂"], "悲": ["traurig", "非 nicht + 心 Herz"], "嬉": ["froh / glücklich", "女 Frau + 喜 Freude"], "喜": ["Freude", "吉 + 口 lächeln"], "怒": ["wütend", "奴 + 心 Herz"], "笑": ["lachen", "⺮ Bambus + 夭 beugen"], "泣": ["weinen", "氵 Wasser + 立 stehen"], "倍": ["doppelt / -fach", "亻 Mensch + 咅 spalten/verdoppeln"], "傷": ["Wunde / Verletzung", "亻 Mensch + 𠂉 + 昜 verletzen"], "免": ["befreien / Lizenz", "𠂊 Kopf + 口 + 儿 Beine"], "告": ["melden / verkünden", "牛 Rind + 口 Mund"], "喉": ["Hals / Kehle", "口 Mund + 侯 Fürst/Kehle"], "場": ["Ort / Platz", "土 Erde + 昜 Sonne/Fläche"], "宅": ["Wohnhaus / Zuhause", "宀 Dach + 乇 niederlassen"], "担": ["tragen / zuständig", "扌 Hand + 旦 Morgen/auflegen"], "捨": ["wegwerfen / aufgeben", "扌 Hand + 舎 Hütte/abgeben"], "更": ["erneuern / weiter", "一 + 日 + 乂 ändern"], "束": ["Bündel / binden", "木 Baum + 口 Band"], "泉": ["Quelle", "白 weiß (klar) + 水 Wasser"], "温": ["warm", "氵 Wasser + 昷 Schale/wärmen"], "湯": ["heißes Wasser", "氵 Wasser + 昜 Sonne/Hitze"], "濃": ["dickflüssig / stark", "氵 Wasser + 農 reichhaltig"], "焼": ["brennen / grillen", "火 Feuer + 尭 hoch lodern"], "約": ["Versprechen / ungefähr", "糸 Faden + 勺 schöpfen/binden"], "紫": ["Lila / Violett", "此 dieses + 糸 Seidenfaden"], "編": ["flechten / stricken", "糸 Faden + 扁 flach/weben"], "華": ["Pracht / Blüte / China", "艹 Gras/Blume + 化 Pracht/Wandel"], "許": ["erlauben / genehmigen", "言 Wort + 午 Mittag/öffnen"], "証": ["Beweis / Ausweis", "言 Wort + 正 richtig"], "詳": ["ausführlich / genau", "言 Wort + 羊 Schaf/fein"], "調": ["prüfen / Zustand / Ton", "言 Wort + 周 rundum"], "農": ["Landwirtschaft / Bauer", "曲 Feld + 辰 Muschel-Pflug"], "途": ["Weg / unterwegs", "辶 Weg + 余 übrig/Strecke"], "配": ["verteilen / liefern", "酉 Krug + 己 selbst"], "飾": ["schmücken / Deko", "飠 Essen/Glanz + 巾 Tuch"], "馬": ["Pferd", "馬 Mähne + 灬 vier Hufe"], "髪": ["Haar", "髟 langes Haar + 友 Freund"], "連": ["verbinden / mitnehmen", "辶 Weg + 車 Wagen"], "絡": ["verknüpfen / Kontakt", "糸 Faden + 各 jeder"], "予": ["vorher / planen", "マ + 了 voraus"], "選": ["wählen / aussuchen", "辶 Weg + 巽 auswählen"], "決": ["entscheiden", "氵 Wasser + 夬 durchbrechen"], "報": ["berichten / Meldung", "幸 + 卩 + 又 melden"], "議": ["beraten / Konferenz", "言 Wort + 義 Sinn"], "観": ["betrachten / sehen", "雚 + 見 sehen"], "光": ["Licht / Glanz", "⺌ Strahlen + 儿 Mensch"], "泊": ["übernachten", "氵 Wasser + 白 weiß/ruhen"], "払": ["bezahlen / wegwischen", "扌 Hand + 厶 weg"], "戻": ["zurückkehren", "戸 Tür + 大 groß"], "残": ["übrig bleiben / Rest", "歹 Knochen + 戋 wenig"], "増": ["zunehmen / wachsen", "土 Erde + 曽 stapeln"], "減": ["abnehmen / reduzieren", "氵 Wasser + 咸 weniger"], "続": ["fortsetzen / dauern", "糸 Faden + 売 weitergeben"], "慣": ["sich gewöhnen", "忄 Herz + 貫 durchziehen"], "驚": ["erschrecken / staunen", "敬 + 馬 Pferd scheut"], "助": ["helfen / retten", "且 + 力 Kraft"], "守": ["schützen / einhalten", "宀 Dach + 寸 Hand"], "祈": ["beten", "礻 Altar + 斤 Axt"], "願": ["wünschen / bitten", "原 Ursprung + 頁 Kopf"], "望": ["hoffen / blicken", "亡 + 月 Mond + 王"], "夢": ["Traum", "艹 + 罒 Auge + 夕 Abend"], "恋": ["Liebe / verliebt", "亦 + 心 Herz"], "育": ["aufziehen / erziehen", "亠 + 厶 + 月 Körper"], "卒": ["abschließen / fertig", "亠 + 人 + 十 Ende"], "職": ["Beruf / Stelle", "耳 Ohr + 音 Ton + 戈"], "給": ["versorgen / Gehalt", "糸 Faden + 合 passen"], "税": ["Steuer", "禾 Getreide + 兑 abgeben"], "費": ["Kosten / ausgeben", "弗 + 貝 Muschel/Geld"], "貯": ["sparen / lagern", "貝 Geld + 宀 Dach + 丁"], "預": ["anvertrauen / einzahlen", "予 vorher + 頁 Kopf"], "険": ["steil / Gefahr", "阝 Hügel + 僉 alle"], "騒": ["Lärm / unruhig", "馬 Pferd + 叉 + 虫"], "珍": ["selten / ungewöhnlich", "王 Edelstein + 㐱"], "普": ["gewöhnlich / normal", "並 nebeneinander + 日 Tag"], "特": ["besonders / speziell", "牛 Rind + 寺 Tempel"], "簡": ["einfach / schlicht", "竹 Bambus + 間 Raum"], "単": ["einzeln / einfach", "ツ + 甲 eins"], "複": ["mehrfach / komplex", "衤 Kleid + 复 doppelt"], "易": ["leicht / einfach", "日 Sonne + 勿 Wechsel"], "酸": ["sauer", "酉 Krug + 夋 Gärung"], "脂": ["Fett / Öl", "月 Fleisch + 旨 lecker"], "粉": ["Mehl / Pulver", "米 Reis + 分 teilen"], "豆": ["Bohne", "豆 Schale auf Fuß"], "氷": ["Eis", "水 Wasser + 丶 Kristall"], "沸": ["kochen (Wasser)", "氵 Wasser + 弗 sprudeln"], "煮": ["kochen / schmoren", "者 + 灬 Feuer"], "炒": ["anbraten / braten", "火 Feuer + 少 wenig"], "揚": ["frittieren / heben", "扌 Hand + 昜 hoch"], "蒸": ["dämpfen", "艹 + 丞 + 灬 Feuer"], "漬": ["einlegen / tränken", "氵 Wasser + 責 drücken"], "腐": ["verderben / Tofu", "府 + 肉 Fleisch"], "袋": ["Beutel / Tasche", "代 + 衣 Stoff"], "鏡": ["Spiegel", "金 Metall + 竟 glänzen"], "帯": ["Gürtel / Zone", "丗 + 冖 + 巾 Tuch"], "肌": ["Haut", "月 Körper + 几 glatt"], "首": ["Hals / Kopf", "丷 + 一 + 自 Gesicht"], "肩": ["Schulter", "戸 + 月 Körper"], "腕": ["Arm", "月 Körper + 宛 biegen"], "膝": ["Knie", "月 Körper + 桼 Gelenk"], "腰": ["Hüfte / Taille", "月 Körper + 要 Mitte"], "胸": ["Brust", "月 Körper + 匈 Herzraum"], "骨": ["Knochen", "冎 Gelenk + 月 Körper"], "血": ["Blut", "丿 Tropfen + 皿 Schale"], "汗": ["Schweiß", "氵 Wasser + 干 trocken"], "涙": ["Träne", "氵 Wasser + 戻 fließen"], "息": ["Atem / Sohn", "自 Nase + 心 Herz"], "咳": ["Husten", "口 Mund + 亥"], "治": ["heilen / regieren", "氵 Wasser + 台"], "診": ["untersuchen (Arzt)", "言 Wort + 㐱 prüfen"], "療": ["heilen / Therapie", "疒 Krankheit + 尞"], "術": ["Technik / Kunst", "行 Weg + 朮"], "検": ["prüfen / testen", "木 + 僉 prüfen"], "査": ["untersuchen", "木 + 且 prüfen"], "健": ["gesund / kräftig", "亻 Mensch + 建 aufbauen"], "康": ["Gesundheit / Ruhe", "广 Dach + 隶 + 氺"], "試": ["probieren / Prüfung", "言 Wort + 式 Form"], "験": ["testen / Erfahrung", "馬 Pferd + 僉 prüfen"], "受": ["empfangen / ablegen", "爫 Hand + 冖 + 又 Hand"], "合": ["passen / zusammen", "人 + 一 + 口 zusammen"], "格": ["Rang / Standard", "木 + 各 Form"], "数": ["Zahl / zählen", "娄 + 攵 zählen"], "順": ["Reihenfolge", "川 Fluss + 頁 Kopf"], "序": ["Ordnung / Anfang", "广 Dach + 予"], "例": ["Beispiel", "亻 Mensch + 列 Reihe"], "説": ["erklären", "言 Wort + 兑 klar"], "表": ["zeigen / Oberfläche", "表 außen"], "現": ["erscheinen / jetzt", "王 + 見 sichtbar"], "情": ["Gefühl / Lage", "忄 Herz + 青 klar"], "想": ["denken / vorstellen", "相 + 心 Herz"], "信": ["glauben / Vertrauen", "亻 Mensch + 言 Wort"], "認": ["anerkennen / erkennen", "言 Wort + 忍"], "賛": ["zustimmen", "夫 + 夫 + 貝"], "成": ["werden / gelingen", "戊 + 丁 vollenden"], "功": ["Erfolg / Leistung", "工 Werk + 力 Kraft"], "失": ["verlieren / Fehler", "失 entgleiten"], "敗": ["scheitern / Niederlage", "貝 + 攵 zerbrechen"], "勝": ["gewinnen", "月 + 券 + 力 Kraft"], "負": ["verlieren / tragen", "⺈ + 貝 tragen"], "戦": ["kämpfen / Match", "単 + 戈 Waffe"], "競": ["wetteifern", "立 + 兄 + 立 + 兄"], "技": ["Technik / Kunst", "扌 Hand + 支 Zweig"], "能": ["Fähigkeit", "ム + 月 + ヒ + ヒ"]};
+    const KANJI_COMPONENTS = {"一": ["eins", "一 ein Strich"], "七": ["sieben", "一 eins + 乚 Haken"], "万": ["zehntausend", "一 eins + 勹 umschließen"], "丈": ["Länge / robust", "十 zehn + 又 Hand"], "三": ["drei", "一 drei Striche"], "上": ["oben", "卜 darüber + 一 Linie"], "下": ["unten", "一 Linie + 卜 darunter"], "両": ["beide", "一 eins + 冂 Rahmen + 山 zwei Teile"], "並": ["aufreihen", "丷 zwei + 业 Basis"], "中": ["Mitte / innen", "口 Rahmen + 丨 Mitte"], "丸": ["rund / Kugel", "九 neun + 丶 Punkt"], "主": ["Herr / Haupt-", "丶 Flamme + 王 König"], "乗": ["einsteigen / fahren", "禾 Korn + 北 zwei Seiten"], "九": ["neun", "丿 Strich + 乙 Bogen"], "乳": ["Milch", "爫 Kralle + 子 Kind + 乚 Brust"], "事": ["Sache / Angelegenheit", "口 Mund + 彐 Hand + 亅 Stab"], "二": ["zwei", "一 zwei Striche"], "五": ["fünf", "一 oben + 乂 kreuzen + 一 unten"], "交": ["kreuzen / Austausch", "亠 Deckel + 父 kreuzen"], "京": ["Hauptstadt", "亠 Dach + 口 Turm + 小 klein"], "人": ["Mensch", "人 zwei Beine"], "今": ["jetzt", "𠆢 Dach + 乛 sammeln"], "仕": ["dienen / Arbeit", "亻 Mensch + 士 Krieger"], "他": ["andere", "亻 Mensch + 也 auch"], "休": ["ausruhen", "亻 Mensch + 木 Baum"], "会": ["treffen", "𠆢 Dach + 云 Wolke/sprechen"], "位": ["Rang / Position", "亻 Mensch + 立 stehen"], "低": ["niedrig", "亻 Mensch + 氐 tief"], "住": ["wohnen", "亻 Mensch + 主 Hausherr"], "体": ["Körper", "亻 Mensch + 本 Wurzel"], "何": ["was", "亻 Mensch + 可 möglich"], "作": ["machen / herstellen", "亻 Mensch + 乍 plötzlich"], "使": ["benutzen / Bote", "亻 Mensch + 吏 Beamter"], "供": ["begleiten / Kind", "亻 Mensch + 共 gemeinsam"], "便": ["bequem / Post", "亻 Mensch + 更 wechseln"], "借": ["leihen", "亻 Mensch + 昔 früher"], "側": ["Seite", "亻 Mensch + 則 Regel"], "傘": ["Regenschirm", "𠆢 Schirmdach + 人 vier Menschen + 十 Griff"], "働": ["arbeiten", "亻 Mensch + 動 bewegen"], "元": ["Ursprung / gesund", "二 zwei + 儿 Mensch"], "兄": ["älterer Bruder", "口 Mund + 儿 Beine"], "先": ["vorher / Lehrer", "牛 Fuß + 儿 Mensch"], "入": ["hineingehen", "入 Eingang"], "全": ["ganz / alle", "𠆢 Dach + 王 König"], "八": ["acht", "八 teilen"], "公": ["öffentlich", "八 teilen + 厶 privat"], "六": ["sechs", "亠 Deckel + 八 acht"], "円": ["Yen / rund", "冂 Rahmen + ┴ innen"], "冊": ["Band / Zählwort Bücher", "冂 Rahmen + 丨 gebundene Streifen"], "再": ["wieder / erneut", "一 eins + 冉 Gestell"], "写": ["kopieren / Foto", "冖 Dach + 与 geben"], "冬": ["Winter", "夂 gehen + 冫 Eis"], "冷": ["kalt / kühl", "冫 Eis + 令 Befehl"], "出": ["hinausgehen", "山 zwei Berge / Schritt hinaus"], "分": ["teilen / Minute", "八 teilen + 刀 Messer"], "切": ["schneiden", "七 sieben + 刀 Messer"], "初": ["Anfang / erst", "衤 Kleidung + 刀 Messer"], "利": ["Nutzen / Vorteil", "禾 Getreide + 刂 Messer"], "前": ["vor / vorne", "丷 oben + 月 Mond + 刂 Messer"], "力": ["Kraft", "力 Muskelarm"], "勉": ["sich anstrengen", "免 entkommen + 力 Kraft"], "動": ["bewegen", "重 schwer + 力 Kraft"], "勢": ["Schwung / Kraft", "埶 setzen + 力 Kraft"], "勤": ["arbeiten / Dienst", "菫 Lehm + 力 Kraft"], "北": ["Norden", "北 zwei Rücken an Rücken"], "匹": ["Zählwort Kleintiere", "匚 Kiste + 儿 Beine"], "医": ["Arzt / Medizin", "匚 Kiste + 矢 Pfeil"], "十": ["zehn", "十 Kreuz"], "千": ["tausend", "丿 Strich + 十 zehn"], "午": ["Mittag", "𠂉 oben + 十 zehn"], "半": ["halb", "丷 zwei + 干 teilen"], "南": ["Süden", "十 oben + 冂 Rahmen + 干 innen"], "危": ["gefährlich", "⺈ Mensch + 厂 Klippe + 厄 knien"], "卵": ["Ei", "卯 zwei Hälften + 丶 Dotter"], "厚": ["dick / tief", "厂 Klippe + 日 Sonne + 子 Kind"], "去": ["weggehen / vergangen", "土 Erde + 厶 weg"], "友": ["Freund", "𠂇 Hand + 又 Hand"], "取": ["nehmen", "耳 Ohr + 又 Hand"], "口": ["Mund", "口 Öffnung"], "古": ["alt", "十 zehn + 口 Mund"], "台": ["Podest / Zählwort Geräte", "厶 privat + 口 Mund"], "右": ["rechts", "𠂇 Hand + 口 Mund"], "号": ["Nummer / Ruf", "口 Mund + 丂 Klang"], "同": ["gleich / selbe", "冂 Rahmen + 一 eins + 口 Mund"], "名": ["Name", "夕 Abend + 口 Mund"], "向": ["Richtung / zuwenden", "丿 oben + 冂 Haus + 口 Fenster"], "吸": ["einatmen / saugen", "口 Mund + 及 erreichen"], "吹": ["blasen / wehen", "口 Mund + 欠 gähnen"], "呂": ["Wirbel / Bad", "口 zwei verbundene Öffnungen"], "味": ["Geschmack", "口 Mund + 未 noch nicht"], "呼": ["rufen", "口 Mund + 乎 Atem"], "咲": ["blühen", "口 Mund + 关 lachen"], "問": ["fragen", "門 Tor + 口 Mund"], "喫": ["genießen / Tee trinken", "口 Mund + 契 Vertrag"], "四": ["vier", "囗 Rahmen + 儿 innen"], "回": ["Mal / drehen", "囗 außen + 口 innen"], "困": ["in Not sein", "囗 Rahmen + 木 Baum"], "図": ["Plan / Zeichnung", "囗 Rahmen + ⺍ Inhalt"], "国": ["Land", "囗 Grenze + 玉 Juwel"], "園": ["Park / Garten", "囗 Mauer + 袁 Gewand"], "土": ["Erde / Boden", "土 Kreuz auf Boden"], "地": ["Boden / Ort", "土 Erde + 也 auch"], "堂": ["Halle / Saal", "尚 hoch + 土 Erde"], "塩": ["Salz", "土 Erde + 監 Becken + 皿 Schale"], "士": ["Gelehrter / Krieger", "十 zehn + 一 Basis"], "声": ["Stimme", "士 oben + 尸 Körper"], "売": ["verkaufen", "士 oben + 冖 Dach + 儿 Beine"], "変": ["verändern / seltsam", "亦 auch + 攵 schlagen"], "夏": ["Sommer", "頁 Kopf + 夂 gehen"], "夕": ["Abend", "夕 Halbmond"], "外": ["außen", "夕 Abend + 卜 Orakel"], "多": ["viel", "夕 zweimal Abend"], "夜": ["Nacht", "亠 Dach + 亻 Mensch + 夕 Abend"], "大": ["groß", "大 Mensch mit offenen Armen"], "天": ["Himmel", "一 über + 大 groß"], "太": ["dick / fett", "大 groß + 丶 Punkt"], "夫": ["Ehemann", "二 zwei + 人 Mensch"], "奥": ["Innen / Ehefrau", "宀 Dach + 米 Reis + 大 groß"], "女": ["Frau", "女 kniende Gestalt"], "好": ["mögen / gut", "女 Frau + 子 Kind"], "妹": ["jüngere Schwester", "女 Frau + 未 noch nicht"], "妻": ["Ehefrau", "十 + 彐 Hand + 女 Frau"], "姉": ["ältere Schwester", "女 Frau + 市 Stadt"], "始": ["beginnen", "女 Frau + 台 Podest"], "婚": ["Heirat", "女 Frau + 昏 Dämmerung"], "嫌": ["nicht mögen", "女 Frau + 兼 doppelt"], "子": ["Kind", "子 Kind mit Armen"], "字": ["Schriftzeichen", "宀 Dach + 子 Kind"], "学": ["lernen / Schule", "⺍ Funken + 冖 Dach + 子 Kind"], "安": ["billig / sicher", "宀 Dach + 女 Frau"], "官": ["Beamter / Amt", "宀 Dach + 㠯 Gebäude"], "室": ["Zimmer / Raum", "宀 Dach + 至 ankommen"], "家": ["Haus / Familie", "宀 Dach + 豕 Schwein"], "宿": ["Herberge / Hausaufgabe", "宀 Dach + 亻 Mensch + 百 hundert"], "寒": ["kalt (Wetter)", "宀 Dach + 井 Stroh + 冫 Eis"], "寝": ["schlafen", "宀 Dach + 丬 Bett + 彐 Hand + 又"], "封": ["versiegeln / Umschlag", "圭 Erde + 寸 Hand"], "小": ["klein", "小 drei kleine Teile"], "少": ["wenig", "小 klein + 丿 Abstrich"], "局": ["Amt / Büro", "尸 Dach + 句 Satz"], "屋": ["Laden / Dach", "尸 Dach + 至 ankommen"], "履": ["Schuhe anziehen", "尸 Körper + 復 Schritt"], "山": ["Berg", "山 drei Gipfel"], "川": ["Fluss", "川 drei Strömungen"], "左": ["links", "𠂇 Hand + 工 Arbeit"], "差": ["Unterschied", "羊 Schaf + 工 Arbeit"], "布": ["Stoff / Tuch", "𠂇 Hand + 巾 Tuch"], "帰": ["heimkehren", "刂 + 彐 Hand + 冖 + 巾 Tuch"], "帽": ["Hut / Mütze", "巾 Tuch + 冒 bedecken"], "干": ["trocknen", "干 Gestell"], "年": ["Jahr", "𠂉 oben + 干 Gestell"], "幹": ["Stamm / Hauptlinie", "十 + 早 + 干 Stamm"], "広": ["weit / breit", "广 Dach + 厶 offen"], "店": ["Laden / Geschäft", "广 Dach + 占 Platz"], "度": ["Mal / Grad", "广 Dach + 廿 + 又 Hand"], "座": ["sitzen / Platz", "广 Dach + 坐 zwei Menschen auf Erde"], "庫": ["Lager / Garage", "广 Dach + 車 Wagen"], "庭": ["Garten / Hof", "广 Dach + 廷 Hof"], "廊": ["Flur / Korridor", "广 Dach + 郎 Raum"], "建": ["bauen", "廴 Weg + 聿 Pinsel"], "弁": ["Box / sprechen", "厶 + 廾 zwei Hände"], "引": ["ziehen", "弓 Bogen + 丨 Sehne"], "弟": ["jüngerer Bruder", "丷 + 弓 Bogen + 丨"], "弱": ["schwach", "弓 zwei Bögen + 冫 Federn"], "張": ["spannen / strecken", "弓 Bogen + 長 lang"], "強": ["stark", "弓 Bogen + 厶 + 虫 Insekt"], "弾": ["spielen (Instrument)", "弓 Bogen + 単 einzeln"], "当": ["treffen / wirklich", "⺍ oben + 彐 Hand"], "待": ["warten", "彳 Schritt + 寺 Tempel"], "後": ["nach / hinten", "彳 Schritt + 幺 Faden + 夂 Fuß"], "徒": ["zu Fuß / Schüler", "彳 Schritt + 走 laufen"], "御": ["höflich / lenken", "彳 Schritt + 卸 steuern"], "忘": ["vergessen", "亡 weg + 心 Herz"], "忙": ["beschäftigt", "忄 Herz + 亡 weg"], "悪": ["schlecht / böse", "亜 unter + 心 Herz"], "意": ["Sinn / Bedeutung", "音 Klang + 心 Herz"], "戸": ["Tür", "戸 Flügeltür"], "所": ["Ort / Stelle", "戸 Tür + 斤 Axt"], "手": ["Hand", "手 Finger"], "押": ["drücken", "扌 Hand + 甲 Panzer"], "持": ["halten / haben", "扌 Hand + 寺 Tempel"], "掃": ["fegen / putzen", "扌 Hand + 彐 + 巾 Besen"], "授": ["lehren / verleihen", "扌 Hand + 受 empfangen"], "撮": ["fotografieren", "扌 Hand + 最 am meisten"], "教": ["lehren / unterrichten", "孝 Kind+alt + 攵 Stock"], "散": ["spazieren / verstreuen", "昔 + 月 + 攵 schlagen"], "文": ["Text / Satz", "文 Muster"], "料": ["Zutat / Gebühr", "米 Reis + 斗 Schöpfmaß"], "新": ["neu", "立 stehen + 木 Baum + 斤 Axt"], "方": ["Richtung / Person", "方 Kompass"], "旅": ["Reise", "方 Fahne + 𠂉 + 氏 Menschen"], "族": ["Familie / Stamm", "方 Fahne + 矢 Pfeil"], "日": ["Tag / Sonne", "日 Sonne"], "早": ["früh", "日 Sonne + 十 Baum"], "明": ["hell / klar", "日 Sonne + 月 Mond"], "映": ["spiegeln / Film", "日 Sonne + 央 Mitte"], "春": ["Frühling", "三 drei + 人 Mensch + 日 Sonne"], "昨": ["gestern", "日 Sonne + 乍 kurz"], "昼": ["Mittag / Tag", "尺 Maß + 旦 Sonnenaufgang"], "時": ["Zeit / Stunde", "日 Sonne + 寺 Tempel"], "晩": ["Abend", "日 Sonne + 免 später"], "晴": ["sonnig / klar", "日 Sonne + 青 blau"], "暇": ["freie Zeit", "日 Sonne + 叚 frei"], "暑": ["heiß (Wetter)", "日 Sonne + 者 Person"], "暖": ["warm", "日 Sonne + 爰 Hand"], "暗": ["dunkel", "日 Sonne + 音 Klang"], "曇": ["bewölkt", "日 Sonne + 雲 Wolke"], "曜": ["Wochentag", "日 Sonne + 羽 Flügel + 隹 Vogel"], "曲": ["Melodie / biegen", "曲 gebogene Form"], "書": ["schreiben", "聿 Pinsel + 日 Blatt"], "月": ["Monat / Mond", "月 Mondsichel"], "有": ["vorhanden / berühmt", "𠂇 Hand + 月 Fleisch"], "服": ["Kleidung", "月 Körper + 卩 + 又 Hand"], "朝": ["Morgen", "十 zehn + 日 Sonne + 十 zehn + 月 Mond"], "木": ["Baum / Holz", "木 Stamm und Äste"], "本": ["Buch / Ursprung", "木 Baum + 一 Wurzel"], "机": ["Schreibtisch", "木 Holz + 几 Tischchen"], "村": ["Dorf", "木 Baum + 寸 Maß"], "来": ["kommen", "木 Baum + 丷 Ähren"], "杯": ["Tasse / Glas", "木 Holz + 不 nicht"], "東": ["Osten", "木 Baum + 日 Sonne dahinter"], "果": ["Frucht / Ergebnis", "田 Frucht + 木 Baum"], "校": ["Schule", "木 Holz + 交 Austausch"], "棚": ["Regal", "木 Holz + 朋 zwei Bretter"], "椅": ["Stuhl", "木 Holz + 奇 seltsam"], "業": ["Arbeit / Beruf", "业 oben + 木 Gestell"], "楽": ["Spaß / Musik", "白 + 幺 + 木 Instrument"], "構": ["Bau / kein Problem", "木 Holz + 冓 Balken"], "横": ["seitlich / quer", "木 Holz + 黄 gelb"], "橋": ["Brücke", "木 Holz + 喬 hoch"], "機": ["Maschine / Flugzeug", "木 Holz + 幾 fein"], "次": ["nächste", "冫 Eis + 欠 gähnen"], "欲": ["wollen / Begierde", "谷 Tal + 欠 verlangen"], "歌": ["Lied / singen", "哥 zweimal Stimme + 欠 Atem"], "止": ["anhalten / stoppen", "止 Fußabdruck"], "歩": ["gehen / Schritt", "止 Fuß + 少 Schritt"], "歯": ["Zahn", "止 oben + 米 Zähne + 凵 Kiefer"], "歳": ["Jahre alt", "止 + 戈 + 少 Zeit"], "死": ["sterben", "歹 Knochen + 匕 Mensch"], "段": ["Stufe / Treppe", "𠂆 Klippe + 殳 Werkzeug"], "母": ["Mutter", "母 Frau mit Punkten"], "毎": ["jeder / täglich", "𠂉 oben + 母 Mutter"], "気": ["Geist / Energie / Luft", "气 Dampf + メ Kreuz"], "水": ["Wasser", "水 Fluss mit Tropfen"], "汚": ["schmutzig", "氵 Wasser + 亏 krumm"], "池": ["Teich", "氵 Wasser + 也 auch"], "河": ["Fluss", "氵 Wasser + 可 möglich"], "油": ["Öl", "氵 Wasser + 由 Ursache"], "泳": ["schwimmen", "氵 Wasser + 永 ewig"], "洋": ["Ozean / westlich", "氵 Wasser + 羊 Schaf"], "洗": ["waschen", "氵 Wasser + 先 vorher"], "派": ["Stil / schick", "氵 Wasser + 𠂆 Zweig"], "浴": ["baden / duschen", "氵 Wasser + 谷 Tal"], "海": ["Meer", "氵 Wasser + 毎 täglich"], "消": ["löschen / ausmachen", "氵 Wasser + 肖 klein"], "涼": ["kühl / frisch", "氵 Wasser + 京 Hauptstadt"], "渡": ["überqueren / geben", "氵 Wasser + 度 Maß"], "漢": ["China / Kanji", "氵 Wasser + 艹 + 夫"], "濯": ["Wäsche waschen", "氵 Wasser + 羽 Flügel + 隹 Vogel"], "火": ["Feuer", "火 Flammen"], "灰": ["Asche / grau", "厂 Dach + 火 Feuer"], "点": ["Punkt / einschalten", "占 oben + 灬 Feuer"], "熱": ["heiß / Fieber", "埶 + 灬 Feuer"], "父": ["Vater", "父 gekreuzte Äxte"], "牛": ["Kuh / Rind", "牛 Hörner"], "物": ["Ding / Sache", "牛 Rind + 勿 Teil"], "犬": ["Hund", "大 groß + 丶 Punkt"], "狭": ["eng / schmal", "犭 Tier + 夹 klemmen"], "猫": ["Katze", "犭 Tier + 苗 Spross"], "玄": ["Eingang / tief", "亠 + 幺 Faden"], "理": ["Grund / ordnen", "王 Edelstein + 里 Dorf"], "瓶": ["Flasche", "并 + 瓦 Tongefäß"], "甘": ["süß", "廿 + 一 etwas im Mund"], "生": ["Leben / Schüler", "生 sprießende Pflanze"], "田": ["Reisfeld", "田 vier Parzellen"], "男": ["Mann", "田 Feld + 力 Kraft"], "町": ["Stadtteil / Städtchen", "田 Feld + 丁 Straße"], "画": ["Bild / Plan", "一 + 田 Feld + 凵 Rahmen"], "留": ["bleiben / Studium", "卯 + 田 Feld"], "番": ["Nummer / Reihe", "釆 + 田 Feld"], "疲": ["müde", "疒 Krankheit + 皮 Haut"], "病": ["Krankheit", "疒 Krankheit + 丙 Kern"], "痛": ["Schmerz", "疒 Krankheit + 甬 durch"], "白": ["weiß", "丶 Strahl + 日 Sonne"], "百": ["hundert", "一 eins + 白 weiß"], "皆": ["alle", "比 Vergleich + 白 weiß"], "皿": ["Teller", "皿 flache Schale"], "目": ["Auge", "目 Auge mit Pupille"], "真": ["wahr / echt / Foto", "十 + 目 Auge + ハ"], "着": ["ankommen / tragen", "羊 Schaf + 目 Auge"], "知": ["wissen / kennen", "矢 Pfeil + 口 Mund"], "短": ["kurz", "矢 Pfeil + 豆 Bohne"], "石": ["Stein", "厂 Klippe + 口 Fels"], "砂": ["Sand / Zucker", "石 Stein + 少 wenig"], "碗": ["Schale / Schüssel", "石 Stein + 宛 rund"], "磨": ["putzen / polieren", "麻 Hanf + 石 Stein"], "社": ["Firma / Schrein", "礻 Altar + 土 Erde"], "私": ["ich / privat", "禾 Getreide + 厶 privat"], "秋": ["Herbst", "禾 Getreide + 火 Feuer"], "空": ["Himmel / leer", "穴 Höhle + 工 Arbeit"], "窓": ["Fenster", "穴 Öffnung + 厶 + 心 Herz"], "立": ["stehen", "立 Mensch auf Boden"], "章": ["Kapitel / Abzeichen", "立 stehen + 早 früh / Abschnitt"], "符": ["Ticket / Zeichen", "⺮ Bambus + 付 anfügen"], "筆": ["Pinsel / Stift", "⺮ Bambus + 聿 schreiben"], "筒": ["Rohr / Hülle", "⺮ Bambus + 同 gleich"], "答": ["Antwort", "⺮ Bambus + 合 passen"], "箱": ["Kiste / Schachtel", "⺮ Bambus + 相 gegenseitig"], "箸": ["Essstäbchen", "⺮ Bambus + 者 Person"], "米": ["Reis", "米 Körner"], "糖": ["Zucker", "米 Reis + 唐 fein"], "紅": ["rot / schwarzer Tee", "糸 Faden + 工 Arbeit"], "紙": ["Papier", "糸 Faden + 氏 Familie"], "細": ["dünn / fein", "糸 Faden + 田 Feld"], "終": ["enden / Schluss", "糸 Faden + 冬 Winter"], "結": ["binden / heiraten", "糸 Faden + 吉 Glück"], "絵": ["Bild / Zeichnung", "糸 Faden + 会 treffen"], "緑": ["grün", "糸 Faden + 录 Wasser"], "緒": ["zusammen / Schnur", "糸 Faden + 者 Person"], "線": ["Linie / Bahnlinie", "糸 Faden + 泉 Quelle"], "締": ["zubinden / schließen", "糸 Faden + 帝 Kaiser"], "練": ["üben / trainieren", "糸 Faden + 東 Osten"], "縦": ["senkrecht / längs", "糸 Faden + 従 folgen"], "置": ["hinstellen / legen", "罒 Netz + 直 gerade"], "習": ["lernen / üben", "羽 Flügel + 白 weiß"], "者": ["Person", "耂 alt + 日 Sonne"], "耳": ["Ohr", "耳 Ohrmuschel"], "聞": ["hören / fragen", "門 Tor + 耳 Ohr"], "肉": ["Fleisch", "冂 Stück + 人 zwei Fasern"], "背": ["Rücken / Größe", "北 Rücken + 月 Körper"], "脱": ["ausziehen", "月 Körper + 兑 lösen"], "腹": ["Bauch", "月 Körper + 复 voll"], "自": ["selbst", "自 Nase"], "船": ["Schiff / Boot", "舟 Boot + 八 + 口"], "良": ["gut", "丶 + 艮 solide"], "色": ["Farbe", "⺈ oben + 巴 Gestalt"], "花": ["Blume", "艹 Gras + 化 wandeln"], "若": ["jung", "艹 Gras + 右 rechts"], "英": ["Englisch / Blüte", "艹 Gras + 央 Mitte"], "茶": ["Tee", "艹 Gras + 人 Mensch + 木 Baum"], "荷": ["Gepäck", "艹 Gras + 何 was"], "菓": ["Süßigkeit", "艹 Gras + 果 Frucht"], "菜": ["Gemüse", "艹 Gras + 采 pflücken"], "葉": ["Blatt / Wort", "艹 Gras + 世 Welt + 木 Baum"], "蔵": ["Lager / Kühlschrank", "艹 Gras + 臣 + 戈"], "薄": ["dünn / blass", "艹 Gras + 氵 Wasser + 専"], "薬": ["Medizin", "艹 Gras + 楽 Heilung"], "行": ["gehen", "彳 Schritt + 亍 Kreuzung"], "西": ["Westen", "西 Vogelnest"], "見": ["sehen", "目 Auge + 儿 Beine"], "覚": ["merken / aufwachen", "⺍ + 冖 + 見 sehen"], "親": ["Eltern / freundlich", "立 stehen + 木 Baum + 見 sehen"], "角": ["Ecke / Horn", "⺈ + 用 Horn"], "言": ["sagen / Wort", "言 Schallwellen aus Mund"], "計": ["messen / Uhr", "言 Wort + 十 zehn"], "話": ["sprechen / Geschichte", "言 Wort + 舌 Zunge"], "誌": ["Zeitschrift", "言 Wort + 志 Wille"], "誕": ["Geburt", "言 Wort + 延 lang"], "語": ["Sprache", "言 Wort + 五 fünf + 口 Mund"], "読": ["lesen", "言 Wort + 売 verkaufen"], "誰": ["wer", "言 Wort + 隹 Vogel"], "警": ["warnen / Polizei", "敬 achten + 言 Wort"], "豚": ["Schwein", "月 Fleisch + 豕 Schwein"], "貝": ["Muschel / Geld", "目 + ハ Muschel"], "財": ["Vermögen / Geldbeutel", "貝 Geld + 才 Talent"], "買": ["kaufen", "罒 Netz + 貝 Geld"], "貸": ["verleihen", "代 ersetzen + 貝 Geld"], "賑": ["lebhaft / belebt", "貝 Geld + 辰 viel"], "質": ["Qualität / Frage", "斤 zwei Äxte + 貝 Wert"], "赤": ["rot", "土 Erde + 火 Glut"], "走": ["rennen / laufen", "土 Erde + 止 Fuß"], "起": ["aufstehen / aufwachen", "走 laufen + 己 selbst"], "足": ["Fuß / genügen", "口 Knie + 止 Fuß"], "車": ["Auto / Wagen", "車 Achse und Räder"], "転": ["rollen / Fahrrad", "車 Wagen + 云 drehen"], "軽": ["leicht (Gewicht)", "車 Wagen + 圣 leicht"], "辛": ["scharf / hart", "立 + 十 Nadel"], "辞": ["Wort / Wörterbuch", "舌 Zunge + 辛 scharf"], "辺": ["Gegend / Nähe", "辶 Weg + 刀 Seite"], "近": ["nah", "辶 Weg + 斤 Axt"], "返": ["zurückgeben", "辶 Weg + 反 zurück"], "週": ["Woche", "辶 Weg + 周 Runde"], "遅": ["spät / langsam", "辶 Weg + 犀 Nashorn"], "遊": ["spielen", "辶 Weg + 方 + 子 Kind"], "過": ["vorbeigehen / zu sehr", "辶 Weg + 咼 Wirbel"], "道": ["Weg / Straße", "辶 Weg + 首 Kopf"], "達": ["erreichen / Plural", "辶 Weg + 幸 Glück"], "違": ["anders / falsch", "辶 Weg + 韋 herum"], "遠": ["weit / fern", "辶 Weg + 袁 weit"], "邪": ["Erkältung / böse", "牙 Zahn + 阝 Ort"], "部": ["Teil / Zimmer", "立 + 口 + 阝 Ort"], "郵": ["Post", "垂 hängen + 阝 Ort"], "酒": ["Alkohol / Sake", "氵 Wasser + 酉 Krug"], "醤": ["Sojasauce", "将 + 酉 Krug"], "重": ["schwer / wichtig", "千 + 里 Dorf"], "野": ["Feld / Gemüse", "里 Dorf + 予 offen"], "金": ["Gold / Geld / Freitag", "𠆢 Dach + 王 + 丷 Nuggets"], "鉄": ["Eisen / Bahn", "金 Metall + 失"], "鉛": ["Blei / Bleistift", "金 Metall + 㕣 Tal"], "銀": ["Silber / Bank", "金 Metall + 艮 fest"], "鍵": ["Schlüssel", "金 Metall + 建 bauen"], "長": ["lang / Chef", "長 langes Haar"], "門": ["Tor", "門 Doppeltür"], "閉": ["schließen", "門 Tor + 才 Riegel"], "開": ["öffnen", "門 Tor + 开 öffnen"], "間": ["Zwischenraum / Zeit", "門 Tor + 日 Sonne"], "関": ["Grenze / betreffen", "門 Tor + 关 Riegel"], "降": ["herunterkommen / regnen", "阝 Hügel + 夂 + 㐄"], "院": ["Institut / Krankenhaus", "阝 Hügel + 完 fertig"], "除": ["entfernen / aufräumen", "阝 Hügel + 余 Rest"], "階": ["Stockwerk / Treppe", "阝 Hügel + 皆 alle"], "隣": ["Nachbar / nebenan", "阝 Hügel + 米 + 舛"], "雑": ["gemischt / Zeitschrift", "九 + 木 + 隹 Vogel"], "難": ["schwierig", "𦰩 + 隹 Vogel"], "雨": ["Regen", "雨 Wolke mit Tropfen"], "雪": ["Schnee", "雨 Regen + 彐 fegen"], "雲": ["Wolke", "雨 Regen + 云 Wolke"], "零": ["Null", "雨 Regen + 令 Tropfen"], "電": ["Strom / Elektrizität", "雨 Regen + 申 Blitz"], "青": ["blau / grün", "生 sprießen + 月"], "静": ["ruhig / leise", "青 blau + 争 Streit"], "面": ["Gesicht / Fläche", "面 Maske"], "靴": ["Schuh", "革 Leder + 化 formen"], "鞄": ["Tasche", "革 Leder + 包 einpacken"], "音": ["Klang / Geräusch", "立 stehen + 日 Mund"], "頃": ["ungefähr (Zeit)", "匕 + 頁 Kopf"], "頭": ["Kopf", "豆 Bohne + 頁 Kopf"], "頼": ["bitten / verlassen", "束 Bündel + 頁 Kopf"], "題": ["Thema / Aufgabe", "是 richtig + 頁 Kopf"], "顔": ["Gesicht", "彦 + 頁 Kopf"], "風": ["Wind / Stil", "几 Segel + 虫 Insekt"], "飛": ["fliegen", "飛 Flügel"], "食": ["essen / Nahrung", "𠆢 Dach + 良 gut"], "飯": ["Reis / Mahlzeit", "飠 Essen + 反 zurück"], "飲": ["trinken", "飠 Essen + 欠 gähnen"], "飴": ["Bonbon", "飠 Essen + 台 Podest"], "館": ["Gebäude / Halle", "飠 Essen + 官 Amt"], "駅": ["Bahnhof", "馬 Pferd + 尺 Station"], "高": ["hoch / teuer", "高 hoher Turm"], "魚": ["Fisch", "魚 Kopf, Körper, Flosse"], "鳥": ["Vogel", "鳥 Vogel mit Federn"], "鳴": ["zwitschern / klingeln", "口 Mund + 鳥 Vogel"], "鶏": ["Huhn", "奚 + 鳥 Vogel"], "鹸": ["Seife", "鹵 Salz + 僉 alle"], "黄": ["gelb", "艹 + 田 Feld + ハ"], "黒": ["schwarz", "里 + 灬 Feuer/Ruß"], "鼻": ["Nase", "自 Nase + 田 + 廾"], "離": ["trennen / weg", "离 + 隹 Vogel"], "込": ["hineingehen / voll", "辶 Weg + 入 hinein"], "鍋": ["Topf", "金 Metall + 咼 rund"], "混": ["mischen", "氵 Wasser + 昆 zusammen"], "身": ["Körper / selbst", "身 gewölbter Bauch"], "測": ["messen", "氵 Wasser + 則 Regel"], "吊": ["aufhängen", "口 + 巾 Tuch"], "革": ["Leder", "革 Tierhaut"], "看": ["anschauen / Schild", "手 Hand über + 目 Auge"], "板": ["Brett / Tafel", "木 Holz + 反 flach"], "産": ["hervorbringen / Produkt", "立 + 厂 + 生 Leben"], "無": ["ohne / nichts", "無 + 灬 Feuer"], "察": ["untersuchen / Polizei", "宀 Dach + 祭 prüfen"], "落": ["fallen / verlieren", "艹 Gras + 氵 Wasser + 各"], "席": ["Sitzplatz", "广 Dach + 廿 + 巾 Tuch"], "苦": ["bitter / schwer", "艹 Gras + 古 alt"], "探": ["suchen", "扌 Hand + 罙 tief"], "参": ["teilnehmen", "厶 + 大 + 彡"], "加": ["hinzufügen", "力 Kraft + 口 Mund"], "未": ["noch nicht", "木 Baum + kurzer Strich oben"], "末": ["Ende / Spitze", "木 Baum + langer Strich oben"], "寺": ["Tempel", "土 Erde + 寸 Maß"], "送": ["senden / bringen", "辶 Weg + 关"], "届": ["liefern", "尸 + 由"], "研": ["forschen / schleifen", "石 Stein + 开"], "究": ["erforschen", "穴 Höhle + 九 neun"], "世": ["Welt", "世 drei Jahrzehnte"], "界": ["Welt / Grenze", "田 Feld + 介 dazwischen"], "都": ["Metropole", "者 Person + 阝 Stadt"], "市": ["Stadt / Markt", "亠 + 巾 Marktstand"], "県": ["Präfektur", "目 + 𠃋 + 小"], "区": ["Bezirk", "匚 Rahmen + 乂"], "通": ["passieren / pendeln", "辶 Weg + 甬 durch"], "運": ["transportieren / Glück", "辶 Weg + 軍 Truppe"], "急": ["eilen / dringend", "⺈ + 彐 + 心 Herz"], "思": ["denken", "田 Kopf + 心 Herz"], "考": ["überlegen", "耂 alt + 丂"], "感": ["fühlen", "咸 + 心 Herz"], "心": ["Herz / Geist", "心 Herz"], "愛": ["Liebe", "爪 Kralle + 冖 Dach + 心 Herz + 夂 Schritt"], "悲": ["traurig", "非 nicht + 心 Herz"], "嬉": ["froh / glücklich", "女 Frau + 喜 Freude"], "喜": ["Freude", "吉 + 口 lächeln"], "怒": ["wütend", "奴 + 心 Herz"], "笑": ["lachen", "⺮ Bambus + 夭 beugen"], "泣": ["weinen", "氵 Wasser + 立 stehen"], "倍": ["doppelt / -fach", "亻 Mensch + 咅 spalten/verdoppeln"], "傷": ["Wunde / Verletzung", "亻 Mensch + 𠂉 + 昜 verletzen"], "免": ["befreien / Lizenz", "𠂊 Kopf + 口 + 儿 Beine"], "告": ["melden / verkünden", "牛 Rind + 口 Mund"], "喉": ["Hals / Kehle", "口 Mund + 侯 Fürst/Kehle"], "場": ["Ort / Platz", "土 Erde + 昜 Sonne/Fläche"], "宅": ["Wohnhaus / Zuhause", "宀 Dach + 乇 niederlassen"], "担": ["tragen / zuständig", "扌 Hand + 旦 Morgen/auflegen"], "捨": ["wegwerfen / aufgeben", "扌 Hand + 舎 Hütte/abgeben"], "更": ["erneuern / weiter", "一 + 日 + 乂 ändern"], "束": ["Bündel / binden", "木 Baum + 口 Band"], "泉": ["Quelle", "白 weiß (klar) + 水 Wasser"], "温": ["warm", "氵 Wasser + 昷 Schale/wärmen"], "湯": ["heißes Wasser", "氵 Wasser + 昜 Sonne/Hitze"], "濃": ["dickflüssig / stark", "氵 Wasser + 農 reichhaltig"], "焼": ["brennen / grillen", "火 Feuer + 尭 hoch lodern"], "約": ["Versprechen / ungefähr", "糸 Faden + 勺 schöpfen/binden"], "紫": ["Lila / Violett", "此 dieses + 糸 Seidenfaden"], "編": ["flechten / stricken", "糸 Faden + 扁 flach/weben"], "華": ["Pracht / Blüte / China", "艹 Gras/Blume + 化 Pracht/Wandel"], "許": ["erlauben / genehmigen", "言 Wort + 午 Mittag/öffnen"], "証": ["Beweis / Ausweis", "言 Wort + 正 richtig"], "詳": ["ausführlich / genau", "言 Wort + 羊 Schaf/fein"], "調": ["prüfen / Zustand / Ton", "言 Wort + 周 rundum"], "農": ["Landwirtschaft / Bauer", "曲 Feld + 辰 Muschel-Pflug"], "途": ["Weg / unterwegs", "辶 Weg + 余 übrig/Strecke"], "配": ["verteilen / liefern", "酉 Krug + 己 selbst"], "飾": ["schmücken / Deko", "飠 Essen/Glanz + 巾 Tuch"], "馬": ["Pferd", "馬 Mähne + 灬 vier Hufe"], "髪": ["Haar", "髟 langes Haar + 友 Freund"], "連": ["verbinden / mitnehmen", "辶 Weg + 車 Wagen"], "絡": ["verknüpfen / Kontakt", "糸 Faden + 各 jeder"], "予": ["vorher / planen", "マ + 了 voraus"], "選": ["wählen / aussuchen", "辶 Weg + 巽 auswählen"], "決": ["entscheiden", "氵 Wasser + 夬 durchbrechen"], "報": ["berichten / Meldung", "幸 + 卩 + 又 melden"], "議": ["beraten / Konferenz", "言 Wort + 義 Sinn"], "観": ["betrachten / sehen", "雚 + 見 sehen"], "光": ["Licht / Glanz", "⺌ Strahlen + 儿 Mensch"], "泊": ["übernachten", "氵 Wasser + 白 weiß/ruhen"], "払": ["bezahlen / wegwischen", "扌 Hand + 厶 weg"], "戻": ["zurückkehren", "戸 Tür + 大 groß"], "残": ["übrig bleiben / Rest", "歹 Knochen + 戋 wenig"], "増": ["zunehmen / wachsen", "土 Erde + 曽 stapeln"], "減": ["abnehmen / reduzieren", "氵 Wasser + 咸 weniger"], "続": ["fortsetzen / dauern", "糸 Faden + 売 weitergeben"], "慣": ["sich gewöhnen", "忄 Herz + 貫 durchziehen"], "驚": ["erschrecken / staunen", "敬 + 馬 Pferd scheut"], "助": ["helfen / retten", "且 + 力 Kraft"], "守": ["schützen / einhalten", "宀 Dach + 寸 Hand"], "祈": ["beten", "礻 Altar + 斤 Axt"], "願": ["wünschen / bitten", "原 Ursprung + 頁 Kopf"], "望": ["hoffen / blicken", "亡 + 月 Mond + 王"], "夢": ["Traum", "艹 + 罒 Auge + 夕 Abend"], "恋": ["Liebe / verliebt", "亦 + 心 Herz"], "育": ["aufziehen / erziehen", "亠 + 厶 + 月 Körper"], "卒": ["abschließen / fertig", "亠 + 人 + 十 Ende"], "職": ["Beruf / Stelle", "耳 Ohr + 音 Ton + 戈"], "給": ["versorgen / Gehalt", "糸 Faden + 合 passen"], "税": ["Steuer", "禾 Getreide + 兑 abgeben"], "費": ["Kosten / ausgeben", "弗 + 貝 Muschel/Geld"], "貯": ["sparen / lagern", "貝 Geld + 宀 Dach + 丁"], "預": ["anvertrauen / einzahlen", "予 vorher + 頁 Kopf"], "険": ["steil / Gefahr", "阝 Hügel + 僉 alle"], "騒": ["Lärm / unruhig", "馬 Pferd + 叉 + 虫"], "珍": ["selten / ungewöhnlich", "王 Edelstein + 㐱"], "普": ["gewöhnlich / normal", "並 nebeneinander + 日 Tag"], "特": ["besonders / speziell", "牛 Rind + 寺 Tempel"], "簡": ["einfach / schlicht", "竹 Bambus + 間 Raum"], "単": ["einzeln / einfach", "ツ + 甲 eins"], "複": ["mehrfach / komplex", "衤 Kleid + 复 doppelt"], "易": ["leicht / einfach", "日 Sonne + 勿 Wechsel"], "酸": ["sauer", "酉 Krug + 夋 Gärung"], "脂": ["Fett / Öl", "月 Fleisch + 旨 lecker"], "粉": ["Mehl / Pulver", "米 Reis + 分 teilen"], "豆": ["Bohne", "豆 Schale auf Fuß"], "氷": ["Eis", "水 Wasser + 丶 Kristall"], "沸": ["kochen (Wasser)", "氵 Wasser + 弗 sprudeln"], "煮": ["kochen / schmoren", "者 + 灬 Feuer"], "炒": ["anbraten / braten", "火 Feuer + 少 wenig"], "揚": ["frittieren / heben", "扌 Hand + 昜 hoch"], "蒸": ["dämpfen", "艹 + 丞 + 灬 Feuer"], "漬": ["einlegen / tränken", "氵 Wasser + 責 drücken"], "腐": ["verderben / Tofu", "府 + 肉 Fleisch"], "袋": ["Beutel / Tasche", "代 + 衣 Stoff"], "鏡": ["Spiegel", "金 Metall + 竟 glänzen"], "帯": ["Gürtel / Zone", "丗 + 冖 + 巾 Tuch"], "肌": ["Haut", "月 Körper + 几 glatt"], "首": ["Hals / Kopf", "丷 + 一 + 自 Gesicht"], "肩": ["Schulter", "戸 + 月 Körper"], "腕": ["Arm", "月 Körper + 宛 biegen"], "膝": ["Knie", "月 Körper + 桼 Gelenk"], "腰": ["Hüfte / Taille", "月 Körper + 要 Mitte"], "胸": ["Brust", "月 Körper + 匈 Herzraum"], "骨": ["Knochen", "冎 Gelenk + 月 Körper"], "血": ["Blut", "丿 Tropfen + 皿 Schale"], "汗": ["Schweiß", "氵 Wasser + 干 trocken"], "涙": ["Träne", "氵 Wasser + 戻 fließen"], "息": ["Atem / Sohn", "自 Nase + 心 Herz"], "咳": ["Husten", "口 Mund + 亥"], "治": ["heilen / regieren", "氵 Wasser + 台"], "診": ["untersuchen (Arzt)", "言 Wort + 㐱 prüfen"], "療": ["heilen / Therapie", "疒 Krankheit + 尞"], "術": ["Technik / Kunst", "行 Weg + 朮"], "検": ["prüfen / testen", "木 + 僉 prüfen"], "査": ["untersuchen", "木 + 且 prüfen"], "健": ["gesund / kräftig", "亻 Mensch + 建 aufbauen"], "康": ["Gesundheit / Ruhe", "广 Dach + 隶 + 氺"], "試": ["probieren / Prüfung", "言 Wort + 式 Form"], "験": ["testen / Erfahrung", "馬 Pferd + 僉 prüfen"], "受": ["empfangen / ablegen", "爫 Hand + 冖 + 又 Hand"], "合": ["passen / zusammen", "人 + 一 + 口 zusammen"], "格": ["Rang / Standard", "木 + 各 Form"], "数": ["Zahl / zählen", "娄 + 攵 zählen"], "順": ["Reihenfolge", "川 Fluss + 頁 Kopf"], "序": ["Ordnung / Anfang", "广 Dach + 予"], "例": ["Beispiel", "亻 Mensch + 列 Reihe"], "説": ["erklären", "言 Wort + 兑 klar"], "表": ["zeigen / Oberfläche", "表 außen"], "現": ["erscheinen / jetzt", "王 + 見 sichtbar"], "情": ["Gefühl / Lage", "忄 Herz + 青 klar"], "想": ["denken / vorstellen", "相 + 心 Herz"], "信": ["glauben / Vertrauen", "亻 Mensch + 言 Wort"], "認": ["anerkennen / erkennen", "言 Wort + 忍"], "賛": ["zustimmen", "夫 + 夫 + 貝"], "成": ["werden / gelingen", "戊 + 丁 vollenden"], "功": ["Erfolg / Leistung", "工 Werk + 力 Kraft"], "失": ["verlieren / Fehler", "失 entgleiten"], "敗": ["scheitern / Niederlage", "貝 + 攵 zerbrechen"], "勝": ["gewinnen", "月 + 券 + 力 Kraft"], "負": ["verlieren / tragen", "⺈ + 貝 tragen"], "戦": ["kämpfen / Match", "単 + 戈 Waffe"], "競": ["wetteifern", "立 stehen + 兄 Bruder + 立 stehen + 兄 Bruder"], "技": ["Technik / Kunst", "扌 Hand + 支 Zweig"], "能": ["Fähigkeit", "ム Kopf + 月 Körper + ヒ Löffel + ヒ Löffel"]};
 
     function levenshtein(a, b) {
       const m = a.length, n = b.length;
@@ -856,12 +856,24 @@
         this.sampleLoading = new Map();
         this.sampleRetryAfter = new Map();
         this.ambienceKind = null;
+        this.desiredAmbienceKind = null;
         this.ambienceNodes = null;
         this.ambienceSeq = 0;
-        this.ambienceBaseVol = 0.05;
+        this.ambienceBaseVol = 0.25;
+        this.ambienceEl = new Audio();
+        this.ambienceEl.loop = true;
+        this.ambienceEl.preload = 'auto';
+        this.ambienceEl.setAttribute('playsinline', '');
+        this.ambienceEl.setAttribute('webkit-playsinline', '');
+        this.ambienceElActive = false;
         this.activeSfx = [];
         this.pendingSfxTimers = [];
         this.isSpeaking = false;
+        this.currentSpokenText = '';
+        this.currentSpokenLang = '';
+        this.currentSpeakMaxEndAt = 0;
+        this.speechDoneCallbacks = [];
+        this.turnAdvanceTimer = null;
         this.speakDuckGuard = null;
         this.bentoToggle = 0;
         this.isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -1000,7 +1012,11 @@
         ctx._ganbaMonitored = true;
         try {
           ctx.addEventListener('statechange', () => {
-            if (ctx.state !== 'running') this.ctxUnlocked = false;
+            if (ctx.state !== 'running') {
+              this.ctxUnlocked = false;
+            } else {
+              this.ensureDesiredAmbience();
+            }
           });
         } catch (e) {}
       }
@@ -1037,9 +1053,10 @@
             };
             if (this.ctx.state === 'running') {
               playSilentBuffer();
+              this.ensureDesiredAmbience();
             } else {
               const p = this.ctx.resume();
-              if (p && p.then) p.then(playSilentBuffer).catch(() => {});
+              if (p && p.then) p.then(() => { playSilentBuffer(); this.ensureDesiredAmbience(); }).catch(() => {});
             }
           }
         } catch (e) {}
@@ -1094,7 +1111,9 @@
           }
           if (this.ctx && this.ctx.state !== 'running') {
             const p = this.ctx.resume();
-            if (p && p.catch) p.catch(() => {});
+            if (p && p.then) p.then(() => this.ensureDesiredAmbience()).catch(() => {});
+          } else {
+            this.ensureDesiredAmbience();
           }
         } catch (e) {}
       }
@@ -1120,9 +1139,12 @@
         } catch (e) { return null; }
       }
       sampleFileUrl(name) {
-        const m4aSamples = new Set(['forge_strike', 'forge_complete', 'izakaya_noren', 'izakaya_ok']);
+        const m4aSamples = new Set([
+          'forge_strike', 'forge_complete', 'izakaya_noren', 'izakaya_ok',
+          'amb_forge', 'amb_shinkansen', 'amb_sumo'
+        ]);
         const ext = m4aSamples.has(name) ? 'm4a' : 'mp3';
-        return `sounds/${name}.${ext}?v=90`;
+        return `sounds/${name}.${ext}?v=91`;
       }
       playSampleHtmlFallback(name, opts = {}, fallbackFn = null) {
         if (!store.settings.soundEffects || !name) return;
@@ -1197,21 +1219,41 @@
           src.stop(now + dur + 0.03);
         } catch (e) {}
       }
-      // ==================== ECHTE MP3-SOUNDS (SUBTIL, KEIN ÜBERLAPPEN, STIMME HAT PRIORITÄT!) ====================
-      setSpeaking(flag) {
+      // ==================== ECHTE MP3-/M4A-SOUNDS (KLAR HÖRBAR, STIMME HAT PRIORITÄT!) ====================
+      setSpeaking(flag, maxGuardMs = 6500) {
+        const prev = this.isSpeaking;
         this.isSpeaking = Boolean(flag);
         clearTimeout(this.speakDuckGuard);
         if (this.isSpeaking) {
-          this.speakDuckGuard = setTimeout(() => this.setSpeaking(false), 4000);
+          const safeGuard = Math.max(2800, Math.min(15000, maxGuardMs || 6500));
+          this.currentSpeakMaxEndAt = Date.now() + safeGuard;
+          this.speakDuckGuard = setTimeout(() => this.setSpeaking(false), safeGuard);
+        } else {
+          this.currentSpokenText = '';
+          this.currentSpokenLang = '';
+          this.currentSpeakMaxEndAt = 0;
         }
-        // Ambience sofort leise ducken, solange gesprochen wird (Stimme hat immer Vorrang!)
+        // Ambience sanft ducken beim Sprechen & nach dem Sprechen sauber wieder anheben (inkl. iOS AudioContext-Recovery!)
         try {
+          if (!this.isSpeaking) {
+            this.ensureIosPlaybackSession();
+            if (this.ctx && this.ctx.state !== 'running') {
+              const rp = this.ctx.resume();
+              if (rp && rp.then) rp.then(() => this.ensureDesiredAmbience()).catch(() => {});
+            } else {
+              this.ensureDesiredAmbience();
+            }
+          }
           if (this.ctx && this.ambienceNodes && this.ambienceNodes.master) {
             const now = this.ctx.currentTime;
-            const target = this.isSpeaking ? Math.max(0.004, this.ambienceBaseVol * 0.25) : this.ambienceBaseVol;
+            const target = this.isSpeaking ? Math.max(0.015, this.ambienceBaseVol * 0.30) : this.ambienceBaseVol;
             this.ambienceNodes.master.gain.cancelScheduledValues(now);
             this.ambienceNodes.master.gain.setValueAtTime(Math.max(0.0001, this.ambienceNodes.master.gain.value), now);
             this.ambienceNodes.master.gain.linearRampToValueAtTime(target, now + (this.isSpeaking ? 0.08 : 0.35));
+          }
+          if (this.ambienceElActive && this.ambienceEl) {
+            const baseHtmlVol = Math.min(0.45, Math.max(0.08, this.ambienceBaseVol * 0.55));
+            this.ambienceEl.volume = this.isSpeaking ? Math.max(0.03, baseHtmlVol * 0.32) : baseHtmlVol;
           }
           // Laufende SFX beim Einsetzen der Stimme sanft abblenden
           if (this.isSpeaking && this.ctx && this.activeSfx.length > 0) {
@@ -1221,12 +1263,16 @@
                 if (item.gain) {
                   item.gain.gain.cancelScheduledValues(now);
                   item.gain.gain.setValueAtTime(Math.max(0.0001, item.gain.gain.value), now);
-                  item.gain.exponentialRampToValueAtTime(Math.max(0.0008, item.vol * 0.32), now + 0.06);
+                  item.gain.exponentialRampToValueAtTime(Math.max(0.0008, item.vol * 0.38), now + 0.06);
                 }
               } catch (e) {}
             });
           }
         } catch (e) {}
+        if (prev && !this.isSpeaking && this.speechDoneCallbacks.length > 0) {
+          const cbs = this.speechDoneCallbacks.splice(0);
+          cbs.forEach(fn => { try { fn(); } catch (e) {} });
+        }
       }
       stopAllSfx() {
         this.pendingSfxTimers.forEach(t => clearTimeout(t));
@@ -1283,17 +1329,17 @@
       }
       preloadGameSamples(viewId) {
         const map = {
-          gameKanji: ['sushi_plate', 'sushi_welcome', 'sushi_shout1', 'sushi_shout2', 'sushi_shout3', 'ui_miss'],
-          gameShinkansen: ['jr_door_open', 'jr_door_close', 'jr_chime', 'ui_miss'],
-          gameBingo: ['vending_coin', 'vending_can', 'ui_hit', 'ui_miss'],
-          gameSnap: ['bento_open', 'bento_eat', 'bento_munch', 'ui_key', 'ui_miss'],
-          gameBamboo: ['bamboo_clack', 'bamboo_water', 'ui_miss'],
-          gameSumo: ['sumo_hyoshigi', 'sumo_slap', 'sumo_drum', 'sumo_cheer', 'ui_miss'],
-          gameKoi: ['koi_splash', 'ui_miss'],
-          gameMeteor: ['ninja_whoosh', 'ui_key', 'ui_miss'],
-          gameMemory: ['hanafuda_flip', 'hanafuda_match', 'ui_miss'],
-          gameForge: ['forge_strike', 'forge_complete', 'ui_miss'],
-          gameIzakaya: ['izakaya_noren', 'izakaya_ok', 'sushi_shout1', 'sushi_shout2', 'sushi_shout3', 'ui_miss']
+          gameKanji: ['amb_sushi', 'sushi_plate', 'sushi_welcome', 'sushi_shout1', 'sushi_shout2', 'sushi_shout3', 'ui_miss'],
+          gameShinkansen: ['amb_shinkansen', 'jr_door_open', 'jr_door_close', 'jr_chime', 'ui_miss'],
+          gameBingo: ['amb_ninja', 'vending_coin', 'vending_can', 'ui_hit', 'ui_miss'],
+          gameSnap: ['amb_sushi', 'bento_open', 'bento_eat', 'bento_munch', 'ui_key', 'ui_miss'],
+          gameBamboo: ['amb_bamboo', 'bamboo_clack', 'bamboo_water', 'ui_miss'],
+          gameSumo: ['amb_sumo', 'sumo_hyoshigi', 'sumo_slap', 'sumo_drum', 'sumo_cheer', 'ui_miss'],
+          gameKoi: ['amb_koi', 'koi_splash', 'ui_miss'],
+          gameMeteor: ['amb_ninja', 'ninja_whoosh', 'ui_key', 'ui_miss'],
+          gameMemory: ['amb_bamboo', 'hanafuda_flip', 'hanafuda_match', 'ui_miss'],
+          gameForge: ['amb_forge', 'forge_strike', 'forge_complete', 'ui_miss'],
+          gameIzakaya: ['amb_sushi', 'izakaya_noren', 'izakaya_ok', 'sushi_shout1', 'sushi_shout2', 'sushi_shout3', 'ui_miss']
         };
         if (map[viewId]) this.preloadSamples(map[viewId]);
       }
@@ -1400,95 +1446,94 @@
         }
       }
 
-      // 1) Bento Box: 1× Holzdeckel beim Start; beim Treffer sanftes, süßes "Paku!" / Knuspern (kein Überlappen!)
+      // 1) Bento Box: 1× Holzdeckel beim Start; beim Treffer sanftes "Paku!" / Knuspern
       bentoOpen() {
-        this.playSample('bento_open', { vol: 0.22, maxDur: 0.50, skipIfSpeaking: true });
+        this.playSample('bento_open', { vol: 0.42, maxDur: 0.52, layer: true });
       }
       bentoEat() {
-        // Abwechslungsreich & subtil: mal kurzes süßes "Paku!", mal sanftes Knuspern – nie beides gleichzeitig
         this.bentoToggle = (this.bentoToggle + 1) % 2;
         if (this.bentoToggle === 1) {
-          this.playSample('bento_eat', { vol: 0.26, maxDur: 0.55 }, () => this.beep(520, 680, 0.09, 'sine', 0.06));
+          this.playSample('bento_eat', { vol: 0.34, maxDur: 0.55 }, () => this.beep(520, 680, 0.09, 'sine', 0.06));
         } else {
-          this.playSample('bento_munch', { vol: 0.22, maxDur: 0.48 }, () => this.beep(520, 680, 0.09, 'sine', 0.06));
+          this.playSample('bento_munch', { vol: 0.52, maxDur: 0.52 }, () => this.beep(520, 680, 0.09, 'sine', 0.06));
         }
       }
       slurp() { this.bentoEat(); }
 
-      // 2) Getränkeautomat (Jihanki): dezenter Münzeinwurf beim Start & kurzes, knackiges Dosen-Klack!
+      // 2) Getränkeautomat (Jihanki): Münzeinwurf beim Start & knackiges Dosen-Klack!
       vendingCoin() {
-        this.playSample('vending_coin', { vol: 0.22, maxDur: 0.55, skipIfSpeaking: true });
+        this.playSample('vending_coin', { vol: 0.42, maxDur: 0.55, layer: true });
       }
       vendingDispense() {
-        this.playSample('vending_can', { vol: 0.24, maxDur: 0.58 }, () => this.beep(260, 180, 0.10, 'triangle', 0.08));
+        this.playSample('vending_can', { vol: 0.46, maxDur: 0.60 }, () => this.beep(260, 180, 0.10, 'triangle', 0.08));
       }
 
-      // 3) Bambuswald: kurzes, sauberes Shishi-odoshi & sanftes Wasser (überlappt nie!)
+      // 3) Bambuswald: klares Shishi-odoshi & fließendes Wasser
       bambooClack(step = 0) {
         const rates = [0.94, 1.0, 1.06, 1.12, 1.18, 1.24, 1.30];
-        this.playSample('bamboo_clack', { vol: 0.22, rate: rates[step % rates.length], maxDur: 0.34 }, () => this.beep(480, 420, 0.07, 'triangle', 0.06));
+        this.playSample('bamboo_clack', { vol: 0.36, rate: rates[step % rates.length], maxDur: 0.36 }, () => this.beep(480, 420, 0.07, 'triangle', 0.06));
       }
       bambooWaterFlow() {
-        this.playSample('bamboo_water', { vol: 0.22, maxDur: 0.90 });
-        this.playSample('bamboo_clack', { vol: 0.20, delay: 0.22, maxDur: 0.45, layer: true });
+        this.playSample('bamboo_water', { vol: 0.62, maxDur: 0.95 });
+        this.playSample('bamboo_clack', { vol: 0.32, delay: 0.22, maxDur: 0.45, layer: true });
       }
 
-      // 4) Koi-Teich: sanftes, dezentes Wasser-Blubb (ポチャン)
+      // 4) Koi-Teich: klares Wasser-Blubb (ポチャン)
       koiSplash() {
-        this.playSample('koi_splash', { vol: 0.26, maxDur: 0.65 }, () => this.beep(420, 680, 0.09, 'sine', 0.06));
+        this.playSample('koi_splash', { vol: 0.46, maxDur: 0.68 }, () => this.beep(420, 680, 0.09, 'sine', 0.06));
       }
 
-      // 5) Sushi-Band: sanftes Keramik-Klackern; "いらっしゃいませ！" 1× beim Start, seltene fröhliche Rufe nur wenn keine Stimme läuft!
+      // 5) Sushi-Band: Keramik-Klackern; "いらっしゃいませ！" beim Start
       sushiWelcome() {
-        this.playSample('sushi_welcome', { vol: 0.28, skipIfSpeaking: true });
+        this.playSample('sushi_welcome', { vol: 0.34, layer: true });
       }
       sushiOrderPing() {
-        // Bewusst stumm gelassen, damit die gesprochene Bestellung 100% klar & ohne Piepton davor bleibt!
+        // Bewusst stumm gelassen, damit die gesprochene Bestellung 100% klar bleibt!
       }
       sushiGrab(streak = 1) {
         const rate = 1.0 + Math.min(streak, 6) * 0.02;
-        this.playSample('sushi_plate', { vol: 0.24, rate, maxDur: 0.45 }, () => this.beep(660, 880, 0.08, 'sine', 0.06));
+        this.playSample('sushi_plate', { vol: 0.40, rate, maxDur: 0.45 }, () => this.beep(660, 880, 0.08, 'sine', 0.06));
         if (streak > 0 && streak % 5 === 0) {
           const shouts = ['sushi_shout1', 'sushi_shout3', 'sushi_shout2'];
           const pick = shouts[Math.floor(streak / 5 - 1) % shouts.length];
-          this.playSample(pick, { vol: 0.26, delay: 0.22, layer: true, skipIfSpeaking: true });
+          this.playSample(pick, { vol: 0.30, delay: 0.22, layer: true, skipIfSpeaking: true });
         }
       }
 
       // 6) Hanafuda: zartes Karten-Blättern & sanfte Koto-Harfe
       cardFlip() {
-        this.playSample('hanafuda_flip', { vol: 0.20, maxDur: 0.28 });
+        this.playSample('hanafuda_flip', { vol: 0.38, maxDur: 0.30, layer: true });
       }
       kotoMatch() {
-        this.playSample('hanafuda_match', { vol: 0.25, maxDur: 1.0 }, () => this.beep(523, 784, 0.14, 'triangle', 0.07));
+        this.playSample('hanafuda_match', { vol: 0.34, maxDur: 1.0 }, () => this.beep(523, 784, 0.14, 'triangle', 0.07));
       }
 
-      // 7) Ninja über Dächer: ruhiges Tippen + leichter Wind-Sprung beim Wort-Treffer!
+      // 7) Ninja über Dächer: leichter Wind-Sprung beim Wort-Treffer!
       ninjaRoofStep() {
         // Bewusst stumm pro einzelnem Buchstaben, damit Tippen ruhig bleibt
       }
       shurikenThrow() {
-        this.playSample('ninja_whoosh', { vol: 0.25, maxDur: 0.55 });
+        this.playSample('ninja_whoosh', { vol: 0.32, maxDur: 0.55 });
       }
 
-      // 8) Sumo-Kampf: Hyoshigi 1× am Start; beim Stoß bewusstes Duo aus Slap + Taiko-Trommel (mit Fallback!)
+      // 8) Sumo-Kampf: Hyoshigi 1× am Start; beim Stoß Slap + Taiko-Trommel
       sumoHyoshigi() {
-        this.playSample('sumo_hyoshigi', { vol: 0.24, maxDur: 0.65, skipIfSpeaking: true }, () => {
+        this.playSample('sumo_hyoshigi', { vol: 0.36, maxDur: 0.65, layer: true }, () => {
           this.beep(1150, 820, 0.06, 'triangle', 0.08, 0);
           this.beep(1150, 820, 0.06, 'triangle', 0.08, 0.16);
         });
       }
       sumoDrum(isWin = false) {
-        this.playSample('sumo_slap', { vol: 0.30, maxDur: 0.35 }, () => {
+        this.playSample('sumo_slap', { vol: 0.34, maxDur: 0.35 }, () => {
           this.noiseBurst(0.09, 1400, 620, 0.14, 'bandpass', 1.4, 0);
         });
-        this.playSample('sumo_drum', { vol: isWin ? 0.36 : 0.30, delay: 0.06, maxDur: isWin ? 1.25 : 0.80, layer: true }, () => {
+        this.playSample('sumo_drum', { vol: isWin ? 0.42 : 0.34, delay: 0.06, maxDur: isWin ? 1.25 : 0.80, layer: true }, () => {
           this.beep(145, 58, isWin ? 0.36 : 0.22, 'sine', isWin ? 0.18 : 0.14, 0.05);
         });
       }
 
-      // 9) JR Shinkansen Tür: dezenter Yamanote-Gong + sanftes Zugtür-Öffnen / Schließen!
-      jrBellNote(freq, delay, dur = 0.13, vol = 0.048) {
+      // 9) JR Shinkansen Tür: dezenter Yamanote-Gong + Zugtür-Öffnen / Schließen!
+      jrBellNote(freq, delay, dur = 0.13, vol = 0.058) {
         const eff = this.isSpeaking ? vol * 0.45 : vol;
         this.beep(freq, freq, dur, 'sine', eff, delay);
         this.beep(freq * 2, freq * 2, dur * 0.45, 'sine', eff * 0.18, delay);
@@ -1497,40 +1542,40 @@
         if (!store.settings.soundEffects) return;
         const beats = [0, 0.22];
         beats.forEach(t0 => {
-          this.jrBellNote(783.99, t0, 0.09, 0.05);
-          this.jrBellNote(659.25, t0 + 0.09, 0.11, 0.045);
+          this.jrBellNote(783.99, t0, 0.09, 0.058);
+          this.jrBellNote(659.25, t0 + 0.09, 0.11, 0.052);
         });
-        this.playSample('jr_door_open', { vol: 0.20, delay: 0.10, maxDur: 0.85 });
+        this.playSample('jr_door_open', { vol: 0.30, delay: 0.10, maxDur: 0.85, layer: true });
       }
       trainDoorClose() {
         if (!store.settings.soundEffects) return;
         const beats = [0, 0.19];
         beats.forEach(t0 => {
-          this.jrBellNote(880.00, t0, 0.08, 0.05);
-          this.jrBellNote(659.25, t0 + 0.08, 0.10, 0.045);
+          this.jrBellNote(880.00, t0, 0.08, 0.058);
+          this.jrBellNote(659.25, t0 + 0.08, 0.10, 0.052);
         });
-        this.playSample('jr_door_close', { vol: 0.19, delay: 0.20, maxDur: 0.78 });
+        this.playSample('jr_door_close', { vol: 0.28, delay: 0.20, maxDur: 0.78, layer: true });
       }
       shinkansenChime() {
-        this.playSample('jr_chime', { vol: 0.24, maxDur: 0.68 }, () => this.beep(659, 987, 0.12, 'sine', 0.07));
+        this.playSample('jr_chime', { vol: 0.32, maxDur: 0.68 }, () => this.beep(659, 987, 0.12, 'sine', 0.07));
       }
       forgeStrike() {
-        this.playSample('forge_strike', { vol: 0.42, maxDur: 0.52 }, () => this.beep(980, 1540, 0.14, 'triangle', 0.14));
+        this.playSample('forge_strike', { vol: 0.44, maxDur: 0.52 }, () => this.beep(980, 1540, 0.14, 'triangle', 0.14));
       }
       forgeComplete() {
-        this.playSample('forge_complete', { vol: 0.46, maxDur: 1.05 }, () => {
+        this.playSample('forge_complete', { vol: 0.48, maxDur: 1.05 }, () => {
           this.beep(880, 1320, 0.18, 'triangle', 0.12, 0);
           this.beep(1320, 1760, 0.22, 'sine', 0.10, 0.08);
         });
       }
       izakayaNoren() {
-        this.playSample('izakaya_noren', { vol: 0.34, maxDur: 0.65, skipIfSpeaking: true }, () => this.beep(1568, 2349, 0.12, 'sine', 0.09));
+        this.playSample('izakaya_noren', { vol: 0.32, maxDur: 0.62, layer: true }, () => this.beep(1568, 2349, 0.12, 'sine', 0.09));
       }
       izakayaOk(streak = 1) {
-        this.playSample('izakaya_ok', { vol: 0.40, maxDur: 0.78 }, () => this.beep(1046, 1568, 0.14, 'triangle', 0.11));
+        this.playSample('izakaya_ok', { vol: 0.42, maxDur: 0.78 }, () => this.beep(1046, 1568, 0.14, 'triangle', 0.11));
         if (streak > 0 && streak % 2 === 0) {
           const shouts = ['sushi_shout1', 'sushi_shout2', 'sushi_shout3'];
-          this.playSample(shouts[streak % 3], { vol: 0.24, delay: 0.18, layer: true, skipIfSpeaking: true });
+          this.playSample(shouts[streak % 3], { vol: 0.28, delay: 0.18, layer: true, skipIfSpeaking: true });
         }
       }
       gameHit(game, streak = 1) {
@@ -1548,39 +1593,163 @@
         this.hit(streak);
       }
 
-      // Flüsterleise echte Natur-/Restaurant-Atmosphäre (duckt sich automatisch bei Sprache weg!)
-      startAmbience(kind) {
-        const fileMap = { bamboo: 'amb_bamboo', koi: 'amb_koi', ninja: 'amb_ninja', sushi: 'amb_sushi' };
-        const volMap  = { bamboo: 0.055,        koi: 0.050,     ninja: 0.045,       sushi: 0.060 };
+      // Angenehm hörbare, warme Atmosphäre für ALLE 11 Spiele (kalibrierte Pegel + HTML5-Fallback + automatische iOS-Wiederherstellung!)
+      ambienceKindForView(viewId) {
+        const viewMap = {
+          gameBamboo: 'bamboo',
+          gameKoi: 'koi',
+          gameMeteor: 'ninja',
+          gameKanji: 'sushi',
+          gameIzakaya: 'izakaya',
+          gameForge: 'forge',
+          gameShinkansen: 'shinkansen',
+          gameSumo: 'sumo',
+          gameMemory: 'memory',
+          gameSnap: 'bento',
+          gameBingo: 'bingo'
+        };
+        return viewMap[viewId] || null;
+      }
+      syncAmbienceForView(viewId) {
+        const kind = this.ambienceKindForView(viewId);
+        if (kind) this.startAmbience(kind);
+        else this.stopAmbience(true);
+      }
+      ensureDesiredAmbience() {
+        if (!store.settings.soundEffects || !this.desiredAmbienceKind) return;
+        const hasWebRunning = Boolean(this.ambienceNodes && this.ctx && this.ctx.state === 'running');
+        const hasHtmlRunning = Boolean(this.ambienceElActive && this.ambienceEl && !this.ambienceEl.paused);
+        if (!hasWebRunning && !hasHtmlRunning) {
+          this.startAmbience(this.desiredAmbienceKind, true);
+        } else if (hasWebRunning && this.ambienceNodes.master) {
+          try {
+            const now = this.ctx.currentTime;
+            const target = this.isSpeaking ? Math.max(0.015, this.ambienceBaseVol * 0.30) : this.ambienceBaseVol;
+            this.ambienceNodes.master.gain.cancelScheduledValues(now);
+            this.ambienceNodes.master.gain.setTargetAtTime(target, now, 0.18);
+          } catch (e) {}
+        }
+      }
+      startAmbienceHtmlFallback(sampleName, targetVol, mySeq, kind) {
+        if (!store.settings.soundEffects || mySeq !== this.ambienceSeq || this.desiredAmbienceKind !== kind) return;
+        try {
+          const el = this.ambienceEl;
+          if (!el) return;
+          const url = this.sampleFileUrl(sampleName);
+          if (!el.src || !el.src.endsWith(url)) el.src = url;
+          el.loop = true;
+          const htmlBase = Math.min(0.45, Math.max(0.08, targetVol * 0.55));
+          el.volume = this.isSpeaking ? Math.max(0.03, htmlBase * 0.32) : htmlBase;
+          const p = el.play();
+          this.ambienceElActive = true;
+          if (p && p.catch) p.catch(() => { this.ambienceElActive = false; });
+        } catch (e) {
+          this.ambienceElActive = false;
+        }
+      }
+      startAmbience(kind, forceRestart = false) {
+        const fileMap = {
+          bamboo: 'amb_bamboo',
+          koi: 'amb_koi',
+          ninja: 'amb_ninja',
+          sushi: 'amb_sushi',
+          izakaya: 'amb_sushi',
+          forge: 'amb_forge',
+          shinkansen: 'amb_shinkansen',
+          sumo: 'amb_sumo',
+          memory: 'amb_bamboo',
+          bento: 'amb_sushi',
+          bingo: 'amb_ninja'
+        };
+        // Kalibriert auf die echte RMS-Lautstärke der Dateien (amb_bamboo liegt bei -44 dB RMS, daher Faktor ~2.8 nötig!)
+        const volMap = {
+          bamboo: 2.8,
+          koi: 0.36,
+          ninja: 0.34,
+          sushi: 0.26,
+          izakaya: 0.28,
+          forge: 0.42,
+          shinkansen: 0.32,
+          sumo: 0.34,
+          memory: 2.2,
+          bento: 0.18,
+          bingo: 0.24
+        };
         const sampleName = fileMap[kind];
-        if (!store.settings.soundEffects || !sampleName) { this.stopAmbience(); return; }
-        if (this.ambienceKind === kind && this.ambienceNodes) return;
-        this.stopAmbience();
+        if (!sampleName) { this.stopAmbience(true); return; }
+        this.desiredAmbienceKind = kind;
+        if (!store.settings.soundEffects) { this.stopAmbience(false); return; }
+        if (!forceRestart && this.ambienceKind === kind && ((this.ambienceNodes && this.ctx && this.ctx.state === 'running') || (this.ambienceElActive && this.ambienceEl && !this.ambienceEl.paused))) {
+          return;
+        }
+        this.stopAmbience(false);
         const mySeq = ++this.ambienceSeq;
         this.ambienceKind = kind;
-        this.ambienceBaseVol = volMap[kind] || 0.05;
+        this.ambienceBaseVol = volMap[kind] || 0.28;
+        this.ensureIosPlaybackSession();
+
         this.loadSample(sampleName).then(buf => {
-          if (!buf || mySeq !== this.ambienceSeq || this.ambienceKind !== kind || !store.settings.soundEffects) return;
+          if (mySeq !== this.ambienceSeq || this.desiredAmbienceKind !== kind || !store.settings.soundEffects) return;
+          if (!buf) {
+            // Fallback auf HTML5-<audio loop> (funktioniert z. B. auch bei lokalem file://!)
+            this.startAmbienceHtmlFallback(sampleName, this.ambienceBaseVol, mySeq, kind);
+            return;
+          }
           const ctx = this.ensureCtx();
-          if (!ctx) return;
-          try {
-            const now = ctx.currentTime;
-            const src = ctx.createBufferSource();
-            src.buffer = buf;
-            src.loop = true;
-            const master = ctx.createGain();
-            const targetVol = this.isSpeaking ? this.ambienceBaseVol * 0.25 : this.ambienceBaseVol;
-            master.gain.setValueAtTime(0.0001, now);
-            master.gain.linearRampToValueAtTime(targetVol, now + 1.0);
-            src.connect(master);
-            master.connect(ctx.destination);
-            src.start(now);
-            this.ambienceNodes = { src, master };
-          } catch (e) {}
+          if (!ctx) {
+            this.startAmbienceHtmlFallback(sampleName, this.ambienceBaseVol, mySeq, kind);
+            return;
+          }
+          const launchNode = () => {
+            if (mySeq !== this.ambienceSeq || this.desiredAmbienceKind !== kind || !store.settings.soundEffects) return;
+            try {
+              if (this.ambienceElActive && this.ambienceEl) {
+                try { this.ambienceEl.pause(); } catch (e) {}
+                this.ambienceElActive = false;
+              }
+              const now = ctx.currentTime;
+              const src = ctx.createBufferSource();
+              src.buffer = buf;
+              src.loop = true;
+              const master = ctx.createGain();
+              const targetVol = this.isSpeaking ? Math.max(0.015, this.ambienceBaseVol * 0.30) : this.ambienceBaseVol;
+              master.gain.setValueAtTime(0.0001, now);
+              master.gain.linearRampToValueAtTime(targetVol, now + 0.65);
+              src.connect(master);
+              master.connect(ctx.destination);
+              src.start(now);
+              this.ambienceNodes = { src, master };
+            } catch (e) {
+              this.startAmbienceHtmlFallback(sampleName, this.ambienceBaseVol, mySeq, kind);
+            }
+          };
+          if (ctx.state === 'running') {
+            launchNode();
+          } else {
+            let started = false;
+            const p = ctx.resume();
+            if (p && typeof p.then === 'function') {
+              p.then(() => {
+                if (!started && ctx.state === 'running') { started = true; launchNode(); }
+              }).catch(() => {});
+            }
+            setTimeout(() => {
+              if (started || mySeq !== this.ambienceSeq || this.desiredAmbienceKind !== kind) return;
+              started = true;
+              if (ctx.state === 'running') launchNode();
+              else if (!this.isIOS) this.startAmbienceHtmlFallback(sampleName, this.ambienceBaseVol, mySeq, kind);
+              else launchNode(); // Auf iOS startet Node sofort beim nächsten Tap / ctx.resume()
+            }, 220);
+          }
         });
       }
-      stopAmbience() {
+      stopAmbience(clearDesired = true) {
         this.ambienceSeq++;
+        if (clearDesired) this.desiredAmbienceKind = null;
+        if (this.ambienceElActive && this.ambienceEl) {
+          try { this.ambienceEl.pause(); } catch (e) {}
+          this.ambienceElActive = false;
+        }
         if (!this.ambienceNodes) { this.ambienceKind = null; return; }
         const { src, master } = this.ambienceNodes;
         this.ambienceNodes = null;
@@ -1634,12 +1803,25 @@
         const tl = low.startsWith('de') ? 'de' : low.startsWith('en') ? 'en' : 'ja';
         return `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(cleanText.slice(0, 140))}`;
       }
+      cancelPendingAdvance() {
+        clearTimeout(this.pendingDoneTimer);
+        clearTimeout(this.turnAdvanceTimer);
+        this.pendingDoneTimer = null;
+        this.turnAdvanceTimer = null;
+        this.speechDoneCallbacks = [];
+      }
+      estimateSpeakDurationMs(cleanText, langCode = 'ja-JP', rate = 0.92) {
+        const low = String(langCode || 'ja-JP').toLowerCase();
+        const effRate = Math.max(0.55, Number(rate) || 0.92);
+        const perChar = low.startsWith('ja') ? 430 : 145;
+        return Math.max(3200, Math.min(14000, Math.round((String(cleanText || '').length * perChar + 2000) / effRate)));
+      }
       stop() {
         this.speakSeq++;
+        this.cancelPendingAdvance();
         this.setSpeaking(false);
         clearTimeout(this.speakTimer);
         clearTimeout(this.startGuardTimer);
-        clearTimeout(this.pendingDoneTimer);
         clearTimeout(this.speechSafetyTimer);
         try {
           const el = this.audioEl;
@@ -1727,8 +1909,8 @@
               };
               u.onend = finish;
               u.onerror = finish;
-              // Sicherheits-Timer: Falls iOS Safari onend verschluckt, hängt isSpeaking nie fest!
-              const estMs = Math.max(2200, Math.min(6000, cleanText.length * 320));
+              // Dynamischer Sicherheits-Timer: Lange Wörter & ganze Sätze werden NIEMALS mittendrin gekappt!
+              const estMs = this.estimateSpeakDurationMs(cleanText, langCode, rate);
               this.speechSafetyTimer = setTimeout(finish, estMs);
               synth.speak(u);
             } catch (e) {
@@ -1763,12 +1945,15 @@
           return;
         }
         const seq = ++this.speakSeq;
-        this.setSpeaking(true);
         clearTimeout(this.speakTimer);
         clearTimeout(this.startGuardTimer);
         const low = String(langCode || 'ja-JP').toLowerCase();
         const tl = low.startsWith('de') ? 'de' : low.startsWith('en') ? 'en' : 'ja';
         const rate = rateOverride || (tl === 'ja' ? (store.settings.speechRate || 0.92) : 1.0);
+        const estGuardMs = this.estimateSpeakDurationMs(cleanText, langCode, rate) + 1200;
+        this.currentSpokenText = cleanText;
+        this.currentSpokenLang = tl;
+        this.setSpeaking(true, estGuardMs);
 
         let doneCalled = false;
         const finish = () => {
@@ -1812,17 +1997,12 @@
             el.onplaying = null;
             el.pause();
 
-            const guardMs = maxStartDelayMs > 0 ? maxStartDelayMs : 2200;
+            const guardMs = maxStartDelayMs > 0 ? Math.max(maxStartDelayMs, 1400) : 2200;
             this.startGuardTimer = setTimeout(() => {
               if (seq === this.speakSeq && !started) {
                 try { el.onended = null; el.onerror = null; el.onplaying = null; el.pause(); } catch (e) {}
-                if (maxStartDelayMs > 0) {
-                  this.speakSeq++;
-                  if (!doneCalled) { doneCalled = true; if (typeof onDone === 'function') onDone(); }
-                } else {
-                  // Netz zu langsam → nahtlos auf iPhone-/System-Stimme umschalten!
-                  this.speakFallbackTts(cleanText, langCode, rate, seq, finish);
-                }
+                // Netz zu langsam → nahtlos auf iPhone-/System-Stimme umschalten, nie still verschlucken!
+                this.speakFallbackTts(cleanText, langCode, rate, seq, finish);
               }
             }, guardMs);
 
@@ -1833,7 +2013,6 @@
             el.onerror = () => {
               if (seq !== this.speakSeq) return;
               clearTimeout(this.startGuardTimer);
-              if (maxStartDelayMs > 0) { finish(); return; }
               this.speakFallbackTts(cleanText, langCode, rate, seq, finish);
             };
             el.onplaying = () => {
@@ -1859,7 +2038,6 @@
               }).catch(() => {
                 if (seq !== this.speakSeq) return;
                 clearTimeout(this.startGuardTimer);
-                if (maxStartDelayMs > 0) { finish(); return; }
                 this.speakFallbackTts(cleanText, langCode, rate, seq, finish);
               });
             }
@@ -1870,38 +2048,89 @@
         // Offline-Fallback: System-TTS
         this.speakFallbackTts(cleanText, langCode, rate, seq, finish);
       }
-      speakThen(text, onNext, { minDelayMs = 340, maxWaitMs = 1100, afterEndMs = 110, maxStartDelayMs = 420 } = {}) {
-        clearTimeout(this.pendingDoneTimer);
+      // Allgemeine Regel bei allen Spielen: Laufende Sprache am Zugende NIEMALS abbrechen,
+      // sondern sauber fertig sprechen lassen, bevor der nächste Begriff geladen wird!
+      waitForSpeechThen(onNext, { minDelayMs = 340, afterEndMs = 200 } = {}) {
+        this.cancelPendingAdvance();
         const startTs = Date.now();
-        let proceeded = false;
-        const proceed = (cutAudio = false) => {
-          if (proceeded) return;
-          proceeded = true;
-          clearTimeout(this.pendingDoneTimer);
-          if (cutAudio) this.stop();
+        let done = false;
+        const fire = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(this.turnAdvanceTimer);
+          this.turnAdvanceTimer = null;
           if (typeof onNext === 'function') onNext();
         };
 
-        if (!store.settings.speechEnabled || !text) {
-          this.pendingDoneTimer = setTimeout(() => proceed(false), minDelayMs);
+        if (!this.isSpeaking) {
+          this.turnAdvanceTimer = setTimeout(fire, Math.max(0, minDelayMs));
           return;
         }
 
-        const seqBefore = this.speakSeq + 1;
-        this.pendingDoneTimer = setTimeout(() => {
-          if (this.speakSeq === seqBefore) proceed(true);
-        }, maxWaitMs);
+        const onSpeechDone = () => {
+          if (done) return;
+          clearTimeout(this.turnAdvanceTimer);
+          const elapsed = Date.now() - startTs;
+          const waitMore = Math.max(afterEndMs, minDelayMs - elapsed);
+          this.turnAdvanceTimer = setTimeout(fire, waitMore);
+        };
+        this.speechDoneCallbacks.push(onSpeechDone);
 
-        this.speak(text, false, 'ja-JP', null, {
-          maxStartDelayMs,
-          onDone: () => {
-            if (proceeded) return;
-            const elapsed = Date.now() - startTs;
-            const waitMore = Math.max(afterEndMs, minDelayMs - elapsed);
-            clearTimeout(this.pendingDoneTimer);
-            this.pendingDoneTimer = setTimeout(() => proceed(false), waitMore);
-          }
-        });
+        const remainingGuard = Math.max(2500, (this.currentSpeakMaxEndAt ? this.currentSpeakMaxEndAt - Date.now() : 6500) + 500);
+        this.turnAdvanceTimer = setTimeout(fire, remainingGuard);
+      }
+      speakThen(text, onNext, { minDelayMs = 380, maxWaitMs = 0, afterEndMs = 200, maxStartDelayMs = 1400, langCode = 'ja-JP' } = {}) {
+        this.cancelPendingAdvance();
+        const startTs = Date.now();
+        const cleanText = this.cleanTtsText(text);
+        let proceeded = false;
+        const proceed = () => {
+          if (proceeded) return;
+          proceeded = true;
+          clearTimeout(this.pendingDoneTimer);
+          this.pendingDoneTimer = null;
+          if (typeof onNext === 'function') onNext();
+        };
+
+        if (!store.settings.speechEnabled || !cleanText) {
+          this.waitForSpeechThen(proceed, { minDelayMs, afterEndMs });
+          return;
+        }
+
+        // 1) Wird exakt dieses Wort gerade noch ausgesprochen? Dann NICHT abbrechen oder doppeln — einfach aussprechen lassen!
+        if (this.isSpeaking && this.currentSpokenText === cleanText) {
+          this.waitForSpeechThen(proceed, { minDelayMs, afterEndMs });
+          return;
+        }
+
+        const speakNowAndWait = () => {
+          if (proceeded) return;
+          const rate = String(langCode).toLowerCase().startsWith('ja') ? (store.settings.speechRate || 0.92) : 1.0;
+          const dynamicMax = this.estimateSpeakDurationMs(cleanText, langCode, rate) + 1200;
+          const finalMaxWait = Math.max(maxWaitMs || 0, dynamicMax);
+          const seqBefore = this.speakSeq + 1;
+          this.pendingDoneTimer = setTimeout(() => {
+            if (this.speakSeq === seqBefore) proceed();
+          }, finalMaxWait);
+
+          this.speak(cleanText, false, langCode, null, {
+            maxStartDelayMs,
+            onDone: () => {
+              if (proceeded) return;
+              const elapsed = Date.now() - startTs;
+              const waitMore = Math.max(afterEndMs, minDelayMs - elapsed);
+              clearTimeout(this.pendingDoneTimer);
+              this.pendingDoneTimer = setTimeout(proceed, waitMore);
+            }
+          });
+        };
+
+        // 2) Läuft am Zugende noch ein anderer (z. B. längerer) Begriff? Erst fertig sprechen lassen, dann neues Wort sprechen & abwarten!
+        if (this.isSpeaking) {
+          this.waitForSpeechThen(speakNowAndWait, { minDelayMs: 60, afterEndMs: 120 });
+          return;
+        }
+        speakNowAndWait();
       }
       speakPrompt(entry, force = false) {
         if (!entry) return;
@@ -2749,11 +2978,7 @@ Lesson notes:
       runtime.activeViewId = viewId;
       sfx.stopAllSfx();
       sfx.preloadGameSamples(viewId);
-      if (viewId === 'gameBamboo') sfx.startAmbience('bamboo');
-      else if (viewId === 'gameKoi') sfx.startAmbience('koi');
-      else if (viewId === 'gameMeteor') sfx.startAmbience('ninja');
-      else if (viewId === 'gameKanji') sfx.startAmbience('sushi');
-      else sfx.stopAmbience();
+      sfx.syncAmbienceForView(viewId);
       updateTutorProgressStrip();
     }
 
@@ -4259,13 +4484,13 @@ Lesson notes:
     function hasForgeableKanji(entry) {
       if (!hasDistinctKanji(entry)) return false;
       const chars = extractKanjiChars(entry.kanji);
-      // Komposit aus 2 oder 3 Kanji (z. B. 自分, 時間, 会社, 大阪城) -> IMMER super schmiedbar!
-      if (chars.length >= 2 && chars.length <= 3) return true;
-      // Einzel-Kanji: NUR wenn alle 2–3 Bausteine klar & lesbar sind!
+      // Komposit aus 2 bis 4 Kanji (z. B. 自分, 時間, 飛行機, 自動販売機) -> IMMER super schmiedbar!
+      if (chars.length >= 2 && chars.length <= 4) return true;
+      // Einzel-Kanji: NUR wenn alle 2–4 Bausteine klar & lesbar sind!
       if (chars.length === 1) {
         const info = getKanjiMetaInfo(chars[0], entry);
         const parts = String((info && info[1]) || '').split('+').map(s => s.trim()).filter(Boolean);
-        return parts.length >= 2 && parts.length <= 3 && parts.every(isCleanRadicalLabel);
+        return parts.length >= 2 && parts.length <= 4 && parts.every(isCleanRadicalLabel);
       }
       return false;
     }
@@ -4689,8 +4914,7 @@ Lesson notes:
                   jpDisplay: 'kanji',
                   promptDisplay: langPrompt,
                   noTimer: true,
-                  exactQueue: true,
-                  quietAudio: true
+                  exactQueue: true
                 }
               : {
                   snapMode: 'visual',
@@ -4824,7 +5048,7 @@ Lesson notes:
                 memoryVariant: 'kana_kanji',
                 memoryPairs: kanjiInBlock.length,
                 jpDisplay: 'both',
-                quietAudio: true
+                silentPrompt: true
               }
             };
             launchMemory(lists);
@@ -4836,8 +5060,7 @@ Lesson notes:
               overrides: {
                 kanjiCatchKanaPrompt: true,
                 jpDisplay: 'kanji',
-                kanjiSpeed: 0.75,
-                quietAudio: true,
+                kanjiSpeed: 0.75
               }
             };
             launchKanjiCatch(lists);
@@ -4849,8 +5072,7 @@ Lesson notes:
             introducedEntries: unlockedEntries,
             overrides: {
               jpDisplay: 'kanji',
-              promptDisplay: store.settings.lang === 'en' ? 'en' : 'de',
-              quietAudio: true
+              promptDisplay: store.settings.lang === 'en' ? 'en' : 'de'
             }
           };
           launchSumo(lists);
@@ -4862,8 +5084,7 @@ Lesson notes:
             introducedEntries: unlockedEntries,
             overrides: {
               jpDisplay: 'kanji',
-              promptDisplay: store.settings.lang === 'en' ? 'en' : 'de',
-              quietAudio: true
+              promptDisplay: store.settings.lang === 'en' ? 'en' : 'de'
             }
           };
           if (typeof launchKanjiForge === 'function') launchKanjiForge(lists);
@@ -4878,8 +5099,7 @@ Lesson notes:
               jpDisplay: 'kanji',
               promptDisplay: store.settings.lang === 'en' ? 'en' : 'de',
               noTimer: true,
-              exactQueue: true,
-              quietAudio: true
+              exactQueue: true
             }
           };
           launchSnap(lists);
@@ -4896,8 +5116,7 @@ Lesson notes:
               shinkansenMix: true,
               promptDisplay: store.settings.lang === 'en' ? 'en' : 'de',
               shinTimer: true,
-              difficulty: 'medium',
-              quietAudio: true
+              difficulty: 'medium'
             }
           };
           launchShinkansen(lists);
@@ -4934,7 +5153,6 @@ Lesson notes:
               meteorSpeed: 0.95,
               meteorProgression: 'accelerating',
               difficulty: 'medium',
-              quietAudio: true,
               goalCount: Math.min(8, mixPool.length)
             }
           };
@@ -5166,8 +5384,8 @@ Lesson notes:
         }
         sfx.speak(e.kana, false, 'ja-JP');
       } else {
-        // Phase 2: 2-Schritt Kanji-Teishoku — Bausteine nacheinander aufdecken!
-        sfx.stop();
+        // Phase 2: 2-Schritt Kanji-Teishoku — Wort direkt vorlesen & Bausteine aufdecken!
+        sfx.speak(e.kana, false, 'ja-JP');
         $('tIntroStageBadge').textContent = t('漢 Kanji-Teishoku (Aufdecken)', '漢 Kanji Teishoku (Unveil)');
         $('tIntroScriptWrap').classList.remove('hidden');
         $('tIntroKanji').textContent = e.kanji || e.kana;
@@ -5377,31 +5595,31 @@ Lesson notes:
           runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kana', promptDisplay: langPrompt, meteorSpeed: 0.78, meteorProgression: 'constant', difficulty: 'easy', goalCount: Math.min(8, pool.length) } };
           launchMeteor(lists);
         } else if (sid === 'p2_kana_kanji') {
-          runtime.tutorContext = { ...baseCtx, overrides: { memoryVariant: 'kana_kanji', memoryPairs: Math.min(8, pool.length), jpDisplay: 'both', quietAudio: true } };
+          runtime.tutorContext = { ...baseCtx, overrides: { memoryVariant: 'kana_kanji', memoryPairs: Math.min(8, pool.length), jpDisplay: 'both', silentPrompt: true } };
           launchMemory(lists);
         } else if (sid === 'p2_sumo') {
-          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: langPrompt, quietAudio: true } };
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: langPrompt } };
           launchSumo(lists);
         } else if (sid === 'p2_forge') {
-          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: langPrompt, quietAudio: true } };
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', promptDisplay: langPrompt } };
           if (typeof launchKanjiForge === 'function') launchKanjiForge(lists);
           else launchSumo(lists);
         } else if (sid === 'onsen_izakaya') {
           const izJp = item.bucket === 'kana' ? 'kana' : 'kanji';
-          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: izJp, promptDisplay: langPrompt, quietAudio: true } };
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: izJp, promptDisplay: langPrompt } };
           if (typeof launchIzakaya === 'function') launchIzakaya(lists);
           else launchSumo(lists);
         } else if (sid === 'p2_kanji_meaning') {
-          runtime.tutorContext = { ...baseCtx, overrides: { snapMode: 'reverse', jpDisplay: 'kanji', promptDisplay: langPrompt, noTimer: true, exactQueue: true, quietAudio: true } };
+          runtime.tutorContext = { ...baseCtx, overrides: { snapMode: 'reverse', jpDisplay: 'kanji', promptDisplay: langPrompt, noTimer: true, exactQueue: true } };
           launchSnap(lists);
         } else if (sid === 'p3_shinkansen') {
-          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', shinkansenMix: true, promptDisplay: langPrompt, shinTimer: true, difficulty: 'medium', quietAudio: true } };
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'kanji', shinkansenMix: true, promptDisplay: langPrompt, shinTimer: true, difficulty: 'medium' } };
           launchShinkansen(lists);
         } else if (sid === 'p3_kanji_catch') {
           runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'both', promptDisplay: langPrompt, kanjiSpeed: 0, difficulty: 'medium', goalCount: Math.min(8, pool.length) } };
           launchKanjiCatch(lists);
         } else {
-          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'both', promptDisplay: langPrompt, meteorMixed: true, meteorSpeed: 0.92, meteorProgression: 'accelerating', difficulty: 'medium', quietAudio: true, goalCount: Math.min(8, pool.length) } };
+          runtime.tutorContext = { ...baseCtx, overrides: { jpDisplay: 'both', promptDisplay: langPrompt, meteorMixed: true, meteorSpeed: 0.92, meteorProgression: 'accelerating', difficulty: 'medium', goalCount: Math.min(8, pool.length) } };
           launchMeteor(lists);
         }
       };

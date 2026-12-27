@@ -412,9 +412,11 @@
       runtime.score = 0; runtime.streak = 0; runtime.maxStreak = 0; runtime.solved = 0; runtime.lives = 3;
       runtime.responseTimes = []; runtime.sessionMistakes = [];
       runtime.kcTiles = []; runtime.kcLastTs = 0;
+      runtime.kcPendingNext = false;
 
       $('kanjiArena').querySelectorAll('.kc-tile').forEach(el => el.remove());
       showOnlyView('gameKanji');
+      sfx.sushiWelcome();
       syncKanjiOrientationAndBelt();
       renderSushiPlateStack();
       updateHud();
@@ -635,8 +637,9 @@
     }
 
     function handleKanjiTap(tileObj) {
-      if (!runtime.kcOn || runtime.correctionOpen || !runtime.kcTarget) return;
+      if (!runtime.kcOn || runtime.correctionOpen || !runtime.kcTarget || runtime.kcPendingNext) return;
       if (tileObj.item.id === runtime.kcTarget.id) {
+        runtime.kcPendingNext = true;
         const caughtItem = tileObj.item;
         handleEntrySuccess(caughtItem, 20, 2200, `🥢 ${caughtItem.kanji || caughtItem.kana} ✓`);
         renderSushiPlateStack();
@@ -654,16 +657,23 @@
         setTimeout(() => tileObj.el.remove(), 240);
 
         const goalCount = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.goalCount) || Math.min(8, runtime.sessionPool.length);
-        if (runtime.tutorContext && runtime.solved >= goalCount) {
-          setTimeout(() => endSession(true), 280);
-          return;
-        }
+        const orderMode = getSushiOrderMode();
+        const isFinished = Boolean(runtime.tutorContext && runtime.solved >= goalCount);
 
-        if (runtime.kcNextOrderTimer) clearTimeout(runtime.kcNextOrderTimer);
-        runtime.kcNextOrderTimer = setTimeout(() => {
+        const proceedNext = () => {
+          runtime.kcPendingNext = false;
           if (!runtime.kcOn || runtime.activeGame !== 'kanji' || runtime.correctionOpen) return;
+          if (isFinished) { endSession(true); return; }
           pickNextKanjiTarget(false);
-        }, 200);
+        };
+
+        if (runtime.kcNextOrderTimer) { clearTimeout(runtime.kcNextOrderTimer); runtime.kcNextOrderTimer = null; }
+        // Allgemeine Regel: laufendes Wort nicht abbrechen, sondern erst sauber zu Ende sprechen lassen!
+        if (orderMode !== 'read') {
+          sfx.speakThen(caughtItem.kana, proceedNext, { minDelayMs: 280, afterEndMs: 180 });
+        } else {
+          sfx.waitForSpeechThen(proceedNext, { minDelayMs: 240, afterEndMs: 160 });
+        }
       } else {
         tileObj.el.classList.add('border-rose-500', 'bg-rose-500/30', 'anim-shake');
         failCurrentKanji(runtime.kcTarget, tileObj.item);
@@ -692,8 +702,13 @@
       }, explain ? `Bestellt: ${targetItem.kanji || targetItem.kana}` : '');
 
       if (!explain) {
-        if (runtime.lives <= 0) setTimeout(() => endSession(false), 320);
-        else { runtime.kcLastTs = 0; pickNextKanjiTarget(false); }
+        runtime.kcPendingNext = true;
+        sfx.waitForSpeechThen(() => {
+          runtime.kcPendingNext = false;
+          if (runtime.activeGame !== 'kanji') return;
+          if (runtime.lives <= 0) endSession(false);
+          else { runtime.kcLastTs = 0; pickNextKanjiTarget(false); }
+        }, { minDelayMs: 320, afterEndMs: 160 });
         return;
       }
 
@@ -726,8 +741,8 @@
 
       const m = getKanjiBeltMetrics();
       const baseDir = getSushiDirection();
-      // Kurze Lese-/Hör-Ansage: beim Start 1s Pause, bei neuer Bestellung sanftes Abbremsen (25%), damit nichts vorbeirauscht!
-      const inGrace = runtime.kcGraceUntil && ts < runtime.kcGraceUntil;
+      // Kurze Lese-/Hör-Ansage (oder Warten bis altes Wort zu Ende gesprochen wurde): Band sanft abbremsen!
+      const inGrace = (runtime.kcGraceUntil && ts < runtime.kcGraceUntil) || runtime.kcPendingNext;
       const moveFactor = inGrace ? (runtime.kcFullPause ? 0 : 0.25) : 1;
       const moveDt = dt * moveFactor;
       let missedTarget = null;
@@ -762,7 +777,7 @@
         }
       }
 
-      if (missedTarget) {
+      if (missedTarget && !runtime.kcPendingNext) {
         failCurrentKanji(missedTarget, null);
         runtime.kcRaf = requestAnimationFrame(stepKanjiLoop);
         return;
@@ -974,10 +989,10 @@
       c.seenCount = (c.seenCount || 0) + 1;
       sfx.cardFlip();
       // Im Memory NIEMALS deutsche/englische Karten vorlesen – nur japanischen Klang auf Kana-/JP-Karten!
-      if (c.type === 'audio') {
+      if (c.type === 'audio' || c.type === 'kana_only') {
         sfx.speak(c.entry.kana, false, 'ja-JP');
       } else if (!isTutorSilentPrompt() && !isTutorQuietAudio()) {
-        if (c.type === 'jp' || c.type === 'kana_only' || c.type === 'kanji_only') {
+        if (c.type === 'jp' || c.type === 'kanji_only') {
           sfx.speak(c.entry.kana, false, 'ja-JP');
         }
       }
@@ -1036,7 +1051,9 @@
           runtime.promptShownAt = Date.now();
           renderMemoryGrid();
 
-          if (runtime.memMatched >= runtime.memTotalPairs) setTimeout(finishMemoryWithoutReport, 400);
+          if (runtime.memMatched >= runtime.memTotalPairs) {
+            sfx.waitForSpeechThen(() => { if (runtime.activeGame === 'memory') finishMemoryWithoutReport(); }, { minDelayMs: 400, afterEndMs: 180 });
+          }
         } else {
           runtime.memLock = true;
           a.wrong = true;
@@ -1122,6 +1139,7 @@
       runtime.responseTimes = []; runtime.sessionMistakes = [];
       runtime.bingoBlitzBingos = 0;
       runtime.bingoBlitzSec = 60;
+      runtime.bingoLock = false;
 
       const isBlitz = activeBingoRule() === 'timed60';
       $('bingoBlitzTimerBadge').classList.toggle('hidden', !isBlitz);
@@ -1159,6 +1177,7 @@
     }
 
     function nextBingoCall() {
+      runtime.bingoLock = false;
       sfx.stop();
       if (runtime.bingoQueue.length === 0) {
         if (activeBingoRule() === 'timed60' && runtime.bingoBlitzSec > 0) buildNewBingoBoard();
@@ -1264,7 +1283,7 @@
     }
 
     function handleBingoTap(idx) {
-      if (runtime.correctionOpen) return;
+      if (runtime.correctionOpen || runtime.bingoLock) return;
       const cell = runtime.bingoCells[idx];
       if (!cell || cell.marked || !runtime.bingoTarget) return;
 
@@ -1272,6 +1291,7 @@
       const isBlitz = activeBingoRule() === 'timed60';
       const isFullBoard = Boolean(runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.bingoFullBoard);
       if (cell.entry.id === tEntry.id || normalizeKana(cell.entry.kana) === normalizeKana(tEntry.kana)) {
+        runtime.bingoLock = true;
         cell.marked = true;
         // Getränk sichtbar unten ins Ausgabefach fallen lassen (neutrale Flasche/Dose ohne verwirrende Geschmacks-Emojis!)
         const drink = JIHANKI_DRINKS[idx % JIHANKI_DRINKS.length];
@@ -1290,19 +1310,30 @@
         }
         handleEntrySuccess(cell.entry, 25, 3200, `${cell.entry.kana} ✓`);
         if (isBlitz) $('bingoBlitzCountBadge').textContent = `${runtime.solved} ✓`;
+        updateHud();
+        renderBingoGrid();
+
+        const bMode = activeBingoMode();
+        const finishBingoTurn = (afterFn, minMs = 260) => {
+          if (bMode === 'text') {
+            sfx.waitForSpeechThen(afterFn, { minDelayMs: minMs, afterEndMs: 160 });
+          } else if (bMode === 'audio') {
+            sfx.waitForSpeechThen(afterFn, { minDelayMs: minMs, afterEndMs: 180 });
+          } else {
+            sfx.speakThen(cell.entry.kana, afterFn, { minDelayMs: minMs, afterEndMs: 180 });
+          }
+        };
 
         if (isFullBoard) {
-          updateHud();
-          renderBingoGrid();
           if (runtime.bingoCells.every(c => c.marked)) {
             runtime.score += 100;
             sfx.bingo();
             triggerFeedback(true, '🎉 BINGO! +100');
             updateHud();
-            setTimeout(() => endSession(true), 600);
+            finishBingoTurn(() => { if (runtime.activeGame === 'bingo') endSession(true); }, 600);
             return;
           }
-          nextBingoCall();
+          finishBingoTurn(() => { if (runtime.activeGame === 'bingo') nextBingoCall(); }, 240);
           return;
         }
 
@@ -1317,15 +1348,15 @@
           renderBingoGrid();
 
           if (isBlitz) {
-            setTimeout(() => {
+            finishBingoTurn(() => {
               if (runtime.activeGame === 'bingo' && runtime.bingoBlitzSec > 0) { buildNewBingoBoard(); nextBingoCall(); }
             }, 450);
           } else {
-            setTimeout(() => endSession(true), 650);
+            finishBingoTurn(() => { if (runtime.activeGame === 'bingo') endSession(true); }, 650);
           }
           return;
         }
-        nextBingoCall();
+        finishBingoTurn(() => { if (runtime.activeGame === 'bingo') nextBingoCall(); }, 240);
       } else {
         const picked = cell.entry;
         const kanaOnlyMode = activeJpDisplay() === 'kana';
@@ -1622,7 +1653,7 @@
                 if (runtime.tutorContext && runtime.solved >= Math.min(8, Math.max(5, runtime.sessionPool.length))) { endSession(true); return; }
                 nextSnapRound();
               };
-              setTimeout(finishStep, 380);
+              sfx.waitForSpeechThen(finishStep, { minDelayMs: 380, afterEndMs: 180 });
             } else {
               btn.classList.add('border-rose-500', 'bg-rose-500/20');
               failSnapRound(`${t('Gewählt', 'Picked')}: „${store.settings.lang === 'en' ? c.en : c.de}“ (= ${c.kana})`);
@@ -1736,7 +1767,7 @@
           nextSnapRound();
           if (store.settings.inputMode === 'jp') $('snapInput').focus();
         };
-        sfx.speakThen(solvedEntry.kana, advanceSnap, { minDelayMs: 420, maxWaitMs: 1200, afterEndMs: 120, maxStartDelayMs: 420 });
+        sfx.speakThen(solvedEntry.kana, advanceSnap, { minDelayMs: 420, afterEndMs: 180 });
       } else {
         if (!runtime.isComposing) updateSnapKanaSlots(currentVal, false);
         if (fromSubmit && currentVal.trim()) {
@@ -1805,7 +1836,7 @@
           nextSnapRound();
           if (store.settings.inputMode === 'jp') $('snapInput').focus();
         };
-        sfx.speakThen(targetEntry.kana, advanceAfterHint, { minDelayMs: 500, maxWaitMs: 1250, afterEndMs: 140, maxStartDelayMs: 420 });
+        sfx.speakThen(targetEntry.kana, advanceAfterHint, { minDelayMs: 500, afterEndMs: 180 });
       }
     }
 
@@ -1846,10 +1877,10 @@
       ($('snapPromptCard') || $('snapCard')).classList.add('anim-shake');
 
       if (!explain) {
-        setTimeout(() => {
+        sfx.waitForSpeechThen(() => {
           if (runtime.lives <= 0) endSession(false);
           else if (runtime.activeGame === 'snap') nextSnapRound();
-        }, 420);
+        }, { minDelayMs: 420, afterEndMs: 160 });
         return;
       }
 
@@ -2538,17 +2569,20 @@
 
             const meteorGoal = (runtime.tutorContext && runtime.tutorContext.overrides && runtime.tutorContext.overrides.goalCount) || Math.min(7, Math.max(5, runtime.sessionPool.length));
             if (runtime.tutorContext && runtime.meteorBlasted >= meteorGoal) {
-              setTimeout(() => endSession(true), 540);
+              sfx.waitForSpeechThen(() => { if (runtime.activeGame === 'meteor') endSession(true); }, { minDelayMs: 540, afterEndMs: 180 });
               return;
             }
-            if (!runtime.tutorContext && runtime.cfg.source === 'due_only' && runtime.sessionPool.length === 0) { endSession(true); return; }
+            if (!runtime.tutorContext && runtime.cfg.source === 'due_only' && runtime.sessionPool.length === 0) {
+              sfx.waitForSpeechThen(() => { if (runtime.activeGame === 'meteor') endSession(true); }, { minDelayMs: 450, afterEndMs: 180 });
+              return;
+            }
             if (runtime.meteors.length === 0) {
-              setTimeout(() => {
+              sfx.waitForSpeechThen(() => {
                 if (runtime.meteorOn && runtime.activeGame === 'meteor' && runtime.meteors.length === 0) {
                   spawnMeteorEntity();
                   runtime.meteorSpawnTs = performance.now();
                 }
-              }, 540);
+              }, { minDelayMs: 540, afterEndMs: 180 });
             }
             return;
           }
@@ -2997,7 +3031,7 @@
             : (solvedEntry.kanji && solvedEntry.kanji !== solvedEntry.kana ? `${solvedEntry.kanji} (${solvedEntry.kana})` : solvedEntry.kana);
           sfx.speakThen(solvedEntry.kana, () => {
             if (runtime.activeGame === 'bamboo') nextBambooRound();
-          }, { minDelayMs: 750, maxWaitMs: 1450, afterEndMs: 180, maxStartDelayMs: 420 });
+          }, { minDelayMs: 750, afterEndMs: 200 });
         } else {
           sfx.bambooClack(nextIdx);
         }
@@ -3189,6 +3223,15 @@
         }
         renderSumoRing(msg);
         handleEntrySuccess(target, 25, 3200, '', false, isRingWin);
+        const jpDispNow = activeJpDisplay();
+        const wasJpPrompt = jpDispNow === 'kanji' || (runtime.tutorContext && runtime.tutorContext.phase === 2);
+        const finishSumoAdvance = (afterFn, minDelayMs) => {
+          if (wasJpPrompt) {
+            sfx.waitForSpeechThen(afterFn, { minDelayMs, afterEndMs: 180 });
+          } else {
+            sfx.speakThen(target.kana, afterFn, { minDelayMs, afterEndMs: 180 });
+          }
+        };
         if (isRingWin) {
           sfx.sumoDrum(true);
           setTimeout(() => sfx.crowdApplause(), 150);
@@ -3213,14 +3256,14 @@
               setTimeout(() => pad.remove(), 1100);
             }
           }
-          setTimeout(() => {
+          finishSumoAdvance(() => {
             runtime.sumoPos = 0;
             if (rival) rival.classList.remove('sumo-rival-falling');
             renderSumoRing(t('Neuer Gegner betritt das Podest!', 'Next rival enters the ring!'));
             if (runtime.activeGame === 'sumo') nextSumoRound();
           }, 900);
         } else {
-          setTimeout(() => { if (runtime.activeGame === 'sumo') nextSumoRound(); }, 520);
+          finishSumoAdvance(() => { if (runtime.activeGame === 'sumo') nextSumoRound(); }, 520);
         }
       } else {
         btnEl.classList.add('border-rose-500', 'bg-rose-500/20', 'anim-shake');
@@ -3242,10 +3285,10 @@
           runtime.sumoQueue.push(target);
         }
         if (!explain) {
-          setTimeout(() => {
+          sfx.waitForSpeechThen(() => {
             if (runtime.lives <= 0) endSession(false);
             else if (runtime.activeGame === 'sumo') nextSumoRound();
-          }, 520);
+          }, { minDelayMs: 520, afterEndMs: 160 });
           return;
         }
         showCorrectionModal({
@@ -3443,9 +3486,9 @@
         handleEntrySuccess(target, 22, 3600);
         const advanceKoi = () => { if (runtime.activeGame === 'koi') nextKoiRound(); };
         if (!isTutorQuietAudio()) {
-          sfx.speakThen(target.kana, advanceKoi, { minDelayMs: 500, maxWaitMs: 1450, afterEndMs: 140, maxStartDelayMs: 480 });
+          sfx.speakThen(target.kana, advanceKoi, { minDelayMs: 500, afterEndMs: 180 });
         } else {
-          setTimeout(advanceKoi, 460);
+          sfx.waitForSpeechThen(advanceKoi, { minDelayMs: 460, afterEndMs: 160 });
         }
       } else {
         fishObj.el.classList.add('border-rose-500', 'anim-shake');
@@ -3661,26 +3704,29 @@
 
       if (isCorrect) {
         if (userGetsOff) {
-          // Richtig ausgestiegen am Zielbahnhof!
+          // Richtig ausgestiegen am Zielbahnhof: Wort komplett zu Ende sprechen lassen, dann Türen schließen & nächstes Ticket!
           handleEntrySuccess(target, 25, 2800, t('🚪 Richtig ausgestiegen! ✓', '🚪 Right stop! ✓'));
-          if (!isTutorQuietAudio()) sfx.speak(target.kana, false, 'ja-JP');
-          runtime.shinDoorTimer = setTimeout(() => {
-            if (runtime.activeGame === 'shinkansen') {
-              setShinkansenDoors(false);
-              runtime.shinDoorTimer = setTimeout(() => {
-                if (runtime.activeGame === 'shinkansen') startNextShinkansenTicket();
-              }, 380);
-            }
-          }, 420);
+          const closeAndAdvance = () => {
+            if (runtime.activeGame !== 'shinkansen') return;
+            setShinkansenDoors(false);
+            runtime.shinDoorTimer = setTimeout(() => {
+              if (runtime.activeGame === 'shinkansen') startNextShinkansenTicket();
+            }, 380);
+          };
+          if (!isTutorQuietAudio()) {
+            sfx.speakThen(target.kana, closeAndAdvance, { minDelayMs: 420, afterEndMs: 180 });
+          } else {
+            sfx.waitForSpeechThen(closeAndAdvance, { minDelayMs: 420, afterEndMs: 160 });
+          }
         } else {
           // Roter Tür-zu-Knopf gedrückt: japanisches Tür-Schließen-Geräusch -> Schiebetüren zu -> nächster Halt ODER Express-Durchfahrt bestanden!
           sfx.trainDoorClose();
           setShinkansenDoors(false);
           if (runtime.shinPassThrough && (!runtime.shinStationQueue || runtime.shinStationQueue.length === 0)) {
             handleEntrySuccess(target, 28, 3000, t('🚅 Zug fuhr durch – perfekt sitzen geblieben! ✓', '🚅 Express passed through — well stayed on! ✓'));
-            runtime.shinDoorTimer = setTimeout(() => {
+            sfx.waitForSpeechThen(() => {
               if (runtime.activeGame === 'shinkansen') startNextShinkansenTicket();
-            }, 680);
+            }, { minDelayMs: 680, afterEndMs: 180 });
           } else {
             runtime.score += 10;
             runtime.streak++;
@@ -3726,10 +3772,10 @@
         }, explain ? `${target.kana} = ${target.de}` : '');
 
         if (!explain) {
-          runtime.shinDoorTimer = setTimeout(() => {
+          sfx.waitForSpeechThen(() => {
             if (runtime.lives <= 0) endSession(false);
             else if (runtime.activeGame === 'shinkansen') startNextShinkansenTicket();
-          }, 560);
+          }, { minDelayMs: 560, afterEndMs: 160 });
           return;
         }
         showCorrectionModal({
@@ -3751,9 +3797,102 @@
 
     /**
      * ============================================================================
-     * 18f. SPIEL 10: KANJI-SCHMIEDE (KOMPOSITA IN REIHENFOLGE & SAUBERE RADIKALE!)
+     * 18f. SPIEL 10: KANJI-SCHMIEDE (RÄUMLICHE GUSSFORM FÜR 2–4 TEILE & KOMPOSITA!)
      * ============================================================================
      */
+    const KANJI_FORGE_EXPLICIT_LAYOUT = {
+      // 4-Teile-Kanji
+      '朝': 'l3_r',     // 十 / 日 / 十 | 月
+      '競': 'grid2x2',  // 立/兄 | 立/兄
+      '能': 'grid2x2',  // ム/月 | ヒ/ヒ
+      '愛': 'tb4',      // 爪 / 冖 / 心 / 夂
+      // 3-Teile-Kanji
+      '京': 'tmb', '五': 'tmb', '売': 'tmb', '奥': 'tmb', '寒': 'tmb',
+      '春': 'tmb', '茶': 'tmb', '葉': 'tmb', '歯': 'tmb', '傘': 'tmb',
+      '前': 't_lr', '夜': 't_lr', '宿': 't_lr',
+      '新': 'tb_r', '親': 'tb_r',
+      '塩': 'l_tb', '曜': 'l_tb', '濯': 'l_tb', '語': 'l_tb',
+      '同': 'enc_tb', '厚': 'enc_tb',
+      '両': 't_enc', '南': 't_enc', '向': 't_enc',
+      // 2-Teile-Kanji: Überlagert / Strich-Kombination (freier Tiegel)
+      '七': 'combo', '万': 'combo', '丈': 'combo', '中': 'combo', '丸': 'combo',
+      '九': 'combo', '卵': 'combo', '少': 'combo', '本': 'combo', '来': 'combo',
+      '東': 'combo', '犬': 'combo', '太': 'combo', '夫': 'combo', '束': 'combo',
+      '氷': 'combo', '乗': 'combo', '弱': 'combo', '未': 'combo', '末': 'combo',
+      // 2-Teile-Kanji: Umfassung / Dach / Weg / Tor (Außen + Innen)
+      '国': 'enc', '困': 'enc', '回': 'enc', '四': 'enc', '園': 'enc', '図': 'enc',
+      '聞': 'enc', '問': 'enc', '開': 'enc', '閉': 'enc', '間': 'enc', '関': 'enc',
+      '達': 'enc', '道': 'enc', '近': 'enc', '起': 'enc', '遅': 'enc', '違': 'enc',
+      '遠': 'enc', '返': 'enc', '辺': 'enc', '週': 'enc', '遊': 'enc', '過': 'enc',
+      '込': 'enc', '送': 'enc', '通': 'enc', '運': 'enc', '途': 'enc', '連': 'enc',
+      '選': 'enc', '店': 'enc', '座': 'enc', '庭': 'enc', '広': 'enc', '庫': 'enc',
+      '廊': 'enc', '序': 'enc', '痛': 'enc', '疲': 'enc', '病': 'enc', '療': 'enc',
+      '履': 'enc', '屋': 'enc', '局': 'enc', '届': 'enc', '匹': 'enc', '医': 'enc',
+      '区': 'enc', '肉': 'enc', '冊': 'enc', '円': 'enc', '風': 'enc', '灰': 'enc',
+      '石': 'enc', '磨': 'enc', '気': 'enc', '建': 'enc', '戻': 'enc',
+      // 2-Teile-Kanji: Oben / Unten
+      '上': 'tb', '下': 'tb', '主': 'tb', '元': 'tb', '兄': 'tb', '先': 'tb',
+      '公': 'tb', '六': 'tb', '写': 'tb', '冬': 'tb', '分': 'tb', '勢': 'tb',
+      '千': 'tb', '午': 'tb', '半': 'tb', '去': 'tb', '古': 'tb', '台': 'tb',
+      '号': 'tb', '名': 'tb', '堂': 'tb', '士': 'tb', '声': 'tb', '夏': 'tb',
+      '天': 'tb', '字': 'tb', '安': 'tb', '官': 'tb', '室': 'tb', '家': 'tb',
+      '差': 'tb', '忘': 'tb', '悪': 'tb', '意': 'tb', '早': 'tb', '昼': 'tb',
+      '暑': 'tb', '曇': 'tb', '書': 'tb', '果': 'tb', '業': 'tb', '歩': 'tb',
+      '点': 'tb', '男': 'tb', '白': 'tb', '百': 'tb', '皆': 'tb', '着': 'tb',
+      '空': 'tb', '章': 'tb', '符': 'tb', '筆': 'tb', '筒': 'tb', '答': 'tb',
+      '箱': 'tb', '箸': 'tb', '置': 'tb', '習': 'tb', '背': 'tb', '花': 'tb',
+      '若': 'tb', '英': 'tb', '荷': 'tb', '菓': 'tb', '菜': 'tb', '薬': 'tb',
+      '見': 'tb', '警': 'tb', '買': 'tb', '貸': 'tb', '質': 'tb', '赤': 'tb',
+      '走': 'tb', '足': 'tb', '音': 'tb', '雪': 'tb', '雲': 'tb', '零': 'tb',
+      '電': 'tb', '青': 'tb', '看': 'tb', '察': 'tb', '苦': 'tb', '寺': 'tb',
+      '究': 'tb', '界': 'tb', '思': 'tb', '悲': 'tb', '喜': 'tb', '怒': 'tb',
+      '笑': 'tb', '告': 'tb', '宅': 'tb', '泉': 'tb', '紫': 'tb', '華': 'tb',
+      '農': 'tb', '髪': 'tb', '驚': 'tb', '守': 'tb', '恋': 'tb', '費': 'tb',
+      '普': 'tb', '簡': 'tb', '易': 'tb', '煮': 'tb', '腐': 'tb', '袋': 'tb',
+      '肩': 'tb', '血': 'tb', '息': 'tb', '想': 'tb', '負': 'tb', '並': 'tb',
+      '再': 'tb', '全': 'tb', '今': 'tb', '会': 'tb', '光': 'tb'
+    };
+
+    function getKanjiForgeLayout(ch, items) {
+      const n = items.length;
+      const exp = KANJI_FORGE_EXPLICIT_LAYOUT[ch];
+      if (exp) {
+        if (n === 2 && ['lr', 'tb', 'enc', 'combo'].includes(exp)) return exp;
+        if (n === 3 && ['tmb', 't_lr', 'tb_r', 'l_tb', 'enc_tb', 't_enc'].includes(exp)) return exp;
+        if (n === 4 && ['l3_r', 'grid2x2', 'tb4'].includes(exp)) return exp;
+      }
+      if (n === 2) {
+        const r0 = items[0] ? items[0].symbol : '';
+        if ('辶囗門广疒尸匚冂几厂廴走'.includes(r0)) return 'enc';
+        if ('艹宀冖穴竹⺮雨亠丷罒'.includes(r0)) return 'tb';
+        return 'lr';
+      }
+      if (n === 3) {
+        const r0 = items[0] ? items[0].symbol : '';
+        if ('亻氵扌木言糸金女口日月火土禾牛犭忄衤飠馬革車矢弓阝'.includes(r0)) return 'l_tb';
+        return 'tmb';
+      }
+      return 'tb4';
+    }
+
+    function getForgeSlotLabels(layout, count) {
+      const L = (de, en) => t(de, en);
+      if (layout === 'compound') return Array.from({ length: count }, (_, i) => L(`${i + 1}. Kanji`, `#${i + 1} Kanji`));
+      if (layout === 'lr') return [L('⬅ Links', '⬅ Left'), L('➡ Rechts', '➡ Right')];
+      if (layout === 'tb') return [L('⬆ Oben', '⬆ Top'), L('⬇ Unten', '⬇ Bottom')];
+      if (layout === 'enc') return [L('⬜ Außen', '⬜ Outer'), L('▪ Innen', '▪ Inner')];
+      if (layout === 'combo') return [L('🔥 Teil A', '🔥 Part A'), L('🔥 Teil B', '🔥 Part B')];
+      if (layout === 'tmb') return [L('⬆ Oben', '⬆ Top'), L('● Mitte', '● Mid'), L('⬇ Unten', '⬇ Bottom')];
+      if (layout === 't_lr') return [L('⬆ Oben', '⬆ Top'), L('↙ Unten-L', '↙ Bot-L'), L('↘ Unten-R', '↘ Bot-R')];
+      if (layout === 'tb_r') return [L('↖ Links-O', '↖ Left-T'), L('↙ Links-U', '↙ Left-B'), L('➡ Rechts', '➡ Right')];
+      if (layout === 'l_tb') return [L('⬅ Links', '⬅ Left'), L('↗ Rechts-O', '↗ Right-T'), L('↘ Rechts-U', '↘ Right-B')];
+      if (layout === 'enc_tb') return [L('⬜ Außen', '⬜ Outer'), L('⬆ Innen-O', '⬆ In-Top'), L('⬇ Innen-U', '⬇ In-Bot')];
+      if (layout === 't_enc') return [L('⬆ Oben', '⬆ Top'), L('⬜ Rahmen', '⬜ Frame'), L('▪ Innen', '▪ Inner')];
+      if (layout === 'l3_r') return [L('↖ L-Oben', '↖ L-Top'), L('⬅ L-Mitte', '⬅ L-Mid'), L('↙ L-Unten', '↙ L-Bot'), L('➡ Rechts', '➡ Right')];
+      if (layout === 'grid2x2') return [L('↖ Oben-L', '↖ Top-L'), L('↙ Unten-L', '↙ Bot-L'), L('↗ Oben-R', '↗ Top-R'), L('↘ Unten-R', '↘ Bot-R')];
+      return Array.from({ length: count }, (_, i) => L(`Ebene ${i + 1}`, `Layer ${i + 1}`));
+    }
+
     function parseRadicalPart(raw) {
       const clean = String(raw || '').trim();
       const tokens = clean.split(/\s+/);
@@ -3767,35 +3906,52 @@
     function getForgeTargetForEntry(entry) {
       if (!entry || !hasDistinctKanji(entry)) return null;
       const chars = extractKanjiChars(entry.kanji);
-      // Modus A: 2–3 Kanji-Komposit (z. B. 自分 -> 自 + 分, 時間 -> 時 + 間, 大阪城 -> 大 + 阪 + 城)
-      if (chars.length >= 2 && chars.length <= 3) {
+      // Modus A: 2–4 Kanji-Komposit (z. B. 自分 -> 自+分, 飛行機 -> 飛+行+機, 自動販売機 -> 4 Slots!)
+      if (chars.length >= 2 && chars.length <= 4) {
+        const labels = getForgeSlotLabels('compound', chars.length);
         return {
           mode: 'compound',
+          layout: 'compound',
+          positional: true,
           word: entry.kanji,
           chars,
-          items: chars.map(ch => {
+          items: chars.map((ch, idx) => {
             const info = getKanjiMetaInfo(ch, entry);
             const mean = (info && info[0] && info[0] !== 'Kanji') ? info[0] : ch;
-            return { key: ch, symbol: ch, meaning: mean };
+            return { key: ch, symbol: ch, meaning: mean, slotLabel: labels[idx] };
           })
         };
       }
-      // Modus B: 1 Einzel-Kanji mit 2–3 klaren, lesbaren Bausteinen (z. B. 取 = 耳 Ohr + 又 Hand)
+      // Modus B: 1 Einzel-Kanji mit 2–4 klaren, lesbaren Bausteinen in echter räumlicher Gussform!
       if (chars.length === 1) {
         const ch = chars[0];
         const info = getKanjiMetaInfo(ch, entry);
         const parts = String((info && info[1]) || '').split('+').map(s => s.trim()).filter(Boolean);
-        if (parts.length >= 2 && parts.length <= 3 && parts.every(isCleanRadicalLabel)) {
+        if (parts.length >= 2 && parts.length <= 4 && parts.every(isCleanRadicalLabel)) {
+          const parsed = parts.map(parseRadicalPart);
+          const layout = getKanjiForgeLayout(ch, parsed);
+          const labels = getForgeSlotLabels(layout, parsed.length);
+          const items = parsed.map((p, idx) => ({ ...p, slotLabel: labels[idx] }));
           return {
             mode: 'radical',
+            layout,
+            positional: layout !== 'combo',
             ch,
             word: entry.kanji,
             meaning: (info && info[0] && info[0] !== 'Kanji') ? info[0] : entry.de,
-            items: parts.map(parseRadicalPart)
+            items
           };
         }
       }
       return null;
+    }
+
+    function updateForgeBladeHeat(filledCount, totalCount) {
+      const grp = $('forgeBladeGroup');
+      if (!grp) return;
+      const ratio = totalCount > 0 ? filledCount / totalCount : 0;
+      const level = ratio >= 1 ? 3 : (ratio >= 0.65 ? 2 : (ratio > 0 ? 1 : 0));
+      grp.className.baseVal = `forge-blade-heat-${level}`;
     }
 
     function triggerForgeStrikeFx(isComplete = false) {
@@ -3807,12 +3963,12 @@
       }
       const zone = $('forgeAnvilZone');
       if (!zone) return;
-      const count = isComplete ? 14 : 7;
+      const count = isComplete ? 16 : 8;
       for (let i = 0; i < count; i++) {
         const dot = document.createElement('span');
         dot.className = 'forge-spark-dot';
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
-        const dist = (isComplete ? 46 : 28) + Math.random() * (isComplete ? 44 : 26);
+        const dist = (isComplete ? 48 : 28) + Math.random() * (isComplete ? 46 : 26);
         dot.style.left = '50%';
         dot.style.top = '48%';
         dot.style.setProperty('--sx', `${Math.round(Math.cos(angle) * dist)}px`);
@@ -3843,13 +3999,34 @@
       runtime.responseTimes = []; runtime.sessionMistakes = [];
       runtime.forgeQueue = runtime.tutorContext ? shuffleCopy(forgePool).slice(0, runtime.sessionGoalTotal) : [];
       runtime.forgeTarget = null;
-      runtime.forgePicked = [];
+      runtime.forgePlaced = [];
+      runtime.forgeActiveSlot = 0;
       runtime.forgeOptions = [];
       runtime.forgeLock = false;
 
       showOnlyView('gameForge');
       updateHud();
       nextForgeRound();
+    }
+
+    function getForgeLayoutBadgeText(spec) {
+      if (spec.mode === 'compound') return t(`⚔️ ${spec.items.length}er-Wort-Kanji`, `⚔️ ${spec.items.length}-Kanji Compound`);
+      const map = {
+        lr: t('🔥 Links | Rechts', '🔥 Left | Right'),
+        tb: t('🔥 Oben / Unten', '🔥 Top / Bottom'),
+        enc: t('🔥 Außen [ Innen ]', '🔥 Outer [ Inner ]'),
+        combo: t('🔥 Schmiede-Tiegel', '🔥 Forge Crucible'),
+        tmb: t('🔥 3 Ebenen (O/M/U)', '🔥 3 Layers (T/M/B)'),
+        t_lr: t('🔥 Oben + L | R', '🔥 Top + L | R'),
+        tb_r: t('🔥 Links (O/U) | R', '🔥 Left (T/B) | R'),
+        l_tb: t('🔥 L | Rechts (O/U)', '🔥 L | Right (T/B)'),
+        enc_tb: t('🔥 Rahmen [ O/U ]', '🔥 Frame [ T/B ]'),
+        t_enc: t('🔥 Oben + Rahmen', '🔥 Top + Frame'),
+        l3_r: t('🔥 4 Teile (3×L | R)', '🔥 4 Parts (3×L | R)'),
+        grid2x2: t('🔥 4 Teile (2×2)', '🔥 4 Parts (2×2)'),
+        tb4: t('🔥 4 Ebenen (O→U)', '🔥 4 Layers (T→B)')
+      };
+      return map[spec.layout] || t('🔥 Gussform schmieden', '🔥 Forge Mold');
     }
 
     function nextForgeRound() {
@@ -3864,17 +4041,20 @@
       if (!entry || !spec) { endSession(true); return; }
 
       runtime.forgeTarget = { entry, ...spec, usedHint: false, hintStage: 0, mistakes: 0 };
-      runtime.forgePicked = [];
+      runtime.forgePlaced = new Array(spec.items.length).fill(null);
+      runtime.forgeActiveSlot = 0;
       runtime.forgeLock = false;
       runtime.promptShownAt = Date.now();
+      updateForgeBladeHeat(0, spec.items.length);
 
       const confPartners = getTopConfusionPartnerIds(entry.id)
         .map(id => getAllEntries().find(x => x.id === id))
         .filter(Boolean);
       const extraSources = [...confPartners, ...pickDistractors(entry, getDistractorPool(), 6, 'hard')];
+      const totalBtns = spec.items.length >= 4 ? 8 : 6;
+      const wantDist = Math.max(2, totalBtns - spec.items.length);
 
       if (spec.mode === 'compound') {
-        // Ablenker-Kanji: Bevorzugt optisch täuschend ähnliche Zwillinge aus KANJI_SIMILAR_GROUPS & Verwechslungen!
         const neededChars = new Set(spec.chars);
         const distChars = [];
         const addDistChar = (ch) => {
@@ -3894,7 +4074,6 @@
           if (distChars.length >= 8) break;
           addDistChar(k);
         }
-        const wantDist = Math.max(3, 6 - spec.items.length);
         const pickedDist = shuffleCopy(distChars).slice(0, wantDist).map((ch, idx) => {
           const info = getKanjiMetaInfo(ch, null);
           const mean = (info && info[0] && info[0] !== 'Kanji') ? info[0] : ch;
@@ -3905,7 +4084,6 @@
           ...pickedDist
         ]);
       } else {
-        // Radikal-Modus: NUR saubere, lesbare Radikal-Bausteine ohne Symbol-Duplikate!
         const neededKeys = new Set(spec.items.map(i => i.key));
         const neededSymbols = new Set(spec.items.map(i => i.symbol));
         const distParts = [];
@@ -3929,7 +4107,6 @@
           if (distParts.length >= 8) break;
           String(KANJI_COMPONENTS[k][1] || '').split('+').forEach(addPart);
         }
-        const wantDist = Math.max(3, 6 - spec.items.length);
         runtime.forgeOptions = shuffleCopy([
           ...spec.items.map((it, idx) => ({ id: `ok_${idx}`, key: it.key, symbol: it.symbol, label: it.label, isNeeded: true, used: false })),
           ...distParts.slice(0, wantDist).map((it, idx) => ({ id: `no_${idx}`, key: it.key, symbol: it.symbol, label: it.label, isNeeded: false, used: false }))
@@ -3938,30 +4115,26 @@
 
       const goalDisp = runtime.sessionGoalTotal || runtime.sessionPool.length || 6;
       if ($('forgeCounterPill')) $('forgeCounterPill').textContent = `⚒️ ${Math.min(goalDisp, runtime.solved + 1)}/${goalDisp}`;
-      if ($('forgeModeBadge')) {
-        $('forgeModeBadge').textContent = spec.mode === 'compound'
-          ? t('⚔️ Wort-Kanji schmieden', '⚔️ Forge compound')
-          : t('🔥 Radikale schmieden', '🔥 Forge radicals');
-      }
+      if ($('forgeModeBadge')) $('forgeModeBadge').textContent = getForgeLayoutBadgeText(spec);
       if ($('forgeEmoji')) $('forgeEmoji').textContent = entry.scene || '⚒️';
       if ($('forgeMeaning')) $('forgeMeaning').textContent = store.settings.lang === 'en' ? (entry.en || entry.de) : entry.de;
       if ($('forgeReading')) $('forgeReading').textContent = entry.kana;
       if ($('forgeWordHint')) {
         if (spec.mode === 'compound') {
           $('forgeWordHint').textContent = t(
-            `Schmiede die ${spec.items.length} Kanji der Reihe nach (1. → ${spec.items.length}.)!`,
-            `Forge the ${spec.items.length} Kanji in order (1st → ${spec.items.length}.)!`
+            `Setze die ${spec.items.length} Kanji an die richtige Stelle (Feld antippbar!)`,
+            `Place the ${spec.items.length} Kanji in their slots (tap any slot!)`
           );
-        } else if (entry.kanji && entry.kanji.length > 1) {
-          const masked = entry.kanji.replace(spec.ch, '【？】');
+        } else if (spec.positional) {
+          const masked = (entry.kanji && entry.kanji.length > 1) ? ` in ${entry.kanji.replace(spec.ch, '【？】')}` : '';
           $('forgeWordHint').textContent = t(
-            `Schmiede das Kanji in ${masked} aus ${spec.items.length} Bausteinen`,
-            `Forge the Kanji in ${masked} from ${spec.items.length} radicals`
+            `Schmiede ${spec.items.length} Bausteine${masked} an die richtige Position!`,
+            `Forge ${spec.items.length} radicals${masked} into the right positions!`
           );
         } else {
           $('forgeWordHint').textContent = t(
-            `Schmiede die ${spec.items.length} passenden Bausteine zusammen`,
-            `Forge the ${spec.items.length} matching radicals together`
+            `Schmiede die ${spec.items.length} Bausteine im Tiegel zusammen`,
+            `Forge the ${spec.items.length} radicals together in the crucible`
           );
         }
       }
@@ -3969,15 +4142,50 @@
         $('forgeResultKanji').textContent = spec.mode === 'compound' ? spec.word : spec.ch;
         $('forgeResultKanji').classList.add('hidden');
       }
+      const firstLbl = spec.items[0] ? spec.items[0].slotLabel : '';
       if ($('forgeTipLine')) {
-        $('forgeTipLine').textContent = spec.mode === 'compound'
-          ? t(`Gesucht: 1. Kanji`, `Target: 1st Kanji`)
-          : t(`Tippe ${spec.items.length} Bausteine für den Amboss`, `Tap ${spec.items.length} radicals for the anvil`);
+        $('forgeTipLine').textContent = spec.positional
+          ? t(`Aktives Feld: ${firstLbl} (oder anderes Feld in der Gussform antippen!)`, `Active slot: ${firstLbl} (or tap another slot in the mold!)`)
+          : t(`Tippe ${spec.items.length} passende Bausteine für den Tiegel`, `Tap ${spec.items.length} matching radicals for the crucible`);
       }
       if ($('forgeHintBtn')) $('forgeHintBtn').textContent = t('🔥 Schmiede-Tipp', '🔥 Forge Hint');
 
+      // Direkt beim Laden des neuen Wortes die japanische Lesung abspielen!
+      sfx.speak(entry.kana, false, 'ja-JP');
+
       renderForgeBoard();
       updateHud();
+    }
+
+    function createForgeSlotEl(idx, compact = false) {
+      const target = runtime.forgeTarget;
+      const item = target.items[idx];
+      const chosen = runtime.forgePlaced[idx];
+      const isActive = !chosen && target.positional && idx === runtime.forgeActiveSlot;
+
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.disabled = Boolean(chosen) || runtime.forgeLock || !target.positional;
+      const padCls = compact ? 'px-2 py-1 min-w-[54px] min-h-[38px]' : 'px-3 py-1.5 min-w-[74px] min-h-[48px]';
+      if (chosen) {
+        el.className = `forge-anvil-slot-filled ${padCls} rounded-xl flex flex-col items-center justify-center anim-pop`;
+        const subTxt = target.mode === 'compound' ? chosen.meaning : chosen.label;
+        el.innerHTML = `<span class="jp ${compact ? 'text-lg' : 'text-2xl'} font-black text-amber-100 leading-none">${escapeHtml(chosen.symbol)}</span><span class="text-[9px] font-bold text-amber-200/95 leading-tight mt-0.5 max-w-[76px] truncate">${escapeHtml(subTxt)}</span>`;
+      } else {
+        el.className = `forge-anvil-slot ${isActive ? 'forge-anvil-slot-active' : 'opacity-80 hover:opacity-100'} ${padCls} rounded-xl flex flex-col items-center justify-center ${target.positional ? 'cursor-pointer' : ''}`;
+        el.innerHTML = `<span class="text-[9px] font-black ${isActive ? 'text-amber-300' : 'text-orange-200/80'} leading-none">${escapeHtml(item.slotLabel)}</span><span class="${compact ? 'text-xs' : 'text-sm'} font-black ${isActive ? 'text-white' : 'text-orange-300/75'} leading-tight">？</span>`;
+        if (target.positional) {
+          el.addEventListener('click', () => {
+            if (runtime.forgeLock || runtime.forgePlaced[idx]) return;
+            runtime.forgeActiveSlot = idx;
+            target.hintStage = 0;
+            if ($('forgeHintBtn')) $('forgeHintBtn').textContent = t('🔥 Schmiede-Tipp', '🔥 Forge Hint');
+            if ($('forgeTipLine')) $('forgeTipLine').textContent = t(`Aktives Feld: ${item.slotLabel}`, `Active slot: ${item.slotLabel}`);
+            renderForgeBoard();
+          });
+        }
+      }
+      return el;
     }
 
     function renderForgeBoard() {
@@ -3986,38 +4194,151 @@
       const grid = $('forgePartsGrid');
       if (!target || !slotsWrap || !grid) return;
 
-      slotsWrap.innerHTML = '';
-      for (let i = 0; i < target.items.length; i++) {
-        if (i > 0) {
-          const plus = document.createElement('span');
-          plus.className = 'text-base font-black text-orange-300';
-          plus.textContent = '+';
-          slotsWrap.appendChild(plus);
-        }
-        const chosen = runtime.forgePicked[i];
-        const isNext = !chosen && i === runtime.forgePicked.length;
-        const slot = document.createElement('div');
-        if (chosen) {
-          slot.className = 'forge-anvil-slot-filled px-3.5 py-2 rounded-2xl flex flex-col items-center justify-center min-w-[66px] anim-pop';
-          const subTxt = target.mode === 'compound' ? chosen.meaning : chosen.label;
-          slot.innerHTML = `<span class="jp text-2xl font-black text-amber-100 leading-none">${escapeHtml(chosen.symbol)}</span><span class="text-[10px] font-bold text-amber-200/95 leading-tight mt-0.5 max-w-[84px] truncate">${escapeHtml(subTxt)}</span>`;
-        } else {
-          slot.className = `forge-anvil-slot px-4 py-2.5 rounded-2xl flex flex-col items-center justify-center min-w-[66px] ${isNext ? 'ring-2 ring-amber-400/75' : 'opacity-75'}`;
-          slot.innerHTML = target.mode === 'compound'
-            ? `<span class="text-xs font-black text-amber-300">${i + 1}. ？</span>`
-            : `<span class="text-base font-black text-orange-300/75">？</span>`;
-        }
-        slotsWrap.appendChild(slot);
-      }
+      const filledCount = runtime.forgePlaced.filter(Boolean).length;
+      updateForgeBladeHeat(filledCount, target.items.length);
 
+      slotsWrap.innerHTML = '';
+      const frame = document.createElement('div');
+      frame.className = 'forge-mold-frame inline-flex items-center justify-center';
+      const ly = target.layout;
+
+      if (ly === 'compound' || ly === 'combo') {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-center gap-1.5 flex-wrap';
+        target.items.forEach((_, idx) => {
+          if (idx > 0 && ly === 'combo') {
+            const plus = document.createElement('span');
+            plus.className = 'text-sm font-black text-orange-300';
+            plus.textContent = '+';
+            row.appendChild(plus);
+          }
+          row.appendChild(createForgeSlotEl(idx, target.items.length >= 4));
+        });
+        frame.appendChild(row);
+      } else if (ly === 'lr') {
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-2 gap-1.5 min-w-[168px]';
+        row.appendChild(createForgeSlotEl(0));
+        row.appendChild(createForgeSlotEl(1));
+        frame.appendChild(row);
+      } else if (ly === 'tb') {
+        const col = document.createElement('div');
+        col.className = 'flex flex-col gap-1.5 min-w-[144px]';
+        col.appendChild(createForgeSlotEl(0, true));
+        col.appendChild(createForgeSlotEl(1, true));
+        frame.appendChild(col);
+      } else if (ly === 'enc' || ly === 'enc_tb') {
+        const outerChosen = runtime.forgePlaced[0];
+        const outerActive = !outerChosen && runtime.forgeActiveSlot === 0;
+        const box = document.createElement('div');
+        box.className = `forge-enc-outer ${outerChosen ? 'forge-enc-outer-filled' : (outerActive ? 'forge-enc-outer-active' : '')}`;
+        const hdr = document.createElement('button');
+        hdr.type = 'button';
+        hdr.disabled = Boolean(outerChosen) || runtime.forgeLock;
+        hdr.className = 'flex items-center justify-between gap-2 px-2 py-0.5 rounded-lg bg-stone-950/65 text-left cursor-pointer';
+        hdr.innerHTML = outerChosen
+          ? `<span class="text-[10px] font-black text-amber-200">${escapeHtml(target.items[0].slotLabel)}</span><span class="jp text-xl font-black text-amber-100 leading-none">${escapeHtml(outerChosen.symbol)} <span class="text-[10px] font-bold text-amber-200">${escapeHtml(outerChosen.label)}</span></span>`
+          : `<span class="text-[10px] font-black ${outerActive ? 'text-amber-300' : 'text-orange-200/80'}">${escapeHtml(target.items[0].slotLabel)}</span><span class="text-xs font-black text-white">？</span>`;
+        if (!outerChosen) {
+          hdr.addEventListener('click', () => {
+            if (runtime.forgeLock) return;
+            runtime.forgeActiveSlot = 0;
+            if ($('forgeTipLine')) $('forgeTipLine').textContent = t(`Aktives Feld: ${target.items[0].slotLabel}`, `Active slot: ${target.items[0].slotLabel}`);
+            renderForgeBoard();
+          });
+        }
+        box.appendChild(hdr);
+        const innerWrap = document.createElement('div');
+        innerWrap.className = 'pl-3 pr-1 flex flex-col gap-1';
+        innerWrap.appendChild(createForgeSlotEl(1, true));
+        if (ly === 'enc_tb') innerWrap.appendChild(createForgeSlotEl(2, true));
+        box.appendChild(innerWrap);
+        frame.appendChild(box);
+      } else if (ly === 'tmb') {
+        const col = document.createElement('div');
+        col.className = 'flex flex-col gap-1 min-w-[144px]';
+        [0, 1, 2].forEach(i => col.appendChild(createForgeSlotEl(i, true)));
+        frame.appendChild(col);
+      } else if (ly === 't_lr') {
+        const col = document.createElement('div');
+        col.className = 'flex flex-col gap-1 min-w-[168px]';
+        col.appendChild(createForgeSlotEl(0, true));
+        const bot = document.createElement('div');
+        bot.className = 'grid grid-cols-2 gap-1';
+        bot.appendChild(createForgeSlotEl(1, true));
+        bot.appendChild(createForgeSlotEl(2, true));
+        col.appendChild(bot);
+        frame.appendChild(col);
+      } else if (ly === 'tb_r') {
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-2 gap-1.5 items-stretch min-w-[172px]';
+        const left = document.createElement('div');
+        left.className = 'flex flex-col gap-1';
+        left.appendChild(createForgeSlotEl(0, true));
+        left.appendChild(createForgeSlotEl(1, true));
+        row.appendChild(left);
+        row.appendChild(createForgeSlotEl(2, true));
+        frame.appendChild(row);
+      } else if (ly === 'l_tb') {
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-2 gap-1.5 items-stretch min-w-[172px]';
+        row.appendChild(createForgeSlotEl(0, true));
+        const right = document.createElement('div');
+        right.className = 'flex flex-col gap-1';
+        right.appendChild(createForgeSlotEl(1, true));
+        right.appendChild(createForgeSlotEl(2, true));
+        row.appendChild(right);
+        frame.appendChild(row);
+      } else if (ly === 't_enc') {
+        const col = document.createElement('div');
+        col.className = 'flex flex-col gap-1 min-w-[168px]';
+        col.appendChild(createForgeSlotEl(0, true));
+        const bot = document.createElement('div');
+        bot.className = 'grid grid-cols-2 gap-1';
+        bot.appendChild(createForgeSlotEl(1, true));
+        bot.appendChild(createForgeSlotEl(2, true));
+        col.appendChild(bot);
+        frame.appendChild(col);
+      } else if (ly === 'l3_r') {
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-2 gap-1.5 items-stretch min-w-[178px]';
+        const left = document.createElement('div');
+        left.className = 'flex flex-col gap-1';
+        [0, 1, 2].forEach(i => left.appendChild(createForgeSlotEl(i, true)));
+        row.appendChild(left);
+        row.appendChild(createForgeSlotEl(3, true));
+        frame.appendChild(row);
+      } else if (ly === 'grid2x2') {
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-2 gap-1.5 min-w-[172px]';
+        const left = document.createElement('div');
+        left.className = 'flex flex-col gap-1';
+        left.appendChild(createForgeSlotEl(0, true));
+        left.appendChild(createForgeSlotEl(1, true));
+        const right = document.createElement('div');
+        right.className = 'flex flex-col gap-1';
+        right.appendChild(createForgeSlotEl(2, true));
+        right.appendChild(createForgeSlotEl(3, true));
+        row.appendChild(left);
+        row.appendChild(right);
+        frame.appendChild(row);
+      } else {
+        const col = document.createElement('div');
+        col.className = 'grid grid-cols-2 gap-1 min-w-[172px]';
+        target.items.forEach((_, idx) => col.appendChild(createForgeSlotEl(idx, true)));
+        frame.appendChild(col);
+      }
+      slotsWrap.appendChild(frame);
+
+      grid.className = runtime.forgeOptions.length > 6 ? 'grid grid-cols-4 gap-1.5' : 'grid grid-cols-3 gap-2';
       grid.innerHTML = '';
       runtime.forgeOptions.forEach(opt => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.disabled = opt.used || runtime.forgeLock;
         btn.className = opt.used
-          ? 'py-2.5 px-2 rounded-2xl bg-amber-500/20 border border-amber-400/50 flex flex-col items-center justify-center min-h-[62px] opacity-35'
-          : 'forge-stone-btn py-2.5 px-2 rounded-2xl flex flex-col items-center justify-center min-h-[62px] cursor-pointer';
+          ? 'py-2 px-1.5 rounded-2xl bg-amber-500/20 border border-amber-400/50 flex flex-col items-center justify-center min-h-[58px] opacity-35'
+          : 'forge-stone-btn py-2 px-1.5 rounded-2xl flex flex-col items-center justify-center min-h-[58px] cursor-pointer';
         if (target.mode === 'compound') {
           btn.innerHTML = `<span class="jp text-2xl sm:text-3xl font-black leading-none">${escapeHtml(opt.symbol)}</span>`;
         } else {
@@ -4033,29 +4354,40 @@
       sfx.unlock(true);
       const target = runtime.forgeTarget;
 
-      // Prüfen, ob dieser Stein JETZT korrekt ist (Komposit: exakte Reihenfolge! Radikal: beliebige Reihenfolge!)
-      let isRightNow = false;
-      let wrongOrderPos = -1;
-      const nextIdx = runtime.forgePicked.length;
-      const expectedItem = target.items[nextIdx];
+      // Aktives freies Feld bestimmen
+      let slotIdx = runtime.forgeActiveSlot;
+      if (slotIdx < 0 || slotIdx >= target.items.length || runtime.forgePlaced[slotIdx]) {
+        slotIdx = runtime.forgePlaced.findIndex(x => !x);
+        runtime.forgeActiveSlot = slotIdx;
+      }
+      const expectedItem = target.items[slotIdx];
 
-      if (target.mode === 'compound') {
+      let isRightNow = false;
+      let otherEmptyIdx = -1;
+
+      if (target.positional) {
         if (expectedItem && opt.symbol === expectedItem.symbol) {
           isRightNow = true;
         } else {
-          const laterIdx = target.items.findIndex((it, idx) => idx > nextIdx && it.symbol === opt.symbol);
-          if (laterIdx >= 0) wrongOrderPos = laterIdx + 1;
+          otherEmptyIdx = target.items.findIndex((it, idx) => !runtime.forgePlaced[idx] && it.symbol === opt.symbol);
         }
       } else {
-        isRightNow = Boolean(opt.isNeeded);
+        // Freier Tiegel (überlagerte Strich-Kanji wie 東/本/中)
+        const matchSlot = target.items.findIndex((it, idx) => !runtime.forgePlaced[idx] && it.symbol === opt.symbol);
+        if (matchSlot >= 0) {
+          isRightNow = true;
+          slotIdx = matchSlot;
+        }
       }
 
       if (isRightNow) {
         opt.used = true;
         target.hintStage = 0;
         if ($('forgeHintBtn')) $('forgeHintBtn').textContent = t('🔥 Schmiede-Tipp', '🔥 Forge Hint');
-        runtime.forgePicked.push(opt);
-        const isComplete = runtime.forgePicked.length >= target.items.length;
+        runtime.forgePlaced[slotIdx] = opt;
+        const nextEmpty = runtime.forgePlaced.findIndex(x => !x);
+        runtime.forgeActiveSlot = nextEmpty >= 0 ? nextEmpty : 0;
+        const isComplete = nextEmpty === -1;
         triggerForgeStrikeFx(isComplete);
         renderForgeBoard();
 
@@ -4074,32 +4406,21 @@
           handleEntrySuccess(target.entry, 26, 4800, `⚒️ ${forgedText} ✓`, Boolean(target.usedHint));
           if (runtime.activeGame === 'forge') store.bestForge = Math.max(store.bestForge || 0, runtime.score);
           const advance = () => { if (runtime.activeGame === 'forge') nextForgeRound(); };
-          if (!isTutorQuietAudio()) {
-            sfx.speakThen(target.entry.kana, advance, { minDelayMs: 950, maxWaitMs: 2100, afterEndMs: 280 });
-          } else {
-            setTimeout(advance, 1000);
-          }
+          sfx.speakThen(target.entry.kana, advance, { minDelayMs: 900, afterEndMs: 260 });
         } else {
           sfx.forgeStrike();
+          const nextItem = target.items[nextEmpty];
           if ($('forgeTipLine')) {
-            if (target.mode === 'compound') {
-              $('forgeTipLine').textContent = t(
-                `🔥 ${opt.symbol} (${opt.meaning}) sitzt! Jetzt Stelle ${runtime.forgePicked.length + 1}…`,
-                `🔥 ${opt.symbol} (${opt.meaning}) locked! Now slot ${runtime.forgePicked.length + 1}…`
-              );
-            } else {
-              const rem = target.items.length - runtime.forgePicked.length;
-              $('forgeTipLine').textContent = t(
-                `🔥 ${opt.symbol} (${opt.label}) glüht! Noch ${rem} Baustein${rem === 1 ? '' : 'e'}…`,
-                `🔥 ${opt.symbol} (${opt.label}) glowing! ${rem} radical${rem === 1 ? '' : 's'} left…`
-              );
-            }
+            const placedLbl = target.mode === 'compound' ? opt.meaning : opt.label;
+            $('forgeTipLine').textContent = target.positional
+              ? t(`🔥 ${opt.symbol} (${placedLbl}) sitzt! Jetzt: ${nextItem.slotLabel}`, `🔥 ${opt.symbol} (${placedLbl}) forged! Next: ${nextItem.slotLabel}`)
+              : t(`🔥 ${opt.symbol} (${placedLbl}) glüht! Noch ${runtime.forgePlaced.filter(x => !x).length} Baustein…`, `🔥 ${opt.symbol} (${placedLbl}) glowing! ${runtime.forgePlaced.filter(x => !x).length} left…`);
           }
         }
         return;
       }
 
-      // Falscher Stein oder falsche Reihenfolge -> sanfter Abzug (-0.5 ❤️) + sofort logische Erklärung auf dem Amboss!
+      // Falscher Baustein oder falsche Position -> sanfter Abzug (-0.5 ❤️) + sofort räumliche Erklärung!
       if (btnEl) {
         btnEl.classList.add('border-rose-500', 'bg-rose-500/25', 'anim-shake');
         setTimeout(() => btnEl.classList.remove('border-rose-500', 'bg-rose-500/25', 'anim-shake'), 380);
@@ -4107,38 +4428,38 @@
       target.mistakes = (target.mistakes || 0) + 1;
 
       const recipe = target.mode === 'compound'
-        ? target.items.map(i => `${i.symbol} (${i.meaning})`).join(' + ')
-        : target.items.map(i => `${i.symbol} (${i.label})`).join(' + ');
+        ? target.items.map(i => `${i.slotLabel}: ${i.symbol} (${i.meaning})`).join(' · ')
+        : target.items.map(i => `${i.slotLabel}: ${i.symbol} (${i.label})`).join(' · ');
+      const optDesc = target.mode === 'compound' ? opt.meaning : opt.label;
       let liveMsg = '';
-      if (target.mode === 'compound') {
-        if (wrongOrderPos > 0) {
-          liveMsg = t(
-            `↕️ ${opt.symbol} (${opt.meaning}) kommt erst an Stelle ${wrongOrderPos}! Zuerst Stelle ${nextIdx + 1} („${expectedItem.meaning}“)!`,
-            `↕️ ${opt.symbol} (${opt.meaning}) goes in slot ${wrongOrderPos}! Slot ${nextIdx + 1} (“${expectedItem.meaning}”) comes first!`
-          );
-        } else {
-          liveMsg = t(
-            `❌ ${opt.symbol} = „${opt.meaning}“ — für Stelle ${nextIdx + 1} brauchst du „${expectedItem.meaning}“!`,
-            `❌ ${opt.symbol} = “${opt.meaning}” — slot ${nextIdx + 1} needs “${expectedItem.meaning}”!`
-          );
-        }
+      if (otherEmptyIdx >= 0) {
+        const rightSlotLbl = target.items[otherEmptyIdx].slotLabel;
+        liveMsg = t(
+          `↕️ ${opt.symbol} (${optDesc}) gehört nach „${rightSlotLbl}“ — erst Feld „${rightSlotLbl}“ antippen oder „${expectedItem.slotLabel}“ füllen!`,
+          `↕️ ${opt.symbol} (${optDesc}) belongs in “${rightSlotLbl}” — tap “${rightSlotLbl}” first or fill “${expectedItem.slotLabel}”!`
+        );
+      } else if (target.mode === 'compound') {
+        liveMsg = t(
+          `❌ ${opt.symbol} = „${optDesc}“ — für ${expectedItem.slotLabel} brauchst du „${expectedItem.meaning}“!`,
+          `❌ ${opt.symbol} = “${optDesc}” — ${expectedItem.slotLabel} needs “${expectedItem.meaning}”!`
+        );
       } else {
         liveMsg = t(
-          `❌ ${opt.symbol} (${opt.label}) gehört nicht zu „${target.meaning}“!`,
-          `❌ ${opt.symbol} (${opt.label}) is not part of “${target.meaning}”!`
+          `❌ ${opt.symbol} (${optDesc}) gehört nicht zu „${target.meaning}“!`,
+          `❌ ${opt.symbol} (${optDesc}) is not part of “${target.meaning}”!`
         );
       }
       if ($('forgeTipLine')) $('forgeTipLine').textContent = liveMsg;
 
       const forgedWord = target.mode === 'compound' ? target.word : target.ch;
       const correctMain = `${forgedWord} (${target.entry.kana})`;
-      const fullReason = `${forgedWord} = ${recipe}.${target.entry.kanjiHint ? ` ${target.entry.kanjiHint}` : (target.entry.bridge ? ` ${target.entry.bridge}` : '')}`;
+      const fullReason = `${forgedWord} → ${recipe}.${target.entry.kanjiHint ? ` ${target.entry.kanjiHint}` : (target.entry.bridge ? ` ${target.entry.bridge}` : '')}`;
 
       handleEntryFailure(target.entry, {
         icon: target.entry.scene || '⛩️',
-        userChoice: target.mode === 'compound'
-          ? `${t('Falsch gewählt', 'Picked')}: ${opt.symbol} (${opt.meaning})`
-          : `${t('Falscher Baustein', 'Wrong radical')}: ${opt.symbol} (${opt.label})`,
+        userChoice: otherEmptyIdx >= 0
+          ? `${t('Falsche Position', 'Wrong position')}: ${opt.symbol} → ${expectedItem.slotLabel}`
+          : `${t('Falscher Baustein', 'Wrong part')}: ${opt.symbol} (${optDesc})`,
         correctMain,
         correctSub: `${target.entry.de} • ${target.entry.en}`,
         reason: fullReason,
@@ -4150,12 +4471,11 @@
       }
       if (runtime.lives <= 0) { endSession(false); return; }
 
-      // Korrektur-Modal erst beim 2. Fehler am selben Wort (oder bei Policy "always"), damit man 1× selbst nachkorrigieren kann!
       const showPopup = getErrorExplainPolicy() === 'always' || (getErrorExplainPolicy() !== 'never' && target.mistakes >= 2);
       if (showPopup) {
         showCorrectionModal({
-          title: t('⛩️ Schmiede-Rezept', '⛩️ Forge Recipe'),
-          userChoice: target.mode === 'compound' ? `${opt.symbol} (${opt.meaning})` : `${opt.symbol} (${opt.label})`,
+          title: t('⛩️ Schmiede-Bauplan', '⛩️ Forge Blueprint'),
+          userChoice: `${opt.symbol} (${optDesc})`,
           correctMain,
           correctSub: `${target.entry.de} • ${target.entry.en}`,
           reason: fullReason,
@@ -4170,43 +4490,29 @@
       if (runtime.activeGame !== 'forge' || runtime.forgeLock || !runtime.forgeTarget) return;
       sfx.unlock(true);
       const target = runtime.forgeTarget;
-      const nextIdx = runtime.forgePicked.length;
-
-      if (target.mode === 'compound') {
-        const expected = target.items[nextIdx];
-        if (!expected) return;
-        const matchOpt = runtime.forgeOptions.find(o => !o.used && o.symbol === expected.symbol);
-        if (!matchOpt) return;
-        target.usedHint = true;
-        if ((target.hintStage || 0) === 0) {
-          target.hintStage = 1;
-          if ($('forgeTipLine')) {
-            $('forgeTipLine').textContent = t(
-              `💡 Tipp für Stelle ${nextIdx + 1}: bedeutet „${expected.meaning}“ (nochmal tippen = einsetzen)`,
-              `💡 Hint for slot ${nextIdx + 1}: means “${expected.meaning}” (tap again to place)`
-            );
-          }
-          if ($('forgeHintBtn')) $('forgeHintBtn').textContent = t('⚒️ Stein einsetzen', '⚒️ Place stone');
-          return;
-        }
-        handleForgePartTap(matchOpt, null);
-      } else {
-        const nextMissing = runtime.forgeOptions.find(o => o.isNeeded && !o.used);
-        if (!nextMissing) return;
-        target.usedHint = true;
-        if ((target.hintStage || 0) === 0) {
-          target.hintStage = 1;
-          if ($('forgeTipLine')) {
-            $('forgeTipLine').textContent = t(
-              `💡 Tipp: Gesuchter Baustein bedeutet „${nextMissing.label}“ (nochmal tippen = einsetzen)`,
-              `💡 Hint: Needed radical means “${nextMissing.label}” (tap again to place)`
-            );
-          }
-          if ($('forgeHintBtn')) $('forgeHintBtn').textContent = t('⚒️ Stein einsetzen', '⚒️ Place stone');
-          return;
-        }
-        handleForgePartTap(nextMissing, null);
+      let slotIdx = runtime.forgeActiveSlot;
+      if (slotIdx < 0 || slotIdx >= target.items.length || runtime.forgePlaced[slotIdx]) {
+        slotIdx = runtime.forgePlaced.findIndex(x => !x);
+        runtime.forgeActiveSlot = slotIdx;
       }
+      const expected = target.items[slotIdx];
+      if (!expected) return;
+      const matchOpt = runtime.forgeOptions.find(o => !o.used && o.symbol === expected.symbol);
+      if (!matchOpt) return;
+      target.usedHint = true;
+      const desc = target.mode === 'compound' ? expected.meaning : expected.label;
+      if ((target.hintStage || 0) === 0) {
+        target.hintStage = 1;
+        if ($('forgeTipLine')) {
+          $('forgeTipLine').textContent = t(
+            `💡 Tipp für ${expected.slotLabel}: bedeutet „${desc}“ (nochmal tippen = einsetzen)`,
+            `💡 Hint for ${expected.slotLabel}: means “${desc}” (tap again to place)`
+          );
+        }
+        if ($('forgeHintBtn')) $('forgeHintBtn').textContent = t('⚒️ Stein einsetzen', '⚒️ Place stone');
+        return;
+      }
+      handleForgePartTap(matchOpt, null);
     }
 
     /**
@@ -4387,6 +4693,10 @@
       runtime.izaAdvanceFn = null;
       runtime.promptShownAt = Date.now();
       sfx.izakayaNoren();
+      // Direkt beim Laden des neuen Satzes die Bedeutung (DE/EN) ansagen — ohne die japanische Lösung zu verraten!
+      const cueLang = (store.settings && store.settings.lang === 'en') ? 'en-US' : 'de-DE';
+      const cueText = String(runtime.izaSentence.transBefore || '').replace(/\[|\]/g, '').trim();
+      if (cueText) sfx.speak(cueText, false, cueLang);
 
       const goalDisp = runtime.sessionGoalTotal || runtime.sessionPool.length || 6;
       if ($('izaProgressPill')) $('izaProgressPill').textContent = `🏮 ${Math.min(goalDisp, runtime.solved + 1)}/${goalDisp}`;
@@ -4423,7 +4733,7 @@
         choices.forEach((c, idx) => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `izakaya-kifuda izakaya-kifuda-c${idx % 4} pt-5 pb-3 px-2.5 text-center flex flex-col items-center justify-center min-h-[82px] cursor-pointer`;
+          btn.className = `izakaya-kifuda izakaya-kifuda-c${idx % 4} pt-6 pb-3 px-2.5 text-center flex flex-col items-center justify-center min-h-[82px] cursor-pointer`;
           // Respektiert im Spiele-Tab frei die Schriftwahl (Kana / Kanji / Beides) & im Onsen exakt die Stufe (Kana vs. pures Kanji ohne Furigana)!
           if (jpDisp === 'kana') {
             const len = [...c.kana].length;
@@ -4497,7 +4807,7 @@
         handleEntrySuccess(target, 24, 3400, `🏮 ${solvedDisplay} ✓`);
         if (runtime.activeGame === 'izakaya') store.bestIzakaya = Math.max(store.bestIzakaya || 0, runtime.score);
 
-        // Sauberes Timing: Satz komplett zu Ende lesen lassen, BEVOR das nächste Wort erscheint (oder Tafel tippen!)
+        // Sauberes Timing: Satz komplett zu Ende lesen lassen (NIEMALS abschneiden!), BEVOR das nächste Wort erscheint (oder Tafel tippen!)
         let moved = false;
         const advanceNow = () => {
           if (moved || runtime.activeGame !== 'izakaya') return;
@@ -4507,7 +4817,7 @@
           nextIzakayaRound();
         };
         runtime.izaAdvanceFn = advanceNow;
-        sfx.speakThen(sent.jpFull, advanceNow, { minDelayMs: 850, maxWaitMs: 3200, afterEndMs: 280, maxStartDelayMs: 650 });
+        sfx.speakThen(sent.jpFull, advanceNow, { minDelayMs: 850, afterEndMs: 280 });
       } else {
         if (btnEl) btnEl.classList.add('izakaya-kifuda-miss', 'anim-shake');
         if ($('izaChefSpeech')) {
@@ -4532,10 +4842,10 @@
           runtime.izaQueue.push(target);
         }
         if (!explain) {
-          setTimeout(() => {
+          sfx.waitForSpeechThen(() => {
             if (runtime.lives <= 0) endSession(false);
             else if (runtime.activeGame === 'izakaya') nextIzakayaRound();
-          }, 580);
+          }, { minDelayMs: 580, afterEndMs: 180 });
           return;
         }
         showCorrectionModal({
@@ -6243,10 +6553,11 @@ ${rawNotes}`;
     $('toggleSfxBtn').addEventListener('click', () => {
       store.settings.soundEffects = !store.settings.soundEffects;
       if (!store.settings.soundEffects) {
-        sfx.stopAmbience();
+        sfx.stopAmbience(false);
         sfx.pauseIosPlaybackSession();
       } else {
         sfx.unlock();
+        sfx.syncAmbienceForView(runtime.activeViewId);
       }
       persist();
       renderSettingsTab();
@@ -6551,13 +6862,15 @@ ${rawNotes}`;
       $('forgeResetBtn').addEventListener('click', () => {
         if (!runtime.forgeTarget || runtime.forgeLock) return;
         sfx.unlock(true);
-        runtime.forgePicked = [];
+        runtime.forgePlaced = new Array(runtime.forgeTarget.items.length).fill(null);
+        runtime.forgeActiveSlot = 0;
         runtime.forgeTarget.hintStage = 0;
         runtime.forgeOptions.forEach(o => { o.used = false; });
         if ($('forgeHintBtn')) $('forgeHintBtn').textContent = t('🔥 Schmiede-Tipp', '🔥 Forge Hint');
         if ($('forgeTipLine')) {
-          $('forgeTipLine').textContent = runtime.forgeTarget.mode === 'compound'
-            ? t('Amboss geleert — starte wieder mit dem 1. Kanji!', 'Anvil cleared — start again with the 1st Kanji!')
+          const firstLbl = runtime.forgeTarget.items[0] ? runtime.forgeTarget.items[0].slotLabel : '';
+          $('forgeTipLine').textContent = runtime.forgeTarget.positional
+            ? t(`Amboss geleert — starte wieder mit ${firstLbl}!`, `Anvil cleared — start again with ${firstLbl}!`)
             : t('Amboss geleert — wähle die passenden Bausteine!', 'Anvil cleared — pick the matching radicals!');
         }
         renderForgeBoard();
@@ -6750,12 +7063,13 @@ ${rawNotes}`;
       store.settings.soundEffects = !anyOn;
       store.settings.speechEnabled = !anyOn;
       if (anyOn) {
-        sfx.stopAmbience();
+        sfx.stopAmbience(false);
         sfx.pauseIosPlaybackSession();
         try { sfx.audioEl.pause(); } catch (e) {}
         try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
       } else {
         sfx.unlock();
+        sfx.syncAmbienceForView(runtime.activeViewId);
       }
       persist();
       syncAudioButtons();
@@ -6781,8 +7095,20 @@ ${rawNotes}`;
     $('learnListFilter').addEventListener('change', e => { runtime.learnFilter = e.target.value; runtime.learnIndex = 0; renderLearnTab(); });
     $('learnCardViewBtn').addEventListener('click', () => setLearnViewMode('card'));
     $('learnGridViewBtn').addEventListener('click', () => setLearnViewMode('list'));
-    $('lcPrevBtn').addEventListener('click', () => { runtime.learnIndex--; renderLearnTab(); });
-    $('lcNextBtn').addEventListener('click', () => { runtime.learnIndex++; renderLearnTab(); });
+    $('lcPrevBtn').addEventListener('click', () => {
+      sfx.unlock();
+      runtime.learnIndex--;
+      renderLearnTab();
+      const e = getLearnFilteredEntries()[runtime.learnIndex];
+      if (e) sfx.speak(e.kana, false, 'ja-JP');
+    });
+    $('lcNextBtn').addEventListener('click', () => {
+      sfx.unlock();
+      runtime.learnIndex++;
+      renderLearnTab();
+      const e = getLearnFilteredEntries()[runtime.learnIndex];
+      if (e) sfx.speak(e.kana, false, 'ja-JP');
+    });
     $('lcAudioBtn').addEventListener('click', () => { sfx.unlock(); const e = getLearnFilteredEntries()[runtime.learnIndex]; if (e) sfx.speak(e.kana, true, 'ja-JP'); });
     $('lcDueNowBtn').addEventListener('click', () => { const e = getLearnFilteredEntries()[runtime.learnIndex]; if (e) { recordSrsReview(e.id, false, 8000); renderLearnTab(); } });
     $('lcEditNoteBtn').addEventListener('click', () => {
@@ -7019,7 +7345,7 @@ ${rawNotes}`;
 
     $('meteorInput').addEventListener('compositionstart', () => { runtime.isComposing = true; });
     $('meteorInput').addEventListener('compositionend', () => { runtime.isComposing = false; checkMeteorAnswerNow(false, true); });
-    $('meteorInput').addEventListener('input', () => { if ($('meteorInput').value.length > 0) sfx.stop(); checkMeteorAnswerNow(false); });
+    $('meteorInput').addEventListener('input', () => { checkMeteorAnswerNow(false); });
     $('meteorInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !runtime.isComposing) { e.preventDefault(); checkMeteorAnswerNow(true); } });
     $('meteorHintBtn').addEventListener('click', useMeteorHint);
     $('meteorClearBtn').addEventListener('click', () => {
